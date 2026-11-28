@@ -10278,20 +10278,20 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-11-27",
+  "as_of": "2026-11-28",
   "nav_basis_date": "2026-11-27",
-  "estimated_incl_truth_twd": 9121635,
+  "estimated_incl_truth_twd": 9115277,
   "truth_twd": 9121635.0,
-  "diff_twd": 0.0,
-  "diff_pct": 0.0,
-  "coverage_pct": 0.0,
-  "uncovered_truth_twd": 9121635,
+  "diff_twd": -6358.0,
+  "diff_pct": -0.07,
+  "coverage_pct": 17.3,
+  "uncovered_truth_twd": 7542293,
   "accounts": {
    "allianz_a": {
-    "estimated_twd": 0.0,
+    "estimated_twd": 1572984.0,
     "truth_twd": 4874833.0,
-    "diff_pct": -100.0,
-    "coverage_pct": 0.0
+    "diff_pct": -67.73,
+    "coverage_pct": 32.4
    },
    "allianz_b": {
     "estimated_twd": 0.0,

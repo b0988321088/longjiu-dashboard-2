@@ -2599,3 +2599,14 @@
 {"ts": "2026-11-27T19:30:50", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 451, "cached": 256, "out": 398, "ok": true}
 {"ts": "2026-11-27T21:33:44", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 617, "cached": 384, "out": 216, "ok": true}
 {"ts": "2026-11-27T21:35:07", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 617, "cached": 384, "out": 156, "ok": true}
+{"ts": "2026-11-28T07:00:17", "model": "deepseek-chat", "caller": "buffett_cto_analyzer.py", "in": 1083, "cached": 512, "out": 192, "ok": true}
+{"ts": "2026-11-28T07:00:19", "model": "deepseek-chat", "caller": "buffett_cto_analyzer.py", "in": 1107, "cached": 512, "out": 165, "ok": true}
+{"ts": "2026-11-28T07:00:45", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 617, "cached": 0, "out": 177, "ok": true}
+{"ts": "2026-11-28T07:01:36", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 451, "cached": 256, "out": 396, "ok": true}
+{"ts": "2026-11-28T08:31:03", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 451, "cached": 256, "out": 372, "ok": true}
+{"ts": "2026-11-28T08:47:24", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 617, "cached": 128, "out": 197, "ok": true}
+{"ts": "2026-11-28T08:47:55", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 451, "cached": 256, "out": 485, "ok": true}
+{"ts": "2026-11-28T08:50:44", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 617, "cached": 384, "out": 170, "ok": true}
+{"ts": "2026-11-28T08:51:16", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 451, "cached": 256, "out": 435, "ok": true}
+{"ts": "2026-11-28T16:29:34", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 617, "cached": 384, "out": 204, "ok": true}
+{"ts": "2026-11-28T16:30:07", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 451, "cached": 256, "out": 400, "ok": true}
