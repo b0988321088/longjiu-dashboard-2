@@ -927,5 +927,35 @@
   "category": "完成",
   "item": "資產穿透2026-11-27（已產出（五桶市值見 snapshot.penetration.actual_twd））",
   "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+ },
+ {
+  "date": "2026-11-28",
+  "category": "修正",
+  "item": "Pages 部署連續失敗修復（站點容量治理）",
+  "detail": "站點 25.4MB 觸頂致 build exit 2、連續 3 次部署失敗；上限改 32MB，新增保留窗口（HTML 28 天／圖 7 天）、超限改自動整日封存不再擋部署、首頁引用常設頁永久保留。實測 519→353 檔、13.05MB、index 斷鏈 0。commit c6739163"
+ },
+ {
+  "date": "2026-11-28",
+  "category": "修正",
+  "item": "薪資一次性補發標注（口徑）",
+  "detail": "儀表板「本月總收入」與日報口徑速記拆解為「月薪＋追溯補發」並標非常態，避免被讀成月薪調升；動態讀 salary_records.retro_pay，程式無硬編碼。commit 19c68ed0"
+ },
+ {
+  "date": "2026-11-28",
+  "category": "完成",
+  "item": "月度投資績效歸因頁（圖表版）",
+  "detail": "新增 build_monthly_attribution.py：瀑布圖（帳面→剔除帳務→市場口徑）／四類歸因／逐日走勢／抗跌對比，讀 drawdown 檔無手動輸入；掛入儀表板股災連結組（跌幅檢討右側）。commit 1fd7ae55"
+ },
+ {
+  "date": "2026-11-28",
+  "category": "修正",
+  "item": "drawdown_review 重跑至最新",
+  "detail": "原 data/drawdown_2026-11.json 僅到 11/23（落後 4 天），重跑至 11/27、閉合差 0；投資績效口徑＝市場口徑（排除帳務與淨投入）"
+ },
+ {
+  "date": "2026-11-28",
+  "category": "完成",
+  "item": "技能瘦身 longjiu-dashboard-deploy",
+  "detail": "SKILL.md 99,940→77,278 字符（刪 9 段完全重複章節、3 個巨型章節移 references、補建缺失的 snapshot_pages_key_mapping 參考檔），恢復可編輯"
  }
 ]
