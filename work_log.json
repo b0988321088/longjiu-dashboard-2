@@ -957,5 +957,11 @@
   "category": "完成",
   "item": "技能瘦身 longjiu-dashboard-deploy",
   "detail": "SKILL.md 99,940→77,278 字符（刪 9 段完全重複章節、3 個巨型章節移 references、補建缺失的 snapshot_pages_key_mapping 參考檔），恢復可編輯"
+ },
+ {
+  "date": "2026-11-28",
+  "category": "修正",
+  "item": "收工檢查紅燈修復（程式檔漏收）",
+  "detail": "22:45 收工檢查報「未提交 build_dashboard.py／run_daily.py」：前次 regenerate 只入庫產物、程式檔漏收。已補收並走真 CIO 審查推送（146c5e2a）；同時把 build_monthly_attribution 接進 07:00 產線 9c3 段（先重跑 drawdown_review 再產歸因頁）。收工檢查重跑全部通過"
  }
 ]
