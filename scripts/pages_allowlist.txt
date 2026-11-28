@@ -94,7 +94,6 @@ investment_performance.html
 investment_structure_plan_card_2026-10-20.html
 market_squeeze_2026-11-19.html
 market_squeeze_2026-11-20.html
-market_squeeze_2026-11-23.html
 market_squeeze_2026-11-27.html
 monthly_report_2026-08.html
 monthly_report_2026-09.html
@@ -110,6 +109,7 @@ penetration_report_2026-10-12.html
 penetration_report_2026-10-15.html
 penetration_report_2026-11-03.html
 penetration_report_2026-11-28.html
+performance_attribution_2026-11.html
 performance_monthly.html
 policyB_conversion_card_2026-09-12.html
 radar_report_2026-09-06.html
