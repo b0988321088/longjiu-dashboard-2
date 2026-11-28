@@ -792,6 +792,12 @@ def build_monthly_overview(snap, history):
     _sr_all = snap.get("salary_records") or {}
     _sr = _sr_all.get(month)
     sal = _mio_n((_sr or {}).get("實發") or (_sr or {}).get("amount")) if isinstance(_sr, dict) else _mio_n(_sr)
+    # 2026-11-28：當月薪資含「一次性追溯補發」時必須拆解標示，否則會被讀成月薪調升。
+    #   來源＝salary_records[month].retro_pay（使用者 11/27 明示：調薪後年度補發、非獎金、不計常態）。
+    _retro = ((_sr or {}).get("retro_pay") or {}) if isinstance(_sr, dict) else {}
+    _retro_amt = _mio_n(_retro.get("amount"), 0) or 0
+    _sal_base = (_mio_n((_sr or {}).get("amount"), 0) or 0) if isinstance(_sr, dict) else 0
+    _sal_norm = _mio_n(snap.get("monthly_salary"), 0) or 0
     if sal is None:
         sal = 0
         _sal_norm = _mio_n(snap.get("monthly_salary"), 0) or 0
@@ -894,12 +900,15 @@ def build_monthly_overview(snap, history):
 
     inc_txt = "—"
     if total_income is not None:
-        inc_txt = (f'薪資 {_mio_money(sal)}（{_mio_pct(sal, total_income)}）· '
+        _sal_tag = f"，含一次性補發 {_mio_money(_retro_amt)}" if _retro_amt > 0 else ""
+        inc_txt = (f'薪資 {_mio_money(sal)}（{_mio_pct(sal, total_income)}{_sal_tag}）· '
                    f'房租 {_mio_money(rent)}（{_mio_pct(rent, total_income)}）· '
                    f'配息 {_mio_money(div)}（{_mio_pct(div, total_income)}）')
     sur_color = "text-emerald-400" if (surplus or 0) >= 0 else "text-red-400"
     sur_txt = (f"{surplus:+,.0f}" if surplus is not None else "—")
     basis_txt = (f"基準口徑 {basis:+,.0f}（配息保守採計 100,000）" if basis is not None else "基準口徑 —")
+    if _retro_amt > 0:
+        basis_txt += f"｜實收含一次性補發 {_mio_money(_retro_amt)}（非常態、12 月起回常態 {_mio_money(_sal_norm)}）"
 
     div_lines = []
     # 2026-11-23 使用者指示：拆解要看得出來源 → 國泰人壽基金／其他基金／ETF／保單撥回 四行
@@ -959,7 +968,10 @@ def build_monthly_overview(snap, history):
     # ── 追溯明細 ──
     tr = []
     tr.append(f'<div class="text-[11px] text-slate-300">本月總收入：'
-              f'月薪 {_mio_money(sal)}（salary_records 當月實收）＋ 房租 {_mio_money(rent)}（rent_monthly_actual）'
+              + (f'月薪 {_mio_money(_sal_base)} ＋ 追溯補發 {_mio_money(_retro_amt)}（一次性、非常態）'
+                 f'＝薪資 {_mio_money(sal)}；常態月薪 {_mio_money(_sal_norm)}｜' if _retro_amt > 0
+                 else f'月薪 {_mio_money(sal)}（salary_records 當月實收；常態 {_mio_money(_sal_norm)}）＋ ')
+              + f'房租 {_mio_money(rent)}（rent_monthly_actual）'
               f'＋ 配息 {_mio_money(div)}（dividend_month_actual）＝ <b>{_mio_money(total_income)}</b></div>')
     drec = (snap.get("dividend_records") or {}).get(month) or {}
     dlist = "、".join(f"{k} {v:,.0f}" for k, v in sorted(drec.items(), key=lambda x: -x[1]) if isinstance(v, (int, float)))

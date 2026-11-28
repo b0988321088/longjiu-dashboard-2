@@ -1271,6 +1271,25 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     except Exception as _wle:
         _worklog_html = f"<!-- work_log 讀取失敗: {_wle} -->"
 
+    # ── 2026-11-28：薪資實收對照（含一次性追溯補發）──────────────────────────
+    # 目的：日報「月收」用常態 monthly_income（23 萬級），儀表板「本月總收入」用當月實收
+    #   （含薪資實收）。兩者不同口徑，若不標示會被當成互相矛盾。
+    #   一次性補發不得被讀成月薪調升 → 一律拆解「月薪＋補發」並標「非常態」。
+    #   真值源：tv.salary_records（run_daily L333 已帶入 snapshot）；鍵＝TODAY 年月。
+    _sr_act_all = tv.get("salary_records") or {}
+    _sr_act_rec = _sr_act_all.get(str(TODAY)[:7]) or {}
+    if not isinstance(_sr_act_rec, dict):
+        _sr_act_rec = {}
+    _sal_act_v = float(_sr_act_rec.get("實發") or _sr_act_rec.get("amount") or 0)
+    _retro_act_v = float(((_sr_act_rec.get("retro_pay") or {}).get("amount")) or 0)
+    if _sal_act_v > 0 and _retro_act_v > 0:
+        _sal_act_txt = (f"｜薪資實收 {_sal_act_v:,.0f}"
+                        f"（月薪 {_sal_act_v - _retro_act_v:,.0f} ＋ 一次性補發 {_retro_act_v:,.0f}、非常態）")
+    elif _sal_act_v > 0:
+        _sal_act_txt = f"｜薪資實收 {_sal_act_v:,.0f}"
+    else:
+        _sal_act_txt = "｜薪資當月未入帳"
+
     html = f"""<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -1392,7 +1411,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
           <tr><td>被動月收</td><td>{monthly_dividend + _rent_got:,} TWD</td><td>實收：配息 {monthly_dividend:,} + 房租 {_rent_got:,}｜預期：房租 {_nn(_rent_tgt)} + 配息保守 {_nn(_div_expected)}</td></tr>
         </tbody>
       </table>
-      <p style="font-size:11px;color:#6e6e73;margin-top:6px">📌 口徑速記：月支出 {tv['monthly_expense']:,}（v4 定版）｜配息 {monthly_dividend:,}（實收=常態）/ {_nn(_div_expected)}（保守）｜被動保守 {_nn(_div_expected + _rent_tgt) if (_div_expected is not None and _rent_tgt is not None) else "⚠️ 缺真值"}（配息 {_nn(_div_expected)} + 房租 {_nn(_rent_tgt)}）</p>
+      <p style="font-size:11px;color:#6e6e73;margin-top:6px">📌 口徑速記：{_sal_act_txt}｜月支出 {tv['monthly_expense']:,}（v4 定版）｜配息 {monthly_dividend:,}（實收=常態）/ {_nn(_div_expected)}（保守）｜被動保守 {_nn(_div_expected + _rent_tgt) if (_div_expected is not None and _rent_tgt is not None) else "⚠️ 缺真值"}（配息 {_nn(_div_expected)} + 房租 {_nn(_rent_tgt)}）</p>
       <p style="font-size:11px;color:#b45309;margin-top:2px">⚠️ 配息為截至今日實收，月底前依配息接力時程陸續補齊（撥回入帳後覆蓋率更高）</p>
       <p style="font-size:11px;color:#6e6e73;margin-top:4px">🕒 資料新鮮度：{_fresh_line}</p>
     </div>

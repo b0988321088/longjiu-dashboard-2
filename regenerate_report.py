@@ -516,6 +516,27 @@ try:
         print("  ⚠️ 投資績效月度比較產出失敗（不影響日報）：" + (_r9c2.stderr or "").strip()[:160])
 except Exception as _e9c2:
     print(f"  ⚠️ 投資績效月度比較產出異常（不影響日報）: {_e9c2}")
+# 9c3. 月度投資績效歸因頁（2026-11-28 使用者核准接線）：performance_attribution_YYYY-MM.html
+#   資料唯一來源＝data/drawdown_YYYY-MM.json#caliber（市場口徑，已排除帳務與新投入）。
+#   因此必須先重跑 drawdown_review.py（否則歸因頁會吃到落後的 drawdown 檔——2026-11-28 實踩：
+#   該檔停在 11/23、落後 4 天，帳面變動與期間都對不上）。
+#   兩步失敗都不阻擋本輪（與同段其他非日報產物一致）；連結由 links_config.__ATTRIB_REPORT__ 動態化。
+try:
+    _r_dd = _sp9c.run([sys.executable, str(BASE / "drawdown_review.py")], cwd=BASE,
+                      capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    if _r_dd.returncode != 0:
+        print("  ⚠️ 跌幅檢討重跑失敗（歸因頁可能吃到舊 drawdown 檔）：" + (_r_dd.stderr or "").strip()[:160])
+except Exception as _e_dd:
+    print(f"  ⚠️ 跌幅檢討重跑異常（不影響日報）: {_e_dd}")
+try:
+    _r9c3 = _sp9c.run([sys.executable, str(BASE / "build_monthly_attribution.py")], cwd=BASE,
+                      capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    if _r9c3.returncode != 0:
+        print("  ⚠️ 月度績效歸因頁產出失敗（不影響日報）：" + (_r9c3.stderr or "").strip()[:160])
+    else:
+        print("  " + (_r9c3.stdout or "").strip().splitlines()[0])
+except Exception as _e9c3:
+    print(f"  ⚠️ 月度績效歸因頁產出異常（不影響日報）: {_e9c3}")
 # 9c-1. 退休規劃報告（P2／2026-10-12 工單，使用者裁決：既有流程歸屬＝本產線 9c 段）
 #   根因：build_retirement_plan.py 全庫零呼叫者（run_daily／sync_all／morning_batch／four_source_sync 皆查無），
 #   產出檔只有 update_dashboard_links.py 的 glob 會吃進按鈕 → 沒有任何流程負責入庫。
