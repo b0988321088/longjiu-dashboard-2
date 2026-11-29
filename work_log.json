@@ -963,5 +963,11 @@
   "category": "修正",
   "item": "收工檢查紅燈修復（程式檔漏收）",
   "detail": "22:45 收工檢查報「未提交 build_dashboard.py／run_daily.py」：前次 regenerate 只入庫產物、程式檔漏收。已補收並走真 CIO 審查推送（146c5e2a）；同時把 build_monthly_attribution 接進 07:00 產線 9c3 段（先重跑 drawdown_review 再產歸因頁）。收工檢查重跑全部通過"
+ },
+ {
+  "date": "2026-11-29",
+  "category": "修正",
+  "item": "記憶備份 cron 失敗修復（Notion 重試）",
+  "detail": "06:50 memory_ops backup 判 error，根因是 Notion 日期屬性更新遇 SSL handshake timeout（內容其實已同步）。memory_backup.py 的 notion() 加 3 次指數退避重試（timeout 20→30s、429/5xx 才重試、4xx 立即拋），手動重跑批次 rc=0 恢復；原檔備份 hermes/backups/memory_backup_before_retry_20261129.py"
  }
 ]
