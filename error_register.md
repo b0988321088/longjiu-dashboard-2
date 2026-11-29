@@ -1007,6 +1007,8 @@
 | 富達全球動能多元 | MoneyDJ fth29 官方資產類別 + 晨星 5 行業 + MSCI World 補尾 | 25.8% → 2.46% |
 | M&G入息 | 晨星股債比 + MSCI World 補權益尾 | 6.41% → 0% |
 | 元大卓越50連結 A/B | 同 0050 指數 | 9% → 0050 實際權重 |
+| 記憶備份 cron 因 Notion SSL timeout 判失敗 | 2026-11-29 | 已修・已驗證（06:50 事故） | `memory_ops_backup.py` → `memory_backup.py` phase2：內容已同步、僅「日期」屬性更新遇 `_ssl.c:999 handshake timeout` → 整批判 error（可自癒故障被當硬故障）。修法：`notion()` 加 3 次指數退避重試（timeout 20→30s、僅 429/5xx 與網路類重試、4xx 立即拋）。驗證：手動重跑批次 rc=0、無失敗項；原檔備份 `hermes/backups/memory_backup_before_retry_20261129.py` |
+| 收工檢查 22:45 紅燈：程式檔漏收 | 2026-11-29 | 已修・已驗證（11/28 22:45 事故） | 前次 `regenerate_report` 只入庫本輪產物，`build_dashboard.py`／`run_daily.py`（薪資補發標注）留在 working tree → 收工檢查②判未提交。修法：補走真 CIO 審查入庫（146c5e2a），並確認 dirty 程式檔 0 才收工。規則：改完程式當天必須自行入庫，不得倚賴產線代收 |
 
 **結果**：未分類 34.6% → **1.3%**（333,940）。剩餘＝富達另類資產（黃金/商品 145,523）＋小型境內基金（路博邁5G/台中銀優息/台新半導體/國泰高股息）＋ETF 指數「其他」桶。
 

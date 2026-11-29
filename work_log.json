@@ -969,5 +969,11 @@
   "category": "修正",
   "item": "記憶備份 cron 失敗修復（Notion 重試）",
   "detail": "06:50 memory_ops backup 判 error，根因是 Notion 日期屬性更新遇 SSL handshake timeout（內容其實已同步）。memory_backup.py 的 notion() 加 3 次指數退避重試（timeout 20→30s、429/5xx 才重試、4xx 立即拋），手動重跑批次 rc=0 恢復；原檔備份 hermes/backups/memory_backup_before_retry_20261129.py"
+ },
+ {
+  "date": "2026-11-29",
+  "category": "結案",
+  "item": "Cron 健康摘要兩支失敗閉環",
+  "detail": "①記憶備份 06:50（Notion SSL timeout）→ notion() 加 3 次退避重試，批次 rc=0 ②收工檢查 22:45（程式檔漏收）→ 146c5e2a 補入庫。登記 error_register 未結案表 2 行並標已驗證；教訓沉澱入技能 hermes-storage-maintenance（外部 API 必重試）與 cron-git-commit-scope（產線只收產物、程式檔須當天自收）。收工檢查 10:27 全綠、inc_events 無 open"
  }
 ]
