@@ -243,11 +243,14 @@ def block_plan(info: dict) -> list[str]:
             continue
         gap = v - t
         lines.append(f"　　· {label} {v}%／{t}%／{gap:+.1f}pp")
+    _wt = ((s.get("thresholds_2026_0915") or {}).get("防守目標_waiver") or {}).get("替代門檻_pct", 30)
     bail = (act.get("債券") or 0) + (act.get("現金/安全網") or 0)
-    lines.append(f"　防禦判準（waiver 後）：債券＋現金 = {bail:.1f}%（門檻 30%）"
-                 f"{'✅' if bail >= 30 else '❌'}")
+    lines.append(f"　防禦判準（waiver 後）：債券＋現金 = {bail:.1f}%（門檻 {_wt}%，現金不含指定款）"
+                 f"{'✅' if bail >= _wt else '❌'}")
     lines.append(f"　質押 LTV {ltv}%（{stage}）｜US30Y {u3_rate}%（{u3_mode}）"
-                 + (f"｜乾粉 {dry:,.0f}" if isinstance(dry, (int, float)) else ""))
+                 + (f"｜乾粉 {dry:,.0f}" if isinstance(dry, (int, float)) else "")
+                 + ("　🔶 LTV>45%（advisory：只提示、不阻擋下單）"
+                    if isinstance(ltv, (int, float)) and ltv > 45 else ""))
 
     # 煞車優先
     braked = []

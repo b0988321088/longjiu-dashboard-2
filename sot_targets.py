@@ -2329,6 +2329,7 @@ def defense_waiver(snap: dict) -> dict | None:
         "生效": True, "裁決日": _w.get("裁決日"), "理由": _w.get("理由"),
         "債券_pct": _bond, "現金_pct": _cash, "真抗跌_pct": _sum, "門檻_pct": _tgt,
         "達標": (bool(_sum is not None and _sum >= float(_tgt))),
+        "現金口徑": _w.get("現金口徑"),   # 2026-11-30：口徑寫死後由報告引用，避免同門檻兩種答案
         "來源": "thresholds_2026_0915.防守目標_waiver",
     }
 
@@ -2341,8 +2342,9 @@ def defense_judgement_line(snap: dict) -> str:
     if w["真抗跌_pct"] is None:
         return ("- 防守判準（waiver）：債券或現金真值缺失 → 不計算（fail-closed）")
     _mark = "✅ 達標" if w["達標"] else "⛔ 未達"
+    _cash_cal = ("，現金不含指定款" if (w.get("現金口徑") or "") else "")
     return (f"- 防守判準（waiver 生效 {w['裁決日']}）：債券 {w['債券_pct']}% ＋ 現金 {w['現金_pct']}% "
-            f"= **{w['真抗跌_pct']}%**（門檻 {w['門檻_pct']}%）{_mark}；"
+            f"= **{w['真抗跌_pct']}%**（門檻 {w['門檻_pct']}%{_cash_cal}）{_mark}；"
             f"配息桶缺口不執行、不列待辦。理由：{w['理由']}")
 
 

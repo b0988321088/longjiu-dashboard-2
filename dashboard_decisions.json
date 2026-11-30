@@ -12860,7 +12860,35 @@
       "summary": "週五深度審查指出 11/26 LLM 敘事『保單轉換已執行完成、T+4 12/02 生效』與決策檔（11/25 19:36 兩卡暫緩不送件）及 App 明細（11/27 逐檔仍轉換前）不一致。定調：以 App 實況為真值，policy_conversion_executed_20261126 狀態由『已送出』改為『送件未證實（無送件憑證）』，摩根合計 5,012,742 降級為推估；新增 policy_conversion_verdict_20261127。12/02 覆核：App 仍轉換前→結案未送件；已切摩根→須出示送件憑證才切 breakdown。原則：不得以敘事代替憑證。",
       "status": "已定調",
       "source": "telegram_使用者_2026-11-27_修復"
-    }
+    },
+    {
+      "id": "mem-20261130135403-1391",
+      "timestamp": "2026-11-30T13:54:03.307371",
+      "agent": "Hermes",
+      "task": "日報2026-11-30",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261130135403-1392",
+      "timestamp": "2026-11-30T13:54:03.370056",
+      "agent": "Hermes",
+      "task": "資產穿透2026-11-30",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
+    },
+  {
+    "id": "mem-20261130194844-1393",
+    "timestamp": "2026-11-30T19:48:44.479421+08:00",
+    "agent": "Hermes",
+    "task": "保單轉換A：安聯A→摩根USDEQ5440（11/26 已執行）",
+    "summary": "使用者 2026-11-30 確認：11/26 已完成轉出，約 2,000,000 轉入摩根 USDEQ5440（原計畫單批 1,000,000，實際約 2 倍）。精確金額與部位待保單截圖核實；snapshot 2026-11-30 仍顯示安聯A收益成長 2,566,134／摩根 671,566，未反映本次轉換，穿透與防守比例暫以舊值計算。pending pend-20261112-policy-conv-a 結案；11/12 卡『兩卡不得各自送件』前提因實際僅單筆執行而失效。",
+    "status": "已核准",
+    "source": "user",
+    "supersedes": "pend-20261112-policy-conv-a"
+  }
   ],
   "pending_decisions": [
     {
@@ -12877,7 +12905,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-11-30T07:00:45+08:00"
+    "updated_at": "2026-11-30T13:54:03.373056"
   },
   "last_updated": "2026-11-30T07:00:45+08:00"
 }
