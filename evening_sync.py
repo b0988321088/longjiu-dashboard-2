@@ -150,16 +150,17 @@ def _git_head() -> str:
     return (r.stdout or "").strip()
 
 
-def _publish(message, lines, own_commit=True, runner=None, lane=None):
+def _publish(message, lines, own_commit=True, runner=None, lane=None, baseline=None):
     """commit（可選）→ 必要時走真 CIO 車道 → 推送。回傳是否真的推上線。
 
-    2026-10-20 A 案：21:xx 產線常產生「強制真 CIO 類」commit（pending_decisions.json 等），
-    auto_push 會以 rc=3 拒絕 → 舊版只印「未推送上線」但整體 rc=0，留下毒藥 commit，
-    22:15 nightly 因此 fail-closed。現改為：rc=3 時呼叫 cio_lane.review_and_record 取 APPROVE
-    並落 RECORD，再以 --record skip 推送；車道失敗則撤回本步驟 commit（內容留工作區）並回 False。
+    baseline：本輪動作「之前」的 HEAD。預設取呼叫當下的 HEAD。
+    2026-11-30 實踩（22:00 晚報 rc=1）：收尾提交段先由 artifact_commit 建了 commit，
+    再呼叫本函式時 head0 已含那顆自建 commit → auto_push 判定「呼叫前佇列已有未推
+    commit（清單就是自己）」→ rc=3 → 審查過但仍推不出去、整支 rc=1 且留毒藥 commit。
+    修法：呼叫端把「收尾提交前的 HEAD」當 baseline 傳進來。
     """
     runner = runner or (lambda args, **kw: subprocess.run(args, cwd=BASE, **kw))
-    head0 = _git_head()
+    head0 = baseline or _git_head()
     cmd = [sys.executable, str(BASE / "auto_push.py"), "--script", "evening_sync.py", "--record", "auto",
            "--baseline", head0]
     if message:
@@ -309,7 +310,7 @@ def main():
         if _ok_art and _git_head() != _head_art0:
             # 2026-10-20 A 案：收尾提交（只提交不推送，依 2026-10-15 裁決 b 不改其職責）
             # 會留下一顆未審 commit → 在本檔內接續送真 CIO 車道並推送，否則 22:15 必被擋。
-            _p_art = _publish(None, lines, own_commit=False)
+            _p_art = _publish(None, lines, own_commit=False, baseline=_head_art0)
             _pushed = _pushed or _p_art
             if not _p_art:
                 _fail = True
