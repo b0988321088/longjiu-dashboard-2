@@ -147,10 +147,19 @@ def main() -> int:
                   f"→ 產物留在工作區，不毒化推送範圍")
         print("❌ 一條龍失敗 → 產物仍在工作區、未上線（見上方訊息）")
         return rc
-    left = dirty_artifacts(0)
+    # 2026-11-30 修復（治理巡檢 21:45 每天假失敗）：舊版收尾用 dirty_artifacts(0)
+    # 檢查「是否還有人沒收走」，但主清單用的是 dirty_artifacts(min_age=5)。於是
+    # 同一輪內 resync_aliases 剛寫入的 snapshot.json（mtime 幾秒前）被主清單排除
+    # （怕他班還在寫），卻被收尾檢查算成「未回收」→ rc=1 天天紅字，實為口徑打架。
+    # 修法：收尾用同一口徑；剛寫入的檔另列資訊，不判失敗。
+    left = dirty_artifacts(a.min_age)
     if left:
         print(f"⚠️ 仍有 {len(left)} 檔未回收（可能剛被重寫）：{', '.join(left[:5])}")
         return 1
+    _fresh = [f for f in dirty_artifacts(0) if f not in left]
+    if _fresh:
+        print(f"ℹ️ {len(_fresh)} 檔為本輪剛寫入（<{a.min_age:g} 分鐘）→ 下一輪再收："
+              f"{', '.join(_fresh[:5])}（不判失敗）")
     print(f"✅ 已回收 {len(files)} 檔並上線（工作區產物與 HEAD 一致）")
     return 0
 
