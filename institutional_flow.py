@@ -33,6 +33,10 @@ try:
 except Exception:
     pass
 
+# 抓取總預算（秒）。None = 不限制（單獨呼叫 fetcher 除錯時）；
+# main() 會設成 now+420，確保 cron 的 600s subprocess 上限不會被多次 hang 吃掉。
+_BUDGET_DEADLINE = None
+
 DEFAULT_CONFIG = {
     "twse": {
         "watch_etfs": ["00878", "0050", "006208", "009816", "00919", "00635U"],
@@ -119,7 +123,18 @@ def save_json(p, obj):
     Path(p).write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def http_get(url, timeout=40):
+def http_get(url, timeout=20):
+    # 2026-11-30 修復（INC：機構流向雷達 cron 600s 逾時）：
+    # TWSE 端點會間歇性 hang（實測同 URL 一次 16s 空回應、一次正常），
+    # 舊版每次 40s × 多日期重試 → 累積超過 radar_push 的 600s subprocess 上限。
+    # 改為「全域總預算 + 單次上限」：預算用盡立刻丟 TimeoutError，讓上游沿用前次快照，
+    # 不再讓整個 cron 被砍（逾時＝連報告頁都產不出來）。
+    global _BUDGET_DEADLINE
+    if _BUDGET_DEADLINE is not None:
+        remain = _BUDGET_DEADLINE - time.time()
+        if remain <= 2:
+            raise TimeoutError("機構流向雷達抓取總預算用盡（避免 cron 逾時）")
+        timeout = max(3, min(timeout, int(remain)))
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
         "Referer": "https://www.twse.com.tw/zh/",
@@ -139,7 +154,7 @@ def fetch_twse_money(day=None):
     改以 BFI82U 的「外資及陸資(不含外資自營商) 買賣超」為金額主來源。
     回傳 {"date","外資_元","投信_元","自營_元"} 或 None。
     """
-    for back in range(0, 6):
+    for back in range(0, 4):
         d = (day or date.today()) - timedelta(days=back)
         if d.weekday() >= 5:
             continue
@@ -186,14 +201,14 @@ def fetch_twse(day=None):
     cfg = load_json(BASE / "radar_config.json", DEFAULT_CONFIG)
     watch = set(cfg["twse"]["watch_etfs"])
     errs = []
-    for back in range(0, 6):
+    for back in range(0, 4):
         d = (day or date.today()) - timedelta(days=back)
         if d.weekday() >= 5:  # 六日跳過
             continue
         for tmpl in ("https://www.twse.com.tw/fund/T86?response=json&date={d}&selectType=ALL",
                      "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={d}&selectType=ALL"):
             url = tmpl.format(d=f"{d:%Y%m%d}")
-            for attempt in range(2):
+            for attempt in range(1):
                 try:
                     raw = http_get(url).decode("utf-8", "replace")
                     data = json.loads(raw)
@@ -593,7 +608,7 @@ def compute_signals(tw, cot, fed, twd, tnx, cfg, state):
         _prev_unit = state.get("twse", {}).get("外資連日_單位")
         if _cur_unit == "元":
             _seen, _hist = set(), []
-            for _b in range(0, 6):
+            for _b in range(0, 4):
                 _d = date.fromisoformat(_tw_date) - timedelta(days=_b)
                 if _d.weekday() >= 5:
                     continue
@@ -692,7 +707,15 @@ def compute_signals(tw, cot, fed, twd, tnx, cfg, state):
             sig["Fed流動性"] = {"color": "⚪", "note": "基準建立中"}
         # 2026-10-12 資安處置（公開面）：radar_state.json 為公開檔 → **不得落地 Fed 總資產**（資產分母）。
     #   只保留日期與變化率（變化率足以驅動燈號，分母本身無需公開）；內部需要絕對值時改讀 fetch 當次結果。
-    state["fed"] = {"date": fed["date"]}
+    # 2026-11-30 修復：Fed H41 抓取失敗時不可讓整支雷達 KeyError 掛掉（實測 16:15 班次
+    # federalreserve.gov 回應逾時 → fed=None → 舊版此行直接 KeyError，報告頁/儀表板全不產出）。
+    if isinstance(fed, dict) and fed.get("date"):
+        state["fed"] = {"date": fed["date"]}
+        if "Fed流動性" not in sig:
+            sig["Fed流動性"] = {"color": "⚪", "note": "H41 已抓到日期、基準待建立"}
+    else:
+        print("  ⚠️ Fed H41 抓取失敗 → 沿用前次 state.fed，Fed 燈號標註延遲")
+        sig["Fed流動性"] = {"color": "⚪", "note": "H41 抓取失敗（本輪沿用前次基準）"}
 
     # 台幣強升 → 綠燈升級
     if twd.get("週變化") is not None:
@@ -863,19 +886,24 @@ def refresh_bond_sensitivity(state, cfg=None):
 
 
 def main():
+    global _BUDGET_DEADLINE
+    _BUDGET_DEADLINE = time.time() + 420   # 7 分鐘總預算 < radar_push 的 900s 上限
     cfg = load_json(BASE / "radar_config.json", DEFAULT_CONFIG)
     if not Path(BASE / "radar_config.json").exists():
         save_json(BASE / "radar_config.json", DEFAULT_CONFIG)
     state = load_json(BASE / "radar_state.json", {})
 
-    tw = fetch_twse()
-    cot = fetch_cftc()
-    fed = fetch_fed()
-    twd = fetch_twd()
-    tnx = fetch_tnx()
+    # 2026-11-30 修復②：抓取順序改「關鍵優先」（台幣/10Y/Fed/融資 → 台股法人 → 次要）。
+    # 原因：總預算用盡時後面的 fetcher 會被餓死；舊順序把 twd/tnx 排在 TWSE 重試之後，
+    # 曾導致台幣/10Y 全 None、台股燈號掉成 ⚪（比沒更新更糟＝假新鮮值）。
+    twd = fetch_twd() or {}
+    tnx = fetch_tnx() or {}
+    fed = fetch_fed() or {}
     mg = fetch_margin()  # 2026-11-19：多殺多第 3 段（融資斷頭）判準，取代原本無資料的推論
+    tw = fetch_twse() or {}
+    cot = fetch_cftc() or {}
     twfut = fetch_tw_futures()  # 2026-11-26：外資台指期部位（現貨賣超是避險還是真撤）
-    us_sec = fetch_us_sector()
+    us_sec = fetch_us_sector() or {}
 
     # 2026-11-23：債券升息敏感度改由 FRED 即時生成（手寫版停在 9/17 兩個月）
     try:

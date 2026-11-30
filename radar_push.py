@@ -20,6 +20,7 @@
 import os
 import subprocess
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -52,7 +53,10 @@ def _tail(text, n=300):
 
 def build_products():
     """產線三步。回 (ok, radar_stdout, err_msg)；測試可整支替換。"""
-    r = run([sys.executable, "institutional_flow.py"], timeout=600)
+    # 2026-11-30：institutional_flow 內部已自帶 420s 總預算，此處上限拉到 900s 當第二道保險
+    _t0 = time.time()
+    r = run([sys.executable, "institutional_flow.py"], timeout=900)
+    print(f"  [radar] institutional_flow {time.time() - _t0:.1f}s rc={r.returncode}", file=sys.stderr)
     out = r.stdout or ""
     if r.returncode != 0:
         return False, out, f"機構流向雷達執行失敗：{_tail(r.stderr)}"
