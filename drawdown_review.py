@@ -342,6 +342,10 @@ def compute(month: str) -> dict:
     gate = cur.get("us30y_gate") or {}
     pl_detail = (gate.get("unfreeze_conditions") or {}).get("pledge_ltv") or {}
     loan = _num(cur.get("fund_pledge_loan"))
+    # 國泰側備用金：同本活儲餘額 − 指定用途「國泰保留款」（避免與現金桶/指定款重複認列）
+    _cd = _num((cur.get("cash_detail") or {}).get("活期儲蓄存款"))
+    _rc_items = (((cur.get("cash_layers") or {}).get("restricted_cash") or {}).get("明細") or [])
+    _resv = sum(_num(x.get("金額")) for x in _rc_items if "國泰保留" in str(x.get("項目", "")))
     ltv_series = []
     for d, s in snaps:
         fb = s.get("fund_breakdown_cathay") or {}
@@ -364,13 +368,17 @@ def compute(month: str) -> dict:
         "pool_date": (ltv_series[-1]["date"] if ltv_series else None),
         "maint_pct": ((_num(pl_detail.get("擔保品市值")) / loan * 100) if loan else None),
         "call_line": 120.0,
-        # 國泰側備用金：撥款入帳的同本活儲（Moneybook「活期儲蓄存款」），
-        # 使用者 2026-11-30 指示「都國泰的應該認列」→ 僅作風險視角（緩衝後 LTV），
-        # 銀行維持率公式不採認存款，名目 LTV 與 53% 停止線判定不變。
-        "backup_cash": _num((cur.get("cash_detail") or {}).get("活期儲蓄存款")),
-        "ltv_after_backup": (
-            (loan - _num((cur.get("cash_detail") or {}).get("活期儲蓄存款"))) / ltv_series[-1]["pool"] * 100
-            if loan and ltv_series and _num((cur.get("cash_detail") or {}).get("活期儲蓄存款")) else None),
+        # 國泰側備用金（使用者 2026-11-30 指示「都國泰的應該認列」）：
+        # 來源＝撥款入帳的同本活儲（Moneybook「活期儲蓄存款」）。
+        # 其中「國泰保留款」屬 restricted_cash 指定用途款（維護維持率用，續簽須補回），
+        # 不得與現金桶重複認列 → 拆成「保留」與「自由」兩層，名目 LTV／停止線判定不變。
+        "backup_cash": _cd,
+        "backup_reserved": _resv,
+        "backup_free": max(_cd - _resv, 0.0),
+        "ltv_after_backup": ((loan - _cd) / ltv_series[-1]["pool"] * 100 if loan and ltv_series and _cd else None),
+        "ltv_after_free": (
+            (loan - max(_cd - _resv, 0.0)) / ltv_series[-1]["pool"] * 100
+            if loan and ltv_series and _cd else None),
         "series": ltv_series,
         "min_ltv": min((r["ltv"] for r in ltv_series), default=None),
         "max_ltv": max((r["ltv"] for r in ltv_series), default=None),
@@ -741,8 +749,10 @@ def render(d: dict, embedded: bool = False) -> str:
   <div class="kv"><span>淨值（資產−負債）</span><b>{money(a['net_worth_start'])} → {money(a['net_worth_end'])}</b></div>
   <div class="kv"><span>質押水位（池值 {pl.get('pool_date') or '—'}／App {pl.get('as_of') or '—'}）</span>
     <b>LTV {pct(pl.get('ltv_pct'), 2)}（{pl.get('stage') or '—'}）｜維持率 {pct(pl.get('maint_pct'), 1)}（追繳 {pct(pl.get('call_line'), 0)}）</b></div>
-  <div class="kv"><span>緩衝後 LTV（扣國泰側備用金 {money(pl.get('backup_cash'))}，全部可還款）</span>
-    <b>{pct(pl.get('ltv_after_backup'), 2)}（風險視角；銀行維持率仍以 {pct(pl.get('ltv_pct'), 2)} 為準）</b></div>
+  <div class="kv"><span>國泰側備用金（同本活儲 {money(pl.get('backup_cash'))}）</span>
+    <b>續簽保留 {money(pl.get('backup_reserved'))}（=指定用途款，動用後續簽須補回）＋自由 {money(pl.get('backup_free'))}</b></div>
+  <div class="kv"><span>緩衝後 LTV（只算自由現金／含保留款全動用）</span>
+    <b>{pct(pl.get('ltv_after_free'), 2)}／{pct(pl.get('ltv_after_backup'), 2)}（風險視角；銀行維持率仍以 {pct(pl.get('ltv_pct'), 2)} 為準）</b></div>
 </div>
 """
 

@@ -659,7 +659,10 @@
   "maint_pct": 194.43388135593221,
   "call_line": 120.0,
   "backup_cash": 844329.0,
+  "backup_reserved": 700000.0,
+  "backup_free": 144329.0,
   "ltv_after_backup": 44.07119704933898,
+  "ltv_after_free": 50.173223453853296,
   "series": [
    {
     "date": "2026-10-31",
