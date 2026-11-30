@@ -364,6 +364,13 @@ def compute(month: str) -> dict:
         "pool_date": (ltv_series[-1]["date"] if ltv_series else None),
         "maint_pct": ((_num(pl_detail.get("擔保品市值")) / loan * 100) if loan else None),
         "call_line": 120.0,
+        # 國泰側備用金：撥款入帳的同本活儲（Moneybook「活期儲蓄存款」），
+        # 使用者 2026-11-30 指示「都國泰的應該認列」→ 僅作風險視角（緩衝後 LTV），
+        # 銀行維持率公式不採認存款，名目 LTV 與 53% 停止線判定不變。
+        "backup_cash": _num((cur.get("cash_detail") or {}).get("活期儲蓄存款")),
+        "ltv_after_backup": (
+            (loan - _num((cur.get("cash_detail") or {}).get("活期儲蓄存款"))) / ltv_series[-1]["pool"] * 100
+            if loan and ltv_series and _num((cur.get("cash_detail") or {}).get("活期儲蓄存款")) else None),
         "series": ltv_series,
         "min_ltv": min((r["ltv"] for r in ltv_series), default=None),
         "max_ltv": max((r["ltv"] for r in ltv_series), default=None),
@@ -734,6 +741,8 @@ def render(d: dict, embedded: bool = False) -> str:
   <div class="kv"><span>淨值（資產−負債）</span><b>{money(a['net_worth_start'])} → {money(a['net_worth_end'])}</b></div>
   <div class="kv"><span>質押水位（池值 {pl.get('pool_date') or '—'}／App {pl.get('as_of') or '—'}）</span>
     <b>LTV {pct(pl.get('ltv_pct'), 2)}（{pl.get('stage') or '—'}）｜維持率 {pct(pl.get('maint_pct'), 1)}（追繳 {pct(pl.get('call_line'), 0)}）</b></div>
+  <div class="kv"><span>緩衝後 LTV（扣國泰側備用金 {money(pl.get('backup_cash'))}，全部可還款）</span>
+    <b>{pct(pl.get('ltv_after_backup'), 2)}（風險視角；銀行維持率仍以 {pct(pl.get('ltv_pct'), 2)} 為準）</b></div>
 </div>
 """
 

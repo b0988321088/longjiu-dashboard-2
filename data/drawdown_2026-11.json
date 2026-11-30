@@ -658,6 +658,8 @@
   "pool_date": "2026-11-30",
   "maint_pct": 194.43388135593221,
   "call_line": 120.0,
+  "backup_cash": 844329.0,
+  "ltv_after_backup": 44.07119704933898,
   "series": [
    {
     "date": "2026-10-31",
