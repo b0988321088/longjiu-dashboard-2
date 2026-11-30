@@ -71,16 +71,26 @@ def empty_intake_diagnosis(day):
         out.append(f"決策檔：累計 {n_dec_all} 筆，最後一筆 {last_dec or '（無）'}")
     except Exception as e:
         out.append(f"決策檔讀取失敗：{type(e).__name__}")
-    today_in_dec = any(
-        str(d.get("timestamp", "") or d.get("date", "")).startswith(day)
-        for d in (dec.get("decisions", []) or [])
-    )
+    # 2026-11-30 修復（CIO 18:30 質疑①）：舊版把「今日任何條目」都當成「今日決策」，
+    # 於是當天只有 source=auto 的產線紀錄（日報/資產穿透）時，就判「決策檔有今日決策但收據 0
+    # → 漏收據」＝假缺口，且每天重複紅字。auto/notion 是產線寫入、不是裁決，不得進入本判定。
+    _today_items = [
+        x for x in (dec.get("decisions", []) or [])
+        if str(x.get("timestamp", "") or x.get("date", "")).startswith(day)
+    ]
+    _today_manual = [x for x in _today_items
+                     if str(x.get("source") or "") not in ("auto", "notion")]
+    today_in_dec = bool(_today_manual)
+    if _today_items and not _today_manual:
+        out.append(f"→ 今日 {len(_today_items)} 筆皆為自動寫入（source=auto）→ 不是人工裁決，不列缺口")
     if today_in_dec:
-        out.append("→ 判定：決策檔已有今日決策但收據 0 → 漏收據（寫方未經 append_dashboard_decisions.py）")
+        out.append("→ 判定：決策檔已有今日人工決策但收據 0 → 漏收據（寫方未經 append_dashboard_decisions.py）")
         code = "MISSING_RECEIPT"
-    elif not last_dec or last_dec[:10] < day:
-        out.append("→ 判定：兩邊今日皆無新增 → 可能是『今日確實沒有裁定』，也可能是『對話中的裁定沒進入任何寫方』")
-        out.append("   （後者本檢查無法識別：未經 append 工具的裁定不會留下痕跡，故 rc=2 保留）")
+    elif not _today_manual:
+        # 今日沒有人工裁決（可能只有 auto 產線紀錄，也可能什麼都沒有）。
+        # 舊版在「有 auto 條目」時會落到 CALIBER_CHECK（口徑待確認）→ 又是一種假紅，
+        # 因為日期格式與 source 明明都正常，只是今天沒裁決。
+        out.append("→ 判定：今日無人工裁決（自動寫入不算裁決）")
         code = "NO_RULING_TODAY"
     else:
         out.append("→ 判定：兩邊皆 0 但決策檔有今日紀錄 → 檢查日期格式與 source 欄位")
@@ -371,15 +381,21 @@ def main():
             # 2026-11-23 補：這段原本只在「三個桶全空」時才走到，只要檔案有 auto 條目就整段被跳過
             #   → 收據 0／人工 0 仍回 rc=0。改為只依「有無人工證據」判定，auto 不得稀釋。
             _dl, _code = empty_intake_diagnosis(day)
-            if _code == "NO_RULING_TODAY":
-                print("  ℹ️ 今日無裁定（收據 0／檔案 0）→ rc=2 是契約保守語意，不是缺口陳述")
-            else:
-                print("  🔴 有今日決策但收據 0 → 漏收據（真實缺口）")
-            print("  ⚠️ 完整性未驗證 → 不得視為通過（rc 仍 2，不放寬）")
             for _l in _dl:
                 print(f"     {_l}")
             print(f"  RESULT={_code}")
-            rc = max(rc, 2)
+            # 2026-11-30 修復（CIO 質疑①）：只有「有人工決策卻沒收據」才是缺口；
+            # 「今日沒有裁決」既不是缺口也不是未驗證 → rc=0，不再讓這道閘門每天紅字
+            # （每天紅字＝訓練所有人忽略它，真正的 rc=1 就沒人看）。
+            if _code == "NO_RULING_TODAY":
+                print("  ✅ 今日無人工裁決（自動寫入已排除）→ 對帳完成，非缺口")
+                print("     （本檢查無法識別「未經 append_dashboard_decisions.py」的裁定；若今日其實有裁決，請補入庫）")
+            elif _code == "MISSING_RECEIPT":
+                print("  ❌ 有今日人工決策但收據 0 → 漏收據（真缺口）")
+                rc = max(rc, 1)
+            else:
+                print("  ⚠️ 口徑待確認（日期格式／source 欄位）→ 完整性未驗證")
+                rc = max(rc, 2)
         else:
             print(f"  ✅ 一致（人工 {len(matched_manual)} 筆 ↔ 人工收據 {len(rec_manual_ids)} 筆；今日無缺口）")
 
