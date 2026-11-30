@@ -31,186 +31,6 @@
   ]
  },
  {
-  "date": "2026-10-25",
-  "category": "完成",
-  "item": "日報2026-10-25（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
-  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
- },
- {
-  "date": "2026-10-25",
-  "category": "完成",
-  "item": "資產穿透2026-10-25（已產出（五桶市值見 snapshot.penetration.actual_twd））",
-  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
- },
- {
-  "date": "2026-10-26",
-  "category": "修正",
-  "item": "INC：07:00 晨間產線被房租閘門擋班（rent_monthly_gap 月內未重算）",
-  "detail": "根因：rent_monthly_gap 唯一寫入者 monthly_rollover 只在每月 1 日跑，10/24 二三樓 21,000＋管理費 2,100 入帳後無人重算 → gap 停在 23,100，儀表板逐項待收即時算出 0 → check_dashboard_sync 第 14 條擋下整班（regenerate_report rc=1）。修法：①資料校正 gap 23,100→0、passive_income.dividend_actual_sum 0→183,012（ecd57afc）②新增 run_daily.reconcile_month_derived()（共用 monthly_rollover.compute、僅偏離>0.5 才寫檔、無漂移零 diff），run_daily/regenerate_report 兩條產線各呼叫一次（b7782449，CIO RECORD）。驗證：注入漂移可回正、冪等、four_source_sync 四源一致、閘門全過。"
- },
- {
-  "date": "2026-10-26",
-  "category": "修正",
-  "item": "INC：月度比較閘門 F1 mtd 漂移契約與每日重產頁面衝突",
-  "detail": "根因：gate_baseline_mtd.json 凍結 mtd_performance.html 的 content_sha256＋as_of（取自 mtd_data.period.end），而該頁每天由 build_mtd_report 重產、period.end 隨交易日前進 → 安裝（10/24）隔天起每天 07:00 必 FAIL（17 檔待推被 fail-closed 擋下）。修法（671d08c2，CIO RECORD tree c93f3a04）：mtd_content_drift 改三分法 — 同月 as_of 推進＝PASS 並記錄、同 as_of 內容變＝FAIL 真漂移、跨月或 as_of 倒退＝FAIL 需人工；基準滾至 2026-10-25 真值＋approval_ref。五分支（含 as_of 倒退）負向測試全過，F1 五項全綠後晨間產線 rc=0 走完 push＋Pages。"
- },
- {
-  "date": "2026-10-26",
-  "category": "修正",
-  "item": "INC：週深清 cron 每週失敗（self_publish 空 allowlist）",
-  "detail": "根因：wrappers/maintenance_deep.py 的 OWN 清單於 10/19 裁決清空（產物移 repo 外 state_store），檔尾仍無條件 commit_own(...) → 撞 commit_own『空 allowlist＝拒絕』fail-closed 契約，固定回 rc=2，而 deep 本體其實跑完（cron 每週誤報失敗）。修法 f4c01826：無自家產物即 sys.exit(producer_rc)、不進提交出口。驗證：以 cron 實際入口 hermes/scripts/maintenance_deep.py 實跑 REAL_RC=0（18:47 與 08:13 各一次），鏡像逐位元一致。"
- },
- {
-  "date": "2026-10-26",
-  "category": "完成",
-  "item": "每週深度清理實跑（系統＋Gmail＋Notion）",
-  "detail": "系統：淘汰 4 支無用產線腳本、schedule_events 移 2 筆過期（10/25 航班）、work_log 歸檔 52 筆至 state_store/archive/work_log_archive_20261026.json（可回溯）、舊 LLM 快取 204 檔（皆 10/05-10/12、無當日檔）、__pycache__ 3 目錄；13 個受版控備份檔正確跳過；零引用腳本 0 支。Gmail：約 9,993 封貼標＋歸檔。Notion：221 筆分析庫，逾 60 天備份 5 筆僅報告（未 --fix）。21:40 快取稽核 removed=204 經查全為 >14 天舊快取、當日 5 檔完好、llm_archive 736 檔耐久鏡像在，判定正常。"
- },
- {
-  "date": "2026-10-27",
-  "category": "完成",
-  "item": "日報2026-10-27（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
-  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
- },
- {
-  "date": "2026-10-27",
-  "category": "完成",
-  "item": "資產穿透2026-10-27（已產出（五桶市值見 snapshot.penetration.actual_twd））",
-  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
- },
- {
-  "date": "2026-10-28",
-  "category": "完成",
-  "item": "日報2026-10-28（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
-  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
- },
- {
-  "date": "2026-10-28",
-  "category": "完成",
-  "item": "資產穿透2026-10-28（已產出（五桶市值見 snapshot.penetration.actual_twd））",
-  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
- },
- {
-  "date": "2026-10-28",
-  "category": "完成",
-  "item": "07:00 產線阻塞修復：舊 commit 補真 CIO 審查與 RECORD（使用者 2026-10-28 07:05 核准。根因：前一日手動提交的 memory_archiver.py（52e9bcb4，程式檔）未落 RECORD，落在待推範圍→07:00 regenerate 以『待推範圍含未落紀錄的舊 commit』fail-closed。處置：to",
-  "detail": "使用者 2026-10-28 07:05 核准。根因：前一日手動提交的 memory_archiver.py（52e9bcb4，程式檔）未落 RECORD，落在待推範圍→07:00 regenerate 以『待推範圍含未落紀錄的舊 comm"
- },
- {
-  "date": "2026-10-28",
-  "category": "完成",
-  "item": "真值日：國泰基金（淨值日 10/26）＋台股 14 檔持股入庫（使用者 2026-10-28 08:06 提供截圖並補聯博 978,194（非反推）。基金參考現值 11,924,797（富達 5,870,021／B11 5,076,582／聯博 978,194，三檔合計＝頁首）、國泰直購由 11,970,101 下修；台股總市值 2,783,380（14 檔",
-  "detail": "使用者 2026-10-28 08:06 提供截圖並補聯博 978,194（非反推）。基金參考現值 11,924,797（富達 5,870,021／B11 5,076,582／聯博 978,194，三檔合計＝頁首）、國泰直購由 11,970"
- },
- {
-  "date": "2026-10-28",
-  "category": "完成",
-  "item": "安聯 10/01 兩筆撥回 19,700 歸屬（①歸 9 月）（使用者 2026-10-28 08:11 裁示①。MB 明細 20261027 對帳：安聯人壽轉帳存入 11 筆共 63,836；10/05–10/22 九筆合計 44,136 與 10 月安聯保單撥回分毫不差（無漏記）；10/01 入帳 6,442＋13,258=19,700 依 9/4 應收",
-  "detail": "使用者 2026-10-28 08:11 裁示①。MB 明細 20261027 對帳：安聯人壽轉帳存入 11 筆共 63,836；10/05–10/22 九筆合計 44,136 與 10 月安聯保單撥回分毫不差（無漏記）；10/01 入帳 "
- },
- {
-  "date": "2026-10-28",
-  "category": "完成",
-  "item": "解封九月：9 月 net 契約改基 6,315→26,015 並發布（使用者 2026-10-28 08:15 明示『解封九月』。9 月安聯保單撥回 71,869→91,569、9 月配息 190,286、10 月 183,066 不動；tools/verify_performance_core_task12.py 的 2026-09 期望 net 改基並註",
-  "detail": "使用者 2026-10-28 08:15 明示『解封九月』。9 月安聯保單撥回 71,869→91,569、9 月配息 190,286、10 月 183,066 不動；tools/verify_performance_core_task12"
- },
- {
-  "date": "2026-10-29",
-  "category": "完成",
-  "item": "質押 590 萬條款核實並結案（月付／扣款日／還本方式）（...）",
-  "detail": "..."
- },
- {
-  "date": "2026-10-29",
-  "category": "完成",
-  "item": "質押 590 萬條款核實｜明細補述（修正 mem-20261029044141-1243 摘要佔位符）（條款：每月 22 日扣息、只繳息、每年續約、首年到期 2027-09-29。首期 2026-10-22 實扣 9,852＝5,900,000×2.65%/365×23 天（與 MB 明細吻合，反向證實利率 2.65%）；滿月約 12,851～13,279。",
-  "detail": "條款：每月 22 日扣息、只繳息、每年續約、首年到期 2027-09-29。首期 2026-10-22 實扣 9,852＝5,900,000×2.65%/365×23 天（與 MB 明細吻合，反向證實利率 2.65%）；滿月約 12,851"
- },
- {
-  "date": "2026-10-29",
-  "category": "完成",
-  "item": "資金策略定調：BB&D 為候選主線、30 年攤還為備援（三道關卡）（使用者 2026-10-29 裁示：(1) 主策略＝保守 BB&D 候選：有穩定現金流、借款成本合理、擔保品緩衝足夠且銀行續約條件可接受時，才維持借款並以現金流付息，不預設逐年還本。(2) 備援＝30 年攤還／部分還本：利差消失、銀行不續約、或維持率緩衝不足時啟動；30 年僅為評估期限，不代",
-  "detail": "使用者 2026-10-29 裁示：(1) 主策略＝保守 BB&D 候選：有穩定現金流、借款成本合理、擔保品緩衝足夠且銀行續約條件可接受時，才維持借款並以現金流付息，不預設逐年還本。(2) 備援＝30 年攤還／部分還本：利差消失、銀行不續約"
- },
- {
-  "date": "2026-10-29",
-  "category": "完成",
-  "item": "BB&D 進度裁定：監控上線、銀行證據待補、維持 HOLD（使用者 2026-10-29 裁定：(1) 每季檢查視為完成（腳本＋cron＋推送），但不因腳本完成視為風險解除。(2) 借款風險仍為主要阻斷：質押 590 萬@2.65% 缺書面續約條件，跌 30% 後維持率 141.5%，列未解除風險。(3) Phase 3 暫停，等 G1/G3/G4 到齊再一",
-  "detail": "使用者 2026-10-29 裁定：(1) 每季檢查視為完成（腳本＋cron＋推送），但不因腳本完成視為風險解除。(2) 借款風險仍為主要阻斷：質押 590 萬@2.65% 缺書面續約條件，跌 30% 後維持率 141.5%，列未解除風險。"
- },
- {
-  "date": "2026-10-29",
-  "category": "完成",
-  "item": "資金治理 B 案發布：三關總表上線（P1/P2/P3/P4/P6）（2026-10-29 使用者以「可以開始」作為正式發布授權後，依 manifest B 案執行，逐關通過：\n①Commit 5c437658（tree 25102e55）— 恰 4 檔：bbd_quarterly_check.py(M)、data/gate_summary.json(A)、d",
-  "detail": "2026-10-29 使用者以「可以開始」作為正式發布授權後，依 manifest B 案執行，逐關通過：\n①Commit 5c437658（tree 25102e55）— 恰 4 檔：bbd_quarterly_check.py(M)、d"
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "質押基本條件確認：E1–E3 證據缺口收斂（使用者裁決 2026-10-30）（使用者裁決：國泰質押借款基本條件已可確認，不再把整份契約當第一優先補件。\n已確認（不列缺口、不再要求重複提供，來源＝使用者對話）：擔保資產約 12,000,000／本金 5,900,000／初始質押比例約 50%／利率 2.65%／一年期／到期日 2027-09-29／每月繳息（",
-  "detail": "使用者裁決：國泰質押借款基本條件已可確認，不再把整份契約當第一優先補件。\n已確認（不列缺口、不再要求重複提供，來源＝使用者對話）：擔保資產約 12,000,000／本金 5,900,000／初始質押比例約 50%／利率 2.65%／一年期／"
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "避險衛星機制結案（整體機制，非僅加碼案）（使用者 2026-10-30 裁決「避險衛星結案」，範圍經確認＝整體機制結案：黃金 ≤5%／石油 ≤2%／合計 ≤7%（8/21 裁示）全部作廢，不再加碼、引擎與報告不再列避險衛星建議與缺口；現有部位（黃金 367,192／石油 4,958）保留不賣、不減碼。\n落地：①snapshot.hedge_satellite",
-  "detail": "使用者 2026-10-30 裁決「避險衛星結案」，範圍經確認＝整體機制結案：黃金 ≤5%／石油 ≤2%／合計 ≤7%（8/21 裁示）全部作廢，不再加碼、引擎與報告不再列避險衛星建議與缺口；現有部位（黃金 367,192／石油 4,958"
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "防禦維度口徑定案：避險衛星以 0 計入（方案一）（使用者 2026-10-30 裁定採用方案一：避險衛星以 0 計入防禦維度。理由：黃金保單 367,192 已在五桶內計入，不重複計算；1,310,000 是已作廢目標值、非實際資產；不為已結案目標重新拆分類；保留實際黃金≠恢復加碼目標。\n落地：①sot_targets.build_dual_dimensio",
-  "detail": "使用者 2026-10-30 裁定採用方案一：避險衛星以 0 計入防禦維度。理由：黃金保單 367,192 已在五桶內計入，不重複計算；1,310,000 是已作廢目標值、非實際資產；不為已結案目標重新拆分類；保留實際黃金≠恢復加碼目標。\n"
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "質押壓力情境／單池監控／緊急應變頁 發布授權（364cda73＋7cb37415）（使用者 2026-10-30 14:57 Telegram 回覆「✅ 核准」，授權推送前一批已通過 CIO 逐顆審查的兩顆 commit。查證事實：①origin/clean-main 已於 13:30 由費用監控 cron 就地 commit+push 帶上線（c7c9cc",
-  "detail": "使用者 2026-10-30 14:57 Telegram 回覆「✅ 核准」，授權推送前一批已通過 CIO 逐顆審查的兩顆 commit。查證事實：①origin/clean-main 已於 13:30 由費用監控 cron 就地 comm"
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "10/30 日報與緊急應變上線對齊（commit 1f106d51）（使用者 15:00「好」核准把今日日報含第八章 13:05 一併發布。scope 5 檔：daily_report_v2_2026-10-30.html、index.html、snapshot.json、us30y_state.json、data/emergency_llm_analysi",
-  "detail": "使用者 15:00「好」核准把今日日報含第八章 13:05 一併發布。scope 5 檔：daily_report_v2_2026-10-30.html、index.html、snapshot.json、us30y_state.json、d"
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "週五審查交付註記三項處置（2026-10-30 使用者核准）（①Notion ops_logs 漏寫兩筆已補：CEO 深度分析 2026-10-30、CIO 週五決策復盤（底稿）2026-10-30，回讀確認當日 3 筆齊備。②cron b65872599f0e 提示詞修正：Part B step5 移除 git add data/ceo_analysis_",
-  "detail": "①Notion ops_logs 漏寫兩筆已補：CEO 深度分析 2026-10-30、CIO 週五決策復盤（底稿）2026-10-30，回讀確認當日 3 筆齊備。②cron b65872599f0e 提示詞修正：Part B step5 "
- },
- {
-  "date": "2026-10-30",
-  "category": "完成",
-  "item": "守門修復＋三項行政補正（2026-10-30 使用者核准）（①守門 P0：避險衛星結案後 macro_regime 該列改為非數字口徑（target='已結案'／偏移後=None），但 check_narrative_numbers.ENGINE_ROWS 仍註冊舊名『避險衛星合計(黃金+石油)』→ 自測引擎案例 38→27 跌破下限 30 → 自測紅、cl",
-  "detail": "①守門 P0：避險衛星結案後 macro_regime 該列改為非數字口徑（target='已結案'／偏移後=None），但 check_narrative_numbers.ENGINE_ROWS 仍註冊舊名『避險衛星合計(黃金+石油)』→"
- },
- {
-  "date": "2026-10-31",
-  "category": "完成",
-  "item": "INC-236 結案：mio v3 正式發布（含一次性發布授權機制）",
-  "detail": "事故：16:02 週六再平衡產線把工作區 index.html 一併 commit 並 push（4f79aff8）。處置四段：①隔離：9 條產線 paused、.git/PUSH_HOLD、commit 層 pre-commit＋共用層（self_publish/auto_push）＋兩顆 stale clone 的 pre-push 無條件拒絕。②兩顆 commit：6c37eaf4（事故防護 6 檔）、92c80f34（mio v3 4 檔），各附 CIO-Gemini APPROVE RECORD；另補一次程序偏離（22 秒 HOLD 改名）的補充審查 APPROVE（impact=none）。③死鎖：核准推送與無條件 HOLD 互斥，實測 pre-push／auto_push 皆拒 → 停止回報，未繞過。④新機制：release_auth.py（7 項驗證：期限/HEAD/推送範圍/遠端 URL/目標分支/使用次數/欄位），通過放行一次即消費並留稽核，pre-commit 未動（職責分離）；15/15 測試＋端到端 dry-run 通過、CIO APPROVE（fail_open_risk=none）。發布結果：遠端 4f79aff8→92c80f34、未推 0、閘門 v5 2/2、授權 8ebd49c905f7 已消費、線上 index mio 2 處（142,024 B，cache-bust 後確認）、snapshot class_map 26 筆、raw 一致；PUSH_HOLD 全程未解除。殘留 3 項已列 tech_debt：機制入庫（P1）、併發鎖（P2）、CIO 5 建議（P3）。"
- },
- {
-  "date": "2026-10-31",
-  "category": "完成",
-  "item": "雷達 cron 推送車道根治＋10/31 閉環（①週六 08:30 cron rc=3 根因＝radar_weekly 自行 git add 四檔（含 index.html／rebalance_dashboard_*.html 不在白名單）→ 閘門以整批變更集合判 must_cio。修法：radar_weekly 改薄殼 radar_push.main(su",
-  "detail": "①週六 08:30 cron rc=3 根因＝radar_weekly 自行 git add 四檔（含 index.html／rebalance_dashboard_*.html 不在白名單）→ 閘門以整批變更集合判 must_cio。修法"
- },
- {
-  "date": "2026-10-31",
-  "category": "完成",
-  "item": "日報2026-10-31（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
-  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
- },
- {
-  "date": "2026-10-31",
-  "category": "完成",
-  "item": "資產穿透2026-10-31（已產出（五桶市值見 snapshot.penetration.actual_twd））",
-  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
- },
- {
   "date": "2026-11-01",
   "category": "完成",
   "item": "每月 1 日兩支月報 cron 修復（現金流硬編碼月份／投資績效月初基準）",
@@ -975,5 +795,17 @@
   "category": "結案",
   "item": "Cron 健康摘要兩支失敗閉環",
   "detail": "①記憶備份 06:50（Notion SSL timeout）→ notion() 加 3 次退避重試，批次 rc=0 ②收工檢查 22:45（程式檔漏收）→ 146c5e2a 補入庫。登記 error_register 未結案表 2 行並標已驗證；教訓沉澱入技能 hermes-storage-maintenance（外部 API 必重試）與 cron-git-commit-scope（產線只收產物、程式檔須當天自收）。收工檢查 10:27 全綠、inc_events 無 open"
+ },
+ {
+  "date": "2026-11-30",
+  "category": "完成",
+  "item": "日報2026-11-30（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
+  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+ },
+ {
+  "date": "2026-11-30",
+  "category": "完成",
+  "item": "資產穿透2026-11-30（已產出（五桶市值見 snapshot.penetration.actual_twd））",
+  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
  }
 ]

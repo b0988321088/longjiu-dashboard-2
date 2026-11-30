@@ -2724,5 +2724,92 @@
    }
   ],
   "note": "close rc=0；B 案停止於留痕，未 commit／未 push"
+ },
+ {
+  "generated_at": "2026-11-29T23:55:42+08:00",
+  "producer": "cost_watch_digest.py",
+  "report_base_date": null,
+  "source_dates": {
+   "cost_ledger": "2026-11-29"
+  },
+  "artifacts": [
+   {
+    "artifact": "cost.html",
+    "sha256": "9aee039a64271052437c599afd03c5cd9ba8b0a9f99d092996ec0f045411c5d5",
+    "exists": true,
+    "bytes": 24104
+   },
+   {
+    "artifact": "cost_data.json",
+    "sha256": "aead69fb8ae30fbc5fccd5f163b95e68b524dc38b5cd2e826332d540d5640351",
+    "exists": true,
+    "bytes": 7065
+   },
+   {
+    "artifact": "data/ai_cost_daily.jsonl",
+    "sha256": "8724f5d20409d8dbbdecdb72457efeb5cb80b2c93d90a69ab3c588786780d702",
+    "exists": true,
+    "bytes": 19152
+   }
+  ],
+  "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
+ },
+ {
+  "generated_at": "2026-11-30T13:30:23+08:00",
+  "producer": "cost_watch_digest.py",
+  "report_base_date": null,
+  "source_dates": {
+   "cost_ledger": "2026-11-30"
+  },
+  "artifacts": [
+   {
+    "artifact": "cost.html",
+    "sha256": "bc917c3418c144125e3a234a2060cd42de7a65eba34e459c35c937fdb53cbf13",
+    "exists": true,
+    "bytes": 24102
+   },
+   {
+    "artifact": "cost_data.json",
+    "sha256": "6ddda4f0ba6b86b6adef97647d6c1130e07eae887cd82a5a91b0bf78e0313789",
+    "exists": true,
+    "bytes": 7063
+   },
+   {
+    "artifact": "data/ai_cost_daily.jsonl",
+    "sha256": "4a51b0e05126d6a7b34f636841fcf0d0dcf772505a424cd3da79c514a5b8b157",
+    "exists": true,
+    "bytes": 19381
+   }
+  ],
+  "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
+ },
+ {
+  "generated_at": "2026-11-30T18:30:56+08:00",
+  "producer": "cost_watch_digest.py",
+  "report_base_date": null,
+  "source_dates": {
+   "cost_ledger": "2026-11-30"
+  },
+  "artifacts": [
+   {
+    "artifact": "cost.html",
+    "sha256": "9d6049c8e30209a5da5a0be90ac7ebe74b360a4bfb8a0f042af20c64681799d9",
+    "exists": true,
+    "bytes": 24107
+   },
+   {
+    "artifact": "cost_data.json",
+    "sha256": "8e65cfbee888cc61683199b1f4abd28e34c07445558a97382e1c40e608b349ba",
+    "exists": true,
+    "bytes": 7067
+   },
+   {
+    "artifact": "data/ai_cost_daily.jsonl",
+    "sha256": "3b4a2876d570e89da0584924ff324c4c7c1af4a200d719c950a540d7d2e25bed",
+    "exists": true,
+    "bytes": 19384
+   }
+  ],
+  "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
  }
 ]
