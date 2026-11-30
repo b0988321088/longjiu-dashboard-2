@@ -361,6 +361,9 @@ def compute(month: str) -> dict:
         "stop_line": _num(pl_detail.get("政策停止線_pct")),
         "buffer_pp": _num(pl_detail.get("距停止線_pct")),
         "pool_can_drop": _num(pl_detail.get("池值可跌_pct")),
+        "pool_date": (ltv_series[-1]["date"] if ltv_series else None),
+        "maint_pct": ((_num(pl_detail.get("擔保品市值")) / loan * 100) if loan else None),
+        "call_line": 120.0,
         "series": ltv_series,
         "min_ltv": min((r["ltv"] for r in ltv_series), default=None),
         "max_ltv": max((r["ltv"] for r in ltv_series), default=None),
@@ -729,8 +732,8 @@ def render(d: dict, embedded: bool = False) -> str:
   <div class="kv"><span>現金淨流動</span><b>{signed_money(cal.get('net_flow'))}</b></div>
   <div class="kv"><span>總資產</span><b>{money(a['start'])} → {money(a['end'])}</b></div>
   <div class="kv"><span>淨值（資產−負債）</span><b>{money(a['net_worth_start'])} → {money(a['net_worth_end'])}</b></div>
-  <div class="kv"><span>質押 LTV（{pl.get('as_of') or '—'}）</span>
-    <b>{pct(pl.get('ltv_pct'), 2)}（{pl.get('stage') or '—'}）</b></div>
+  <div class="kv"><span>質押水位（池值 {pl.get('pool_date') or '—'}／App {pl.get('as_of') or '—'}）</span>
+    <b>LTV {pct(pl.get('ltv_pct'), 2)}（{pl.get('stage') or '—'}）｜維持率 {pct(pl.get('maint_pct'), 1)}（追繳 {pct(pl.get('call_line'), 0)}）</b></div>
 </div>
 """
 
@@ -906,7 +909,7 @@ def render(d: dict, embedded: bool = False) -> str:
         <td>不受 US30Y 限制（減碼恆可執行）；單筆 ≤20 萬、4–6 週</td><td>可執行，未執行</td></tr>
     <tr><td>主動型 ETF</td><td class="n">{wan(act_mv)}</td>
         <td>提案上限 10% 總資產（現 {pct(act_mv / (a['end'] or 1) * 100)}）</td><td>待裁決</td></tr>
-    <tr><td>質押池</td><td class="n">LTV {pct(pl.get('ltv_pct'), 2)}</td>
+    <tr><td>質押池</td><td class="n">LTV {pct(pl.get('ltv_pct'), 2)}／維持率 {pct(pl.get('maint_pct'), 1)}</td>
         <td>池值再跌 {abs(pl.get('pool_can_drop') or 0):.2f}% → 觸 {pct(pl.get('stop_line'))} 停止線</td><td>不加碼、先備補繳金額</td></tr>
     <tr><td>現金</td><td class="n">{wan(d['cash']['total'])}</td>
         <td>生活底線 {wan(d['cash']['floor'])}；可動用 {wan(d['cash']['unrestricted'])}</td><td>不動</td></tr>
