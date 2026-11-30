@@ -5857,7 +5857,8 @@
   "cash": {
    "as_of": "2026-11-18",
    "source": "Moneybook 明細匯出 2026/10/19–11/18（17 帳戶）"
-  }
+  },
+  "deprecated": "2026-11-30：日期不再由本區塊決定（曾卡在 11/18 未更新）；一律讀機器欄位 tools/freshness.py:_derive"
  },
  "liabilities_build_up": {
   "房貸_含國泰": 24967065,

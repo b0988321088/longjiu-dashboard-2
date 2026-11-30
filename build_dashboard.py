@@ -1062,10 +1062,21 @@ def main():
             )
         else:
             _ins_est_html = ""
-        _rows_html = "".join(
+        # 2026-11-30：新增「最近匯入」欄。as-of 是資料基準日（基金 T+1、保單截圖常有評價日差），
+        #   只給 as-of 會被讀成「沒更新」（使用者：「資料新鮮度為什麼卡在 11 月初，今天不是有更新嗎」）。
+        _rows_html = (
+            '<tr style="color:#64748b;font-size:10px">'
+            '<th style="text-align:left;padding:0 6px 3px;font-weight:600">來源</th>'
+            '<th style="text-align:left;padding:0 6px 3px;font-weight:600">as-of</th>'
+            '<th style="text-align:left;padding:0 6px 3px;font-weight:600">最近匯入</th>'
+            '<th style="text-align:right;padding:0 6px 3px;font-weight:600">落後</th></tr>'
+        )
+        _rows_html += "".join(
             '<tr>'
             f'<td style="padding:3px 6px;color:#e2e8f0">{r["mark"]} {r["label"]}</td>'
-            f'<td style="padding:3px 6px;color:#94a3b8;font-family:monospace">{r["as_of"] or "—"}</td>'
+            f'<td style="padding:3px 6px;color:#94a3b8;font-family:monospace">{r["as_of"] or "待補"}</td>'
+            f'<td style="padding:3px 6px;color:#64748b;font-family:monospace">'
+            f'{r.get("imported_at") or "—"}</td>'
             f'<td style="padding:3px 6px;text-align:right;color:'
             f'{"#f87171" if r["level"] == "stale" else "#fbbf24" if r["level"] == "warn" else "#4ade80"}">'
             f'{r["lag_days"] if r["lag_days"] is not None else "—"} 天</td>'
