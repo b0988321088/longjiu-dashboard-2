@@ -1078,12 +1078,12 @@
   },
   "2026-12-01": {
     "date": "2026-12-01",
-    "total_assets": 25903568.0,
+    "total_assets": 25918135.0,
     "total_liabilities": 30912744.0,
-    "net_worth": -5009176.0,
-    "securities_market": 2564480.0,
-    "insurance_current": 9083314.0,
-    "insurance_total": 9083314.0,
+    "net_worth": -4994609.0,
+    "securities_market": 2587620.0,
+    "insurance_current": 9074741.0,
+    "insurance_total": 9074741.0,
     "fund_market": 12205985.0,
     "real_estate": 34017063.0,
     "cash": 2049789.0,
@@ -1100,8 +1100,8 @@
       "  B-USDEQ5700 M&G入息基金A(美元避險月配)F (26.3%) ": 627977,
       "  B-黃金投資 (USDEQ6730 貝萊德世界黃金基金 A10美元(總報酬穩定配息)) (5.8%) ": 137767,
       "安聯A+B合計": 7236297.0,
-      "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1847017.0,
-      "━保單總現値": 9083314.0
+      "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1838444.0,
+      "━保單總現値": 9074741.0
     },
     "fund_dividend_monthly": 0.0,
     "monthly_income": 234207.0,
@@ -1110,8 +1110,8 @@
     "cathay_refinance": 0.0,
     "restricted_cash": 900000.0,
     "bonds": 0.0,
-    "unrealized_pnl": 69610.0,
+    "unrealized_pnl": 92910,
     "realized_pnl": 23460,
-    "net_worth_incl_re": 29007887.0
+    "net_worth_incl_re": 29022454.0
   }
 }
