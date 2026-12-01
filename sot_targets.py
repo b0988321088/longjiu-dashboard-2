@@ -894,28 +894,62 @@ def pending_receivables(snap: dict) -> float:
     return 0.0
 
 
-def penetration_invariant_error(snap: dict, sat_twd: float) -> str | None:
-    """穿透完整性不變量（唯一實作）：五桶＋衛星＋指定用途款＋在途＋待確認應收＝總資產。
+PENETRATION_SIX_BUCKETS = ("台股市值型成長", "美股市值型成長", "防守型配息",
+                           "債券", "現金/安全網", "黃金")
 
-    通過 → None；失敗 → 錯誤訊息（含雙重計算／未重算診斷）。**只讀，不寫任何檔。**
+
+def penetration_invariant_parts(snap: dict, sat_twd: float = 0.0) -> dict:
+    """穿透完整性不變量的組成（唯一實作；給檢查訊息與除錯用）。**只讀，不寫任何檔。**
+
+    2026-12-01 政策升級：黃金升為第六桶、現金採總現金口徑（含指定用途款 900,000）。
+    → 不變量＝六桶＋衛星(非黃金)＋在途＋待確認應收＝總資產。
+    舊式「五桶＋衛星(含黃金)＋指定用途款」會把黃金與指定款各多算一次（實測差 1,030,632）。
+    快取尚未重算（actual_twd 無「黃金」key）時退回舊口徑，避免重算前後出現假紅。
     """
-    _a = ((snap or {}).get("penetration") or {}).get("actual_twd") or {}
-    _five = sum(float(v) for k, v in _a.items() if not str(k).startswith("美股市值型成長_"))
-    _sat = float(sat_twd or 0)
-    _rst = restricted_cash(snap)
-    _cit = float((((snap or {}).get("penetration") or {}).get("cash_in_transit")) or 0)
-    _pr = pending_receivables(snap)
-    _tot = float((snap or {}).get("total_assets", 0))
-    _sm = _five + _sat + _rst + _cit + _pr
+    _pen = (snap or {}).get("penetration") or {}
+    _a = _pen.get("actual_twd") or {}
+    if "黃金" in _a:
+        _buckets = sum(float(_a.get(k) or 0) for k in PENETRATION_SIX_BUCKETS)
+        _sat_cache = _pen.get("satellite_twd") or {}
+        if "健康" in _sat_cache:
+            _sat = float(_sat_cache.get("健康") or 0)
+        else:
+            _sat = max(0.0, float(sat_twd or 0) - float(_a.get("黃金") or 0))
+        _rst = 0.0
+        _mode = "六桶（黃金為第六桶／現金含指定用途款）"
+    else:
+        _buckets = sum(float(v) for k, v in _a.items()
+                       if not str(k).startswith("美股市值型成長_"))
+        _sat = float(sat_twd or 0)
+        _rst = restricted_cash(snap)
+        _mode = "五桶＋衛星＋指定用途款（舊快取口徑）"
+    return {
+        "口徑": _mode,
+        "桶合計": _buckets,
+        "衛星": _sat,
+        "指定用途款": _rst,
+        "在途": float(_pen.get("cash_in_transit") or 0),
+        "待確認應收": pending_receivables(snap),
+        "總資產": float((snap or {}).get("total_assets", 0)),
+    }
+
+
+def penetration_invariant_error(snap: dict, sat_twd: float) -> str | None:
+    """穿透完整性不變量（唯一實作）。通過 → None；失敗 → 錯誤訊息（含診斷）。只讀。"""
+    _p = penetration_invariant_parts(snap, sat_twd)
+    _pr = _p["待確認應收"]
+    _sm = _p["桶合計"] + _p["衛星"] + _p["指定用途款"] + _p["在途"] + _pr
+    _tot = _p["總資產"]
     if abs(_sm - _tot) <= 1:
         return None
     _hint = ""
     if _pr and abs((_sm - _pr) - _tot) <= 1:
         _hint = "｜診斷：疑似重複計（現金桶已含該筆）→ 加回應收時，現金側必須已排除"
-    elif abs(_five + _sat - _tot) <= 1 and _rst:
+    elif abs(_p["桶合計"] + _p["衛星"] - _tot) <= 1 and _p["指定用途款"]:
         _hint = "｜診斷：快取 penetration 尚未重算（舊口徑仍含指定用途款）→ 先跑 build_penetration_report.py 再同步"
-    return (f"穿透完整性失敗：五桶 {_five:,.0f} + 衛星 {_sat:,.0f} + 指定用途款 {_rst:,.0f} "
-            f"+ 在途 {_cit:,.0f} + 待確認應收 {_pr:,.0f} = {_sm:,.0f} ≠ 總資產 {_tot:,.0f}"
+    return (f"穿透完整性失敗（{_p['口徑']}）：桶合計 {_p['桶合計']:,.0f} + 衛星 {_p['衛星']:,.0f} "
+            f"+ 指定用途款 {_p['指定用途款']:,.0f} + 在途 {_p['在途']:,.0f} "
+            f"+ 待確認應收 {_pr:,.0f} = {_sm:,.0f} ≠ 總資產 {_tot:,.0f}"
             f"（差 {_sm - _tot:,.0f}）{_hint}")
 
 

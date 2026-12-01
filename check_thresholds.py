@@ -259,40 +259,23 @@ def main() -> int:
         if SOT_KEY not in p.read_text(encoding="utf-8", errors="replace"):
             errs.append(f"{f} 未引用 {SOT_KEY}（可能仍在用硬編碼門檻）")
 
-    # ③ 五桶＋衛星 = 總資產（穿透完整性；衛星＝黃金/健康為獨立避險桶，
-    #    不在 penetration.actual_twd 內 → 必須另外加回。2026-09-15 有審查方只看 actual_twd
-    #    五桶就判「資產對不上」→ 此檢查把不變量固定下來，避免同類誤判重演。）
+    # ③ 六桶＋衛星(非黃金)＋在途＋待確認應收 = 總資產（穿透完整性；單一實作在 sot_targets）
+    #    2026-12-01 政策升級：黃金升為第六桶、現金採總現金口徑（含 900,000 指定用途款）
+    #    → 舊式「五桶＋衛星(含黃金)＋指定用途款」會重複計 1,030,632。口徑切換（含舊快取退路）
+    #    全在 sot_targets.penetration_invariant_parts，本檢查只負責呼叫與呈現。
     try:
-        _a = (snap.get("penetration") or {}).get("actual_twd") or {}
-        _five = sum(float(v) for k, v in _a.items() if not k.startswith("美股市值型成長_"))
-        _sat = 0.0
-        import importlib.util as _ilu
-        _spec = _ilu.spec_from_file_location("_ua_chk", BASE / "update_all.py")
-        _mod = _ilu.module_from_spec(_spec)
-        _spec.loader.exec_module(_mod)  # type: ignore[union-attr]
-        _pv = _mod.calc_penetration(snap.get("cash_total"), snap.get("insurance_current_value"),
-                                    snap.get("securities_total_market_value"),
-                                    snap.get("fund_market_value"), snap=snap)
-        _sat = float(_pv.get("黃金", 0)) + float(_pv.get("健康", 0))
-        # 2026-09-29 使用者核准（restricted 隔離）：指定用途現金（質押撥款待清償）已從現金桶
-        # 扣除，但它仍是總資產的一部分 → 不變量必須加回，否則會誤判「穿透不完整」。
-        from sot_targets import restricted_cash as _rst_fn   # 單一實作（CIO minor3）
-        _rst = _rst_fn(snap)
-        # 2026-10-02（統一現金口徑）：現金桶改讀可動用真值後，餘數法的在途／未對帳差額
-        # 已從桶內移出 → 不變量必須把它加回，否則會誤判「穿透不完整」（差 589）。
-        # 讀「快取 penetration」的欄位（不是現算 _pv）：快取桶位與在途欄位必須同源，
-        # 否則重算前後會出現「舊桶已含在途、又再加一次」的雙重計算假失敗。
-        # 2026-10-16 INC-292：不變量加「待確認應收」（暫時性占用）。單一實作在 sot_targets；
-        # 負向測試見 tools/test_pending_receivables_gate_20261016.py（「現金已含卻同時列應收」必須轉紅）。
-        from sot_targets import penetration_invariant_error as _inv_err, pending_receivables as _pr_fn
-        _pr = _pr_fn(snap)
-        _cit = float(((snap.get("penetration") or {}).get("cash_in_transit")) or 0)
-        _tot = float(snap.get("total_assets", 0))
-        _err = _inv_err(snap, _sat)
+        from sot_targets import (penetration_invariant_error as _inv_err,
+                                 penetration_invariant_parts as _inv_parts)
+        _pen = snap.get("penetration") or {}
+        _sat_all = sum(float(v or 0) for v in (_pen.get("satellite_twd") or {}).values())
+        _err = _inv_err(snap, _sat_all)
         if _err:
             errs.append(_err)
         else:
-            print(f"✅ 穿透完整性：五桶 {_five:,.0f} + 衛星 {_sat:,.0f} + 指定用途款 {_rst:,.0f} + 在途 {_cit:,.0f} + 待確認應收 {_pr:,.0f} = 總資產 {_tot:,.0f}")
+            _p = _inv_parts(snap, _sat_all)
+            print(f"✅ 穿透完整性（{_p['口徑']}）：{_p['桶合計']:,.0f} + 衛星 {_p['衛星']:,.0f} "
+                  f"+ 指定用途款 {_p['指定用途款']:,.0f} + 在途 {_p['在途']:,.0f} "
+                  f"+ 待確認應收 {_p['待確認應收']:,.0f} = 總資產 {_p['總資產']:,.0f}")
     except Exception as _e:
         errs.append(f"穿透完整性檢查執行失敗：{_e}")
 

@@ -212,7 +212,10 @@ def build_table(snap: dict, us30y: float = None) -> dict:
         # 2026-11-11（CIO 18:30 建議 2）：煞車優先於一切動作階梯——最終後置守門。
         #   上面的「防守型配息」分支排在 frozen 之前，若合併口徑 <60% 會落到策略動作（增持），
         #   等於繞過煞車。這裡對「任何交易型動作」做最後一次的 no-op 覆寫，不依賴人腦記住順序。
-        if frozen and trade:
+        # 2026-12-01 補洞（B3/B4 實踩）：判斷條件原本只看 trade flag，但防守桶分支在「觀察」階梯
+        #   會留下 action=增持、amount=77,754、trade=False 的組合 → 煞車期間畫面照樣出現「增持 77,754」
+        #   （顯示誤導，下游也讀 建議動作）。改為「trade 為真 **或** 動作文字本身是交易指令」都覆寫。
+        if frozen and (trade or any(_k in str(action) for _k in ("增持", "減碼"))):
             action, trade, amount = "觀察(凍結期)", False, 0
             note = (f"US30Y {us30y:.2f}% ≥ {_brake_ln:.2f}% 風險煞車優先於動作階梯"
                     f"（{_brake.get('優先於', '動作階梯與單桶硬上限')}）→ 只回報不動作")
