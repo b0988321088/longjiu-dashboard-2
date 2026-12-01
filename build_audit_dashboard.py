@@ -267,7 +267,7 @@ _dc_items = [(k, k) for k in _dc_order if k in dcc] + [(k, k) for k in dcc if k 
 for name, key in _dc_items:
     v = dcc.get(key, 0)
     rows += f"<tr><td {W(0)}>{name}</td><td {W(0)} style='text-align:right'>{v:,}</td><td {W(0)} style='text-align:right'>{v/TA*100:.1f}%</td></tr>"
-rows += f"""<tr><td {W(0)} style="font-weight:700">配息資產合計</td><td {W(0)} style="text-align:right;font-weight:700">{dcm.get("配息資產合計",0):,}</td><td {W(0)} style="text-align:right;font-weight:700">{dcm.get("佔比",0)}%</td></tr>
+rows += f"""<tr><td {W(0)} style="font-weight:700">防守（現金＋債券）</td><td {W(0)} style="text-align:right;font-weight:700">{dcm.get("配息資產合計",0):,}</td><td {W(0)} style="text-align:right;font-weight:700">{dcm.get("佔比",0)}%</td></tr>
 </table>
 <div style="font-size:11px;color:#94a3b8;margin-top:6px">防守桶 {pen.get("防守型配息",0)}% 僅高股息ETF 口徑；合併月配基金後 {dcm.get("佔比",0)}% — 8/21 裁示防守承接凍結</div>
 <h3 style="font-size:14px;font-weight:800;margin:16px 0 8px">🛡️ 避險衛星（2026-10-30 已結案）</h3>

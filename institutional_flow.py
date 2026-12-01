@@ -1246,15 +1246,16 @@ def main():
         _dc_amt, _dc_pct = _dc5["金額"], _dc5["佔比"]
         _dc_thr = _dc5["門檻"]
         _dc_tot = float(_snap.get("total_assets") or 0)
-        _dc_pen = float(_dc5["組成"].get("鉅亨月配") or 0)       # 分類待確認項
-        _dc_excl = _dc_amt - _dc_pen
-        _dc_excl_pct = round(_dc_excl / _dc_tot * 100, 2) if _dc_tot else 0.0
+        # 2026-12-01 政策升級：防守＝現金（總現金口徑）＋債券，目標 40%。
+        #   40% 是「資產配置目標」，非強制門檻、非交易觸發 → 禁用「已足／未達門檻」二元判定。
+        _dc_gap = round(_dc_thr - _dc_pct, 1) if isinstance(_dc_thr, (int, float)) else None
         lines.append(
-            f"⏸️ 防守（配息資產合計 {_dc_amt:,.0f} ÷ 總資產 {_dc_tot:,.0f} = {_dc_pct:.1f}%"
-            + (f" vs 門檻 {_dc_thr:g}%" if isinstance(_dc_thr, (int, float)) else "")
-            + f" → {'已足' if _dc5['已足'] else '未達門檻（回報）'}）→ 凍結不追（00878/00713 不加碼）"
-              "｜口徑＝保單月配基金＋國泰月配＋防守ETF＋鉅亨月配＋第一金ID01（**≠防守桶＋債券**）"
-              f"｜含鉅亨月配 {_dc_pen:,.0f}（分類待確認）；排除待確認項目試算 {_dc_excl:,.0f}＝{_dc_excl_pct:.2f}%（僅試算）")
+            f"⏸️ 防守（現金＋債券 {_dc_amt:,.0f} ÷ 總資產 {_dc_tot:,.0f} = {_dc_pct:.1f}%"
+            + (f"｜配置參考目標 {_dc_thr:g}%，差距 {_dc_gap}pp；僅供配置監測，非強制門檻、非交易授權"
+               if _dc_gap is not None else "")
+            + "）→ 不動作（00878/00713 不加碼）"
+              "｜口徑＝現金（含指定用途款）＋債券；高股息改列收益型，不計入防守"
+              "｜2026-11-25 債券目標缺口 waive 維持有效（不補、不列待辦）")
         # 2026-11-25 使用者裁決：目標 30% 的缺口 waive（配息不等於抗跌）→
         #   卡片必須明示「缺口不執行＋替代判準」，否則讀者仍會把它當成待補的缺口。
         try:

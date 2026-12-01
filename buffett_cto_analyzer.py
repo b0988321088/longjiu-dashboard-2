@@ -238,7 +238,9 @@ def cash_caliber_note(snapshot: dict) -> str:
             f"MMF 500萬已於 2026-09-11 轉申購貝萊德B11（計入基金／質押擔保池，不再計現金），不可建議減現金")
 
 
-DCM_FREEZE_THRESHOLD = 60  # 防守承接凍結門檻（2026-09-16 使用者裁示：合併口徑 ≥60% 為判準）
+# 2026-12-01 政策升級：防守＝現金＋債券，目標 40%。
+# 40% 是「資產配置目標」，非強制門檻、非交易觸發 → 不得用「已足／不足」二元判定或行動暗示。
+DCM_FREEZE_THRESHOLD = 40
 
 
 def cash_floor_label(snapshot: dict | None = None) -> str:
@@ -283,9 +285,10 @@ def defensive_combined_phrase(snapshot: dict) -> str:
               file=sys.stderr)
         return ("防守（現金＋債券）真值讀取失敗（snapshot 缺漏）：不得宣稱防守已足或不足，"
                 "本項須人工確認後再判斷")
+    _gap = round(DCM_FREEZE_THRESHOLD - _pct, 1)
     return (f"防守（現金＋債券）{_pct:.1f}%"
-            f"{'已足' if _pct >= DCM_FREEZE_THRESHOLD else f'不足（門檻 {DCM_FREEZE_THRESHOLD}%）'}"
-            "勿追大額")
+            f"｜配置參考目標 {DCM_FREEZE_THRESHOLD}%（差距 {_gap}pp；僅供配置監測，非強制門檻、非交易授權）"
+            "→ 不追大額")
 
 
 def defensive_combined_note(snapshot: dict, single_pct: float) -> str:
@@ -305,9 +308,11 @@ def defensive_combined_note(snapshot: dict, single_pct: float) -> str:
         _single = float(single_pct)
     except (TypeError, ValueError):
         _single = 0.0
-    _judge = "已足" if _pct >= DCM_FREEZE_THRESHOLD else f"不足（門檻 {DCM_FREEZE_THRESHOLD}%）"
+    _gap = round(DCM_FREEZE_THRESHOLD - _pct, 1)
+    _judge = (f"｜配置參考目標 {DCM_FREEZE_THRESHOLD}%（差距 {_gap}pp；"
+              "僅供配置監測，非強制門檻、非交易授權）")
     return (f"🛡️ 防守（現金＋債券） {_pct:.1f}% {_judge}"
-            f"（單看 {_single:.1f}% 僅高股息ETF）；承接凍結")
+            f"（單看 {_single:.1f}% 僅高股息ETF）；不追大額")
 
 
 def penetration_analysis(snapshot: dict) -> dict:
