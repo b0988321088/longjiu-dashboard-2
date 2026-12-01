@@ -36,5 +36,20 @@
    "結論": "無次數限制，不需合併批次；11/20 可一次送件 100 萬",
    "confirmed_at": "2026-11-16"
   }
+ },
+ {
+  "date": "2026-12-01",
+  "id": "pend-20261201-gate-abcef",
+  "title": "A/B/C/E/F 風控閘門修復與部署（LTV合格≠投資解凍≠買進授權）",
+  "status": "關案",
+  "status_raw": "✅ 12/01 完成：程式修復→8 情境回歸 8/0→CIO APPROVE→推送 edcd2cff／紀錄 49ef6df0→Pages success→線上 200 驗證；人工凍結維持、buy_authorized=false、無買進指令；D/G/H 維持 backlog（僅記錄不立卡）",
+  "needs_due_date": false,
+  "due_date": null,
+  "due_date_source": null,
+  "last_confirmed": "2026-12-01",
+  "owner": "CEO",
+  "external_owner": null,
+  "tags": "風控閘門,LTV,人工凍結,決策鏈,部署",
+  "detail": "病根：us30y_gate 內『加碼許可=false／階段動作=不加碼／unfreeze_allowed=true』自相矛盾，rotation_engine 自行拼判定，曾於凍結期產出買進建議。修法：A 三道分離（ltv_hard_gate＋manual_freeze_state＋investment_gate，唯一入口）／B 第一金 FJ33 三處一致／C snapshot_guard 拒 XX 型代號寫入／E 擔保池成分來源追溯＋雙重驗證／F cash_layers 派生。驗收：test_gate_20261201 8/0、check_gate_integrity PASS(0/0)、check_dashboard_sync 全過、遠端 tree 一致、線上 187,932B 含 25,918,135×3 且舊買入 224,000×0。"
  }
 ]

@@ -2005,3 +2005,15 @@ run_daily、update_all）。只改「畫面有看到的」就會漏掉計算端�
 - 首次發生: 2026-11-24 13:34:31
 - 錯誤: 同義欄位不一致（asset_sync.py 抓到）
 - 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 8d805a1e (four_source_sync)
+- 首次發生: 2026-12-01 11:45:42
+- 錯誤: 四源不一致，請檢查；日報產出失敗: [RUN_DAILY] 日期：2026-12-01
+[CALIBRATE] 三源校準失敗：{'allianz_value': False}
+；穿透三報表不一致（check_penetration_consistency.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT be351274 (four_source_sync)
+- 首次發生: 2026-12-01 13:33:41
+- 錯誤: 同義欄位不一致（asset_sync.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
