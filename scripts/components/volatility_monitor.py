@@ -49,6 +49,99 @@ def _periods(R, today):
     return out
 
 
+def _pledge_metrics():
+    """質押水位（真值：snapshot.fund_pledge_loan／funds_cathay）。回 None 表示資料不足。"""
+    try:
+        s = json.load(io.open(SNAPSHOT, encoding="utf-8"))
+    except Exception:
+        return None
+    loan = float(s.get("fund_pledge_loan") or 0)
+    pool = float(s.get("funds_cathay") or 0)
+    if loan <= 0 or pool <= 0:
+        return None
+    ltv = loan / pool * 100
+    stop = 53.0
+    pool_at_stop = loan / stop * 100          # LTV 觸 53% 時的池值
+    buf_pct = (pool / pool_at_stop - 1) * 100  # 池值還能跌幾 %
+    maint = pool / loan * 100                 # 維持率
+    return {"loan": loan, "pool": pool, "ltv": ltv, "stop": stop,
+            "pool_at_stop": pool_at_stop, "buf_pct": buf_pct, "maint": maint,
+            "pool_at_160": loan * 1.60, "pool_at_140": loan * 1.40}
+
+
+def _pledge_block(theme: str) -> str:
+    m = _pledge_metrics()
+    if not m:
+        return ""
+    flag = "🔴" if m["ltv"] >= m["stop"] else ("🟡" if m["ltv"] >= 52 else "🟢")
+    if theme == "dark":
+        return ("<div class='luxury-card p-6 space-y-3'>"
+                f"<h4 class=\"text-md font-bold text-white\">🏦 質押水位（LTV {flag} {m['ltv']:.2f}%）</h4>"
+                "<ul class='text-xs text-slate-300 space-y-1.5 list-disc pl-4'>"
+                f"<li>借款 {m['loan']:,.0f}／擔保池 {m['pool']:,.0f}｜維持率 {m['maint']:.2f}%</li>"
+                f"<li>距 {m['stop']:.0f}% 停止線：池需 <b>{m['pool_at_stop']:,.0f}</b>"
+                f"（還能跌 {m['buf_pct']:.2f}%）</li>"
+                f"<li>距 160% 通知線：池需 {m['pool_at_160']:,.0f}｜140% 追繳線：池需 {m['pool_at_140']:,.0f}</li>"
+                "</ul></div>")
+    return ('<div class="callout callout-bear">'
+            f"<strong>🏦 質押水位（LTV {flag} {m['ltv']:.2f}%）</strong>"
+            f"<div>借款 <b>{m['loan']:,.0f}</b>／擔保池 <b>{m['pool']:,.0f}</b>"
+            f"｜維持率 <b>{m['maint']:.2f}%</b></div>"
+            f"<div>距 {m['stop']:.0f}% 停止線：池需 <b>{m['pool_at_stop']:,.0f}</b>"
+            f"（還能跌 <b>{m['buf_pct']:.2f}%</b>）</div>"
+            f"<div style=\"font-size:13px;color:#6b7280\">160% 通知線池需 {m['pool_at_160']:,.0f}｜"
+            f"140% 追繳線池需 {m['pool_at_140']:,.0f}</div></div>")
+
+
+def _review_block(R, today, cur, theme: str, lookback: int = 30) -> str:
+    """評估檢討：近 N 筆低點→現況回復、收復比例，並點出水位才是主風險。"""
+    dates = sorted([k for k in R.keys() if k <= today])[-lookback:]
+    if len(dates) < 5:
+        return ""
+    base = R[dates[0]]
+    lo_d = min(dates, key=lambda k: R[k]["total_assets"])
+    lo = R[lo_d]
+    t0 = base.get("total_assets") or 0
+    tl = lo.get("total_assets") or 0
+    tc = cur.get("total_assets") or 0
+    if not t0 or not tl:
+        return ""
+    drop = t0 - tl
+    rec = tc - tl
+    rec_share = (rec / drop * 100) if drop else 0
+    i0, il, ic = inv(base), inv(lo), inv(cur)
+    inv_drop = (il / i0 - 1) * 100 if i0 else 0
+    inv_rec = (ic / il - 1) * 100 if il else 0
+    m = _pledge_metrics()
+    ltv_txt = ""
+    if m:
+        ltv_txt = (f"目前 LTV {m['ltv']:.2f}%，距 {m['stop']:.0f}% 停止線僅 {m['stop']-m['ltv']:.2f}pp"
+                   f"（池還能跌 {m['buf_pct']:.2f}%）。")
+    if theme == "dark":
+        return ("<div class='luxury-card p-6 space-y-2'>"
+                "<h4 class=\"text-md font-bold text-white\">🔍 評估檢討：低點回檔與回復</h4>"
+                "<ul class='text-xs text-slate-300 space-y-1.5 list-disc pl-4'>"
+                f"<li>近 {len(dates)} 筆低點 <b>{lo_d}</b>：總資產 {tl:,.0f}（{tl/t0*100-100:+.2f}%）</li>"
+                f"<li>低點 → 最新 {tc:,.0f}：<b>{rec:+,.0f}（{rec_pct_guard(tl, rec):+.2f}%）</b>，"
+                f"收復低點跌幅 <b>{rec_share:.1f}%</b></li>"
+                f"<li>投資部位 高→低 {inv_drop:+.2f}%、自低點 {inv_rec:+.2f}%</li>"
+                f"<li>檢討：跌幅大小由配置決定（台股比重低＝跌得少也彈得少）；"
+                f"能改變結果的是<b>水位</b>，不是選股。{ltv_txt}</li>"
+                "</ul></div>")
+    return ('<div class="callout" style="border-left:4px solid #f59e0b;background:#fffbeb">'
+            "<strong>🔍 評估檢討：低點回檔與回復</strong>"
+            f"<div>近 {len(dates)} 筆低點 <b>{lo_d}</b>：總資產 <b>{tl:,.0f}</b>（{tl/t0*100-100:+.2f}%）</div>"
+            f"<div>低點 → 最新 <b>{tc:,.0f}</b>：<b>{rec:+,.0f}</b>"
+            f"（{rec_pct_guard(tl, rec):+.2f}%），收復低點跌幅 <b>{rec_share:.1f}%</b></div>"
+            f"<div>投資部位 高→低 <b>{inv_drop:+.2f}%</b>、自低點 <b>{inv_rec:+.2f}%</b></div>"
+            f"<div style=\"font-size:13px;color:#6b7280\">檢討：跌幅由配置決定（台股比重低＝跌得少也彈得少）；"
+            f"能改變結果的是水位，不是選股。{ltv_txt}</div></div>")
+
+
+def rec_pct_guard(base_val, delta) -> float:
+    return (delta / base_val * 100) if base_val else 0.0
+
+
 def make_volatility_report(theme: str = "dark") -> str:
     d = get_asset_diff_history()
     _missing = ("<p style='color:#64748b;font-size:14px'>⚠️ 無歷史資產差異資料</p>"
@@ -79,11 +172,11 @@ def make_volatility_report(theme: str = "dark") -> str:
     monthly_dividend = float(_md) if _md else 0
 
     if theme == "dark":
-        return _render_dark(today, cur, periods, monthly_dividend)
-    return _render_light(today, cur, periods, monthly_dividend)
+        return _render_dark(today, cur, periods, monthly_dividend, R)
+    return _render_light(today, cur, periods, monthly_dividend, R)
 
 
-def _render_dark(today, cur, periods, monthly_dividend) -> str:
+def _render_dark(today, cur, periods, monthly_dividend, R) -> str:
     parts = [f'<h4 class="text-md font-bold text-white">📊 投資波動損失檢視（{today}）</h4>',
              "<div class='grid grid-cols-1 md:grid-cols-2 gap-4'>"]
     for label, prev in periods:
@@ -106,10 +199,12 @@ def _render_dark(today, cur, periods, monthly_dividend) -> str:
     parts.append(f"<li>總投資部位預估損失：{inv(cur) * 0.05:,.0f} TWD</li>")
     parts.append(f"<li>其中保單資產預估損失：{cur.get('insurance_current', 0) * 0.05:,.0f} TWD</li>")
     parts.append("</ul></div>")
+    parts.append(_pledge_block("dark"))
+    parts.append(_review_block(R, today, cur, "dark"))
     return "\n".join(parts)
 
 
-def _render_light(today, cur, periods, monthly_dividend) -> str:
+def _render_light(today, cur, periods, monthly_dividend, R) -> str:
     """日報版：沿用日報自己的設計系統（.card / .callout-bear），不用 Tailwind。"""
     parts = [f"<h2>📊 投資波動損失檢視（{today}）</h2>", '<div class="card">',
              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">']
@@ -133,4 +228,6 @@ def _render_light(today, cur, periods, monthly_dividend) -> str:
     parts.append(f"<div>總投資部位預估損失：<b>{inv(cur) * 0.05:,.0f} TWD</b></div>")
     parts.append(f"<div>其中保單資產預估損失：<b>{cur.get('insurance_current', 0) * 0.05:,.0f} TWD</b></div>")
     parts.append("</div>")
+    parts.append(_pledge_block("light"))
+    parts.append(_review_block(R, today, cur, "light"))
     return "\n".join(parts)
