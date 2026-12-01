@@ -186,10 +186,16 @@ def pick_source(explicit: str | None) -> Path:
         if not p.exists():
             raise SystemExit(f"❌ 找不到檔案：{p}")
         return p
-    cands = sorted(BASE.glob("moneybook_new/Moneybook_明細_*.csv"))
+    # 來源目錄先後：新匯出（moneybook_new）→ 現行／封存（moneybook_cur、moneybook_prev）→ Downloads。
+    # 2026-12-02 修：匯入後 CSV 會被歸檔到 moneybook_cur／moneybook_prev，舊版只看 moneybook_new
+    # 導致月度追蹤在匯入後的下一次執行必定找不到檔（12/01 09:00 即因此失敗）。
+    cands: list[Path] = []
+    for d in ("moneybook_new", "moneybook_cur", "moneybook_prev"):
+        cands += sorted(BASE.glob(f"{d}/Moneybook_明細_*.csv"))
     cands += sorted(Path.home().glob("Downloads/Moneybook_明細_*.csv"))
     if not cands:
-        raise SystemExit("❌ 找不到 Moneybook_明細_*.csv（請放 moneybook_new/ 或 Downloads/）")
+        raise SystemExit("❌ 找不到 Moneybook_明細_*.csv"
+                         "（請放 moneybook_new/、moneybook_cur/ 或 Downloads/）")
     return max(cands, key=lambda p: p.stat().st_mtime)
 
 
@@ -231,6 +237,9 @@ def main(argv=None) -> int:
     raw = src.read_bytes()
     rows = list(csv.DictReader(raw.decode("utf-8-sig", errors="replace").splitlines()))
     res = analyze(rows, month)
+    # 空月份不得靜默產出 0 元支出（否則會被當成「本月沒花錢」）。
+    if not res.get("rows_in_month"):
+        raise SystemExit(f"❌ 來源 {src.name} 無 {month} 的有效明細（疑似選錯檔或該月未匯入）→ 不產出報表")
     res["source"] = {"file": str(src.relative_to(BASE)) if str(src).startswith(str(BASE)) else str(src),
                      "sha256": hashlib.sha256(raw).hexdigest(),
                      "rows_total": len(rows),
