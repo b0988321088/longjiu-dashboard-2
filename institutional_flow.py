@@ -411,6 +411,58 @@ def fetch_tnx():
     return {"error": "TNX 抓取失敗"}
 
 
+def fetch_2y():
+    """2 年期美債殖利率（FRED DGS2）— 升息預期最敏感指標。
+    2026-12-01 使用者核准新增：原本只有 10Y 月動能代理，缺 2Y 導致「升息預期」無法被雷達看到。
+    回傳 {date, last, momentum}（momentum＝近 20 個觀測值變化 %）"""
+    try:
+        raw = http_get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2")
+        lines = raw.decode("utf-8", errors="ignore").strip().splitlines()[1:]
+        vals = []
+        for ln in lines:
+            parts = ln.split(",")
+            if len(parts) >= 2 and parts[1] not in ("", ".", "DGS2"):
+                try:
+                    vals.append((parts[0], float(parts[1])))
+                except ValueError:
+                    continue
+        if len(vals) >= 2:
+            base = vals[max(0, len(vals) - 21)][1]
+            last_d, last_v = vals[-1]
+            return {"date": last_d, "last": last_v,
+                    "momentum": (last_v - base) / base * 100 if base else 0.0}
+    except Exception:
+        pass
+    return {"error": "DGS2 抓取失敗"}
+
+
+def _policy_veto():
+    """美債政策否決（2026-12-01 使用者核准）。
+    回傳 (veto: bool, why: str)。條件任一成立即否決「買債順勢」綠燈：
+      1. 30Y ≥ 行動線（snapshot.us30y_gate.value ≥ red_line）→ 長端未鬆，回落只是避險買盤
+      2. FOMC 有升息票（policy_notes 含「主張升息」）→ 前瞻偏鷹
+    缺鍵一律回 (False, "")，不臆測。
+    """
+    try:
+        s = json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
+    except Exception:
+        return (False, "")
+    g = s.get("us30y_gate") or {}
+    try:
+        v = float(g.get("value")); red = float(g.get("red_line"))
+        if v >= red:
+            return (True, f"30Y {v:.3f}% ≥ 行動線 {red:.2f}%（長端未鬆）")
+    except (TypeError, ValueError):
+        pass
+    try:
+        notes = json.dumps(s.get("policy_notes") or {}, ensure_ascii=False)
+    except Exception:
+        notes = ""
+    if "主張升息" in notes:
+        return (True, "FOMC 有升息票（前瞻偏鷹）")
+    return (False, "")
+
+
 def fetch_fed():
     """Fed H.4.1 總資產（單位：百萬美元／Millions of dollars，週四發布）。
 
@@ -678,18 +730,34 @@ def compute_signals(tw, cot, fed, twd, tnx, cfg, state):
         state.setdefault("cot", {})[key] = {"net": cc["net"], "date": cc["date"]}
 
     # 美債10年：CFTC 公開資料僅至 2022 → 用 10Y 殖利率動能代理（殖利率↓=買債=順勢）
+    # 2026-12-01 使用者核准：①加政策否決（30Y 行動線／FOMC 升息票）②補 2Y（升息預期）③燈號標期間
+    # 根因：原燈號只看 10Y 過去一個月動能，屬落後指標；11 月股災期間 10Y 回落是避險買盤，
+    #       30Y 仍在 5.30 上方（長端未鬆），雷達卻亮綠燈 → 顯示誤導（系統實際行動是不加債）。
+    _2y = fetch_2y()
+    _veto, _veto_why = _policy_veto()
+    _2y_txt = ""
+    if _2y.get("last") is not None:
+        _2y_txt = f"｜2Y {_2y['last']:.2f}%（近1月 {_2y['momentum']:+.2f}%）"
+        state.setdefault("data", {})["tw2y"] = {"date": _2y.get("date"), "last": _2y["last"],
+                                                "momentum": _2y["momentum"]}
     if tnx.get("momentum") is not None:
         mom = tnx["momentum"]
+        _lv = tnx.get("last") or 0
         if mom <= -2.0:
-            sig["美債10年"] = {"color": "🟢", "note": f"10Y殖利率月動能 {mom:+.1f}%（債價↑ 買債順勢）"}
+            _c, _t = "🟢", f"10Y {_lv:.2f}%（近1月 {mom:+.1f}%）債價↑"
         elif mom <= 0:
-            sig["美債10年"] = {"color": "🟢", "note": f"10Y殖利率月動能 {mom:+.1f}%（緩步下行，偏順勢）"}
+            _c, _t = "🟢", f"10Y {_lv:.2f}%（近1月 {mom:+.1f}%）緩步下行"
         elif mom <= 3.0:
-            sig["美債10年"] = {"color": "🟡", "note": f"10Y殖利率月動能 {mom:+.1f}%（上行，債券觀望）"}
+            _c, _t = "🟡", f"10Y {_lv:.2f}%（近1月 {mom:+.1f}%）上行，觀望"
         else:
-            sig["美債10年"] = {"color": "🔴", "note": f"10Y殖利率月動能 {mom:+.1f}%（急升，債券承壓）"}
+            _c, _t = "🔴", f"10Y {_lv:.2f}%（近1月 {mom:+.1f}%）急升，承壓"
+        if _veto:
+            if _c == "🟢":
+                _c = "🟡"   # 政策否決：不得給順勢綠燈
+            _t += f"｜政策否決：{_veto_why}"
+        sig["美債10年"] = {"color": _c, "note": _t + _2y_txt}
     else:
-        sig["美債10年"] = {"color": "⚪", "note": "TNX 資料待接"}
+        sig["美債10年"] = {"color": "⚪", "note": "TNX 資料待接" + _2y_txt}
 
     # Fed 流動性
     if fed.get("total_assets"):
@@ -922,8 +990,11 @@ def main():
     state["last_run"] = datetime.now().isoformat()
     # 瘦身：etfs_all（14,867 筆）不寫入 state，只保留彙總結果，避免 radar_state 膨脹
     _tw_slim = {k: v for k, v in tw.items() if k != "etfs_all"}
+    _keep2y = (state.get("data") or {}).get("tw2y")   # compute_signals 內已寫入的 2Y（此處覆蓋前先保留）
     state["data"] = {"twse": _tw_slim, "cot": cot, "fed": fed, "twd": twd, "tnx": tnx,
                      "us_sector": us_sec, "margin": mg}
+    if _keep2y:
+        state["data"]["tw2y"] = _keep2y
     state["signals"] = sig
 
     # 2026-11-26：期貨部位歷史 — openapi 只給最新交易日，自己逐日累積才有「前日→今日」
