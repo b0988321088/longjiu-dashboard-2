@@ -122,6 +122,96 @@ def main():
             + labels + "</svg>"
         )
 
+    # ── 低點回檔與回復＋質押水位（2026-12-01 使用者核准新增）──
+    _rows = []
+    try:
+        import sqlite3 as _sq
+        _con = _sq.connect(str(BASE / "dragon_assets.db"))
+        _rows = [dict(zip(("date", "total", "sec", "ins", "fund", "cash"), r)) for r in
+                 _con.execute("select date,total_assets,securities,insurance,funds,cash_total "
+                              "from assets where date>=? order by date", (period["start"],))]
+        _con.close()
+    except Exception as _e:
+        print(f"⚠️ 資產序列讀取失敗（{type(_e).__name__}）→ 低點章節以缺值呈現")
+        _rows = []
+    for _r in _rows:
+        _r["invest"] = (_r["sec"] or 0) + (_r["ins"] or 0) + (_r["fund"] or 0)
+    _snap = {}
+    try:
+        _snap = json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    _loan = float(_snap.get("fund_pledge_loan") or 0)
+    _pool_now = float(_snap.get("funds_cathay") or 0)
+    _funds_now = float(_snap.get("funds") or 0) or 1
+    _cat_ratio = (_pool_now / _funds_now) if _pool_now else 0.0   # 國泰占基金比（池值推估）
+    _STOP_LTV = 53.0
+    _low_card = ""
+    if len(_rows) >= 3:
+        _b = _rows[0]
+        _low = min(_rows, key=lambda r: r["total"])
+        _hi_i = max(_rows, key=lambda r: r["invest"])
+        _lo_i = min(_rows, key=lambda r: r["invest"])
+        _last = _rows[-1]
+        _rec = _last["total"] - _low["total"]
+        _rec_pct = _rec / _low["total"] * 100
+        _drop = _b["total"] - _low["total"]
+        _recover_share = (_rec / _drop * 100) if _drop else 0
+        _idx_ser = [(s["date"], s["index"]) for s in d.get("series", []) if s.get("index")]
+        _idx_low = min(_idx_ser, key=lambda x: x[1]) if _idx_ser else (None, None)
+        # 質押水位推估（池值 = 基金 × 國泰占比；僅供趨勢，真值以截圖為準）
+        _ltv_rows = ""
+        _ltv_last = None
+        for _r in _rows:
+            _pool = _r["fund"] * _cat_ratio
+            if _pool <= 0 or _loan <= 0:
+                continue
+            _ltv = _loan / _pool * 100
+            _flag = "🔴" if _ltv >= 53 else ("🟡" if _ltv >= 52 else "🟢")
+            _ltv_last = _ltv
+            _ltv_rows += (f'<tr><td>{_r["date"][5:]}</td><td>{money(_r["total"])}</td>'
+                          f'<td>{money(_r["invest"])}</td>'
+                          f'<td>{_flag} {_ltv:.2f}%</td></tr>')
+        _ltv_max = max((_loan / (r["fund"] * _cat_ratio) * 100 for r in _rows
+                        if r["fund"] and _cat_ratio and _loan), default=None)
+        _low_ltv = (_loan / (_low["fund"] * _cat_ratio) * 100) if (_low["fund"] and _cat_ratio) else None
+        _low_card = f"""
+<div class="card">
+  <h2>低點回檔與回復（含最新 {_last['date']}）</h2>
+  <div class="row">
+    <div class="kpi"><div class="l">總資產低點</div>
+      <div class="v" style="color:#f87171">{money(_low['total'])}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px">{_low['date']}　{money(_low['total']-_b['total'], True)}（{( _low['total']/_b['total']-1)*100:+.2f}%）</div></div>
+    <div class="kpi"><div class="l">低點 → {_last['date']} 回復</div>
+      <div class="v" style="color:#22c55e">{money(_rec, True)}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px">{_rec_pct:+.2f}%　收復低點跌幅 {_recover_share:.1f}%</div></div>
+    <div class="kpi"><div class="l">投資部位 高點 → 低點</div>
+      <div class="v" style="color:#fbbf24">{pctf(_lo_i['invest']/_hi_i['invest']*100-100)}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px">{_hi_i['date']} {money(_hi_i['invest'])} → {_lo_i['date']} {money(_lo_i['invest'])}</div></div>
+  </div>
+  <div class="foot">
+    投資部位最新 {money(_last['invest'])}（自低點 {(_last['invest']/_lo_i['invest']-1)*100:+.2f}%，距高點 {(_last['invest']/_hi_i['invest']-1)*100:+.2f}%）。
+    {f"同期大盤低點 {_idx_low[0]}（{_idx_low[1]:,.2f}）。" if _idx_low[0] else ""}
+    <b>我的低點與大盤低點不同步</b>：基金與保單評價日遞延，用基金淨值判斷「跌完了沒」會晚 2–3 天。
+  </div>
+  <h2 style="margin-top:16px">質押水位逐日推估（池值＝基金 × 國泰占比 {_cat_ratio*100:.2f}%）</h2>
+  <table>
+    <tr><td style="color:#64748b;font-size:11.5px">日期</td><td style="color:#64748b;font-size:11.5px;text-align:left">總資產</td>
+        <td style="color:#64748b;font-size:11.5px;text-align:left">投資部位</td>
+        <td style="color:#64748b;font-size:11.5px">LTV</td></tr>
+    {_ltv_rows}
+  </table>
+  <div class="alert">
+    <b>本月真正的紅字不是虧損，是水位。</b>
+    {f"低點 {_low['date']} 的 LTV 推估 {_low_ltv:.2f}%" if _low_ltv else "低點 LTV 無法推估"}，
+    {f"本月最高 {_ltv_max:.2f}%" if _ltv_max else ""}，
+    距 {_STOP_LTV:.0f}% 停止線
+    {f"僅 {_STOP_LTV-_ltv_max:.2f}pp" if _ltv_max else "—"}。
+    若當時已解凍並持續買進，A 限額模式的 52% 回凍條件會自動停止新增買進 —— 這條門檻本月已被摸到一次。
+  </div>
+  <div class="foot">池值為推估值（未取當日國泰截圖），僅供趨勢判讀；銀行維持率與 LTV 真值一律以當日截圖／<code>funds_cathay</code> 為準。</div>
+</div>"""
+
     # ── 抗跌對比 ──
     cmp_max = max(abs(idx_pct), abs(real_pct)) or 1
     w_idx = abs(idx_pct) / cmp_max * 100
@@ -210,6 +300,7 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}}
   <div style="height:100%;width:{w_me:.1f}%;background:#f59e0b;border-radius:7px"></div></div></div>
   <div class="foot">少跌 {gap:.1f} 個百分點 ≈ 以投資部位 {money(c['invest_start'])} 計，約避免 {money(abs(gap)/100*c['invest_start'])} 的帳面衝擊。</div>
 </div>
+{_low_card}
 
 <div class="card">
   <h2>明細</h2>
