@@ -440,7 +440,20 @@ def build_summary_md(s, radar, apct, atwd, tgt, buckets, radar_cards, actions, s
     for name, light, desc, tag in actions:
         lines.append(f"- **{name}**（{tag}）：{desc}")
 
-    lines += ["", "## 五、🎯 本週交易計畫（引擎原案｜⏸️ 暫緩執行）", ""]
+    # 2026-12-01：標題改依即時 gate 動態。原寫死「⏸️ 暫緩執行」是 10 月投資凍結期口徑，
+    #   凍結令 11/30 到期、11/24 裁決取消 LTV 解凍條件後，標題會與 gate 自相矛盾。
+    try:
+        _g5 = s.get("us30y_gate", {}) or {}
+        _pz5 = (_g5.get("unfreeze_conditions", {}) or {}).get("pledge_ltv", {}) or {}
+        _unfz5 = bool(_g5.get("unfreeze_allowed"))
+        _ltv5 = float(_pz5.get("LTV_pct") or 0)
+        _stop5 = float(_pz5.get("政策停止線_pct") or 53)
+        _ltv_ok5 = (not bool(_pz5.get("觸追繳"))) and (_ltv5 < _stop5)
+    except Exception:
+        _unfz5, _ltv_ok5 = False, False
+    _plan_hdr = ("引擎原案｜✅ 可執行（須逐批下令，系統不自動下單）"
+                 if (_unfz5 and _ltv_ok5) else "引擎原案｜⏸️ 暫緩執行")
+    lines += ["", f"## 五、🎯 本週交易計畫（{_plan_hdr}）", ""]
     try:
         _rot = s.get("rotation_recommendation", {})
         for p in _rot.get("交易計畫", []):

@@ -308,15 +308,19 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
         # 2026-11-19 修：當期可部署金額只能用「已到手的乾粉」(_dry_now)，
         # 月盈餘的一半是規劃值、不得先當成可執行金額（舊寫法用 dry → 559,000 > 實際 525,855，
         # 執行後可動用會跌破現金底線）。差額留在「現金保留」欄的節奏文字說明。
-        alloc = int(_dry_now / len(buys) / 1000) * 1000
+        # 2026-12-01 使用者核准：單週部署上限＝乾粉 50%（原寫法把 100% 乾粉攤完，
+        #   計劃金額等於乾粉 98%，等於沒有分批與保留緩衝的意義）。上限 3～5 成取 50%。
+        _DEPLOY_CAP_RATIO = 0.5
+        _deploy_cap = int(_dry_now * _DEPLOY_CAP_RATIO / 1000) * 1000
+        alloc = int(_deploy_cap / len(buys) / 1000) * 1000
         for r in buys:
             amt = max(alloc, 10000)
-            batch = max(amt // 50000, 1)
+            batch = max(-(-amt // 50000), 1)
             plan.append({
                 "產業": r.get("產業", ""),
                 "標的": "、".join(r.get("標的") or []) or "—",
                 "金額": amt,
-                "節奏": f"分 {batch} 批（單筆 ≤5 萬）",
+                "節奏": f"分 {batch} 批（單筆 ≤5 萬；部署上限＝乾粉 {_DEPLOY_CAP_RATIO:.0%}）",
                 "理由": r.get("理由", ""),
             })
             used += amt
