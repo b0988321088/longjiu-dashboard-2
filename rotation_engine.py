@@ -280,29 +280,29 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
     except Exception:
         pass
     _ltv_use = max(_ltv_vals) if _ltv_vals else None
-    # 門檻不寫死：綠燈上限（=警戒起點）讀 thresholds 分級（2026-11-19：45%）
-    # 2026-11-24 裁決「LTV 回 50% 即可」：警戒解除／恢復部署門檻改讀 解凍上限（缺→綠上限）
+    # ══ 2026-12-01 修復（P0／A）：買進授權唯一來源＝sot_targets.investment_gate ══
+    # 原寫法在此自行用「LTV 是否達解凍上限／黃上限」拼判定，與人工凍結狀態不一致，
+    # 曾在 LTV 未達停止線、且人工凍結生效時仍產出買進建議（金額見當日計畫）。
+    # 三道分離：LTV 合格 ≠ 投資解凍 ≠ 買進授權；任何一層不過即不得產生買入。
     try:
-        from sot_targets import ltv_grades as _lg_fn
-        _lg_now = _lg_fn(snap) or {}
-        _gate_on = True
-        _bands_now = ((snap.get("thresholds_2026_0915") or {}).get("ltv分級_pct") or {})
-        if _bands_now.get("ltv條件啟用") is False:
-            # 2026-11-24 裁決：質押解凍門檻取消 → 警戒／恢復部署改以 53% 政策停止線為界
-            _gate_on = False
-            _ltv_green_max = float(_lg_now.get("黃上限"))
-        else:
-            _ltv_green_max = float(_lg_now.get("解凍上限", _lg_now.get("綠上限")))
-    except Exception:
+        from sot_targets import investment_gate as _inv_gate_fn
+        _gate_now = _inv_gate_fn(snap)
+        _buy_ok = bool(_gate_now.get("買進授權"))
+        _gate_reasons = list(_gate_now.get("不可買原因") or [])
+        _ltv_green_max = float((_gate_now.get("ltv_leg") or {}).get("門檻") or 53)
+        _ltv_use = float((_gate_now.get("ltv_leg") or {}).get("LTV") or (_ltv_use or 0))
+    except Exception as _ge:
+        _buy_ok = False
+        _gate_reasons = [f"investment_gate 無法計算（{type(_ge).__name__}）→ fail-closed"]
         _ltv_green_max = None
-    _ltv_warn = bool(_ltv_use is not None and _ltv_green_max is not None and _ltv_use >= _ltv_green_max)
+    _ltv_warn = not _buy_ok
 
     # ② 產業吸納：資金輪動引擎「建議」中動作 ✅ 者；金額由乾粉平均分配（單筆 ≤5 萬節奏）
-    #   裁決 C：LTV 警戒期 buys 一律清空（不是縮小金額，是完全不新增）
+    #   買入前必須先取得買進授權（三道閘門）；未授權一律不產生任何買入計畫。
     buys = [] if _ltv_warn else [r for r in rec.get("建議", []) if str(r.get("動作", "")).startswith("✅")]
     if _ltv_warn:
-        rec["總結"] = (f"本週暫停新增部位 — LTV {_ltv_use:.2f}% ≥{_ltv_green_max:.0f}% 警戒（裁決 C）；"
-                       f"乾粉 {_dry_now:,.0f} 全留現金，待 LTV 回落 <{_ltv_green_max:.0f}% 自動恢復")
+        rec["總結"] = ("本週暫停新增部位 — " + "；".join(_gate_reasons) +
+                       f"；乾粉 {_dry_now:,.0f} 全留現金（LTV 合格≠投資解凍≠買進授權）")
     used = 0
     if buys:
         # 2026-11-19 修：當期可部署金額只能用「已到手的乾粉」(_dry_now)，
@@ -337,7 +337,8 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
             "產業": "現金保留",
             "標的": "台幣活存/MMF",
             "金額": _keep,
-            "節奏": ((f"裁決 C：LTV {_ltv_use:.2f}% ≥{_ltv_green_max:.0f}% 警戒 → 本週不新增部位，乾粉 {_dry_now:,.0f} 全留現金；"
+            "節奏": ((("本週不新增部位：" + "；".join(_gate_reasons) +
+                       f"；乾粉 {_dry_now:,.0f} 全留現金；")
                       if _ltv_warn else "") +
                      f"守住現金底線 {_cf_v:,}（可動用 {cash:,.0f}、乾粉 {_dry_now:,.0f}；"
                      f"月盈餘 {surplus:,.0f} 其中半數 {surplus*0.5:,.0f} 屬規劃值、未入帳不動用）；{_dcm_note}"),

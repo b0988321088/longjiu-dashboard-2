@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""check_gate_integrity.py — A/B/C/E/F 修復驗收閘門（2026-12-01）
+
+對應使用者 2026-12-01 核准的 P0＋P1 一次性修復驗收條件：
+  A  LTV 閘門：單一決策函式＋獨立人工凍結狀態機；三道分離
+  B  第一金標識：代號三處一致、歷史紀錄不動
+  C  代號遮罩：只作用於顯示層，識別欄位不得被污染
+  E  擔保池真值：總額＋各成分來源雙重驗證，任一成分不一致即 FAIL
+  F  現金資料來源：別名一致、不得靠手動同步
+
+用法：python check_gate_integrity.py [--json]
+退出碼：0=全過；1=有 FAIL
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+BASE = __file__.rsplit("\\", 1)[0].rsplit("/", 1)[0]
+
+FAILS: list[str] = []
+WARNS: list[str] = []
+
+
+def fail(msg: str) -> None:
+    FAILS.append(msg)
+
+
+def warn(msg: str) -> None:
+    WARNS.append(msg)
+
+
+def _load() -> dict:
+    return json.load(open(f"{BASE}/snapshot.json", encoding="utf-8"))
+
+
+def check_a(snap: dict) -> None:
+    """A：三道閘門分離 + 人工凍結狀態機。"""
+    import sot_targets as st
+
+    try:
+        gate = st.investment_gate(snap)
+    except Exception as e:
+        fail(f"A ③ investment_gate 無法計算：{type(e).__name__}: {e} → fail-closed")
+        return
+    for k in ("買進授權", "ltv_leg", "freeze_leg", "cash_leg", "valve_leg", "不可買原因"):
+        if k not in gate:
+            fail(f"A ① investment_gate 缺欄位 {k}（三道分離未落實）")
+    # ① 三層不得混寫：買進授權 必須等於三層同時通過
+    legs_ok = (bool((gate.get("ltv_leg") or {}).get("passed"))
+               and bool((gate.get("freeze_leg") or {}).get("passed"))
+               and bool((gate.get("cash_leg") or {}).get("passed"))
+               and bool((gate.get("valve_leg") or {}).get("passed")))
+    if bool(gate.get("買進授權")) != legs_ok:
+        fail(f"A ① 買進授權({gate.get('買進授權')}) 與三道閘門不一致（應為 {legs_ok}）")
+    # ② unfreeze_allowed 必須 = 條件閘門通過 AND 非人工凍結
+    ug = snap.get("us30y_gate") or {}
+    cond_ok = ug.get("條件閘門通過")
+    if cond_ok is None:
+        warn("A ② us30y_gate 缺『條件閘門通過』欄位（舊版輸出，重跑 sot_targets 後補齊）")
+    else:
+        expect = bool(cond_ok and not (gate.get("freeze_leg") or {}).get("frozen"))
+        if bool(ug.get("unfreeze_allowed")) != expect:
+            fail(f"A ② unfreeze_allowed({ug.get('unfreeze_allowed')}) ≠ 條件閘門通過({cond_ok}) "
+                 f"AND 非凍結({not (gate.get('freeze_leg') or {}).get('frozen')}) → 解凍與買進授權混用")
+    if ug.get("buy_authorized") is not None and bool(ug.get("buy_authorized")) != bool(gate.get("買進授權")):
+        fail("A ② us30y_gate.buy_authorized 與 investment_gate.買進授權 不一致")
+    # ③ 無買進授權時，交易計畫不得出現任何買入項目
+    if not gate.get("買進授權"):
+        plan = ((snap.get("rotation_recommendation") or {}).get("交易計畫") or [])
+        buys = [p for p in plan
+                if str(p.get("產業") or "") != "現金保留" and float(p.get("金額") or 0) > 0]
+        if buys:
+            fail(f"A ③ 無買進授權卻仍有 {len(buys)} 筆買入計畫"
+                 f"（{buys[0].get('產業')} {buys[0].get('金額')}）→ 系統不得自行產生買進授權")
+    # ④ 人工凍結狀態機合法性
+    mf = st.manual_freeze_state(snap)
+    if mf.get("frozen"):
+        if not mf.get("下令人") or not mf.get("下令時間"):
+            warn("A ④ 人工凍結缺下令人或下令時間（不影響 fail-closed，但無法追溯）")
+    else:
+        auth = mf.get("解凍授權") or {}
+        if not auth.get("授權人") or not auth.get("授權時間"):
+            fail("A ④ 已解除凍結但無明確解凍授權紀錄（授權人／時間）→ 不得自動解凍")
+    # ⑤ LTV 僅硬否決：低於停止線時 ltv_leg 必須 passed（不得被階段標籤否決）
+    ltv_leg = gate.get("ltv_leg") or {}
+    try:
+        _v, _stop = float(ltv_leg.get("LTV")), float(ltv_leg.get("停止線"))
+        if _v < _stop and not ltv_leg.get("passed"):
+            fail(f"A ⑤ LTV {_v}% < 停止線 {_stop}% 卻未通過 LTV 閘門（階段標籤不應否決）")
+    except (TypeError, ValueError):
+        fail("A ⑤ LTV 閘門缺 LTV/停止線 數值 → 無法驗證")
+
+
+def check_b(snap: dict) -> None:
+    """B：第一金識別三處一致。"""
+    from snapshot_guard import contains_masked_code, is_masked_code
+
+    cf = ((snap.get("firstjin_detail") or {}).get("current_fund") or {})
+    code = str(cf.get("code") or "").strip()
+    if not code:
+        fail("B 第一金 current_fund.code 為空")
+        return
+    if is_masked_code(code):
+        fail(f"B 第一金代號為遮罩值「{code}」→ 非真值")
+    label = str(snap.get("firstjin_short_label") or "")
+    fname = str(snap.get("firstjin_fund_name") or "")
+    if code not in label:
+        fail(f"B firstjin_short_label 未含代號「{code}」（現：{label[:40]}）")
+    if not fname.startswith(code):
+        fail(f"B firstjin_fund_name 未以代號「{code}」開頭（現：{fname[:40]}）")
+    if "申請中" in fname or "T+4" in fname:
+        fail(f"B firstjin_fund_name 仍載「申請中／T+4」字樣（轉換已完成）：{fname[:60]}")
+    if contains_masked_code(fname):
+        fail("B firstjin_fund_name 含 XX 型遮罩代號")
+
+
+def check_c(snap: dict) -> None:
+    """C：代號遮罩只作用於顯示層。"""
+    from snapshot_guard import assert_no_masked_identity
+
+    bad = assert_no_masked_identity(snap)
+    for b in bad:
+        fail(f"C 識別欄位污染：{b}")
+
+
+def check_e(snap: dict) -> None:
+    """E：擔保池總額＋成分來源雙重驗證。"""
+    cp = snap.get("cathay_pledge_0911") or {}
+    pool = cp.get("擔保池") or {}
+    trace = cp.get("擔保池_來源追溯") or {}
+    if not trace:
+        fail("E 缺 擔保池_來源追溯 → 無法做成分級追溯")
+        return
+    items = {k: v for k, v in trace.items() if not str(k).startswith("_")}
+    if not items:
+        fail("E 擔保池_來源追溯 無任何成分")
+        return
+    total_items = 0
+    for name, meta in items.items():
+        amt = meta.get("金額")
+        if not isinstance(amt, (int, float)):
+            fail(f"E 成分「{name}」缺金額")
+            continue
+        total_items += float(amt)
+        if not meta.get("來源"):
+            fail(f"E 成分「{name}」缺來源（不可只給金額）")
+        if not meta.get("更新日"):
+            fail(f"E 成分「{name}」缺更新日（無法判斷新舊）")
+        # 逐項對照 funds_cathay_breakdown（同一份國泰基金口徑）
+        fb = snap.get("funds_cathay_breakdown") or {}
+        key = str(name).replace(" ", "")[:4]
+        matched = [(k, v) for k, v in fb.items() if key and key in str(k).replace(" ", "")]
+        if not matched:
+            fail(f"E 成分「{name}」在 funds_cathay_breakdown 找不到對應檔位（來源不可回溯）")
+        else:
+            _fk, _fv = matched[0]
+            if abs(float(_fv) - float(amt)) > 1:
+                fail(f"E 成分「{name}」金額 {float(amt):,.0f} ≠ 基金明細 {_fk} 的 {float(_fv):,.0f}")
+    # 總額三重比對（Σ成分 = 擔保池.合計 = funds_cathay）
+    head = pool.get("合計")
+    if head is None:
+        fail("E 擔保池.合計 缺失")
+    elif abs(float(head) - total_items) > 1:
+        fail(f"E Σ成分 {total_items:,.0f} ≠ 擔保池.合計 {float(head):,.0f}（成分與總額不一致）")
+    fc = snap.get("funds_cathay")
+    if fc is not None and head is not None and abs(float(fc) - float(head)) > 1:
+        fail(f"E 擔保池.合計 {float(head):,.0f} ≠ funds_cathay {float(fc):,.0f}（雙真值未對齊）")
+
+
+def check_f(snap: dict) -> None:
+    """F：現金別名一致（單一來源派生）。"""
+    import sot_targets as st
+
+    total = snap.get("cash_total")
+    if not isinstance(total, (int, float)):
+        fail("F cash_total 缺失（權威來源不可判定）")
+        return
+    total = float(total)
+    try:
+        avail = float(st.allowable_cash(snap))
+    except Exception as e:
+        fail(f"F allowable_cash 無法計算：{type(e).__name__} → fail-closed")
+        avail = None
+    cl = snap.get("cash_layers") or {}
+    if cl:
+        if abs(float(cl.get("cash_total") or -1) - total) > 1:
+            fail(f"F cash_layers.cash_total {cl.get('cash_total')} ≠ cash_total {total:,.0f}"
+                 f"（手動同步殘留）")
+        if avail is not None and abs(float(cl.get("unrestricted_cash") or -1) - avail) > 1:
+            fail(f"F cash_layers.unrestricted_cash {cl.get('unrestricted_cash')} ≠ 派生可動用 "
+                 f"{avail:,.0f}")
+    else:
+        warn("F cash_layers 缺失（無法驗證分層派生）")
+    for alias in ("bank_assets_moneybook", "real_liquid_assets", "cash", "cash_available"):
+        v = snap.get(alias)
+        if isinstance(v, (int, float)) and abs(float(v) - total) > 1:
+            fail(f"F 別名 {alias}={float(v):,.0f} ≠ cash_total {total:,.0f}")
+
+
+def main() -> int:
+    snap = _load()
+    for fn in (check_a, check_b, check_c, check_e, check_f):
+        try:
+            fn(snap)
+        except Exception as e:
+            fail(f"{fn.__name__} 執行例外：{type(e).__name__}: {e}")
+
+    print("=" * 56)
+    print("🔎 閘門完整性檢查（A/B/C/E/F｜2026-12-01 修復驗收）")
+    print("=" * 56)
+    for w in WARNS:
+        print(f"  ⚠️ {w}")
+    for f in FAILS:
+        print(f"  ❌ {f}")
+    if not FAILS:
+        print("  ✅ A 三道閘門分離：LTV 合格 ≠ 投資解凍 ≠ 買進授權")
+        print("  ✅ B 第一金標識三處一致（歷史紀錄未動）")
+        print("  ✅ C 識別欄位無遮罩污染")
+        print("  ✅ E 擔保池總額＋成分來源雙重驗證")
+        print("  ✅ F 現金別名一致（單一來源派生）")
+    print("-" * 56)
+    print(f"結果：{'PASS' if not FAILS else 'FAIL'}（FAIL {len(FAILS)}／WARN {len(WARNS)}）")
+    if "--json" in sys.argv:
+        print(json.dumps({"fails": FAILS, "warns": WARNS}, ensure_ascii=False))
+    return 0 if not FAILS else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

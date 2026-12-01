@@ -1345,7 +1345,17 @@ def us30y_gate(snap: dict | None = None, state: dict | None = None,
     except Exception as _e:                      # 缺真值 → fail-closed，不得回可解凍
         _cond = {"conditions": [], "all_passed": False, "未達": [f"條件無法計算（{type(_e).__name__}）"],
                  "source": "sot_targets.unfreeze_conditions"}
-    _allowed = bool(status == "OK" and _cond.get("all_passed"))
+    _cond_ok = bool(status == "OK" and _cond.get("all_passed"))
+    # 2026-12-01 修復（P0）：解凍／買進授權還必須過人工凍結層。
+    #   LTV 合格 ≠ 投資解凍 ≠ 買進授權；缺 manual_freeze_state 一律 fail-closed。
+    try:
+        _inv = investment_gate(snap)
+    except Exception as _e2:
+        _inv = {"買進授權": False,
+                "不可買原因": [f"investment_gate 無法計算（{type(_e2).__name__}）→ fail-closed"],
+                "freeze_leg": {"frozen": True, "理由": "fail-closed"},
+                "ltv_leg": {}, "cash_leg": {}, "valve_leg": {}}
+    _allowed = bool(_cond_ok and _inv.get("買進授權"))
     # 2026-11-23 修（可讀性）：原輸出「解凍判定＝未達：質押 LTV 階段＝綠_正常（<45%）」
     #   會被讀成「LTV 階段是綠_正常」，實際是「未達的條件名稱叫『…＝綠_正常』」。
     #   改為在未達條件後附上〔現值 vs 門檻〕，讓「為什麼未達」自明。
@@ -1362,10 +1372,18 @@ def us30y_gate(snap: dict | None = None, state: dict | None = None,
         "條件全數成立" if _cond.get("all_passed") else "未達：" + "、".join(_miss_txt))
     return {**_base,
             "unfreeze_allowed": _allowed,
+            "條件閘門通過": _cond_ok,
+            "buy_authorized": bool(_inv.get("買進授權")),
+            "manual_freeze": _inv.get("freeze_leg"),
+            "investment_gate": {"ltv_leg": _inv.get("ltv_leg"), "freeze_leg": _inv.get("freeze_leg"),
+                                "cash_leg": _inv.get("cash_leg"), "valve_leg": _inv.get("valve_leg"),
+                                "不可買原因": _inv.get("不可買原因"),
+                                "語意": "LTV 合格 ≠ 投資解凍 ≠ 買進授權（2026-12-01 三道分離）"},
             "unfreeze_conditions": _cond,
             "reason": (f"{reason}｜US30Y 為宏觀風險警示（"
                        f"{'已觸發，長債新增凍結生效' if risk_warning else '未觸發'}），"
-                       f"不單獨否決台股分批；解凍判定＝{_why}"),
+                       f"不單獨否決台股分批；條件閘門＝{_why}；"
+                       f"買進授權＝{'✅' if _inv.get('買進授權') else '❌ ' + '；'.join(_inv.get('不可買原因') or [])}"),
             "source": ("sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋"
                        "unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）")}
 
@@ -1725,6 +1743,125 @@ def unfreeze_conditions(snap: dict, state: dict | None = None) -> dict:
         "pledge_ltv": ltv,
         "repayment_valve": valve,
         "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）",
+    }
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# 2026-12-01 修復（使用者核准 P0｜範圍 A）：三道閘門分離
+#   LTV 合格 ≠ 投資解凍 ≠ 買進授權
+# 病根：`pledge_ltv_detail.加碼許可` 用「階段==綠_正常」判定，而 `unfreeze_conditions`
+#   依 2026-11-24 裁決已取消 LTV 條件 → 同一份報告同時輸出「警戒：不加碼」與
+#   「unfreeze_allowed=true」；rotation_engine 各自拼判定，實際產出 224,000 買進建議。
+# 修法：新增唯一判定入口，所有消費端（rotation_engine／us30y_gate／報告）只讀這裡。
+# ══════════════════════════════════════════════════════════════════════════
+MANUAL_FREEZE_KEY = "manual_freeze_state"
+
+
+def manual_freeze_state(snap: dict) -> dict:
+    """人工凍結／解凍狀態機（唯讀）。
+
+    規則（使用者 2026-12-01 核准）：
+      1. 人工下令凍結必須持續有效，不因 LTV 回落自動解除。
+      2. 只有取得明確人工解凍授權才可解除，且須留存授權人／時間／理由。
+      3. 解凍後仍須通過 LTV 與現金閘門，才算取得買進授權。
+    缺鍵或結構不合法 → fail-closed（一律視為凍結），不得預設為可買。
+    """
+    st = (snap or {}).get(MANUAL_FREEZE_KEY)
+    if not isinstance(st, dict) or "frozen" not in st:
+        return {"frozen": True, "下令人": None, "下令時間": None,
+                "原因": "缺 manual_freeze_state → fail-closed（視為人工凍結）",
+                "解凍授權": None, "來源": "sot_targets.manual_freeze_state(fail-closed)"}
+    return st
+
+
+def set_manual_freeze(snap: dict, by: str, reason: str, at: str | None = None) -> dict:
+    """產生「人工凍結」新狀態（純函式，不寫檔；由呼叫端落地）。"""
+    if not str(by or "").strip() or not str(reason or "").strip():
+        raise ValueError("人工凍結必須記錄下令人與理由")
+    return {"frozen": True, "下令人": str(by).strip(), "下令時間": at or dt.date.today().isoformat(),
+            "原因": str(reason).strip(), "解凍授權": None,
+            "來源": "sot_targets.set_manual_freeze"}
+
+
+def clear_manual_freeze(snap: dict, by: str, reason: str, at: str | None = None) -> dict:
+    """產生「人工解凍」新狀態（純函式）。必須有明確授權人與理由，否則拒絕。"""
+    if not str(by or "").strip() or not str(reason or "").strip():
+        raise ValueError("人工解凍必須有明確授權人與理由（不得由系統自行解除）")
+    _cur = manual_freeze_state(snap)
+    return {"frozen": False, "下令人": _cur.get("下令人"), "下令時間": _cur.get("下令時間"),
+            "原因": _cur.get("原因"), "解凍授權": {"授權人": str(by).strip(),
+                                              "授權時間": at or dt.date.today().isoformat(),
+                                              "理由": str(reason).strip()},
+            "來源": "sot_targets.clear_manual_freeze"}
+
+
+def ltv_hard_gate(snap: dict) -> dict:
+    """第一道閘門：LTV 風險判斷（依 2026-11-24 裁決：LTV 僅作硬否決）。
+
+    < 政策停止線(53%)：不構成 LTV 硬性否決
+    ≥ 政策停止線(53%)：停止加碼
+    ≥ 追繳參考(70%)：進入減碼處置
+    """
+    ltv = pledge_ltv_detail(snap)
+    v = float(ltv["LTV_pct"])
+    stop = float(ltv["政策停止線_pct"])
+    chase = ltv.get("追繳參考_pct")
+    if chase is not None and v >= float(chase):
+        return {"passed": False, "級別": "追繳", "動作": "減碼處置",
+                "LTV": v, "門檻": float(chase), "停止線": stop,
+                "階段": ltv.get("階段"), "理由": f"LTV {v:.2f}% ≥ 追繳參考 {float(chase):.0f}% → 減碼處置"}
+    if v >= stop:
+        return {"passed": False, "級別": "停止線", "動作": "停止加碼",
+                "LTV": v, "門檻": stop, "停止線": stop,
+                "階段": ltv.get("階段"), "理由": f"LTV {v:.2f}% ≥ 政策停止線 {stop:.0f}% → 停止加碼"}
+    return {"passed": True, "級別": "未達停止線", "動作": "不構成 LTV 硬性否決",
+            "LTV": v, "門檻": stop, "停止線": stop, "階段": ltv.get("階段"),
+            "理由": f"LTV {v:.2f}% < 政策停止線 {stop:.0f}% → 不構成硬性否決（僅通過第一道）"}
+
+
+def investment_gate(snap: dict) -> dict:
+    """買進授權的唯一判定入口（三道分離，全部通過才算授權）。
+
+    ① LTV 硬否決（53% 停加碼／70% 減碼）
+    ② 人工凍結狀態（不因 LTV 回落自動解除；須明確人工解凍授權）
+    ③ 其他投資風險條件（現金門檻、還本安全閥）
+    """
+    ltv_leg = ltv_hard_gate(snap)
+    mf = manual_freeze_state(snap)
+    cash = allowable_cash(snap)
+    need = float(gate_thresholds(snap)["自由現金_twd"])
+    valve = repayment_valve(snap)
+    cash_leg = {"passed": bool(cash >= need), "現值": round(cash), "門檻": need,
+                "理由": (f"可動用現金 {cash:,.0f} ≥ 門檻 {need:,.0f}" if cash >= need
+                         else f"可動用現金 {cash:,.0f} < 門檻 {need:,.0f}")}
+    valve_leg = {"passed": (not valve["暫停新增分批"]),
+                 "理由": ("無月盈餘轉負情境" if not valve["暫停新增分批"] else "存在月盈餘轉負情境")}
+    freeze_leg = {"frozen": bool(mf.get("frozen")), "下令人": mf.get("下令人"),
+                  "下令時間": mf.get("下令時間"), "原因": mf.get("原因"),
+                  "解凍授權": mf.get("解凍授權"),
+                  "passed": (not bool(mf.get("frozen"))),
+                  "理由": ("未處於人工凍結" if not mf.get("frozen")
+                           else f"人工凍結生效中（{mf.get('下令時間') or '日期未載'}／"
+                                f"{mf.get('下令人') or '未載'}）→ 須明確人工解凍授權")}
+    reasons = []
+    if not ltv_leg["passed"]:
+        reasons.append(ltv_leg["理由"])
+    if not freeze_leg["passed"]:
+        reasons.append(freeze_leg["理由"] + "（LTV 回落不自動解除）")
+    if not cash_leg["passed"]:
+        reasons.append(cash_leg["理由"])
+    if not valve_leg["passed"]:
+        reasons.append(valve_leg["理由"])
+    ok = not reasons
+    return {
+        "買進授權": ok,
+        "ltv_leg": ltv_leg,
+        "freeze_leg": freeze_leg,
+        "cash_leg": cash_leg,
+        "valve_leg": valve_leg,
+        "不可買原因": reasons,
+        "語意": "LTV 合格 ≠ 投資解凍 ≠ 買進授權；系統不得因 LTV 低於停止線自行產生買進授權",
+        "source": "sot_targets.investment_gate（2026-12-01 修復 P0／三道分離）",
     }
 
 
