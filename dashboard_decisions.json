@@ -12888,7 +12888,34 @@
       "status": "已核准",
       "source": "user",
       "supersedes": "pend-20261112-policy-conv-a"
-    }
+    },
+    {
+      "id": "mem-20261201114817-1394",
+      "timestamp": "2026-12-01T11:48:17.995270",
+      "agent": "Hermes",
+      "task": "日報2026-12-01",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261201114818-1395",
+      "timestamp": "2026-12-01T11:48:18.056508",
+      "agent": "Hermes",
+      "task": "資產穿透2026-12-01",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
+    },
+  {
+    "id": "mem-20261201141621-1396",
+    "timestamp": "2026-12-01T14:16:21.764522+08:00",
+    "agent": "Hermes",
+    "task": "A/B/C/E/F 風控閘門修復與部署（LTV合格≠投資解凍≠買進授權）",
+    "summary": "核准 P0+P1 一次修復並授權推送部署。A：新增 ltv_hard_gate／manual_freeze_state／investment_gate 三道分離，人工凍結不因 LTV 回落自動解除、缺鍵 fail-closed，rotation_engine 改讀單一入口；B：第一金三處統一 FJ33、清申請中、歷史 note 不動；C：snapshot_guard 拒絕 XX 型代號寫入識別欄位；E：擔保池成分級來源追溯（Σ成分=合計=funds_cathay 且逐項對照基金明細）；F：cash_layers 派生自 cash_total、別名不一致即 FAIL。驗收：8 情境 PASS 8/0、check_gate_integrity PASS(0/0)。上線 edcd2cff、紀錄 49ef6df0；遠端 HEAD/tree 與本地一致、Pages success、線上 200。維持 frozen=true、buy_authorized=false、無買進指令；D/G/H backlog。CIO 最終驗收 APPROVE、blocking 0。",
+    "status": "已核准",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
@@ -12900,12 +12927,12 @@
     {
       "date": "2026-11-12",
       "action": "保單轉換：安聯A 收益成長 1,000,000 → 摩根 USDEQ5440（單批，月初配息第一站）",
-      "status": "已結案",
+      "status": "關案",
       "tags": "保單轉換,安聯,方案A,配息接力,T+4,使用者裁決20261112,P1,送件未證實,11/26對帳"
     }
   ],
   "meta": {
-    "updated_at": "2026-11-30T21:35:23+08:00"
+    "updated_at": "2026-12-01T11:48:18.059497"
   },
-  "last_updated": "2026-11-30T21:35:23+08:00"
+  "last_updated": "2026-12-01T07:00:17+08:00"
 }
