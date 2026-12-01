@@ -458,7 +458,22 @@ def build_summary_md(s, radar, apct, atwd, tgt, buckets, radar_cards, actions, s
         _rot = s.get("rotation_recommendation", {})
         for p in _rot.get("交易計畫", []):
             if p.get("金額", 0) > 0:
-                lines.append(f"- 買 **{p['標的']}** {p['金額']:,} 元｜{p['節奏']}（{p['理由']}）")
+                # 2026-12-01：現金保留不是「買」，原寫法一律印「買」會誤導
+                _verb = "保留" if str(p.get("產業") or "") == "現金保留" else "買"
+                lines.append(f"- **{_verb}** **{p['標的']}** {p['金額']:,} 元｜{p['節奏']}（{p['理由']}）")
+        # 2026-12-01 修復（A）：裁決若未取得買進授權，必須明示已暫停執行，
+        #   避免歷史裁決金額被讀成當日可執行金額。
+        try:
+            import sot_targets as _st5
+            _ig5 = _st5.investment_gate(s)
+            if not _ig5.get("買進授權"):
+                lines.append("")
+                lines.append("**⛔ 本裁決目前暫停執行**：未取得買進授權 — " +
+                             "；".join(_ig5.get("不可買原因") or []) +
+                             "（LTV 合格 ≠ 投資解凍 ≠ 買進授權；下列金額僅為凍結前核定上限）")
+        except Exception as _e5:
+            lines.append(f"")
+            lines.append(f"**⛔ 買進授權無法判定（{type(_e5).__name__}）→ fail-closed，視為暫停執行**")
         # 2026-11-19 使用者核准：裁決以資料驅動呈現（引擎原案不動，避免計算與裁決混寫）
         # 血淚：曾放在 rotation_recommendation.裁決_20261119，但該 dict 每次由雷達重產、
         # 整包覆寫 → 裁決靜默消失。改讀獨立穩定鍵 rebalance_weekly_plan_verdict。
