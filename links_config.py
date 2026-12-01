@@ -128,25 +128,88 @@ def all_placeholder_keys():
 # 而且寫成 Pages 絕對 URL（`https://<帳號>.github.io/<repo>/x.html`）→ 兩支都掃不到
 # → 台股版緊急報告每晚漏收、線上 404，隔天早上才手動補（2026-11-06、11-09 實例）。
 # 這裡把「誰算交付物」收斂成單一函式：首頁連結 ∪ 今日報表內的當日連結。
+from urllib.parse import unquote, urlsplit
+
 PAGES_ABS_MARKERS = ("b0988321088.github.io/longjiu-dashboard-2",)
 
 
-def normalize_link(u: str) -> str:
-    """href → repo 相對路徑；外部站點、mailto、javascript、錨點、目錄一律回空字串。"""
-    u = str(u or "").split("#")[0].split("?")[0].strip()
-    if not u or u.startswith(("#", "mailto:", "javascript:", "tel:")):
+def _pages_base_parts(marker: str) -> tuple[str, str]:
+    """'host/repo' → ('host', 'repo')。"""
+    host, _, repo = marker.partition("/")
+    return host.lower(), repo.strip("/")
+
+
+def strip_pages_base(u: str) -> str:
+    """本站 Pages 絕對 URL → repo 相對路徑；非本站回空字串。
+
+    2026-12-01 修：舊版用 `startswith("https://" + marker)` 比對，
+    實測下列全部被誤收成站內檔（錯誤網域混入）：
+      https://<marker>.evil.com/x.html   → '.evil.com/x.html'
+      https://<marker>@evil.com/x.html   → '@evil.com/x.html'
+    改用 urlsplit 後網域必須完全相等（hostname 已去 port 並轉小寫）。
+    """
+    s = (u or "").strip()
+    if s.startswith("//"):
+        s = "https:" + s
+    try:
+        p = urlsplit(s)
+    except ValueError:
         return ""
+    if p.scheme.lower() not in ("http", "https"):
+        return ""
+    host = (p.hostname or "").lower()
+    path = unquote(p.path or "").lstrip("/")
     for m in PAGES_ABS_MARKERS:
-        if u.startswith(("https://" + m, "http://" + m)):
-            u = u.split(m, 1)[1].lstrip("/")
-            break
-    if u.startswith(("http://", "https://", "//")):
+        mhost, mrepo = _pages_base_parts(m)
+        if host != mhost:
+            continue
+        if not mrepo:
+            return path
+        if path == mrepo:
+            return ""                       # 只指向 repo 目錄本身
+        if path.startswith(mrepo + "/"):
+            return path[len(mrepo) + 1:]
+    return ""
+
+
+def safe_relpath(u: str) -> str:
+    """相對路徑安全化；回空字串代表不可用（丟棄）。
+
+    解 %XX、反斜線轉正斜線、去 `./` 與空節；拒絕絕對路徑、`..` 穿越、目錄結尾。
+    """
+    s = unquote(u or "").replace("\\", "/").strip()
+    if not s or s.startswith("/") or s.endswith("/"):
         return ""
-    while u.startswith("./"):
-        u = u[2:]
-    if not u or u.endswith("/"):
+    segs = []
+    for seg in s.split("/"):
+        if seg in ("", "."):
+            continue
+        if seg == "..":
+            return ""
+        segs.append(seg)
+    return "/".join(segs)
+
+
+def normalize_link(u: str, allow_abs: bool = True) -> str:
+    """href → repo 相對路徑；外部站點、mailto、javascript、錨點、目錄一律回空字串。
+
+    allow_abs=False：本站 Pages 絕對 URL 一律視為不可用（回空字串）。
+    給「全站掃描」用——歷史存檔頁之間大量以絕對 URL 互連，若全部展開，
+    站點清單會從 199 檔暴增到 406 檔並帶進 28 個已刪檔（實測），
+    且 build_pages_site 是 fail-loud，缺檔會讓 07:00 產線直接 exit 3。
+    交付面（首頁＋當日報表）的絕對 URL 由 today_deliverable_links 另行展開。
+    """
+    s = str(u or "").strip()
+    if not s or s.startswith(("#", "mailto:", "javascript:", "tel:", "data:")):
         return ""
-    return u
+    if s.lower().startswith(("http://", "https://", "//")):
+        if not allow_abs:
+            return ""
+        s = strip_pages_base(s)
+        if not s:
+            return ""
+    s = s.split("#")[0].split("?")[0].strip()
+    return safe_relpath(s)
 
 
 def html_links(path) -> set:

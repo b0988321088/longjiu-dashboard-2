@@ -9,7 +9,10 @@
   · src|href 屬性
   · fetch('...')／fetch("...")
   · CSS url(...)
-忽略：http(s)://、// 開頭的 protocol-relative、mailto:、data:、javascript:、純 anchor
+本站 Pages 絕對 URL：剝除 base 後收為相對路徑（2026-12-01 修：舊版整個跳過，
+  導致只被日報用絕對 URL 連到的檔案永遠不進 allowlist → 線上永久 404）。
+外站 http(s)://、// protocol-relative、mailto:、data:、javascript:、純 anchor：排除。
+路徑安全：拒絕 `..` 穿越、絕對路徑、錯誤網域（網域必須與 PAGES_ABS_MARKERS 完全相等）。
 
 --report：印出「被引用但 repo 內不存在」清單（施工前必須為空）
 """
@@ -21,6 +24,11 @@ import re
 import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE not in sys.path:
+    sys.path.insert(0, BASE)
+
+# 正規化單一真值：站的 base URL 與 href→相對路徑規則都在 links_config
+from links_config import normalize_link, today_deliverable_links  # noqa: E402
 PAT_ATTR = re.compile(r'(?:src|href)\s*=\s*["\']([^"\']+)["\']', re.I)
 PAT_FETCH = re.compile(r'fetch\(\s*["\']([^"\']+)["\']')
 PAT_URL = re.compile(r'url\(\s*["\']?([^)"\']+)')
@@ -46,12 +54,18 @@ def collect(root: str) -> tuple[set[str], list[str]]:
             continue
         for rx in (PAT_ATTR, PAT_FETCH, PAT_URL):
             for m in rx.finditer(text):
-                u = m.group(1).strip()
-                if not u or u.startswith(SKIP_PREFIX):
+                # 正規化交給 links_config.normalize_link：本站絕對 URL 剝成
+                # 相對路徑、外站與錯誤網域排除、`..` 穿越拒絕、重複自動去重（set）
+                # 全站掃描只認相對引用；歷史存檔頁的絕對 URL 不展開（見 normalize_link）
+                rel = normalize_link(m.group(1), allow_abs=False)
+                if not rel or not os.path.splitext(rel)[1]:
                     continue
-                u = u.split("?")[0].split("#")[0].lstrip("./")
-                if os.path.splitext(u)[1] and not u.endswith("/"):
-                    refs.add(u.replace("\\", "/"))
+                refs.add(rel)
+    # 交付面（首頁 ∪ 當日報表內的當日連結）才展開本站絕對 URL：
+    # 這是「日報用絕對 URL 連到台股版緊急報告 → 永遠不進 allowlist → 永久 404」的解
+    for rel in sorted(today_deliverable_links(root)):
+        if os.path.splitext(rel)[1] and not rel.endswith("/"):
+            refs.add(rel)
     # 分類：站內目錄底下的缺檔＝真斷鏈；首段不是站內目錄者＝外部／存檔頁殘留（忽略）
     internal_dirs = {d for d in os.listdir(root)
                      if os.path.isdir(os.path.join(root, d)) and not d.startswith(".")}

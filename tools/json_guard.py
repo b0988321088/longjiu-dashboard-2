@@ -16,8 +16,14 @@
 守門規則（保守，避免誤擋產線）：
     1. 只看 *.json（含 .jsonl 不看，逐行 append 型）
     2. 只看「已存在於 HEAD」的檔案（新檔 removed=0 → 跳過）
-    3. 只在 added+removed > 檔案行數 × 0.8 且檔案行數 ≥ 200 時才判違規
-    4. commit message 含 [json-reflow-ok] 時放行（明確例外，留痕）
+    3. 只在 added+removed > 檔案行數 × 0.8 且檔案行數 ≥ 200 時才進入判定
+    4. 進入判定後**再看語意**：比較 HEAD 與 staged 的 JSON 葉節點
+       - 語意變動比例低（預設 ≤20%）→ 確認為整檔重排 → 擋
+       - 語意變動比例高 → 實質更新（例如月度總結每個衍生欄位都改）→ 放行
+       2026-12-01 事故：data/drawdown_2026-12.json 因總資產更新，連帶改變
+       每個資產類別的 end/chg/pct，文字 738/699 行被誤判重排 → 整條收尾提交卡死。
+       只靠行數無法區分「格式重排」與「結構性更新」，必須加入語意比對。
+    5. commit message 含 [json-reflow-ok] 時放行（明確例外，留痕）
 """
 
 from __future__ import annotations
@@ -73,8 +79,42 @@ def _git(*args: str) -> str:
     return r.stdout.decode("utf-8", errors="replace")
 
 
+def _flatten(obj, prefix: str = "") -> dict:
+    """把 JSON 攤平成 {路徑: 值}，用來計算「真正的語意差異」有幾個欄位。"""
+    out: dict = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.update(_flatten(v, f"{prefix}.{k}" if prefix else str(k)))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out.update(_flatten(v, f"{prefix}[{i}]"))
+    else:
+        out[prefix] = obj
+    return out
+
+
+def semantic_delta(path: str) -> tuple[int, int] | None:
+    """回傳 (葉節點總數, 相異葉節點數)。無法判定（非 JSON／讀不到）回 None。"""
+    old_txt = _git("show", f"HEAD:{path}")
+    new_txt = _git("show", f":{path}")
+    if not old_txt.strip() or not new_txt.strip():
+        return None
+    try:
+        a = _flatten(json.loads(old_txt))
+        b = _flatten(json.loads(new_txt))
+    except (json.JSONDecodeError, ValueError, RecursionError):
+        return None
+    keys = set(a) | set(b)
+    if not keys:
+        return (0, 0)
+    sentinel = object()
+    diff = sum(1 for k in keys if a.get(k, sentinel) != b.get(k, sentinel))
+    return (len(keys), diff)
+
+
 def check_staged(threshold: float = 0.8, min_lines: int = 200,
-                message_file: str | None = None) -> tuple[int, list[str]]:
+                message_file: str | None = None,
+                semantic_threshold: float = 0.2) -> tuple[int, list[str]]:
     """回傳 (rc, 違規清單)。rc=1 代表疑似整檔重排。
 
     2026-11-22 修正：原本用 `git log -1` 讀「上一顆 commit」的 message 判斷放行，
@@ -107,7 +147,21 @@ def check_staged(threshold: float = 0.8, min_lines: int = 200,
             continue
         churn = int(added) + int(removed)
         if churn > total * threshold:
-            bad.append(f"{path}: +{added}/-{removed} 行（檔案僅 {total} 行）→ 疑似整檔重排")
+            sd = semantic_delta(path)
+            if sd is None:
+                bad.append(f"{path}: +{added}/-{removed} 行（檔案僅 {total} 行）"
+                           "→ 疑似整檔重排（無法解析 JSON 內容，保守擋下）")
+                continue
+            n_keys, n_diff = sd
+            ratio = (n_diff / n_keys) if n_keys else 0.0
+            if ratio <= semantic_threshold:
+                bad.append(f"{path}: +{added}/-{removed} 行（檔案僅 {total} 行），"
+                           f"但語意只有 {n_diff}/{n_keys} 個欄位不同（{ratio:.1%}）"
+                           "→ 疑似整檔重排")
+            else:
+                print(f"   ℹ️ {path}: 文字 +{added}/-{removed} 行，"
+                      f"語意 {n_diff}/{n_keys} 欄位變動（{ratio:.1%}）"
+                      "→ 實質更新，放行", file=sys.stderr)
 
     if bad:
         print("❌ 偵測到 JSON 整檔重排（真正的改動會被 diff 噪音淹沒）：", file=sys.stderr)
@@ -130,6 +184,8 @@ def main() -> int:
     ap.add_argument("--probe", metavar="FILE", help="印出該檔偵測到的格式（不寫入）")
     ap.add_argument("--threshold", type=float, default=0.8, help="改動行數占比門檻（預設 0.8）")
     ap.add_argument("--min-lines", type=int, default=200, help="小於此行數的檔不判（預設 200）")
+    ap.add_argument("--semantic-threshold", type=float, default=0.2,
+                    help="語意變動比例低於此值即判整檔重排（預設 0.2）")
     a = ap.parse_args()
 
     if a.probe:
@@ -140,7 +196,7 @@ def main() -> int:
         return 0
 
     if a.check_staged:
-        rc, bad = check_staged(a.threshold, a.min_lines, a.message_file)
+        rc, bad = check_staged(a.threshold, a.min_lines, a.message_file, a.semantic_threshold)
         if rc == 0 and not bad:
             pass  # 靜默：pre-commit 無事不打字
         return rc
