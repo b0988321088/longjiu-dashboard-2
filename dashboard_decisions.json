@@ -12987,7 +12987,16 @@
       "summary": "本批 fea58412 發布後線上驗收發現三處同批漏改，已修並經 CIO-Gemini APPROVE（blocking=[]），commit f38fae06／tree c6d4f494d7cf，已推送 clean-main 且 Pages success。修正：①institutional_flow 週計畫防守行仍寫「配息資產合計 vs 門檻 60% → 已足」（32.6%<60 卻判已足，邏輯矛盾）→ 改「防守（現金＋債券）＝32.6%｜配置參考目標 40%，差距 7.4pp；僅供配置監測，非強制門檻、非交易授權」②buffett_cto_analyzer DCM_FREEZE_THRESHOLD=60 寫死＋已足/不足二元判定 → 改 40、改中性敘述 ③build_audit_dashboard 列名改「防守（現金＋債券）」。根因＝舊常數與舊產物未隨政策升級更新，皆以重跑重產取代改寫數字。線上驗收：門檻60／遠低於60／配息資產合計／防守合併／65.4／不足（門檻／未達標 全 0；配置參考目標40 首頁3日報1；32.6%／3.52% 正常；frozen=true／state=FROZEN／授權none。未授權交易、未調倉。",
       "status": "approved",
       "source": "telegram"
-    }
+    },
+  {
+    "id": "mem-20261202003533-1405",
+    "timestamp": "2026-12-02T00:35:33.738442+08:00",
+    "agent": "Hermes",
+    "task": "P0 Hub 第二階段完整性（R-1 競態／R-2 提交摘要／R-3 遷移原子性）發布閉環",
+    "summary": "R-1：commit_snapshot 收進 BEGIN IMMEDIATE 原子交易（parent 檢查與 commit 同鎖），落敗者重讀 head 後被拒；rollback 以 head 為父。R-2：commit_digest 綁 snapshot_id/seq/parent/as_of/created_at＋records，開檔逐張重算 fail-closed。R-3：遷移與 DDL 同交易，journal_mode=WAL 納入 busy 重試。測試 206/206（lifecycle 43、cash_rule 21、cio_blocking 54、r1_r2_r3 42、adversarial 32、race stress 14；含 20 輪同 parent 競爭與 120 次併發提交）。公開資料治理：移除含 2026-12-01 真實穿透真值的 data/hub.db，改 tests/fixtures/hub_sample.db 去識別化 fixture（同構 legacy schema＋WAL＋20 key，數值全人造）＋build_fixture.py＋tools/check_public_data.py 閘門；因 push 會帶上祖先，以 28a48839 為 base 重建單一 commit（舊版 f515478b 僅留本機 tag、未推）。commit df10430f／tree bb0a6aa4，CIO-Gemini APPROVE blocking=[]，已推 clean-main（遠端 tree 一致、待推 0），Pages 已重建且線上逐檔驗證 360/360 與本 commit 建置一致。",
+    "status": "approved",
+    "source": "telegram"
+  }
   ],
   "pending_decisions": [
     {
