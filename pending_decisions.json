@@ -51,5 +51,20 @@
   "external_owner": null,
   "tags": "風控閘門,LTV,人工凍結,決策鏈,部署",
   "detail": "病根：us30y_gate 內『加碼許可=false／階段動作=不加碼／unfreeze_allowed=true』自相矛盾，rotation_engine 自行拼判定，曾於凍結期產出買進建議。修法：A 三道分離（ltv_hard_gate＋manual_freeze_state＋investment_gate，唯一入口）／B 第一金 FJ33 三處一致／C snapshot_guard 拒 XX 型代號寫入／E 擔保池成分來源追溯＋雙重驗證／F cash_layers 派生。驗收：test_gate_20261201 8/0、check_gate_integrity PASS(0/0)、check_dashboard_sync 全過、遠端 tree 一致、線上 187,932B 含 25,918,135×3 且舊買入 224,000×0。"
+ },
+ {
+  "date": "2026-12-01",
+  "id": "pend-20261201-limit-mode",
+  "title": "A 方案限額模式：參數裁決＋施工（維持凍結中，未授權解凍）",
+  "status": "待處理",
+  "status_raw": "⏳ 設計 v1.1 完成、CIO APPROVE(Conditional) 三條 blocking 已納入；待裁決 3 參數（月額度基準／單筆上限／回凍語意）→ 才進施工",
+  "needs_due_date": true,
+  "due_date": null,
+  "last_confirmed": "2026-12-01",
+  "owner": "CEO",
+  "external_owner": null,
+  "tags": "限額模式,裁決C,人工凍結,施工",
+  "detail": "交付 A_LIMIT_MODE_PLAN_2026-12-01.md：三態授權 none/limited/full；常態額度 37,498/月（月餘 50% 與可動用超底線 20% 取小）、單筆 20,000、月≤4 批、須觸發條件；機會額度 112,447（乾粉 25%）限 LTV<50%＋池≥基準＋台股<13%，動用後鎖定；暫停 OR：LTV>=52.00／池<基準×0.98／US30Y>=5.30連5日／資料 fail-closed；硬否決 53%/70%。",
+  "note": "2026-12-01 使用者核可施工：單筆上限改 10,000、月≤4 批、月累計 37,498。六檔施工與 23 項測試已本機完成，待 CIO 審查與下次核准；不含解凍／買進／push／部署。"
  }
 ]
