@@ -419,6 +419,22 @@ if POST_PUSH:
         fails.append(f"線上連結非 200（Pages 404/未上線）{len(_bad_codes)} 個: " + ", ".join(_bad_codes[:8]))
     _elapsed = int(_t13.time() - _t0)
 
+# 2026-12-01：資料新鮮度一致性（金額進去了、匯入日沒進去 → 卡片永遠顯示落後）
+try:
+    import sys as _sys2
+    _sys2.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+    import stamp_import as _si  # noqa: E402
+    _snap_f = json.loads((Path(__file__).resolve().parent / "snapshot.json")
+                         .read_text(encoding="utf-8"))
+    _fresh_bad = _si.violations(_snap_f)
+    if _fresh_bad:
+        for _b in _fresh_bad:
+            fails.append(f"資料新鮮度不一致：{_b}")
+    else:
+        print("✅ 資料新鮮度日期一致（匯入日 ≥ as-of，六源齊備）")
+except Exception as _fx:
+    fails.append(f"資料新鮮度檢查無法執行：{type(_fx).__name__}: {_fx}")
+
 if fails:
     print("❌ 儀表板同步檢查失敗:")
     for f in fails:

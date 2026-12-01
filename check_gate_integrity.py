@@ -199,16 +199,91 @@ def check_f(snap: dict) -> None:
             fail(f"F 別名 {alias}={float(v):,.0f} ≠ cash_total {total:,.0f}")
 
 
+def check_g(snap: dict) -> None:
+    """G 限額模式（v2-20261201）：參數＝定稿值、四態一致、無硬編碼、無「可執行」誤導。"""
+    import sot_targets as st
+    from pathlib import Path as _P
+    pol = snap.get("buy_limit_policy")
+    if not isinstance(pol, dict) or not pol:
+        fail("G 缺 buy_limit_policy（限額模式未初始化）")
+        return
+    want = {"月額度_twd": 37498, "單筆上限_twd": 10000, "月批數上限": 4,
+            "機會額度_twd": 112447, "回凍_LTV_pct": 52.0}
+    for k, v in want.items():
+        try:
+            got = float(pol.get(k))
+        except Exception:
+            fail(f"G 參數 {k} 非數值：{pol.get(k)!r}")
+            continue
+        if abs(got - float(v)) > 0.001:
+            fail(f"G 參數 {k} = {got:,.2f}（定稿 {v:,.0f}）")
+    if str(pol.get("state")) not in st.BUY_STATES:
+        fail(f"G state 非法：{pol.get('state')!r}（限 {'/'.join(st.BUY_STATES)}）")
+    bl = st.buy_limit_state(snap)
+    gate = st.investment_gate(snap)
+    leg = gate.get("limit_leg") or {}
+    if leg.get("state") != bl["state"]:
+        fail(f"G investment_gate.limit_leg.state={leg.get('state')} ≠ buy_limit_state={bl['state']}")
+    if bl["state"] != "ACTIVE_LIMITED":
+        if bl["單筆可下"] != 0:
+            fail(f"G 非 ACTIVE_LIMITED（{bl['state']}）卻有可下額度 {bl['單筆可下']:,.0f}")
+        if gate.get("買進授權"):
+            fail(f"G 非 ACTIVE_LIMITED（{bl['state']}）卻買進授權 True")
+    mf = snap.get("manual_freeze_state") or {}
+    if mf.get("frozen") and bl["state"] != "FROZEN":
+        fail(f"G frozen=true 但 state={bl['state']}（治理層未優先）")
+    # 交易計畫：非 ACTIVE 時不得有非現金保留的買入金額
+    if bl["state"] != "ACTIVE_LIMITED":
+        for p in ((snap.get("rotation_recommendation") or {}).get("交易計畫") or []):
+            if str(p.get("產業") or "") == "現金保留":
+                continue
+            if float(p.get("金額") or 0) > 0:
+                fail(f"G 非 ACTIVE_LIMITED 卻有買入計畫：{p.get('產業')} {p.get('金額')}")
+    # 單一寫入者：只有 sot_targets.py 可寫 buy_limit_policy.state
+    root = _P(__file__).resolve().parent
+    for fp in root.glob("*.py"):
+        if fp.name in ("sot_targets.py",) or fp.name.startswith(("test_", "mb_apply_", "check_")):
+            continue
+        try:
+            txt = fp.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        if "buy_limit_policy" in txt and ("['state'] =" in txt or '["state"] =' in txt):
+            fail(f"G buy_limit_policy.state 出現第二寫入者：{fp.name}")
+    # 無硬編碼額度（不得在產線程式寫死定稿數字）
+    for name in ("sot_targets.py", "rotation_engine.py", "build_rebalance_dashboard.py"):
+        fp = root / name
+        if not fp.exists():
+            continue
+        txt = fp.read_text(encoding="utf-8")
+        for bad in ("37498", "112447"):
+            if bad in txt:
+                fail(f"G {name} 硬編碼額度 {bad}（須讀 snapshot）")
+    # 儀表板不得出現易誤讀為授權的「可執行」
+    for name in ("rebalance_dashboard_%s.html" % _today_str(),
+                 "rebalance_summary_%s.md" % _today_str()):
+        fp = root / name
+        if fp.exists():
+            t = fp.read_text(encoding="utf-8")
+            if "✅ 可執行" in t:
+                fail(f"G {name} 仍出現「✅ 可執行」（易誤讀為已授權）")
+
+
+def _today_str() -> str:
+    from datetime import date
+    return date.today().isoformat()
+
+
 def main() -> int:
     snap = _load()
-    for fn in (check_a, check_b, check_c, check_e, check_f):
+    for fn in (check_a, check_b, check_c, check_e, check_f, check_g):
         try:
             fn(snap)
         except Exception as e:
             fail(f"{fn.__name__} 執行例外：{type(e).__name__}: {e}")
 
     print("=" * 56)
-    print("🔎 閘門完整性檢查（A/B/C/E/F｜2026-12-01 修復驗收）")
+    print("🔎 閘門完整性檢查（A/B/C/E/F/G｜2026-12-01 修復＋限額模式驗收）")
     print("=" * 56)
     for w in WARNS:
         print(f"  ⚠️ {w}")
@@ -220,6 +295,7 @@ def main() -> int:
         print("  ✅ C 識別欄位無遮罩污染")
         print("  ✅ E 擔保池總額＋成分來源雙重驗證")
         print("  ✅ F 現金別名一致（單一來源派生）")
+        print("  ✅ G 限額模式四態一致：參數＝定稿／單一寫入者／無硬編碼／無「可執行」誤導")
     print("-" * 56)
     print(f"結果：{'PASS' if not FAILS else 'FAIL'}（FAIL {len(FAILS)}／WARN {len(WARNS)}）")
     if "--json" in sys.argv:

@@ -1852,9 +1852,20 @@ def investment_gate(snap: dict) -> dict:
         reasons.append(cash_leg["理由"])
     if not valve_leg["passed"]:
         reasons.append(valve_leg["理由"])
+    # ④ 限額模式狀態（v2-20261201）：SUSPENDED／SUSPENDED_CLEARED 一律不得授權
+    bl = buy_limit_state(snap)
+    limit_leg = {"passed": (bl["state"] == "ACTIVE_LIMITED"), "state": bl["state"],
+                 "理由": bl["理由"], "授權等級": bl["授權等級"],
+                 "單筆可下": bl["單筆可下"], "月額度": bl["月額度"],
+                 "月累計": bl["月累計"], "批數可下": bl["批數可下"],
+                 "機會額度": bl["機會額度"]}
+    if not limit_leg["passed"]:
+        reasons.append(f"限額狀態 {bl['state']}：{bl['理由']}")
     ok = not reasons
     return {
         "買進授權": ok,
+        "授權等級": ("limited" if ok else "none"),
+        "limit_leg": limit_leg,
         "ltv_leg": ltv_leg,
         "freeze_leg": freeze_leg,
         "cash_leg": cash_leg,
@@ -3025,3 +3036,248 @@ def pledge_pools(snap: dict) -> list:
                                "門檻未定義動作，只顯示不升級）")
         rows.append(row)
     return rows
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# 限額模式（v2-20261201｜使用者 2026-12-01 三次裁決定稿）
+#   目標：讓系統「能有限度管理風險，但不能自行取得交易授權」
+#   四態：FROZEN｜ACTIVE_LIMITED｜SUSPENDED｜SUSPENDED_CLEARED
+#   嚴格版：暫停後即使條件解除也不得自動恢復買進，須重新人工授權＋新 grant_id
+# ══════════════════════════════════════════════════════════════════════════
+BLP_KEY = "buy_limit_policy"
+TOKEN_KEY = "manual_unfreeze_token"
+BUY_STATES = ("FROZEN", "ACTIVE_LIMITED", "SUSPENDED", "SUSPENDED_CLEARED")
+POOL_STALE_DAYS = 7
+
+
+def buy_limit_policy(snap: dict) -> dict:
+    """讀限額參數（snapshot 為唯一真值，不寫死於程式）。缺鍵 → fail-closed。"""
+    p = (snap or {}).get(BLP_KEY)
+    if not isinstance(p, dict) or not p:
+        return {"state": "FROZEN", "授權等級": "none", "月額度_twd": 0.0,
+                "單筆上限_twd": 0.0, "月批數上限": 0, "period": None,
+                "月累計_used_twd": 0.0, "月批數_used": 0,
+                "機會額度_twd": 0.0, "機會額度_LTV上限_pct": 0.0,
+                "機會額度_locked": True, "回凍_LTV_pct": 0.0,
+                "基準池值": None, "基準日": None, "_缺鍵": True}
+    return p
+
+
+def pledge_data_health(snap: dict) -> list:
+    """R4 資料健康檢查：回傳問題清單（空＝健康）。任一項有問題即 fail-closed。"""
+    errs = []
+    pool = snap.get("funds_cathay")
+    tr = ((snap.get("cathay_pledge_0911") or {}).get("擔保池_來源追溯") or {})
+    items = {k: v for k, v in tr.items()
+             if isinstance(v, dict) and not str(k).startswith("_")}
+    try:
+        pool_f = float(pool or 0)
+    except Exception:
+        pool_f = 0.0
+    if pool_f <= 0:
+        errs.append("缺 funds_cathay")
+    if not items:
+        errs.append("缺 擔保池_來源追溯")
+    else:
+        tot = 0.0
+        for n, v in items.items():
+            try:
+                tot += float(v.get("金額") or 0)
+            except Exception:
+                errs.append(f"{n} 金額無法解析")
+            if not v.get("來源") or not v.get("更新日"):
+                errs.append(f"{n} 缺來源／更新日")
+        if abs(tot - pool_f) > 1:
+            errs.append(f"Σ成分 {tot:,.0f} ≠ 池 {pool_f:,.0f}")
+    d = (((snap.get("cathay_pledge_0911") or {}).get("擔保池") or {}).get("資料日")
+         or (snap.get("cathay_pledge_0911") or {}).get("資料日")
+         or (snap.get("cathay_pledge_0911") or {}).get("as_of"))
+    if not d:
+        errs.append("缺池值資料日")
+    else:
+        try:
+            from datetime import date as _d, datetime as _dt
+            _dd = _dt.fromisoformat(str(d)[:10]).date()
+            age = (_d.today() - _dd).days
+            if age > POOL_STALE_DAYS:
+                errs.append(f"池值資料 {str(d)[:10]} 已 {age} 天（>{POOL_STALE_DAYS}）")
+        except Exception:
+            errs.append(f"池值資料日無法解析：{d}")
+    return errs
+
+
+def buy_limit_suspend_reasons(snap: dict, policy: dict | None = None) -> list:
+    """風控暫停條件 R1～R4（任一成立即禁止新增買進）。"""
+    pol = policy if isinstance(policy, dict) else buy_limit_policy(snap)
+    out = []
+    try:
+        ltv = pledge_ltv_detail(snap)
+        v = round(float(ltv["LTV_pct"]), 2)
+        thr = round(float(pol.get("回凍_LTV_pct") or 0), 2)
+        if thr > 0 and v >= thr:
+            out.append(f"R1 LTV {v:.2f}% ≥ 回凍線 {thr:.2f}%")
+    except Exception as e:
+        out.append(f"R1 LTV 無法計算（{type(e).__name__}）")
+    try:
+        base = pol.get("基準池值")
+        if base:
+            pool = float(snap.get("funds_cathay") or 0)
+            if pool < float(base) * 0.98:
+                out.append(f"R2 池 {pool:,.0f} < 基準 {float(base):,.0f}×0.98")
+    except Exception:
+        out.append("R2 基準池值無法解析")
+    try:
+        ug = snap.get("us30y_gate") or {}
+        rv = float(ug.get("value") or 0)
+        streak = int(ug.get("red_line_streak") or 0)
+        if rv >= 5.30 and streak >= 5:
+            out.append(f"R3 US30Y {rv:.3f}% ≥5.30 連續 {streak} 日")
+    except Exception:
+        out.append("R3 US30Y 資料無法解析")
+    out += [f"R4 {e}" for e in pledge_data_health(snap)]
+    return out
+
+
+def unfreeze_token_check(snap: dict, policy: dict | None = None) -> tuple:
+    """驗證解凍 token 是否有效（嚴格版：暫停後舊 token 一律作廢）。"""
+    pol = policy if isinstance(policy, dict) else buy_limit_policy(snap)
+    tk = (snap or {}).get(TOKEN_KEY)
+    if not isinstance(tk, dict) or not tk.get("grant_id"):
+        return (False, "缺解凍 token")
+    if tk.get("invalidated_at"):
+        return (False, f"token 已作廢（{tk.get('invalidated_at')}）")
+    for k in ("授權人", "授權時間", "理由"):
+        if not tk.get(k):
+            return (False, f"token 缺欄位：{k}")
+    if tk.get("mode") not in (None, "limited", "full"):
+        return (False, f"token mode 非法：{tk.get('mode')}")
+    active = pol.get("active_grant_id")
+    if active and tk["grant_id"] != active:
+        return (False, "token 與 active_grant_id 不一致")
+    return (True, "")
+
+
+def buy_limit_state(snap: dict) -> dict:
+    """四態解析的唯一入口（唯讀）。回傳 state／原因／額度／機會額度。
+
+    規則：
+      frozen=true → FROZEN（治理層絕對優先，不得被 state 覆寫）
+      任一 R1–R4 → SUSPENDED（立即禁止新增買進）
+      條件解除 → SUSPENDED_CLEARED（不得自動恢復買進）
+      SUSPENDED_CLEARED 只有取得有效新 token 且 policy.state=ACTIVE_LIMITED 才回 ACTIVE_LIMITED
+    """
+    pol = buy_limit_policy(snap)
+    mf = manual_freeze_state(snap)
+    reasons = buy_limit_suspend_reasons(snap, pol)
+    declared = str(pol.get("state") or "FROZEN")
+    if declared not in BUY_STATES:
+        declared = "FROZEN"
+    state, note = None, ""
+    if mf.get("frozen"):
+        state = "FROZEN"
+        note = "人工凍結生效（治理層），買進授權 false"
+    elif reasons:
+        state = "SUSPENDED"
+        note = "；".join(reasons)
+    else:
+        ok, tmsg = unfreeze_token_check(snap, pol)
+        if declared in ("SUSPENDED", "SUSPENDED_CLEARED"):
+            state = "SUSPENDED_CLEARED"
+            note = "暫停條件已解除，待人工授權恢復（須新 grant_id）"
+        elif not ok:
+            state = "SUSPENDED_CLEARED"
+            note = f"無有效解凍 token（{tmsg}）→ 待人工授權"
+        else:
+            state = "ACTIVE_LIMITED"
+            note = "限額模式生效"
+    from datetime import date as _d
+    period_now = _d.today().strftime("%Y-%m")
+    same_period = (str(pol.get("period") or "") == period_now)
+    used = float(pol.get("月累計_used_twd") or 0) if same_period else 0.0
+    batch = int(pol.get("月批數_used") or 0) if same_period else 0
+    month_cap = float(pol.get("月額度_twd") or 0)
+    per_cap = float(pol.get("單筆上限_twd") or 0)
+    batch_cap = int(pol.get("月批數上限") or 0)
+    remain = max(month_cap - used, 0.0)
+    single = min(remain, per_cap)
+    if batch >= batch_cap or remain < 1:
+        single = 0.0
+    active = (state == "ACTIVE_LIMITED")
+    if not active:
+        single = 0.0
+    opp = {"可用": False, "額度": 0.0, "原因": []}
+    try:
+        v = round(float(pledge_ltv_detail(snap)["LTV_pct"]), 2)
+        ocap = float(pol.get("機會額度_twd") or 0)
+        ol = float(pol.get("機會額度_LTV上限_pct") or 0)
+        base = pol.get("基準池值")
+        pool = float(snap.get("funds_cathay") or 0)
+        tw = float(((snap.get("penetration") or {}).get("actual_pct") or {})
+                   .get("台股市值型成長") or 0)
+        why = []
+        if pol.get("機會額度_locked"):
+            why.append("已鎖定（須下次人工授權）")
+        if not active:
+            why.append(f"state={state}")
+        if ol <= 0 or v >= ol:
+            why.append(f"LTV {v:.2f}% 未低於 {ol:.2f}%")
+        if not base:
+            why.append("缺基準池值")
+        elif pool < float(base):
+            why.append("池值低於基準")
+        if tw >= 13.0:
+            why.append(f"台股穿透 {tw:.1f}% ≥13%")
+        opp["額度"] = ocap if not why else 0.0
+        opp["可用"] = (not why) and ocap > 0
+        opp["原因"] = why
+    except Exception as e:
+        opp["原因"] = [f"機會額度無法計算（{type(e).__name__}）"]
+    return {
+        "state": state,
+        "授權等級": ("limited" if active else "none"),
+        "理由": note,
+        "suspend_reasons": reasons,
+        "declared_state": declared,
+        "period": period_now,
+        "period_match": same_period,
+        "月額度": month_cap,
+        "月累計": used,
+        "月剩餘": remain,
+        "批數已用": batch,
+        "批數上限": batch_cap,
+        "批數可下": max(batch_cap - batch, 0),
+        "單筆上限": per_cap,
+        "單筆可下": round(single),
+        "機會額度": opp,
+        "frozen": bool(mf.get("frozen")),
+        "語意": "限額模式＝能有限度管理風險，但不能自行取得交易授權；暫停解除不等於恢復買進",
+        "source": "sot_targets.buy_limit_state（v2-20261201）",
+    }
+
+
+def set_buy_limit_state(snap: dict, state: str, by: str, reason: str,
+                        at: str | None = None, grant_id: str | None = None) -> dict:
+    """buy_limit_policy.state 的唯一寫入者（回傳新 dict，不直接寫檔）。
+
+    禁止：frozen=true 時設為 ACTIVE_LIMITED（治理層絕對優先）。
+    進入 SUSPENDED 時作廢現行 token（嚴格版：恢復須新 grant_id）。
+    """
+    if state not in BUY_STATES:
+        raise ValueError(f"非法 state：{state}（限 {'/'.join(BUY_STATES)}）")
+    from datetime import datetime as _dt
+    ts = at or _dt.now().astimezone().isoformat(timespec="seconds")
+    tk_old = dict((snap.get(TOKEN_KEY) or {}))
+    if state == "ACTIVE_LIMITED" and tk_old.get("invalidated_at"):
+        raise ValueError("token 已作廢，須先核發新 grant_id")
+    if state == "ACTIVE_LIMITED" and manual_freeze_state(snap).get("frozen"):
+        raise ValueError("frozen=true：不得設為 ACTIVE_LIMITED（須先人工解凍）")
+    pol = dict(buy_limit_policy(snap))
+    pol["state"] = state
+    pol["授權等級"] = ("limited" if state == "ACTIVE_LIMITED" else "none")
+    pol["最後變更"] = {"state": state, "by": by, "at": ts, "reason": reason}
+    if grant_id:
+        pol["active_grant_id"] = grant_id
+    if state == "SUSPENDED" and tk_old:
+        tk_old["invalidated_at"] = ts
+        tk_old["invalidated_reason"] = reason
+    return {"policy": pol, "token": tk_old or None}

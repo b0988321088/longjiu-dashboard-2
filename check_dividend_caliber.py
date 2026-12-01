@@ -860,6 +860,8 @@ allowed = {"build_retirement_plan.py", "snapshot.json", "snapshot.json.bak",
            "dashboard_stale_tokens.json",   # 資料檔：四個過寬 token 逐項退休＋新增完整舊句條件
            # 2026-10-24（TD-20261012-02）：mtd 頁遮罩化與漂移閘門（硬編代號→FJXX、F1 納入 mtd 漂移 ck）
            "build_mtd_report.py", "update_all.py",
+           # 2026-12-01（限額模式施工，使用者核可範圍 A）：四態狀態機＋驗收閘門
+           "rotation_engine.py", "check_gate_integrity.py", "test_limited_mode.py",
            "perf_gate_contract.py", "verify_performance_core_task12.py",
            }
 # 逐日產物：命名比對，跨月不失效（舊版 allowed_prefixes 釘死 2026-09）

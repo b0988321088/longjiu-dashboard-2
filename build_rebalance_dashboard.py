@@ -287,7 +287,7 @@ def build_summary_md(s, radar, apct, atwd, tgt, buckets, radar_cards, actions, s
         from sot_targets import scheduling_fields as _sf_fn
         _sf_all = _sf_fn(s, us30y=us30y)
         lines += ["", "### 調度欄位（結構化｜程式產生）", "",
-                  "| 桶 | 現況 | 戰略目標 | 戰略偏差 | 戰術偏差 | 理論調整 | 風控後可執行 | 阻擋規則 |",
+                  "| 桶 | 現況 | 戰略目標 | 戰略偏差 | 戰術偏差 | 理論調整 | 風控後可動用 | 阻擋規則 |",
                   "|---|---|---|---|---|---|---|---|"]
         _nm = {"台股市值型成長": "台股", "美股市值型成長": "美股", "防守型配息": "防守",
                "債券": "債券", "現金/安全網": "現金"}
@@ -295,7 +295,7 @@ def build_summary_md(s, radar, apct, atwd, tgt, buckets, radar_cards, actions, s
             _sb = ("—" if _d.get("戰略偏差_pp") is None else f"{_d['戰略偏差_pp']:+.1f}pp")
             _tb = ("—" if _d.get("戰術偏差_pp") is None else f"{_d['戰術偏差_pp']:+.1f}pp")
             _th = ("—" if _d.get("理論調整金額_twd") is None else f"{_d['理論調整金額_twd']:,}")
-            _ex = ("—" if _d.get("風控後可執行金額_twd") is None else f"{_d['風控後可執行金額_twd']:,}")
+            _ex = ("—" if _d.get("風控後可動用金額_twd") is None else f"{_d['風控後可動用金額_twd']:,}")
             lines.append(
                 f"| {_nm.get(_b, _b)} | {_d.get('現況_pct')}% | {_d.get('戰略目標_pct')}% | "
                 f"{_sb} | {_tb} | {_th} | {_ex} | "
@@ -310,7 +310,7 @@ def build_summary_md(s, radar, apct, atwd, tgt, buckets, radar_cards, actions, s
         except Exception:
             pass
         lines.append("- 分母＝snapshot.total_assets；理論調整＝|戰略偏差pp|÷100×分母；"
-                     "風控後可執行＝理論經單筆上限／可減部位／煞車封頂後金額（不得以理論充當可執行）。")
+                     "風控後可動用＝理論經單筆上限／可減部位／煞車封頂後金額（不得以理論充當可執行）。")
         _cap_thr = (((s.get("thresholds_2026_0915") or {}).get("動作階梯_pp") or {})
                     .get("單筆上限_twd"))
         _cap_txt = f"{int(_cap_thr):,}" if isinstance(_cap_thr, (int, float)) else "未設定"
@@ -440,19 +440,27 @@ def build_summary_md(s, radar, apct, atwd, tgt, buckets, radar_cards, actions, s
     for name, light, desc, tag in actions:
         lines.append(f"- **{name}**（{tag}）：{desc}")
 
-    # 2026-12-01：標題改依即時 gate 動態。原寫死「⏸️ 暫緩執行」是 10 月投資凍結期口徑，
-    #   凍結令 11/30 到期、11/24 裁決取消 LTV 解凍條件後，標題會與 gate 自相矛盾。
+    # 2026-12-01 限額模式：標題一律依 buy_limit_state 四態（禁「可執行」字樣，
+    #   避免被誤讀為已取得交易授權）
     try:
-        _g5 = s.get("us30y_gate", {}) or {}
-        _pz5 = (_g5.get("unfreeze_conditions", {}) or {}).get("pledge_ltv", {}) or {}
-        _unfz5 = bool(_g5.get("unfreeze_allowed"))
-        _ltv5 = float(_pz5.get("LTV_pct") or 0)
-        _stop5 = float(_pz5.get("政策停止線_pct") or 53)
-        _ltv_ok5 = (not bool(_pz5.get("觸追繳"))) and (_ltv5 < _stop5)
+        from sot_targets import buy_limit_state as _bls
+        _bl5 = _bls(s)
     except Exception:
-        _unfz5, _ltv_ok5 = False, False
-    _plan_hdr = ("引擎原案｜✅ 可執行（須逐批下令，系統不自動下單）"
-                 if (_unfz5 and _ltv_ok5) else "引擎原案｜⏸️ 暫緩執行")
+        _bl5 = {"state": "FROZEN", "理由": "限額狀態無法計算 → fail-closed",
+                "單筆可下": 0, "月剩餘": 0, "批數可下": 0, "suspend_reasons": []}
+    _st5 = _bl5.get("state")
+    if _st5 == "ACTIVE_LIMITED":
+        _plan_hdr = (f"限額模式｜單筆 ≤{float(_bl5.get('單筆可下') or 0):,.0f}、"
+                     f"月剩餘 {float(_bl5.get('月剩餘') or 0):,.0f}、"
+                     f"批數可下 {int(_bl5.get('批數可下') or 0)}"
+                     f"（須逐批下令，系統不自動下單）")
+    elif _st5 == "SUSPENDED_CLEARED":
+        _plan_hdr = "⏸️ 恢復條件已符合，待人工授權（目前不可買）"
+    elif _st5 == "SUSPENDED":
+        _plan_hdr = ("⛔ 風控暫停：" +
+                     "；".join(_bl5.get("suspend_reasons") or ["條件成立"]))
+    else:
+        _plan_hdr = "⛔ " + str(_bl5.get("理由") or "不可買")
     lines += ["", f"## 五、🎯 本週交易計畫（{_plan_hdr}）", ""]
     try:
         _rot = s.get("rotation_recommendation", {})

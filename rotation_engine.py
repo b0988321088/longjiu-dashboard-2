@@ -291,10 +291,12 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
         _gate_reasons = list(_gate_now.get("不可買原因") or [])
         _ltv_green_max = float((_gate_now.get("ltv_leg") or {}).get("門檻") or 53)
         _ltv_use = float((_gate_now.get("ltv_leg") or {}).get("LTV") or (_ltv_use or 0))
+        _limit_leg = dict(_gate_now.get("limit_leg") or {})
     except Exception as _ge:
         _buy_ok = False
         _gate_reasons = [f"investment_gate 無法計算（{type(_ge).__name__}）→ fail-closed"]
         _ltv_green_max = None
+        _limit_leg = {}
     _ltv_warn = not _buy_ok
 
     # ② 產業吸納：資金輪動引擎「建議」中動作 ✅ 者；金額由乾粉平均分配（單筆 ≤5 萬節奏）
@@ -304,6 +306,7 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
         rec["總結"] = ("本週暫停新增部位 — " + "；".join(_gate_reasons) +
                        f"；乾粉 {_dry_now:,.0f} 全留現金（LTV 合格≠投資解凍≠買進授權）")
     used = 0
+    _keep_reason = ""
     if buys:
         # 2026-11-19 修：當期可部署金額只能用「已到手的乾粉」(_dry_now)，
         # 月盈餘的一半是規劃值、不得先當成可執行金額（舊寫法用 dry → 559,000 > 實際 525,855，
@@ -312,15 +315,32 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
         #   計劃金額等於乾粉 98%，等於沒有分批與保留緩衝的意義）。上限 3～5 成取 50%。
         _DEPLOY_CAP_RATIO = 0.5
         _deploy_cap = int(_dry_now * _DEPLOY_CAP_RATIO / 1000) * 1000
+        # 2026-12-01 限額模式：部署上限再受「單筆上限 × 剩餘批數」與月剩餘額度約束
+        try:
+            _single_cap = float(_limit_leg.get("單筆可下") or 0)
+            _batches_left = int(_limit_leg.get("批數可下") or 0)
+            if _single_cap > 0 and _batches_left > 0:
+                _deploy_cap = min(_deploy_cap, int(_single_cap * _batches_left))
+        except Exception:
+            _deploy_cap = 0
+            _single_cap = 0
         alloc = int(_deploy_cap / len(buys) / 1000) * 1000
+        if _deploy_cap <= 0:
+            # 限額耗盡（月額度／批數／單筆上限）→ 不得產生任何買入計畫
+            buys = []
+            _keep_reason = (f"本月限額已用盡〔月累計 {float(_limit_leg.get('月累計') or 0):,.0f}／"
+                            f"{float(_limit_leg.get('月額度') or 0):,.0f}；"
+                            f"剩餘批數 {int(_limit_leg.get('批數可下') or 0)}；"
+                            f"單筆可下 {float(_limit_leg.get('單筆可下') or 0):,.0f}〕→ 本期不新增")
+        _per_text = f"{min(50000, int(_single_cap)):,}" if _single_cap > 0 else "5 萬"
         for r in buys:
-            amt = max(alloc, 10000)
+            amt = alloc
             batch = max(-(-amt // 50000), 1)
             plan.append({
                 "產業": r.get("產業", ""),
                 "標的": "、".join(r.get("標的") or []) or "—",
                 "金額": amt,
-                "節奏": f"分 {batch} 批（單筆 ≤5 萬；部署上限＝乾粉 {_DEPLOY_CAP_RATIO:.0%}）",
+                "節奏": f"分 {batch} 批（單筆 ≤{_per_text}；部署上限＝乾粉 {_DEPLOY_CAP_RATIO:.0%} 與月限額取小）",
                 "理由": r.get("理由", ""),
             })
             used += amt
@@ -337,7 +357,8 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
             "產業": "現金保留",
             "標的": "台幣活存/MMF",
             "金額": _keep,
-            "節奏": ((("本週不新增部位：" + "；".join(_gate_reasons) +
+            "節奏": (((_keep_reason + "；") if _keep_reason else "") +
+                     (("本週不新增部位：" + "；".join(_gate_reasons) +
                        f"；乾粉 {_dry_now:,.0f} 全留現金；")
                       if _ltv_warn else "") +
                      f"守住現金底線 {_cf_v:,}（可動用 {cash:,.0f}、乾粉 {_dry_now:,.0f}；"
