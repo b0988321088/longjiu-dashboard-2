@@ -12996,6 +12996,15 @@
     "summary": "R-1：commit_snapshot 收進 BEGIN IMMEDIATE 原子交易（parent 檢查與 commit 同鎖），落敗者重讀 head 後被拒；rollback 以 head 為父。R-2：commit_digest 綁 snapshot_id/seq/parent/as_of/created_at＋records，開檔逐張重算 fail-closed。R-3：遷移與 DDL 同交易，journal_mode=WAL 納入 busy 重試。測試 206/206（lifecycle 43、cash_rule 21、cio_blocking 54、r1_r2_r3 42、adversarial 32、race stress 14；含 20 輪同 parent 競爭與 120 次併發提交）。公開資料治理：移除含 2026-12-01 真實穿透真值的 data/hub.db，改 tests/fixtures/hub_sample.db 去識別化 fixture（同構 legacy schema＋WAL＋20 key，數值全人造）＋build_fixture.py＋tools/check_public_data.py 閘門；因 push 會帶上祖先，以 28a48839 為 base 重建單一 commit（舊版 f515478b 僅留本機 tag、未推）。commit df10430f／tree bb0a6aa4，CIO-Gemini APPROVE blocking=[]，已推 clean-main（遠端 tree 一致、待推 0），Pages 已重建且線上逐檔驗證 360/360 與本 commit 建置一致。",
     "status": "approved",
     "source": "telegram"
+  },
+  {
+    "id": "mem-20261202075621-1406",
+    "timestamp": "2026-12-02T07:56:21.444145+08:00",
+    "agent": "Hermes",
+    "task": "排程健康摘要 6 支失敗修復與閉環（2026-12-02）",
+    "summary": "使用者指示修復後閉環。①07:00 晨間：check_dividend_caliber 兩條斷言停在 10/02 舊口徑（穿透桶＝可動用、在途須明示金額），與 12/01 總現金口徑互斥→改為桶位＝sot_targets.total_cash、在途僅允許四捨五入殘差 |x|<=1；另 gate_baseline_mtd 跨月滾動至 as_of 2026-12-02 附 approval_ref。②月報：CSV 匯入後歸檔至 moneybook_cur/prev，pick_source 只掃 moneybook_new→擴為四目錄取最新＋空月份 exit 4 硬擋（11 月實支 31,589）。③Notion Context Loader：產線 worktree 落後遠端 2 顆造成非 fast-forward，rebase 後 auto_push 推送 a828a31d。④雷達：11/30 為來源端單次卡住逾 600s；900s 上限＋420s 內部預算已在程式，實跑 23s rc=0。⑤22:38 收尾提交與 22:45 收工檢查：實跑通過（20254325／cd9edb00／d91903f5）；並重跑驗證器心跳 57/0 解心跳落後。⑥清 32 支 _tmp_*.py 與 debug 副本至 Desktop/_quarantine_20261202（保留未刪）、check_dashboard_caliber.py 納入版控。驗收：月度比較閘門 PASS(FAIL 0)、check_dividend_caliber 89/90(1 SKIP)、收工檢查全部通過、遠端 clean-main 與本機一致待推 0；CIO-Gemini 對 9a92f613、f1f8a9d5 均 APPROVE blocking=[]。殘留：job last_status 舊值須待各排程實跑轉綠（非復發）。",
+    "status": "approved",
+    "source": "telegram"
   }
   ],
   "pending_decisions": [
