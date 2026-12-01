@@ -93,8 +93,8 @@ def _pledge_block(theme: str) -> str:
             f"140% 追繳線池需 {m['pool_at_140']:,.0f}</div></div>")
 
 
-def _review_block(R, today, cur, theme: str, lookback: int = 30) -> str:
-    """評估檢討：近 N 筆低點→現況回復、收復比例，並點出水位才是主風險。"""
+def _review_inline(R, today, cur, theme: str, lookback: int = 30) -> str:
+    """評估檢討（併入「最壞情境模擬」卡內，不另開卡）：近 N 筆低點→現況回復、收復比例。"""
     dates = sorted([k for k in R.keys() if k <= today])[-lookback:]
     if len(dates) < 5:
         return ""
@@ -118,8 +118,8 @@ def _review_block(R, today, cur, theme: str, lookback: int = 30) -> str:
         ltv_txt = (f"目前 LTV {m['ltv']:.2f}%，距 {m['stop']:.0f}% 停止線僅 {m['stop']-m['ltv']:.2f}pp"
                    f"（池還能跌 {m['buf_pct']:.2f}%）。")
     if theme == "dark":
-        return ("<div class='luxury-card p-6 space-y-2'>"
-                "<h4 class=\"text-md font-bold text-white\">🔍 評估檢討：低點回檔與回復</h4>"
+        return ("<div class='border-t border-slate-700 mt-3 pt-3 space-y-2'>"
+                "<div class=\"text-xs font-bold text-amber-300\">🔍 評估檢討：低點回檔與回復</div>"
                 "<ul class='text-xs text-slate-300 space-y-1.5 list-disc pl-4'>"
                 f"<li>近 {len(dates)} 筆低點 <b>{lo_d}</b>：總資產 {tl:,.0f}（{tl/t0*100-100:+.2f}%）</li>"
                 f"<li>低點 → 最新 {tc:,.0f}：<b>{rec:+,.0f}（{rec_pct_guard(tl, rec):+.2f}%）</b>，"
@@ -128,7 +128,7 @@ def _review_block(R, today, cur, theme: str, lookback: int = 30) -> str:
                 f"<li>檢討：跌幅大小由配置決定（台股比重低＝跌得少也彈得少）；"
                 f"能改變結果的是<b>水位</b>，不是選股。{ltv_txt}</li>"
                 "</ul></div>")
-    return ('<div class="callout" style="border-left:4px solid #f59e0b;background:#fffbeb">'
+    return ('<div style="border-top:1px dashed #d1d5db;margin-top:10px;padding-top:8px">'
             "<strong>🔍 評估檢討：低點回檔與回復</strong>"
             f"<div>近 {len(dates)} 筆低點 <b>{lo_d}</b>：總資產 <b>{tl:,.0f}</b>（{tl/t0*100-100:+.2f}%）</div>"
             f"<div>低點 → 最新 <b>{tc:,.0f}</b>：<b>{rec:+,.0f}</b>"
@@ -198,9 +198,10 @@ def _render_dark(today, cur, periods, monthly_dividend, R) -> str:
     parts.append("<ul class='text-xs text-slate-300 space-y-1.5 list-disc pl-4'>")
     parts.append(f"<li>總投資部位預估損失：{inv(cur) * 0.05:,.0f} TWD</li>")
     parts.append(f"<li>其中保單資產預估損失：{cur.get('insurance_current', 0) * 0.05:,.0f} TWD</li>")
-    parts.append("</ul></div>")
+    parts.append("</ul>")
+    parts.append(_review_inline(R, today, cur, "dark"))
+    parts.append("</div>")
     parts.append(_pledge_block("dark"))
-    parts.append(_review_block(R, today, cur, "dark"))
     return "\n".join(parts)
 
 
@@ -227,7 +228,7 @@ def _render_light(today, cur, periods, monthly_dividend, R) -> str:
     parts.append("<strong>🚨 最壞情境模擬：市場再跌 5%</strong>")
     parts.append(f"<div>總投資部位預估損失：<b>{inv(cur) * 0.05:,.0f} TWD</b></div>")
     parts.append(f"<div>其中保單資產預估損失：<b>{cur.get('insurance_current', 0) * 0.05:,.0f} TWD</b></div>")
+    parts.append(_review_inline(R, today, cur, "light"))
     parts.append("</div>")
     parts.append(_pledge_block("light"))
-    parts.append(_review_block(R, today, cur, "light"))
     return "\n".join(parts)

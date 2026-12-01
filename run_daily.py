@@ -45,6 +45,14 @@ try:
 except Exception:
     _snap_date = date.today().isoformat()
 TODAY = _snap_date  # 2026-08-21 修正：報告日期跟 snapshot date 一致（跨日時 four_source_sync 會先刪 {today} 日報，若 run_daily 用 date.today 會失配）
+# 2026-12-01 修復（使用者核准）：支援 --date 指定報表日。
+# 原缺陷：配息月份、房租月份、配息行事曆月份都用 date.today()，
+# 導致重跑歷史日報時（例 11/30）月份被當成執行當天（12 月）→ 三格配息全歸 0。
+for _ai, _av in enumerate(sys.argv):
+    if _av == "--date" and _ai + 1 < len(sys.argv):
+        TODAY = sys.argv[_ai + 1].strip()
+_REPORT_M = TODAY[:7]            # YYYY-MM（報表所屬月份）
+_REPORT_MONTH = int(TODAY[5:7])  # 1-12
 # 2026-10-04 P0（PEND-20261004-02）：移除 `CATHAY_MORTGAGE_RATE_FALLBACK = 0.026`。
 # 原作為房貸利率缺值時的「最後防線」，兩處消費點（負債明細表／槓桿卡）皆已改 fail-closed，
 # 且全庫無人 import → 留著只會被下一個人當成合法 fallback 再撿回去用。
@@ -205,7 +213,7 @@ def calibrate_sources() -> dict:
 
     print("[CALIBRATE] 三源校準通過" + (f"（{len(soft)} 項容差內差異，已警告）" if soft else ""))
     # 真值錨定：本月配息依當月 dividend_records 動態累積（8月起自動歸零重算）
-    _today_m = date.today().strftime("%Y-%m")
+    _today_m = _REPORT_M  # 2026-12-01：改跟報表日，勿用 date.today()（重跑歷史日報會歸零）
     _div_records = snap.get("dividend_records", {}) or {}
     _div_sum = 0
     for _d, _items in _div_records.items():
@@ -477,7 +485,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
                  if _rent_tgt is not None else None)
     # 當月實際已收房租（rent_received_records）
     _rent_recv = tv.get("rent_received_records", {}) or {}
-    _rm = date.today().strftime("%Y-%m")
+    _rm = _REPORT_M  # 2026-12-01：租金當月實收改跟報表日
     _rent_got = sum(v for d, items in _rent_recv.items() if str(d).startswith(_rm) for v in items.values())
     _fund_bd = tv.get("funds_breakdown", {}) or {}
     if _fund_bd:
@@ -716,7 +724,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     _rc_funds = ['摩根JPM', '安聯收益成長', 'M&G入息', 'PIMCO', '安聯AI收益', '聯博', '貝萊德A10']
     _rc_out = {}
     # 2026-10-10：月份動態化（原寫死 9-12 月，已過月份仍列入 → 使用者抓包「還停在九月」）
-    _cur_m = date.today().month
+    _cur_m = _REPORT_MONTH  # 2026-12-01：配息行事曆月份改跟報表日
     _rc_all_m = sorted([m for m in _rc_data.keys() if str(m).isdigit()], key=int) if _rc_data else []
     _rc_months = [m for m in _rc_all_m if int(m) >= _cur_m][:3] or _rc_all_m[-3:] or ['10', '11', '12']
     _rc_thead = ''.join(f'<th>{m}月</th>' for m in _rc_months)
