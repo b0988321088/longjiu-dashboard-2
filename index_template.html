@@ -194,7 +194,7 @@ __DECISION_BANNER__
         cell('現金', fmt(s.cash_total)) +
         cell('證券', fmt(s.securities_total)) +
         cell('科技%', tech!=null?tech.toFixed(1)+'%':'—', tech!=null&&tech>30?'text-red-400':'text-slate-100') +
-        cell('防守合併', def!=null?def.toFixed(1)+'%':'—') +
+        cell('防守(現金+債券)', def!=null?def.toFixed(1)+'%':'—') +
         cell('交易計畫', tp) +
         cell('負債', fmt(s.total_liabilities));
     var t = document.getElementById('live-time');

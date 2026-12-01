@@ -1468,16 +1468,16 @@ def main():
     # 兩階段：先用 temp 佔位保護整句 → 再換市值 → 最後還原整句
     _TECH_PH = "@@TECH_TXT@@"
     tpl = tpl.replace(_tech_txt_old, _TECH_PH)
-    _t_act = _ppct.get("台股市值型成長", 0); _t_tgt = _tgt.get("台股市值型目標", 10)
+    _t_act = _ppct.get("台股市值型成長", 0); _t_tgt = _tgt.get("台股市值型目標", 12)
     _t_gap = _t_act - _t_tgt
     _t_col = "text-red-400" if _t_gap < 0 else "text-emerald-400"
-    _u_act = _ppct.get("美股市值型成長", 0); _u_tgt = _tgt.get("美股市值型目標", 40)
+    _u_act = _ppct.get("美股市值型成長", 0); _u_tgt = _tgt.get("美股市值型目標", 30)
     _u_gap = _u_act - _u_tgt
-    _d_act = _ppct.get("防守型配息", 0); _d_tgt = _tgt.get("配息型目標", 20)
+    _d_act = _ppct.get("防守型配息", 0); _d_tgt = _tgt.get("配息型目標", 17)
     _d_gap = _d_act - _d_tgt
-    _b_act = _ppct.get("債券", 0); _b_tgt = _tgt.get("債券型目標", 25)
+    _b_act = _ppct.get("債券", 0); _b_tgt = _tgt.get("債券型目標", 30)
     _b_gap = _b_act - _b_tgt
-    _c_act = _ppct.get("現金/安全網", 0); _c_tgt = _tgt.get("現金目標", 5)
+    _c_act = _ppct.get("現金/安全網", 0); _c_tgt = _tgt.get("現金目標", 10)
     _c_gap = _c_act - _c_tgt
     # 科技/非科技文字
     _tch = _ppct.get("美股市值型成長_科技", 0); _ntch = _ppct.get("美股市值型成長_非科技", 0)
@@ -1909,7 +1909,7 @@ def main():
     ]
     _pen_parts = [
         '<h3 class="text-md font-bold text-white">資產穿透（snapshot 真值）</h3>',
-        f'<p class="text-xs text-slate-400">目標：台股 {_tgt_p.get("台股市值型目標", 10)}%｜美股 {_tgt_p.get("美股市值型目標", 40)}%｜防守 {_tgt_p.get("配息型目標", 20)}%｜債券 {_tgt_p.get("債券型目標", 25)}%｜現金 {_tgt_p.get("現金目標", 5)}%</p><div class="space-y-3 mt-3">',
+        f'<p class="text-xs text-slate-400">目標：台股 {_tgt_p.get("台股市值型目標", 12)}%｜美股 {_tgt_p.get("美股市值型目標", 30)}%｜防守 {_tgt_p.get("配息型目標", 17)}%｜債券 {_tgt_p.get("債券型目標", 30)}%｜現金 {_tgt_p.get("現金目標", 10)}%</p><div class="space-y-3 mt-3">',
     ]
     for _k, _lb, _tkey, _col in _defs_p:
         _act = _ppct_p.get(_k)

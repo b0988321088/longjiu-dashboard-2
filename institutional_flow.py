@@ -1140,8 +1140,8 @@ def main():
         # 2026-09-13：目標與門檻一律讀 snapshot（原寫死 10%/40%/45%）
         import pledge_status as _ps
         _tgt5 = (_snap.get("penetration", {}).get("targets", {}) or {})
-        _tw_t = _tgt5.get("台股市值型目標", 10)
-        _us_t = _tgt5.get("美股市值型目標", 40)
+        _tw_t = _tgt5.get("台股市值型目標", 12)
+        _us_t = _tgt5.get("美股市值型目標", 30)
         _rh8 = _snap.get("rhythm08", {}) or {}
         # 2026-09-15 INC-187：真值優先序 — us30y_state（us30y_monitor 每日更新）優於
         # rhythm08.indicators（人工維護，實測 9/15 仍停在 9/10 的 5.361）→ 避免煞車用過期值判斷
@@ -1269,7 +1269,7 @@ def main():
         except Exception:
             pass
         # ④ 債券（比例與目標讀 snapshot，原寫死 23.1%/25%）
-        _bond5 = _pen5.get("債券", 0); _bond_t = _tgt5.get("債券型目標", 25)
+        _bond5 = _pen5.get("債券", 0); _bond_t = _tgt5.get("債券型目標", 30)
         # 工單D（2026-10-11）：目標 25% 與自身可接受範圍 27–33% 的設定衝突必須在此揭露
         #   （不自行改值、不稱 25% 為上限）；裁決前本桶不自動交易（fail-closed）。
         from sot_targets import band_conflicts as _bc_fn5

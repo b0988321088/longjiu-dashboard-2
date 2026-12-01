@@ -347,7 +347,10 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
 
     # ③ 現金保留：乾粉餘額（動態）；節奏讀防守合併口徑裁示
     _dcm = snap.get("defensive_combined_metric", {}) or {}
-    _dcm_note = (f"防守合併 {_dcm.get('佔比', 0):.1f}%（{_dcm.get('裁示', '')}）"
+    # 2026-12-01 政策升級：防守＝現金＋債券（目標 40%），高股息不列入
+    _dcm_thr = _dcm.get("門檻")
+    _dcm_note = (f"防守（現金＋債券）{_dcm.get('佔比', 0):.1f}%"
+                 f"｜配置參考目標 {_dcm_thr}%（僅供監測，非門檻、非交易授權）"
                  if _dcm else "現金底線制")
     # 2026-09-29 CIO info：可動用 ≤ 底線（乾粉 0）時不得輸出「守住底線」的進場計畫
     _keep = (int(_dry_now / 1000) * 1000 if _ltv_warn

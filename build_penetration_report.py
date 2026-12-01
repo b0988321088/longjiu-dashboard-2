@@ -29,7 +29,9 @@ total = tw_v + us_v + def_v + bond_v + cash_pv + sat_gold_v + sat_health_v
 # （台股 6.4→7.8、美股 32.2→39.5），會直接改變再平衡判定。指定用途款本身不列為配置桶位。
 from sot_targets import restricted_cash as _rst_fn   # 單一實作（CIO minor3）
 _restricted_cash = _rst_fn(snap)
-total = total + _restricted_cash
+# 2026-12-01 使用者裁決（配置政策升級）：現金桶改「總現金口徑」，指定用途款已含在桶內
+# （update_all 讀 sot_targets.total_cash）→ 不得再加回分母，否則重複計算 900,000。
+# 指定款金額仍保留在 penetration.restricted_cash 作揭露，只是不再參與分母。
 # 2026-10-02 使用者裁示（統一現金口徑）：現金桶已改讀可動用真值（sot_targets.allowable_cash
 # ＝cash_layers.available），餘數法原本藏在桶內的在途／未對帳差額（實測 589）改為顯式揭露。
 # 不變量「五桶＋在途＋衛星＋指定用途款 = 總資產」必須成立 —— 少加這一條，報表會印出
@@ -61,10 +63,12 @@ targets_map = {
     "美股市值型": _tgt_of("美股市值型目標", "美股市值型", 30),
     "配息型": _tgt_of("配息型目標", "防守型配息", 30),
     "債券型": _tgt_of("債券型目標", "債券", 25),
-    "現金": _tgt_of("現金目標", "現金", 5),
+    "現金": _tgt_of("現金目標", "現金", 10),
+    "黃金": _sot_bt.get("黃金", 1),
 }
 tech_target = _sot_bt.get("科技", _existing_tgt.get("科技曝險目標", 20))
 actual_map = {"台股市值型成長": tw_v, "美股市值型成長": us_v, "防守型配息": def_v, "債券": bond_v, "現金/安全網": cash_pv,
+            "黃金": sat_gold_v,   # 2026-12-01：黃金升為正式桶（目標 1%），六類加總＝100%
             "美股市值型成長_科技": us_tech_v, "美股市值型成長_非科技": us_nt_v}
 actual_pct = {k: round(v / total * 100, 1) for k, v in actual_map.items()}
 gaps = {
@@ -72,6 +76,7 @@ gaps = {
     "美股市值型成長": round(actual_pct["美股市值型成長"] - targets_map["美股市值型"], 1),
     "防守型配息": round(actual_pct["防守型配息"] - targets_map["配息型"], 1),
     "債券及安全現金": round(actual_pct["債券"] + actual_pct["現金/安全網"] - targets_map["債券型"] - targets_map["現金"], 1),
+    "黃金": round(actual_pct.get("黃金", 0) - targets_map.get("黃金", 1), 1),
     "科技曝險": round(actual_pct.get("美股市值型成長_科技", 0) - tech_target, 1),
 }
 snap["penetration"] = {
@@ -241,11 +246,12 @@ _dcx = defensive_caliber(snap)
 _dcm_v = _dcx["金額"] or _dcm.get("配息資產合計", 0)
 if _dcm_v:
     _dc = _dcx["組成"] or _dcm.get("組成", {})
-    _freeze = (f"✅ ≥ 凍結承接 {_dcx['門檻']}% → <b>防守已足、承接凍結</b>（00878/00713 不加碼）"
-               if _dcx.get("已足") else
-               f"⚠️ 未達凍結承接 {_dcx['門檻']}%（差 {round(_dcx['門檻'] - _dcx['佔比'], 1)}pp）")
+    # 2026-12-01 使用者裁決：40% 為配置目標（非門檻、非交易觸發）→ 不用「未達標／需注意」語氣
+    _freeze = (f"防守資產現況 {_dcx['佔比']}%；配置參考目標 {_dcx['門檻']}%，"
+               f"差距 {round(_dcx['門檻'] - _dcx['佔比'], 1)} 個百分點。"
+               f"此目標僅供配置監測，不構成強制調整門檻或交易授權；既有 waive 裁決持續有效。")
     _fj_dc_key = next((k for k in _dc if str(k).startswith("第一金")), "第一金ID01")
-    w(f"<div class='callout' style='border-left:3px solid #22c55e'>💵 <b>配息資產合計（合併口徑）：</b>{_dcm_v:,}（{_dcm_v/total*100:.1f}%）＝ 防守ETF {_dc.get('防守ETF',0):,} + 保單月配 {_dc.get('保單月配基金',0):,} + 國泰月配 {_dc.get('國泰月配(富達C+聯博AD)',0):,} + {_fj_dc_key} {_dc.get(_fj_dc_key,0):,} + 鉅亨月配 {_dc.get('鉅亨月配',0):,}<br/>{_freeze}<br><span style='color:#64748b;font-size:12px'>口徑說明（8/21 裁示）：防守「是否足夠」看<b>合併口徑</b>（基金配息合併計算）；穿透表的「防守型配息」單桶目標 30% 僅為<b>結構參考</b>，兩者差額（約 12pp）不是行動缺口。</span></div>")
+    w(f"<div class='callout' style='border-left:3px solid #22c55e'>🛡️ <b>防守資產（現金＋債券）：</b>{_dcx['金額']:,}（{_dcx['佔比']}%）＝ 現金 {_dc.get('現金（總現金口徑）',0):,} + 債券 {_dc.get('債券',0):,}<br/>{_freeze}<br><span style='color:#64748b;font-size:12px'>口徑（2026-12-01 使用者裁決）：防守只含現金＋債券，目標 40%；高股息（防守型配息）改列收益型，不得計入防守 —— 配息不等於抗跌。舊「配息＋債券合併 60」口徑已廢除。</span></div>")
 
 # 雙維度資產定位框架（2026-08-21 使用者定稿）— 防禦維度 vs 收入維度
 _ddm = snap.get("dual_dimension_metric", {})

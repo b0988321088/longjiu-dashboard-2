@@ -230,8 +230,9 @@ def verdict(a: dict) -> dict:
                              ("台股", a["tw_pct"], a["cap"].get("台股市值型"))):
         if now is not None and cap_v is not None and now > float(cap_v):
             reasons.append(f"{name} {now:.1f}% 已超硬上限 {float(cap_v):.0f}%")
-    if a["def_comb"] is not None and a["def_comb"] < 60:
-        reasons.append(f"防守合併口徑 {a['def_comb']:.1f}% < 60%")
+    # 2026-12-01 使用者裁決：防守 40% 是「資產配置目標」，不是強制門檻、不是交易觸發條件
+    # → 低於目標不得進 reasons（不產生調整條件）、也不得進 watch（不產生行動暗示）。
+    # 原程式寫死 60%（早期配息合併口徑）已失效。現況與差距改由資產分類表中性敘述。
     if reasons:
         return {"code": VERDICT_ACT, "icon": "🔴", "text": "已觸發調整條件（需人工裁決，非自動交易）",
                 "reasons": reasons, "watch": []}
@@ -243,8 +244,7 @@ def verdict(a: dict) -> dict:
     tech_t = a["tgt"].get("科技")
     if a["tech_pct"] is not None and tech_t is not None and float(tech_t) - a["tech_pct"] <= 1.0:
         watch.append(f"科技 {a['tech_pct']:.1f}% 距上限 {float(tech_t):.0f}% 僅 {float(tech_t) - a['tech_pct']:.1f}pp")
-    if a["def_comb"] is not None and a["def_comb"] < 65:
-        watch.append(f"防守合併 {a['def_comb']:.1f}% 低於目標水位")
+    # 同上：原寫死 65% 觀察水位已失效（配息合併口徑廢除），不得作為監控警示。
     if watch:
         return {"code": VERDICT_WATCH, "icon": "🟡", "text": "HOLD：不需操作，但風險需持續監控",
                 "reasons": [], "watch": watch}

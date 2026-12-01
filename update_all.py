@@ -275,7 +275,11 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
     # 真值來源＝snapshot.restricted_cash（禁寫死）；清償入帳後歸零即自動解除。
     from sot_targets import restricted_cash as _rst_fn   # 單一實作（CIO minor3）
     _rst = _rst_fn(snap)
-    total = cash + ins + sec + funds - _rst
+    # 2026-12-01 使用者裁決（配置政策升級）：現金桶改總現金口徑「含」指定用途款 →
+    # total 不再扣 _rst。若仍扣，餘數法會算出 c＝可動用、在途變成 -900,000，
+    # 而 build_penetration_report 把在途加回分母 → 分母短少 900,000、全桶 % 被灌高
+    # （實測台股 13.1／美股 38.3／現金 8.2，加總 103.6%）。
+    total = cash + ins + sec + funds
     # 2026-09-29 CIO 審查必修1：百分比／缺口／alert 一律用「總資產」口徑（含指定用途款）為分母，
     # 與 build_penetration_report 同分母；只有現金桶本身扣掉指定用途款 → 僅現金 % 變動（2.6%），
     # 其餘四桶 6.4/32.2/14.1/23.4 不變。原寫法誤用扣款後分母 → alert 印出 7.8/39.5/28.7 的舊口徑。
@@ -314,10 +318,14 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
     # 差額另記 _meta.cash_in_transit 供追溯，不參與桶位／缺口／百分比（僅揭露，不當真值）。
     _cash_in_transit = 0
     try:
-        from sot_targets import allowable_cash as _allowable_cash
-        _avail_c = round(float(_allowable_cash(snap or {})))
-        _cash_in_transit = c - _avail_c          # 整數相減（2026-10-15：原為 round(c-_avail_c)，會再引入 ±1）
-        c = _avail_c
+        # 2026-12-01 使用者裁決（配置政策升級）：現金桶改「總現金口徑」＝含指定用途款。
+        # 原讀 allowable_cash（可動用）會讓 90 萬指定款落在桶外 → 六類加總不足 100%，
+        # 且報表同時出現「總現金 2,049,789」與「現金桶 4.4%」兩個口徑。改讀 total_cash 後
+        # 六桶（台/美/高股息/債券/現金/黃金）＋在途＋待確認應收＝總資產，加總回到 100%。
+        from sot_targets import total_cash as _total_cash_fn
+        _cash_bucket = round(float(_total_cash_fn(snap or {})))
+        _cash_in_transit = c - _cash_bucket      # 整數相減（2026-10-15 口徑保留）
+        c = _cash_bucket
     except Exception as _e:  # 真值缺漏 → 保留餘數法並留痕，不得靜默
         print(f"⚠️ 穿透桶現金真值不可得（{type(_e).__name__}: {_e}）→ 沿用餘數法 {c:,}")
     us_tech = round(_fund_us_tech + ins_tech + sec_us_tech - round(_sat_tech))
@@ -337,6 +345,8 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
         "防守型配息": round(def_v / _total_pct * 100, 1),
         "債券": round(bond_v / _total_pct * 100, 1),
         "現金/安全網": round(c / _total_pct * 100, 1),
+        # 2026-12-01：黃金由「衛星」升為正式配置桶（目標 1%），使六類加總＝100%
+        "黃金": round(_fund_gold_r / _total_pct * 100, 1),
         "美股市值型成長_科技": round(us_tech / _total_pct * 100, 1),
         "美股市值型成長_非科技": round(us_non_tech / _total_pct * 100, 1),
     }

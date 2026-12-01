@@ -6,7 +6,7 @@ import sys
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
-from sot_targets import defensive_caliber  # INC-201：防守合併口徑（SoT 門檻）單一入口
+from sot_targets import defensive_caliber  # INC-201：防守（現金＋債券）（SoT 門檻）單一入口
 # 預設為 snapshot.json，可以通過命令行參數覆蓋
 SNAPSHOT_FILE = os.path.join(BASE_DIR, 'snapshot.json')
 
@@ -20,7 +20,7 @@ if len(sys.argv) > 1:
 _TARGET_FALLBACK = {
     "台股市值型成長": 10,
     "美股市值型成長": 30,
-    "防守型配息": 30,
+    "收益型（高股息）": 30,
     "債券": 25,
     "現金/安全網": 5,
 }
@@ -39,7 +39,7 @@ def load_thresholds(snapshot_path):
         return {
             "台股市值型成長": _bt.get("台股市值型", 10),
             "美股市值型成長": _bt.get("美股市值型", 30),
-            "防守型配息": _bt.get("防守型配息", 30),
+            "收益型（高股息）": _bt.get("收益型（高股息）", 30),
             "債券": _bt.get("債券", 25),
             "現金/安全網": _bt.get("現金", 5),
         }, float(_lad.get("導流", _TOLERANCE_FALLBACK_PP))
@@ -98,9 +98,9 @@ def main():
     # 報它只是噪音）② US30Y ≥ 煞車線時在訊息開頭標註「只回報不動作」，避免被當成下單指示。
     _def_comb = (defensive_caliber(snapshot).get("佔比") or 0) or 0
     _freeze_def = float(_def_comb) >= float((((snapshot.get("thresholds_2026_0915") or {})
-                                             .get("防守合併口徑_pct") or {}).get("凍結承接", 60)))
+                                             .get("防守目標_waiver") or {}).get("替代門檻_pct", 40)))
     if _freeze_def:
-        alerts = [a for a in alerts if not a.startswith("防守型配息")]
+        alerts = [a for a in alerts if not a.startswith("收益型（高股息）")]
     _brake_txt = ""
     try:
         _r8b = (snapshot.get("rhythm08", {}) or {}).get("indicators", {}) or {}

@@ -29,11 +29,11 @@ except Exception:
     _snap_tgt = {}
     _tech_cap_snap = 15
 TARGETS = {
-    "tw_equity": _snap_tgt.get("台股市值型目標", 10),
-    "us_equity": _snap_tgt.get("美股市值型目標", 40),
-    "defensive": _snap_tgt.get("配息型目標", 20),
-    "bond": _snap_tgt.get("債券型目標", 25),
-    "cash": _snap_tgt.get("現金目標", 5),
+    "tw_equity": _snap_tgt.get("台股市值型目標", 12),
+    "us_equity": _snap_tgt.get("美股市值型目標", 30),
+    "defensive": _snap_tgt.get("配息型目標", 17),
+    "bond": _snap_tgt.get("債券型目標", 30),
+    "cash": _snap_tgt.get("現金目標", 10),
     "tech_exposure": _tech_cap_snap,
 }
 TARGET_LABELS = {"tw_equity":"台股","us_equity":"美股","defensive":"防守","bond":"債券","cash":"現金", "tech_exposure":"科技"}
@@ -260,7 +260,7 @@ def cash_floor_label(snapshot: dict | None = None) -> str:
 
 
 def defensive_combined_pct(snapshot: dict):
-    """防守合併口徑真值（%）。讀 snapshot.defensive_combined_metric.佔比，讀不到回 None。"""
+    """防守（現金＋債券）真值（%）。讀 snapshot.defensive_combined_metric.佔比，讀不到回 None。"""
     _pct = ((snapshot or {}).get("defensive_combined_metric") or {}).get("佔比")
     try:
         return float(_pct)
@@ -271,7 +271,7 @@ def defensive_combined_pct(snapshot: dict):
 def defensive_combined_phrase(snapshot: dict) -> str:
     """給 LLM prompt 用的守法約束片語（INC-207：嚴禁寫死百分比）。
 
-    2026-09-16：原 prompt 寫死「防守合併口徑 69.5% 已足勿追大額」（另兩處寫死 69.7%），
+    2026-09-16：原 prompt 寫死「防守（現金＋債券） 69.5% 已足勿追大額」（另兩處寫死 69.7%），
     snapshot 真值已是 68.5 → LLM 被餵舊數字推理（INC-168 同型）。
     """
     _pct = defensive_combined_pct(snapshot)
@@ -281,9 +281,9 @@ def defensive_combined_phrase(snapshot: dict) -> str:
         # （2026-09-16 審查意見：原 fallback 尾綴「勿追大額」在真值缺失時會傾向不動作。）
         print("⚠️ snapshot.defensive_combined_metric.佔比 讀取失敗 → prompt 改用中性措辭",
               file=sys.stderr)
-        return ("防守合併口徑真值讀取失敗（snapshot 缺漏）：不得宣稱防守已足或不足，"
+        return ("防守（現金＋債券）真值讀取失敗（snapshot 缺漏）：不得宣稱防守已足或不足，"
                 "本項須人工確認後再判斷")
-    return (f"防守合併口徑{_pct:.1f}%"
+    return (f"防守（現金＋債券）{_pct:.1f}%"
             f"{'已足' if _pct >= DCM_FREEZE_THRESHOLD else f'不足（門檻 {DCM_FREEZE_THRESHOLD}%）'}"
             "勿追大額")
 
@@ -291,7 +291,7 @@ def defensive_combined_phrase(snapshot: dict) -> str:
 def defensive_combined_note(snapshot: dict, single_pct: float) -> str:
     """防守判準字串 — 一律由 snapshot.defensive_combined_metric 動態產生（INC-207）。
 
-    2026-09-16 修：此處原本**寫死**「防守合併口徑 69.7% 已足（單看 4.2%）」，
+    2026-09-16 修：此處原本**寫死**「防守（現金＋債券） 69.7% 已足（單看 4.2%）」，
     真值（snapshot.defensive_combined_metric.佔比）早已是 68.5（單桶 17.5），
     導致每天產生的分析與 snapshot 對不上，且被寫進決策紀錄（違反『報告數字不得寫死』）。
     讀不到欄位時回空字串，由呼叫端落回一般「不足 -x.x pp」敘述。
@@ -306,7 +306,7 @@ def defensive_combined_note(snapshot: dict, single_pct: float) -> str:
     except (TypeError, ValueError):
         _single = 0.0
     _judge = "已足" if _pct >= DCM_FREEZE_THRESHOLD else f"不足（門檻 {DCM_FREEZE_THRESHOLD}%）"
-    return (f"🛡️ 防守合併口徑 {_pct:.1f}% {_judge}"
+    return (f"🛡️ 防守（現金＋債券） {_pct:.1f}% {_judge}"
             f"（單看 {_single:.1f}% 僅高股息ETF）；承接凍結")
 
 
@@ -557,7 +557,7 @@ def generate_buffett_report(pen: dict, market_text: str = "") -> list:
             f"{market_text}\n"
             f"硬性約束（違反即無效，不可建議）：現金=底線制{cash_floor_label(_snap)}（{cash_caliber_note(_snap)}）；"
             f"台股加碼單筆≤5萬、8-12週分批；美股逢彈減碼≤20萬/次；新增資金全台幣（禁止兌外幣/匯率避險建議）；"
-            f"債券等 US30Y<5.30%；石油 Locked 禁建議；防守合併口徑{defensive_combined_phrase(_snap)}；黃金 Locked 禁建議（2026-11-24 使用者指示：超跌不打算再買，既有部位保留不賣）；不動產(REITs)禁建議（實體3,401萬已超配）；"
+            f"債券等 US30Y<5.30%；石油 Locked 禁建議；防守（現金＋債券）{defensive_combined_phrase(_snap)}；黃金 Locked 禁建議（2026-11-24 使用者指示：超跌不打算再買，既有部位保留不賣）；不動產(REITs)禁建議（實體3,401萬已超配）；"
             f"{_trade_auth_status(_snap)}：維持逐批下令，未收到本人明確指令前不得買進；其他資產仍依既有風控規則管理，不得將條件達成解讀為全面解除風險限制。\n"
             f"請以巴菲特投資哲學（護城河、安全邊際、能力圈、長期持有、別人恐懼我貪婪）做 3 點具體觀察 + 1 個紀律提醒，200字內，繁體中文，不要重複數字表。"
         )
@@ -678,7 +678,7 @@ def generate_cto_report(pen: dict, market_text: str = "") -> list:
             f"{market_text}\n"
             f"硬性約束（違反即無效，不可建議）：現金=底線制{cash_floor_label(_snap)}（{cash_caliber_note(_snap)}）；"
             f"台股加碼單筆≤5萬、8-12週分批（不可建議單筆大額）；美股逢彈減碼≤20萬/次；新增資金全台幣（禁止兌外幣/匯率避險建議）；"
-            f"債券等 US30Y<5.30%（禁建議買債）；石油 Locked 禁建議；防守合併口徑{defensive_combined_phrase(_snap)}；黃金 Locked 禁建議（2026-11-24 使用者指示：超跌不打算再買，既有部位保留不賣）；不動產(REITs)禁建議（實體3,401萬已超配）；"
+            f"債券等 US30Y<5.30%（禁建議買債）；石油 Locked 禁建議；防守（現金＋債券）{defensive_combined_phrase(_snap)}；黃金 Locked 禁建議（2026-11-24 使用者指示：超跌不打算再買，既有部位保留不賣）；不動產(REITs)禁建議（實體3,401萬已超配）；"
             f"{_trade_auth_status(_snap)}：維持逐批下令，未收到本人明確指令前不得買進；其他資產仍依既有風控規則管理，不得將條件達成解讀為全面解除風險限制。\n"
             f"請以技術面（動能、趨勢、支撐壓力、風險）+ 產業資金流向（哪個產業順勢/逆勢）給：今日最大風險 + 具體建議動作（含標的/金額節奏，須符合上述約束），150字內，繁體中文。"
         )

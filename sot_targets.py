@@ -166,26 +166,38 @@ def build_defensive_metric(snap: dict, today: str | None = None) -> dict:
     呼叫端（update_data）寫回 snapshot；說明字串一併重生，避免舊金額被當成口徑
     寫進報告（原 `組成說明` 內就寫死了 7,553,405）。
     """
-    dcm = dict(snap.get("defensive_combined_metric") or {})
-    comp = derive_defensive_components(snap)
-    amt = sum(v for v in comp.values() if isinstance(v, (int, float)))
+    # 2026-12-01 使用者裁決（資產配置政策升級）：防守口徑改「現金＋債券」，目標 40%。
+    # 舊口徑「配息資產＋債券合併，門檻 60」廢除 —— 高股息（防守型配息）改列收益型，
+    # 理由是配息不等於抗跌（2026-11-25 裁決）。舊值降為 legacy_* 供歷史對照，不得作判準。
+    pen = snap.get("penetration") or {}
+    _twd = pen.get("actual_twd") or {}
+    _cash_amt = float(_twd.get("現金/安全網") or 0)
+    _bond_amt = float(_twd.get("債券") or 0)
+    amt = _cash_amt + _bond_amt
     total = snap.get("total_assets") or 0
-    dcm["組成"] = comp
-    dcm["配息資產合計"] = amt
+    _thr = (((snap.get("thresholds_2026_0915") or {}).get("防守目標_waiver")) or {}).get("替代門檻_pct")
+    dcm = {}
+    dcm["口徑"] = "現金＋債券（2026-12-01 起；高股息不列入）"
+    dcm["組成"] = {"現金（總現金口徑）": round(_cash_amt), "債券": round(_bond_amt)}
+    dcm["配息資產合計_legacy"] = (snap.get("defensive_combined_metric") or {}).get("配息資產合計")
+    dcm["金額"] = round(amt)
     dcm["佔比"] = round(amt / total * 100, 1) if total else 0.0
+    dcm["門檻"] = _thr
+    dcm["已足"] = bool(_thr is not None and dcm["佔比"] >= _thr)
+    # 2026-12-01 使用者裁決：40% 是「資產配置目標」，不是強制門檻、不是交易觸發條件。
+    dcm["性質"] = "配置參考目標（非強制門檻、非交易觸發）"
+    dcm["差距_pp"] = round((_thr - dcm["佔比"]), 1) if _thr is not None else None
+    dcm["waive"] = ("2026-11-25 裁決：配息桶 30% 缺口 waive 不補，維持原有效力，"
+                    "不因本次提高目標而自動撤銷；不得因低於目標就買進債券／賣股票／解凍")
     dcm["derived_at"] = today or dt.date.today().isoformat()
     dcm["source"] = ("sot_targets.build_defensive_metric（組成加總派生：安聯×allianz_combined／"
                      "國泰×fund_breakdown_cathay／防守ETF×holdings ticker／第一金×firstjin_fl65_current_value）")
-    _cy_key = next((k for k in comp if k.startswith("國泰月配")), None)
     dcm["組成說明"] = (
-        f"由真值鍵派生（INC-242b v3）：保單月配基金＝allianz_combined {int(comp.get('保單月配基金') or 0):,}；"
-        f"國泰月配＝富達C＋聯博AD {int(comp.get(_cy_key) or 0):,}（不含 B11 後收級別）；"
-        f"防守ETF＝{len(SEC_DEF_TICKERS)} 檔 ticker 加總 {int(comp.get('防守ETF') or 0):,}；"
-        f"第一金ID01＝firstjin_fl65_current_value {int(comp.get('第一金ID01') or 0):,}"
+        f"現金桶（總現金口徑，含指定用途款）{_cash_amt:,.0f} ＋ 債券桶 {_bond_amt:,.0f} ＝ "
+        f"{amt:,.0f}，占 total_assets {total:,.0f} 之 {dcm['佔比']}%；門檻 {_thr}%"
     )
-    if "鉅亨月配" in comp:
-        dcm["組成說明"] += f"；⚠️ 鉅亨月配口徑未定，暫留原值 {int(comp.get('鉅亨月配') or 0):,}"
-    dcm.setdefault("裁示", "防守承接凍結（2026-08-21 使用者：基金也有配息應合併計算）")
+    dcm["裁示"] = ("2026-12-01 使用者裁決：防守資產只含現金＋債券，目標 40%；"
+                   "高股息列收益型不計入（配息不等於抗跌）")
     return dcm
 
 
@@ -837,19 +849,22 @@ def refresh_stale_amounts(text: str, snap: dict) -> str:
 
 def defensive_caliber(snap: dict) -> dict:
     dcm = snap.get("defensive_combined_metric") or {}
-    comp = derive_defensive_components(snap)
-    amt = sum(v for v in comp.values() if isinstance(v, (int, float)))
+    pen = snap.get("penetration") or {}
+    _twd = pen.get("actual_twd") or {}
+    amt = float(_twd.get("現金/安全網") or 0) + float(_twd.get("債券") or 0)
     total = snap.get("total_assets") or 0
-    thr = (((snap.get("thresholds_2026_0915") or {}).get("防守合併口徑_pct")) or {}).get("凍結承接")
+    thr = (((snap.get("thresholds_2026_0915") or {}).get("防守目標_waiver")) or {}).get("替代門檻_pct")
     pct = round(amt / total * 100, 1) if total else 0.0
     return {
         "金額": amt,
         "佔比": pct,
         "門檻": thr,
         "已足": (thr is not None and pct >= thr),
-        "組成": comp,
+        "組成": {"現金（總現金口徑）": round(float(_twd.get("現金/安全網") or 0)),
+                 "債券": round(float(_twd.get("債券") or 0))},
+        "口徑": "現金＋債券（2026-12-01 起；高股息不列入）",
         "stored_佔比": dcm.get("佔比"),
-        "stored_合計": dcm.get("配息資產合計"),
+        "stored_合計": dcm.get("配息資產合計_legacy") or dcm.get("配息資產合計"),
     }
 
 

@@ -28,9 +28,10 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 
-# 五桶（與 update_all.calc_penetration / build_penetration_report 同鍵）
+# 六桶（與 update_all.calc_penetration / build_penetration_report 同鍵）
+# 2026-12-01：黃金由衛星升為正式桶；現金改總現金口徑（含指定用途款）
 BUCKETS = [("台股市值型成長", "台股"), ("美股市值型成長", "美股"),
-           ("防守型配息", "防守"), ("債券", "債券"), ("現金/安全網", "現金")]
+           ("防守型配息", "防守"), ("債券", "債券"), ("現金/安全網", "現金"), ("黃金", "黃金")]
 TOL_PCT = 0.1      # 反算容忍 0.1pp（round 到 0.1 的天然誤差內）
 TOL_TWD = 1        # 金額容忍 1 元（整數口徑）
 
@@ -70,14 +71,15 @@ def gate_pct_recalc(snap):
 
 
 def gate_invariant(snap):
-    """閘門 2：五桶＋衛星＋指定款＋在途＋待確認應收 = 總資產。"""
+    """閘門 2：六桶（含黃金、現金含指定款）＋衛星＋在途＋待確認應收 = 總資產。"""
     pen = snap.get("penetration") or {}
     twd = pen.get("actual_twd") or {}
     sat = pen.get("satellite_twd") or {}
     parts = {
-        "五桶": sum(_num(twd.get(k)) or 0 for k, _ in BUCKETS),
-        "衛星": sum(_num(v) or 0 for v in sat.values()),
-        "指定用途款": _num(pen.get("restricted_cash")) or 0,
+        "六桶": sum(_num(twd.get(k)) or 0 for k, _ in BUCKETS),
+        # 2026-12-01：黃金已入桶 → 衛星只計非黃金（健康），避免重複計算
+        "衛星": sum(_num(v) or 0 for k, v in sat.items() if k != "黃金"),
+        "指定用途款": 0,   # 已含於現金桶（總現金口徑），不再另加；欄位保留供追溯
         "在途": _num(pen.get("cash_in_transit")) or 0,
         "待確認應收": _num(pen.get("pending_receivables")) or 0,
     }

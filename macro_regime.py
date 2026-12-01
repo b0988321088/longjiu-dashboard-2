@@ -315,10 +315,10 @@ def target_allocation(snap: dict, light: str, regime: dict) -> dict:
     tgt = snap.get("penetration", {}).get("targets", {})
     total = snap.get("total_assets", 0)
     s = {
-        "台股市值型成長": {"target": tgt.get("台股市值型目標", 10), "cap": HARD["台股上限"]},
+        "台股市值型成長": {"target": tgt.get("台股市值型目標", 12), "cap": HARD["台股上限"]},
         "美股市值型成長": {"target": tgt.get("美股市值型目標", 30), "drift": 10},
         "防守型配息": {"target": tgt.get("配息型目標", 30), "drift": 10},
-        "債券": {"target": tgt.get("債券型目標", 25), "drift": 10},
+        "債券": {"target": tgt.get("債券型目標", 30), "drift": 10},
     }
     if light == "🟢 綠燈":
         shift = {"台股市值型成長": +3, "美股市值型成長": +5, "防守型配息": 0, "債券": 0}
