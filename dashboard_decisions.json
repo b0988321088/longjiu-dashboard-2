@@ -12979,15 +12979,15 @@
       "status": "approved",
       "source": "telegram"
     },
-  {
-    "id": "mem-20261201171617-1404",
-    "timestamp": "2026-12-01T17:16:17.491410+08:00",
-    "agent": "CIO-Gemini",
-    "task": "防守口徑舊門檻殘留清除（發布後線上驗收發現）",
-    "summary": "本批 fea58412 發布後線上驗收發現三處同批漏改，已修並經 CIO-Gemini APPROVE（blocking=[]），commit f38fae06／tree c6d4f494d7cf，已推送 clean-main 且 Pages success。修正：①institutional_flow 週計畫防守行仍寫「配息資產合計 vs 門檻 60% → 已足」（32.6%<60 卻判已足，邏輯矛盾）→ 改「防守（現金＋債券）＝32.6%｜配置參考目標 40%，差距 7.4pp；僅供配置監測，非強制門檻、非交易授權」②buffett_cto_analyzer DCM_FREEZE_THRESHOLD=60 寫死＋已足/不足二元判定 → 改 40、改中性敘述 ③build_audit_dashboard 列名改「防守（現金＋債券）」。根因＝舊常數與舊產物未隨政策升級更新，皆以重跑重產取代改寫數字。線上驗收：門檻60／遠低於60／配息資產合計／防守合併／65.4／不足（門檻／未達標 全 0；配置參考目標40 首頁3日報1；32.6%／3.52% 正常；frozen=true／state=FROZEN／授權none。未授權交易、未調倉。",
-    "status": "approved",
-    "source": "telegram"
-  }
+    {
+      "id": "mem-20261201171617-1404",
+      "timestamp": "2026-12-01T17:16:17.491410+08:00",
+      "agent": "CIO-Gemini",
+      "task": "防守口徑舊門檻殘留清除（發布後線上驗收發現）",
+      "summary": "本批 fea58412 發布後線上驗收發現三處同批漏改，已修並經 CIO-Gemini APPROVE（blocking=[]），commit f38fae06／tree c6d4f494d7cf，已推送 clean-main 且 Pages success。修正：①institutional_flow 週計畫防守行仍寫「配息資產合計 vs 門檻 60% → 已足」（32.6%<60 卻判已足，邏輯矛盾）→ 改「防守（現金＋債券）＝32.6%｜配置參考目標 40%，差距 7.4pp；僅供配置監測，非強制門檻、非交易授權」②buffett_cto_analyzer DCM_FREEZE_THRESHOLD=60 寫死＋已足/不足二元判定 → 改 40、改中性敘述 ③build_audit_dashboard 列名改「防守（現金＋債券）」。根因＝舊常數與舊產物未隨政策升級更新，皆以重跑重產取代改寫數字。線上驗收：門檻60／遠低於60／配息資產合計／防守合併／65.4／不足（門檻／未達標 全 0；配置參考目標40 首頁3日報1；32.6%／3.52% 正常；frozen=true／state=FROZEN／授權none。未授權交易、未調倉。",
+      "status": "approved",
+      "source": "telegram"
+    }
   ],
   "pending_decisions": [
     {
@@ -13001,10 +13001,28 @@
       "action": "保單轉換：安聯A 收益成長 1,000,000 → 摩根 USDEQ5440（單批，月初配息第一站）",
       "status": "關案",
       "tags": "保單轉換,安聯,方案A,配息接力,T+4,使用者裁決20261112,P1,送件未證實,11/26對帳"
+    },
+    {
+      "date": "2026-12-01",
+      "action": "A/B/C/E/F 風控閘門修復與部署（LTV合格≠投資解凍≠買進授權）",
+      "status": "關案",
+      "tags": "風控閘門,LTV,人工凍結,決策鏈,部署"
+    },
+    {
+      "date": "2026-12-01",
+      "action": "A 方案限額模式：參數裁決＋施工（維持凍結中，未授權解凍）",
+      "status": "已確認",
+      "tags": "限額模式,裁決C,人工凍結,施工"
+    },
+    {
+      "date": "",
+      "action": "限額模式觀察期（匯入穩定／四態不跳轉／token 不可重用／跨月歸零）",
+      "status": "待處理",
+      "tags": ""
     }
   ],
   "meta": {
-    "updated_at": "2026-12-01T11:48:18.059497"
+    "updated_at": "2026-12-01T21:36:37+08:00"
   },
-  "last_updated": "2026-12-01T07:00:17+08:00"
+  "last_updated": "2026-12-01T21:36:37+08:00"
 }

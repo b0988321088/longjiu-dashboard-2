@@ -807,5 +807,17 @@
   "category": "完成",
   "item": "資產穿透2026-11-30（已產出（五桶市值見 snapshot.penetration.actual_twd））",
   "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+ },
+ {
+  "date": "2026-12-01",
+  "category": "完成",
+  "item": "日報2026-12-01（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
+  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+ },
+ {
+  "date": "2026-12-01",
+  "category": "完成",
+  "item": "資產穿透2026-12-01（已產出（五桶市值見 snapshot.penetration.actual_twd））",
+  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
  }
 ]
