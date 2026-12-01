@@ -272,6 +272,16 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
     # ③ 真正風險：最大拖累 + 三大監控
     worst = min(((k, val) for k, val in parts.items() if k != "總資產" and val is not None),
                 key=lambda x: x[1], default=(None, None))
+    # 2026-12-01 修（使用者抓包）：原本直接拿 min() 當「最大拖累」，四項全為正時
+    # 會把「漲最少」（例：現金 +6,452）標成「最大拖累」→ 正數不是拖累。
+    # 判準改為：只有負貢獻才叫拖累；全為正則明示「無拖累」並附漲最少者僅供參考。
+    _wl, _wh = "今日最大拖累", "—"
+    if worst[0] is not None:
+        if worst[1] is not None and worst[1] < 0:
+            _wh = f"{worst[0]}　{_m(worst[1], True)}"
+        else:
+            _wl = "今日拖累"
+            _wh = f"無（各類資產皆為正貢獻）；漲最少：{worst[0]} {_m(worst[1], True)}"
     etf = {}
     try:
         from scripts.components import book_vs_market_metrics as bvm
@@ -392,7 +402,7 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
 <h3 style="font-size:14px;margin:14px 0 4px">③ 真正風險：哪個資產是最大拖累？</h3>
 <p style="color:#6e6e73;font-size:12px;margin:0 0 4px">A｜配置＝互斥、分母總資產、總和 100%（下表各桶互不重複）；B｜風險＝多維度重疊、<b>不可相加</b>（GICS 產業、個股重複、幣別）。</p>
 <table>
-<tr><th style="width:26%">今日最大拖累</th><td>{worst[0] or "—"}　{_m(worst[1], True) if worst[1] is not None else "—"}</td></tr>
+<tr><th style="width:26%">{_wl}</th><td>{_wh}</td></tr>
 <tr><th>美股超配</th><td><b style="color:{tone}">{_pc(a["us_pct"])}</b>（目標 {a["tgt"].get("美股市值型", "—")}%／硬上限 {a["cap"].get("美股市值型", "—")}%）＝目前最大單一風險</td></tr>
 <tr><th>科技（雙口徑）</th><td><b>{_pc(a["tech_pct"])}</b>（桶口徑：美股科技桶，上限 {a["tgt"].get("科技", "—")}%）　／　<b>{_pc(hp_dual.get("GICS_pct"))}</b>（GICS 產業穿透：含台股半導體與基金間接持股）<br><span style="color:#6e6e73;font-size:12px">兩者衡量不同維度且重疊，<b>不可相加</b>；GICS 完整度 {_pc(hp_dual.get("GICS_完整度_pct"))}、資料日 {hp_dual.get("GICS_資料日") or "—"}</span></td></tr>
 <tr><th>連動與歷史實測</th><td>{hp_corr_txt}<br><span style="color:#6e6e73;font-size:12px">相關性只描述同向、非因果；歷史不保證未來</span></td></tr>
