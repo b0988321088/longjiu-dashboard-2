@@ -315,6 +315,9 @@ def calibrate_sources() -> dict:
         "securities_total": s_securities,
         "monthly_dividend": monthly_dividend,
         "insurance_dividend": _div_by_type["保單"],
+        # 2026-12-01：安聯 App「本月累積配息/撥回」已宣告但未入帳的金額（依 pending 欄，不計入實收）
+        "insurance_dividend_pending": ((snap.get("allianz_dividend_pending_" + TODAY[:4] + TODAY[5:7]) or {})
+                                       .get("待入帳") or {}).get("金額", 0),
         "allianz_dividend": _div_by_type["安聯"],
         "firstjin_dividend": _div_by_type["第一金"],
         "relay_stations": snap.get("relay_stations", {}),
@@ -403,6 +406,9 @@ def _diff_to_buffett_bullets(tv: dict, y: dict) -> list[str]:
 def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | None = None, market_intel_text: str = "", mb_cc_rows: str = "", llm_emergency_analysis: str = "", schedule_rows_html: str = "", p0_tasks_html: str = "", cio_content_html: str = "") -> str:
     _dbs_note_ph = "{_dbs_note}"  # placeholder for dynamic DBS note
     """產出五大章節日報 HTML。"""
+    # 2026-12-01：安聯 App「本月累積配息/撥回」已宣告但未入帳 → 僅顯示、不計入實收
+    _ins_pend = tv.get("insurance_dividend_pending") or 0
+    _ins_pend_txt = f"（安聯已宣告待入帳 {_ins_pend:,}，入帳後計入）" if _ins_pend else ""
     allianz = tv["allianz_ab"] or 0   # 2026-10-10：移除寫死退路 7,634,046
     firstjin = tv["firstjin"] or 0   # 2026-10-10：移除寫死退路 1,952,366
     firstjin_label = tv.get("firstjin_label", "第一金FA81聯博")
@@ -1415,7 +1421,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
           <tr><td>總資產</td><td>{tv['total_assets']:,} TWD</td><td>流動資產（不記錄不動產）；負債比（含不動產）{_liab_ratio:.1f}%｜金融資產負債比 {_liab_ratio_flow:.1f}%（負債÷金融資產）</td></tr>
           {_cal_row}
           <tr><td>總負債</td><td>{tv['total_liabilities']:,} TWD</td><td>總負債合計（含房貸、保單借貸、質押）</td></tr>
-          <tr><td>本月領息</td><td>{monthly_dividend:,} TWD</td><td>保單 {tv['insurance_dividend']:,} + ETF {tv['sec_dividend_monthly']:,} + 基金 {tv['fund_dividend_monthly']:,}</td></tr>
+          <tr><td>本月領息</td><td>{monthly_dividend:,} TWD</td><td>保單 {tv['insurance_dividend']:,}{_ins_pend_txt} + ETF {tv['sec_dividend_monthly']:,} + 基金 {tv['fund_dividend_monthly']:,}</td></tr>
           <tr><td>被動月收</td><td>{monthly_dividend + _rent_got:,} TWD</td><td>實收：配息 {monthly_dividend:,} + 房租 {_rent_got:,}｜預期：房租 {_nn(_rent_tgt)} + 配息保守 {_nn(_div_expected)}</td></tr>
         </tbody>
       </table>
@@ -1464,7 +1470,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     <div class="label">四大戰略重點</div>
 
     <h3>保單維運</h3>
-    <p class="text-lead">保單現值 <strong>{insurance_total:,} TWD</strong>（安聯 A+B {allianz:,} + {firstjin_label} {firstjin:,}），本月配息合計 <strong>{tv['insurance_dividend']:,} TWD</strong>。{_ins_est_txt}落實利潤再投資 SOP，於 T+4 最晚轉換申請日才執行 relay 轉換。</p>
+    <p class="text-lead">保單現值 <strong>{insurance_total:,} TWD</strong>（安聯 A+B {allianz:,} + {firstjin_label} {firstjin:,}），本月配息合計 <strong>{tv['insurance_dividend']:,} TWD</strong>{_ins_pend_txt}。{_ins_est_txt}落實利潤再投資 SOP，於 T+4 最晚轉換申請日才執行 relay 轉換。</p>
 
     <h3>證券曝險</h3>
     <p class="text-lead">證券總市值 <strong>{tv['securities_total']:,} TWD</strong>（{tv['holdings_count']}檔）。本月已收配息：{tv['sec_dividend_monthly']:,} TWD。前三大：{tv['holdings_top3'][0][0]} {tv['holdings_top3'][0][1]:.1f}%、{tv['holdings_top3'][1][0]} {tv['holdings_top3'][1][1]:.1f}%、{tv['holdings_top3'][2][0]} {tv['holdings_top3'][2][1]:.1f}%。0056 凍結質押中，短期無法加碼。</p>
@@ -1481,7 +1487,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
   <div class="card">
     <h2>5/9｜保單接力引擎 Insurance Relay Engine</h2>
     <div class="label">三站配息接力（月初→月中→月底）</div>
-    <p class="text-lead"><strong>本月配息合計：{tv['insurance_dividend']:,} TWD</strong></p>
+    <p class="text-lead"><strong>本月配息合計：{tv['insurance_dividend']:,} TWD</strong>{_ins_pend_txt}</p>
     {relay_table}
     {_relay_calendar_html}
     {_conv_html}
