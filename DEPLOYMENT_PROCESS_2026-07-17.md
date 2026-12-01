@@ -28,7 +28,7 @@ python daily_deploy.py
 ```bash
 GITHUB_REPO=b0988321088/longjiu-dashboard-2
 GITHUB_BRANCH=clean-main
-TG_TOKEN=8779681290:AAHDRu_kuWl2RWDXuwogcrzhkR92sBQr94s
+TG_TOKEN=[REDACTED — 舊 token 已於 2026-10-06 由 BotFather /revoke 輪替撤銷（getMe 401）；本行原為明文，2026-12-01 清理]
 TG_CHAT_ID=8886571290
 ```
 
