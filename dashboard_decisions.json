@@ -12915,7 +12915,16 @@
       "summary": "核准 P0+P1 一次修復並授權推送部署。A：新增 ltv_hard_gate／manual_freeze_state／investment_gate 三道分離，人工凍結不因 LTV 回落自動解除、缺鍵 fail-closed，rotation_engine 改讀單一入口；B：第一金三處統一 FJ33、清申請中、歷史 note 不動；C：snapshot_guard 拒絕 XX 型代號寫入識別欄位；E：擔保池成分級來源追溯（Σ成分=合計=funds_cathay 且逐項對照基金明細）；F：cash_layers 派生自 cash_total、別名不一致即 FAIL。驗收：8 情境 PASS 8/0、check_gate_integrity PASS(0/0)。上線 edcd2cff、紀錄 49ef6df0；遠端 HEAD/tree 與本地一致、Pages success、線上 200。維持 frozen=true、buy_authorized=false、無買進指令；D/G/H backlog。CIO 最終驗收 APPROVE、blocking 0。",
       "status": "已核准",
       "source": "user"
-    }
+    },
+  {
+    "id": "mem-20261201142850-1397",
+    "timestamp": "2026-12-01T14:28:50.253330+08:00",
+    "agent": "Hermes",
+    "task": "12/01 裁決：選 B 維持人工凍結＋授權 A 限額模式施工評估（不含解凍/交易/部署）",
+    "summary": "維持 frozen=true、不執行 clear_manual_freeze、不產生買進授權。授權 A 方案範圍設計與施工計畫：警戒區限額分批、單筆與週額度、LTV>=52% 或池較基準跌 2% 任一即暫停、53% 停止加碼、70% 減碼、缺鍵/過期/來源不一致 fail-closed。產出 A_LIMIT_MODE_PLAN_2026-12-01.md，CIO 審查 APPROVE(Conditional) 三條 blocking（嚴格不等式、浮點量化、機會額度鎖定）已納入 v1.1。待使用者裁決三個參數（月額度基準/單筆上限/回凍語意）後才進入施工。",
+    "status": "已核准",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
