@@ -187,16 +187,28 @@ def scenarios(a: dict, shocks=(-10.0, -20.0, -30.0)) -> list:
 
 def asset_class_rows(a: dict) -> list:
     """依使用者規格重新分類實際持倉（高股息＝股票收益型，不列防禦；未穿透不得假設低風險）。"""
-    def row(name, examples, bucket, amt, pct, judge):
+    def row(name, examples, bucket, amt, pct, judge, digits=1):
         return {"分類": name, "代表標的": examples, "口徑": bucket,
-                "金額": _m(amt), "占比": _pc(pct), "防禦判定": judge}
+                "金額": _m(amt), "占比": _pc(pct, digits), "防禦判定": judge}
     return [
         row("台股成長型", "0050／006208／主動台股", "台股市值型成長", a["tw"], a["tw_pct"], "成長型，非防禦"),
         row("股票收益型", "00878／0056／00919 等高股息", "防守型配息", a["defi"], a["defi_pct"],
             "不列防禦（與台股同向）"),
         row("海外股票型", "美股 ETF／美股基金", "美股市值型成長", a["us"], a["us_pct"], "成長型，非防禦"),
         row("固定收益型", "債券基金／債券 ETF", "債券", a["bond"], a["bond_pct"], "需以股債同跌情境驗證"),
-        row("流動性防禦型", "現金／存款", "現金/安全網", a["cash"], a["cash_pct"], "可防禦（對比 70 萬底線）"),
+        # 2026-12-01 修（使用者核准 Bug①）：原本「金額用總現金 2,049,789、占比用可動用 4.4%」
+        # 不同源，讀者以金額×分母反推會得到 7.9% 而與標示不符。改為三列拆開，合計 7.91%。
+        row("流動性防禦型", "現金／存款（總額）", "現金/安全網", a["cash"],
+            ((a["cash"] / a["total"] * 100) if (a["cash"] and a["total"]) else None),
+            "總額含受限制款，不可全數視為可投資", digits=2),
+        row("　└ 其中：指定用途款", "質押／指定用途（不得挪用）", "受限制現金",
+            ((a["cash"] - a["avail"]) if (a["cash"] is not None and a["avail"] is not None) else None),
+            (((a["cash"] - a["avail"]) / a["total"] * 100)
+             if (a["cash"] is not None and a["avail"] is not None and a["total"]) else None),
+            "受限制，不列入可動用", digits=2),
+        row("　└ 其中：可動用現金", "安全現金（對比 70 萬底線）", "現金/安全網", a["avail"],
+            ((a["avail"] / a["total"] * 100) if (a["avail"] is not None and a["total"]) else None),
+            "可防禦（對比 70 萬底線）", digits=2),
         row("分散風險型", "黃金", "衛星", a["gold"],
             ((a["gold"] / a["total"] * 100) if (a["gold"] and a["total"]) else None), "衛星，避險強度以 0 計"),
     ]
@@ -327,6 +339,12 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
     cls_html = "".join(
         f"<tr><td>{c['分類']}</td><td>{c['代表標的']}</td><td>{c['金額']}</td>"
         f"<td>{c['占比']}</td><td>{c['防禦判定']}</td></tr>" for c in asset_class_rows(a))
+    # 2026-12-01：現金拆三層後，子項占比與總額並存 → 明示不重複計入，避免被當成加總超 100%
+    _ct = (a["cash"] / a["total"] * 100) if (a["cash"] and a["total"]) else None
+    _cr = ((a["cash"] - a["avail"]) / a["total"] * 100) if (a["cash"] is not None and a["avail"] is not None and a["total"]) else None
+    _cu = (a["avail"] / a["total"] * 100) if (a["avail"] is not None and a["total"]) else None
+    cls_html += (f'<tr><td colspan="5" style="font-size:10px;color:#94a3b8;padding-top:4px">'
+                 f'「└ 其中」為總額之細項，不重複計入加總（{_pc(_ct, 2)} = {_pc(_cr, 2)} + {_pc(_cu, 2)}）</td></tr>')
 
     rows_html = ""
     for r in rows:
@@ -409,7 +427,7 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
 <tr><th>重複持股（跨基金）</th><td>{hp_ov_txt}</td></tr>
 <tr><th>持股穿透完整度</th><td>已穿透 {_pc(hp_cov.get("分級佔比", {}).get("已穿透"))}／部分穿透 {_pc(hp_cov.get("分級佔比", {}).get("部分穿透"))}／未穿透 {_pc(hp_cov.get("分級佔比", {}).get("未穿透"))}　<span style="color:#6e6e73;font-size:12px">未穿透不等於低風險；重複持股僅就已知商品合併</span></td></tr>
 <tr><th>高股息不是防禦</th><td>防守型配息 {_pc(a["defi_pct"])} 為台股高股息 ETF，實測週跌幅：{etf_txt}（與台股同向，不列為防禦資產）</td></tr>
-<tr><th>債券與現金</th><td>債券 {_pc(a["bond_pct"])}／現金 {_pc(a["cash_pct"])}；防禦效果以壓力測試驗證（下表），不看比例本身</td></tr>
+<tr><th>債券與現金</th><td>債券 {_pc(a["bond_pct"])}／可動用現金 {_pc(a["cash_pct"])}（總現金 {_pc((a["cash"] / a["total"] * 100) if (a["cash"] and a["total"]) else None)} 含指定用途款 {_m((a["cash"] - a["avail"]) if (a["cash"] is not None and a["avail"] is not None) else None)}）；防禦效果以壓力測試驗證（下表），不看比例本身</td></tr>
 <tr><th>槓桿</th><td>質押維持率 <b>{_pc(a["maint"])}</b>（借款 {_m(a["loan"])}／池 {_m(a["pool"])}）｜停止線與通知線緩衝詳見本區「🏦 質押水位」</td></tr>
 </table>
 <table>
@@ -494,7 +512,7 @@ def render_dashboard(snap: dict | None = None, theme: str = "dark") -> str:
              f'桶口徑 ／ GICS 產業（不可相加）；上限 {a["tgt"].get("科技", "—")}%', "text-amber-300"),
         tile("股票收益型", _pc(a["defi_pct"]), "高股息：不列防禦"),
         tile("債券", _pc(a["bond_pct"]), f'{_m(a["bond"])}（防禦力看壓力測試）'),
-        tile("現金＋黃金", f'{_pc(a["cash_pct"])}／{_pc((a["gold"] / a["total"] * 100) if (a["gold"] and a["total"]) else None, 2)}',
+        tile("可動用現金＋黃金", f'{_pc(a["cash_pct"])}／{_pc((a["gold"] / a["total"] * 100) if (a["gold"] and a["total"]) else None, 2)}',
              f'底線 {_m(a["floor"])}｜{"✅ 高於底線" if (a["cash"] and a["floor"] and a["cash"] >= a["floor"]) else "⚠️ 低於底線"}'),
     ])
 
@@ -515,6 +533,11 @@ def render_dashboard(snap: dict | None = None, theme: str = "dark") -> str:
         f'<tr><td class="py-0.5 text-slate-300">{c["分類"]}</td>'
         f'<td class="py-0.5 text-right font-mono">{c["占比"]}</td>'
         f'<td class="py-0.5 pl-2">{c["防禦判定"]}</td></tr>' for c in asset_class_rows(a))
+    _ct2 = (a["cash"] / a["total"] * 100) if (a["cash"] and a["total"]) else None
+    _cr2 = ((a["cash"] - a["avail"]) / a["total"] * 100) if (a["cash"] is not None and a["avail"] is not None and a["total"]) else None
+    _cu2 = (a["avail"] / a["total"] * 100) if (a["avail"] is not None and a["total"]) else None
+    cls_dash += (f'<tr><td colspan="3" class="pt-1 text-[10px] text-slate-500">'
+                 f'「└ 其中」為總額之細項，不重複計入（{_pc(_ct2, 2)} = {_pc(_cr2, 2)} + {_pc(_cu2, 2)}）</td></tr>')
     _pen_pct = (snap.get("penetration") or {}).get("actual_pct") or {}
     _bucket_sum = sum(float(x) for kk, x in _pen_pct.items() if not kk.endswith(("_科技", "_非科技")))
     _usd_pct = (((snap.get("usd_exposure_monitor") or {}).get("current") or {}).get("匯率曝險合計", ((snap.get("usd_exposure_monitor") or {}).get("current") or {}).get("合計")))

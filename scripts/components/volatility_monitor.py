@@ -62,7 +62,10 @@ def _pledge_metrics():
     ltv = loan / pool * 100
     stop = 53.0
     pool_at_stop = loan / stop * 100          # LTV 觸 53% 時的池值
-    buf_pct = (pool / pool_at_stop - 1) * 100  # 池值還能跌幾 %
+    # 2026-12-01 修（使用者核准 Bug②）：原式 (pool/pool_at_stop-1) 是除以「目標池值」，
+    # 等於把跌幅放大了 (pool-pool_at_stop)/pool_at_stop 倍；正確應除以「現池值」。
+    # 例：11,538,737 → 11,132,075 應為 3.52%，原式得 3.65%。
+    buf_pct = (1 - pool_at_stop / pool) * 100  # 池值還能跌幾 %
     maint = pool / loan * 100                 # 維持率
     return {"loan": loan, "pool": pool, "ltv": ltv, "stop": stop,
             "pool_at_stop": pool_at_stop, "buf_pct": buf_pct, "maint": maint,
