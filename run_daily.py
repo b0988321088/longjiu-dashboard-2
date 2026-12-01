@@ -1715,6 +1715,14 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
         except Exception as _e:                     # 卡片壞掉不得吃掉日報
             print(f"[WARN] 月損益風險卡渲染失敗：{type(_e).__name__}: {_e}")
             _vol_html = _bvm_html + _vol_html
+        # 2026-12-01 使用者核准（第一步：外觀合併）：
+        # 防護卡＋MTD 卡＋投資波動檢視 三張原本並列，內容都在講「跌多少、壓力多大」→
+        # 收進單一「跌幅與壓力總檢討」區塊（只加外框與總標題，三卡內部計算與數字完全不動）。
+        _vol_html = ('<div style="border:1px solid #e5e7eb;border-radius:16px;padding:14px 14px 4px;'
+                     'margin:18px 0;background:#fafafa">'
+                     '<div style="font-size:20px;font-weight:800;color:#111827;margin:2px 0 10px">'
+                     '📉 跌幅與壓力總檢討</div>'
+                     + _vol_html + '</div>')
         _anchor = "2/9｜資產結構"
         _i = html.find(_anchor)
         # 插在「第 2 章的外框 <div class="card"> 之前」＝真正的第 1 章結尾（頂層）。
