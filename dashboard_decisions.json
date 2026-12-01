@@ -12970,12 +12970,21 @@
       "status": "已核准",
       "source": "user"
     },
+    {
+      "id": "mem-20261201170751-1403",
+      "timestamp": "2026-12-01T17:07:51.193623+08:00",
+      "agent": "CIO-Gemini",
+      "task": "資產配置政策升級發布核准（六桶目標／防守口徑／現金拆分／質押公式）",
+      "summary": "使用者 2026-12-01 正式授權本批 fea58412 補足決策紀錄後推送。CIO-Gemini APPROVE、blocking=[]、required=[]；commit fea58412a890／tree 720031db4bb8（綁定審查紀錄）。整合內容：①配置目標改台股12／美股30／高股息17（收益型）／債券30／現金10（總現金口徑）／黃金1，六桶合計100% ②防守口徑改「現金＋債券」，實際32.6%、配置參考目標40%（非強制門檻、非交易觸發；11/25「30%缺口waive不補」維持） ③現金三層7.91%／3.47%／4.44%不重複加總 ④質押可承受跌幅3.65%→3.52%（公式分母改現池值） ⑤清除舊門檻寫死60%／65%與舊標籤殘留；65.4%根因為15:10雷達舊產物、以重跑 rotation_engine 取代而非改數字。驗收：六桶100.0%、不變量PASS、dashboard_sync全過、gate_integrity A-G PASS(0/0)、penetration三報表一致。風控不變：frozen=true／state=FROZEN／授權none，無任何交易或調倉。授權範圍僅發布，不含交易。",
+      "status": "approved",
+      "source": "telegram"
+    },
   {
-    "id": "mem-20261201170751-1403",
-    "timestamp": "2026-12-01T17:07:51.193623+08:00",
+    "id": "mem-20261201171617-1404",
+    "timestamp": "2026-12-01T17:16:17.491410+08:00",
     "agent": "CIO-Gemini",
-    "task": "資產配置政策升級發布核准（六桶目標／防守口徑／現金拆分／質押公式）",
-    "summary": "使用者 2026-12-01 正式授權本批 fea58412 補足決策紀錄後推送。CIO-Gemini APPROVE、blocking=[]、required=[]；commit fea58412a890／tree 720031db4bb8（綁定審查紀錄）。整合內容：①配置目標改台股12／美股30／高股息17（收益型）／債券30／現金10（總現金口徑）／黃金1，六桶合計100% ②防守口徑改「現金＋債券」，實際32.6%、配置參考目標40%（非強制門檻、非交易觸發；11/25「30%缺口waive不補」維持） ③現金三層7.91%／3.47%／4.44%不重複加總 ④質押可承受跌幅3.65%→3.52%（公式分母改現池值） ⑤清除舊門檻寫死60%／65%與舊標籤殘留；65.4%根因為15:10雷達舊產物、以重跑 rotation_engine 取代而非改數字。驗收：六桶100.0%、不變量PASS、dashboard_sync全過、gate_integrity A-G PASS(0/0)、penetration三報表一致。風控不變：frozen=true／state=FROZEN／授權none，無任何交易或調倉。授權範圍僅發布，不含交易。",
+    "task": "防守口徑舊門檻殘留清除（發布後線上驗收發現）",
+    "summary": "本批 fea58412 發布後線上驗收發現三處同批漏改，已修並經 CIO-Gemini APPROVE（blocking=[]），commit f38fae06／tree c6d4f494d7cf，已推送 clean-main 且 Pages success。修正：①institutional_flow 週計畫防守行仍寫「配息資產合計 vs 門檻 60% → 已足」（32.6%<60 卻判已足，邏輯矛盾）→ 改「防守（現金＋債券）＝32.6%｜配置參考目標 40%，差距 7.4pp；僅供配置監測，非強制門檻、非交易授權」②buffett_cto_analyzer DCM_FREEZE_THRESHOLD=60 寫死＋已足/不足二元判定 → 改 40、改中性敘述 ③build_audit_dashboard 列名改「防守（現金＋債券）」。根因＝舊常數與舊產物未隨政策升級更新，皆以重跑重產取代改寫數字。線上驗收：門檻60／遠低於60／配息資產合計／防守合併／65.4／不足（門檻／未達標 全 0；配置參考目標40 首頁3日報1；32.6%／3.52% 正常；frozen=true／state=FROZEN／授權none。未授權交易、未調倉。",
     "status": "approved",
     "source": "telegram"
   }
