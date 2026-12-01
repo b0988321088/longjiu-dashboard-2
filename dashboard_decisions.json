@@ -12934,12 +12934,21 @@
       "status": "已核准",
       "source": "user"
     },
+    {
+      "id": "mem-20261201151009-1399",
+      "timestamp": "2026-12-01T15:10:09.263944+08:00",
+      "agent": "Hermes",
+      "task": "12/01 A 限額模式工程結案（投資授權維持凍結）",
+      "summary": "使用者驗收：CIO APPROVE、push 成功、Pages 部署成功、線上 200、limit 測試 23/23、既有閘門全過、remote e7f17e9b/tree 1ba951de。判定工程結案但投資授權維持凍結：frozen=true、buy_authorized=false、未進入 ACTIVE_LIMITED；37,498 為設計月額度非當前可用預算。進入觀察期五項：匯入穩定性／四態不自行跳轉／舊 token 不可重用／月額度跨月歸零／兩處「風控後可執行」文字列下次維護。不擴大施工、不急於解凍。",
+      "status": "已核准",
+      "source": "user"
+    },
   {
-    "id": "mem-20261201151009-1399",
-    "timestamp": "2026-12-01T15:10:09.263944+08:00",
+    "id": "mem-20261201153054-1400",
+    "timestamp": "2026-12-01T15:30:54.477890+08:00",
     "agent": "Hermes",
-    "task": "12/01 A 限額模式工程結案（投資授權維持凍結）",
-    "summary": "使用者驗收：CIO APPROVE、push 成功、Pages 部署成功、線上 200、limit 測試 23/23、既有閘門全過、remote e7f17e9b/tree 1ba951de。判定工程結案但投資授權維持凍結：frozen=true、buy_authorized=false、未進入 ACTIVE_LIMITED；37,498 為設計月額度非當前可用預算。進入觀察期五項：匯入穩定性／四態不自行跳轉／舊 token 不可重用／月額度跨月歸零／兩處「風控後可執行」文字列下次維護。不擴大施工、不急於解凍。",
+    "task": "12/01 11 月歸因報告新增低點回檔與回復＋質押水位推估（已上線）",
+    "summary": "使用者核准施工：build_monthly_attribution.py 新增低點回檔與回復章節（總資產低點 11/23 25,235,973／低點→12/01 回復 +682,162 收復 40.7%／投資部位高→低 -7.08%）＋LTV 逐日推估（11/23 低點 52.41%、距 53% 僅 0.59pp、最新 51.13%）。CIO APPROVE、commit 849db532、Pages success、線上 200 驗證含新章節。推估值已標明僅供趨勢，真值以截圖/funds_cathay 為準。",
     "status": "已核准",
     "source": "user"
   }
