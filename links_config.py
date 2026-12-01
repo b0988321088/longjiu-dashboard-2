@@ -232,9 +232,14 @@ def today_deliverable_links(base=".", date_str: str | None = None) -> set:
     date_str = date_str or datetime.date.today().isoformat()
     out = set(html_links(b / "index.html"))
     for rep in sorted(b.glob(f"*_{date_str}.html")):
-        for link in html_links(rep):
-            if date_str in Path(link).name:
-                out.add(link)
+        # 2026-12-01 修：原本只收「目標檔名含當日日期」的連結，
+        # 導致今日 rebalance_dashboard_<today>.html 以絕對 URL 連到
+        # emergency_report_2026-11-30.html（檔名無今日日期）被漏收
+        # → 該檔從 Pages 清單移除，線上連結 404，且 07:00 產線每天重演。
+        # 改為收今日報表內全部站內連結；安全性仍由 html_links→normalize_link
+        # （外站排除、.. 穿越拒絕、%XX 解碼、路徑正規化）與 set 去重保證。
+        out |= html_links(rep)
+    out.discard("")
     return out
 
 
