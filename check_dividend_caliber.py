@@ -362,15 +362,20 @@ try:
     _pen_dc = _s_dc.get("penetration") or {}
     _cl_pen = float(((_pen_dc.get("actual_twd") or {}).get("現金/安全網")) or 0)
     _in_transit = _pen_dc.get("cash_in_transit")
+    # 2026-12-02 口徑對齊（配置政策升級 12/01 定案）：現金桶改「總現金口徑」，
+    # 指定用途款已含在桶內、不再另加分母；在途只允許是四捨五入殘差（|x|<=1）。
+    # 舊斷言（桶＝可動用、在途須為明示金額）與 12/01 政策互斥 → 已同步，非放寬。
+    _tc_dc = _st_dc.total_cash(_s_dc)
+    _rst_dc = _st_dc.restricted_cash(_s_dc)
     ck("可動用現金＝cash_layers.unrestricted_cash（唯一真值）", abs(_ac - _cl_uc) < 0.5, f"{_ac} vs {_cl_uc}")
-    ck("穿透桶『現金/安全網』＝可動用真值（不含在途／未對帳）",
-       _cl_pen > 0 and abs(_cl_pen - _ac) < 0.5,
-       f"穿透桶 {_cl_pen} vs 可動用 {_ac}（差 {_cl_pen - _ac}，須為 0）")
-    ck("在途／未對帳顯式揭露且不併入桶位（penetration.cash_in_transit）",
+    ck("穿透桶『現金/安全網』＝總現金口徑（含指定用途款；12/01 定案）",
+       _cl_pen > 0 and abs(_cl_pen - _tc_dc) < 0.5,
+       f"穿透桶 {_cl_pen} vs 總現金 {_tc_dc}（可動用 {_ac}＋指定款 {_rst_dc}）")
+    ck("在途／未對帳僅為四捨五入殘差且不併入桶位（penetration.cash_in_transit）",
        ("cash_in_transit" in _pen_dc) and isinstance(_in_transit, (int, float))
-       and not isinstance(_in_transit, bool) and abs(_cl_pen - _ac) < 0.5,
+       and not isinstance(_in_transit, bool) and abs(_in_transit) <= 1,
        f"cash_in_transit={'缺鍵' if 'cash_in_transit' not in _pen_dc else _in_transit}"
-       f"｜穿透桶 {_cl_pen} − 可動用 {_ac} = {_cl_pen - _ac}（桶位不得併入在途）")
+       f"｜桶位 {_cl_pen}（不得併入在途；|殘差|<=1 視為四捨五入）")
     _g_dc = _st_dc.sabbatical_gate(_s_dc)
     ck("留停 Gate 三條派生（GO/WAIT）", _g_dc.get("判定") in ("GO", "WAIT") and len(_g_dc.get("gate") or []) == 3,
        str(_g_dc.get("判定")))
