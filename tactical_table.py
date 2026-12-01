@@ -220,6 +220,14 @@ def build_table(snap: dict, us30y: float = None) -> dict:
             note = (f"US30Y {us30y:.2f}% ≥ {_brake_ln:.2f}% 風險煞車優先於動作階梯"
                     f"（{_brake.get('優先於', '動作階梯與單桶硬上限')}）→ 只回報不動作")
 
+        # 裁示②（2026-10-02）：落在可接受範圍內＝完全靜默 → 不得出現任何行動建議與金額
+        #   2026-12-01 實踩：防守型配息（17.3% 落在 14~20%）與台股（12.6% 落在 9~15%）仍在
+        #   「建議動作／精算金額」欄印出「增持 77,754／20,000」，違反靜默原則；金額來源是
+        #   _dynamic_amount 的 rotation 計畫（該說明已寫進「觸發條件」，資訊不流失）。
+        if (not frozen) and (_band.get("顯示行動") is False):
+            action, trade, amount = "維持", False, 0
+            note = "落在可接受範圍內 → 完全靜默（裁示② 2026-10-02）"
+
         rows.append({
             "資產分類": asset,
             "現況占比": round(cur, 1),

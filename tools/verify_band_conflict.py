@@ -28,6 +28,22 @@ import tactical_table as tt       # noqa: E402
 SNAP = json.loads((ROOT / "snapshot.json").read_text(encoding="utf-8"))
 P, F = [], []
 
+# ── 歷史前提檢查（鐵則一：歷史驗收條件不得冒充現行驗收條件）──────────────────
+# 適用事件：2026-10-11 工單D（前提＝債券目標 25% 落在可接受範圍 27~33% 之外、台股目標 10%／範圍 7~13%）
+# 現行狀態：2026-12-01 使用者政策升級（六桶目標 12/30/17/30/10/1，範圍＝目標 ±3）
+#          → 債券 30%／27~33% 不再衝突、台股 12%／9~15% 的前提也變了 → 本腳本前提已消失。
+# 因此：偵測到現行 SoT 即 SKIP（rc=0），不列 PASS、不列 FAIL，避免「歷史 FAIL」被誤讀為現況紅燈。
+# 現行判準請跑：check_risk_brake_priority.py／check_thresholds.py --sot-only／check_penetration_consistency.py
+_TSOT = (SNAP.get("thresholds_2026_0915") or {}).get("桶目標_pct") or {}
+if _TSOT.get("債券") != 25 or _TSOT.get("台股市值型") != 10:
+    print("⏭️ SKIP：本腳本為 2026-10-11 工單D 歷史驗收（前提：債券目標 25%／台股目標 10%）。")
+    print(f"   現行 SoT：債券 {_TSOT.get('債券')}%／台股 {_TSOT.get('台股市值型')}%（2026-12-01 政策升級）"
+          " → 前提已消失，判定不適用（非 PASS、非 FAIL）。")
+    print("   現行判準：check_risk_brake_priority.py｜check_thresholds.py --sot-only｜"
+          "check_penetration_consistency.py")
+    raise SystemExit(0)
+
+
 
 def rec(tag, desc, ok, detail=""):
     (P if ok else F).append(tag)
