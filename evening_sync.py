@@ -239,6 +239,26 @@ def main():
             lines.append("  " + _l.strip())
     ok3 = run("build_dashboard.py", 120)
     lines.append("✅ 儀表板連結更新" if ok3 else "⚠️ 儀表板異常")
+    # 3b) TWR 一致性（顧問式・不阻斷｜2026-12-02 修：晚報入口漏做）
+    #   收據事實：regenerate_report.py 9c2b 註解聲稱「07:00 與 22:00 共用本入口」，
+    #   但晚報走本檔（evening_sync 不呼叫 regenerate）→ 22:00 實質沒有 TWR 段。
+    #   修法：在晚報直接呼叫同一支 check_twr_consistency.py --advisory，
+    #   契約與 9c2b 一致（rc=0 通過／非 P0 只記錄繼續／rc=3 P0 才告警）；
+    #   P0 僅告警不中斷，因為本檔不產績效頁，P0 由 07:00 主線處理。
+    try:
+        import tools.advisory_step as _adv
+        _r_twr = _adv.run("本月TWR一致性（顧問式・不阻斷）",
+                          f'"{sys.executable}" scripts/check_twr_consistency.py --advisory',
+                          base=BASE, timeout=120)
+        if _r_twr.get("p0"):
+            lines.append("⛔ TWR 檢查 P0（核心真值／計算無法執行）→ 資料已更新，績效頁待 07:00 主線處理")
+        elif _r_twr.get("rc") == 0:
+            _tail = [x for x in (_r_twr.get("stdout") or "").splitlines() if x.strip()]
+            lines.append("✅ TWR 一致性（顧問式）" + (f"｜{_tail[-1].strip()[:80]}" if _tail else ""))
+        else:
+            lines.append(f"ℹ️ TWR 顧問式告警（rc={_r_twr.get('rc')}）：已記錄，不阻斷晚報")
+    except Exception as _e_twr:                      # noqa: BLE001
+        lines.append(f"⚠️ TWR 顧問式檢查異常（不影響晚報）：{_e_twr}")
     # 4) producer 邊界 → 只 stage「本輪產物」→ commit + 推送（走 auto_push.py，**不用 --auto-stage**）
     #    2026-10-08 治理：原 `--auto-stage` 會先 `git add -A`，把工作區**所有**變更（含他班既有 dirty）
     #    掃進本 job 的 commit。改為：produced = after−before 且執行前乾淨；顯式 pathspec stage；

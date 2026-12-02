@@ -532,7 +532,11 @@ except Exception as _e9c2:
     print(f"  ⚠️ 投資績效月度比較產出異常（不影響日報）: {_e9c2}")
 # 9c2b. TWR 一致性顧問式檢查（2026-12-02 使用者裁決 A）：接在「月報重產」之後，
 #      日報「本月累積報酬率」與 performance_monthly.html 的 TWR 必須同一個數、同一估值日。
-#      07:00 晨間（morning_deploy）與 22:00 晚報（evening_sync）共用本入口（兩者都跑本檔）。
+#      07:00 晨間（morning_deploy → 本檔）與手動 sync_all.py 走本入口。
+#      2026-12-02 修正（事實錯誤）：原註解寫「22:00 晚報（evening_sync）共用本入口」，
+#      但 evening_sync 從不呼叫本檔 → 22:00 實際沒有 TWR 段。已改由 evening_sync.py
+#      在 build_dashboard 之後直接呼叫同一支 scripts/check_twr_consistency.py --advisory
+#      （契約相同、各自留痕），不再宣稱共用本入口。
 #      顧問式：WARN（值差 >0.005pp／頁面過期／asof 不同）只寫 data/twr_consistency_*.json，
 #      不阻斷本輪報表流程；只有檢查器回報 P0（核心真值讀不到／計算無法執行，rc=3）才中止本輪。
 #      注意：sync_all.py 亦有同一步（手動一鍵版），兩者互不呼叫、不重複執行。
