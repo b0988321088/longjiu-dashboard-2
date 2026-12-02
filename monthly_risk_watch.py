@@ -123,12 +123,29 @@ def assess(snap: dict, db=None, today=None) -> dict:
     try:
         import performance_core as pc
         adjust = json.loads((BASE / "investment_performance_adjust.json").read_text(encoding="utf-8"))
+        # 2026-12-02（使用者：日報 +0.01% 與績效頁 +0.115% 兩套估值日）：
+        #   與 build_performance_monthly.py 同一步驟解析「估值日」（pc.latest_asof），
+        #   並把 asof 同時當作 today／monthly_history(asof=...) 傳入 →
+        #   日報卡片與績效頁的 TWR 起訖日、估值日數、月份歸屬完全同一個數，
+        #   不再由兩邊各自推導（舊版今日報不傳 asof，db 落後時會與績效頁不同步）。
+        try:
+            _asof = (pc.latest_asof(snap, db) or {}).get("asof")
+        except Exception:                    # noqa: BLE001
+            _asof = None
+        if _asof and len(str(_asof)) >= 10:
+            _asof = str(_asof)[:10]
+            try:
+                today = dt.date.fromisoformat(_asof)
+                ym = today.strftime("%Y-%m")
+            except ValueError:
+                _asof = None
         # 與績效報告完全同源：同一份月份清單、同一個 monthly_history 入口
         # （build_performance_monthly.py 亦如此），避免日報/績效頁各算一個數。
         mks = sorted(k for k in adjust if len(k) == 7 and k[4] == "-")
         if ym not in mks:
             mks.append(ym)
-        hist = pc.monthly_history(mks, snap=snap, adjust_all=adjust, db=db, today=today)
+        hist = pc.monthly_history(mks, snap=snap, adjust_all=adjust, db=db,
+                                  today=today, asof=_asof)
         row = next((r for r in hist.get("months", []) if r.get("month") == ym), None)
         if row is None:
             raise LookupError(f"{ym} 不在月度績效序列中")
