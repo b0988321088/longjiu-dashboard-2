@@ -507,6 +507,20 @@ try:
         print("  ⚠️ 本月績效頁產出失敗（不影響日報）：" + (_r9c1.stderr or "").strip()[:160])
 except Exception as _e9c1:
     print(f"  ⚠️ 本月績效頁產出異常（不影響日報）: {_e9c1}")
+# 9c1b. 跌幅檢討重算（2026-12-02 修 A–E「HTML 內沒有 core 未產生的金額」）：
+#   症狀：performance_monthly.html 的「實質市場變化」與 data/drawdown_{ym}.json#caliber 不同步，
+#         verify_performance_monthly 以該檔為白名單 → 出現「core 未產生的金額」假紅燈（實為順序落後）。
+#   根因：build_performance_monthly（9c2）先跑、drawdown_review（原 9c3）後跑，頁面吃到舊 caliber。
+#   修法：把 drawdown 重跑上移到 9c2 之前（單一寫入者先行），歸因頁沿用同一份新檔。
+#   失敗不阻擋本輪（與同段其他非日報產物一致）。
+try:
+    _r_dd = _sp9c.run([sys.executable, str(BASE / "drawdown_review.py")], cwd=BASE,
+                      capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    if _r_dd.returncode != 0:
+        print("  ⚠️ 跌幅檢討重跑失敗（月度比較／歸因頁可能吃到舊 drawdown 檔）："
+              + (_r_dd.stderr or "").strip()[:160])
+except Exception as _e_dd:
+    print(f"  ⚠️ 跌幅檢討重跑異常（不影響日報）: {_e_dd}")
 # 9c2. 投資績效｜月度比較（2026-10-03 新增）：performance_monthly.html
 #      口徑＝performance_core.monthly_history()（唯一計算層），按鈕 __PERF_MONTHLY__ 指向它。
 try:
@@ -536,16 +550,8 @@ except Exception as _e_twr:
     print(f"  ⚠️ TWR 顧問式檢查異常（不影響日報）: {_e_twr}")
 # 9c3. 月度投資績效歸因頁（2026-11-28 使用者核准接線）：performance_attribution_YYYY-MM.html
 #   資料唯一來源＝data/drawdown_YYYY-MM.json#caliber（市場口徑，已排除帳務與新投入）。
-#   因此必須先重跑 drawdown_review.py（否則歸因頁會吃到落後的 drawdown 檔——2026-11-28 實踩：
-#   該檔停在 11/23、落後 4 天，帳面變動與期間都對不上）。
-#   兩步失敗都不阻擋本輪（與同段其他非日報產物一致）；連結由 links_config.__ATTRIB_REPORT__ 動態化。
-try:
-    _r_dd = _sp9c.run([sys.executable, str(BASE / "drawdown_review.py")], cwd=BASE,
-                      capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
-    if _r_dd.returncode != 0:
-        print("  ⚠️ 跌幅檢討重跑失敗（歸因頁可能吃到舊 drawdown 檔）：" + (_r_dd.stderr or "").strip()[:160])
-except Exception as _e_dd:
-    print(f"  ⚠️ 跌幅檢討重跑異常（不影響日報）: {_e_dd}")
+#   2026-12-02：drawdown_review.py 重跑已上移至 9c1b（月度比較頁之前，避免頁面吃到落後 caliber），
+#   本段不再重跑，直接沿用同一份新檔；連結由 links_config.__ATTRIB_REPORT__ 動態化。
 try:
     _r9c3 = _sp9c.run([sys.executable, str(BASE / "build_monthly_attribution.py")], cwd=BASE,
                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)

@@ -868,6 +868,9 @@ allowed = {"build_retirement_plan.py", "snapshot.json", "snapshot.json.bak",
            # 2026-12-01（限額模式施工，使用者核可範圍 A）：四態狀態機＋驗收閘門
            "rotation_engine.py", "check_gate_integrity.py", "test_limited_mode.py",
            "perf_gate_contract.py", "verify_performance_core_task12.py",
+           # 2026-12-02（使用者授權修復晨間閘門）：mb_extract 帳戶解析口徑修正
+           #   （欄位實為「帳戶金額」、卡戶以信用額度>0 排除；原寫法永遠回 0 並把卡費算成現金）
+           "mb_extract.py",
            }
 # 逐日產物：命名比對，跨月不失效（舊版 allowed_prefixes 釘死 2026-09）
 _DAILY = re.compile(r"^(asset_diff|retirement_plan|daily_report_v2|rebalance_dashboard|"

@@ -48,14 +48,34 @@ def extract(zip_path, out_dir):
         return files
 
 def parse_account(csv_path):
-    total = 0
-    with open(csv_path, encoding='utf-8') as f:
+    """台幣活存合計（2026-12-02 修：欄位實為「帳戶金額」；原讀「餘額/金額」永遠 0）。
+
+    口徑：只算 TWD、排除停用帳戶、排除信用卡（信用額度 > 0）與貸款列
+    （貸款/信用卡是負債不是現金；卡名不含「信用卡」字樣，故用信用額度判定）。
+    """
+    total = 0.0
+    n = 0
+    with open(csv_path, encoding='utf-8-sig') as f:
         reader = csv.DictReader(f)
         for row in reader:
+            if (row.get('幣別') or '').strip().upper() != 'TWD':
+                continue
+            if (row.get('帳戶停用時間') or '').strip():
+                continue
+            name = row.get('帳戶名稱') or ''
+            if '貸款' in name:
+                continue
             try:
-                val = float(row.get('餘額', row.get('金額', 0)))
-                total += val
-            except: pass
+                if float(row.get('信用額度') or 0) > 0:
+                    continue
+            except (TypeError, ValueError):
+                pass
+            try:
+                total += float(row.get('帳戶金額') or row.get('餘額') or 0)
+                n += 1
+            except (TypeError, ValueError):
+                pass
+    print(f'  （納入 {n} 個台幣活存帳戶）')
     return total
 
 def main():
