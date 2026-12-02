@@ -430,10 +430,19 @@ def build(today: dt.date | None = None, out_path: Path | str | None = None) -> s
     flow_tbl = _flow_table(cur_m) if cur_m else ""
     src_tbl = _source_table(cur_m) if cur_m else ""
 
+    # 2026-12-02 使用者反映「本月績效 11 月竟是賺錢」→ 頁首必須標明本月是哪一個月與統計天數，
+    # 避免把 12 月 MTD（2 天）誤讀成剛結束的 11 月完整月。
+    _cur_label = (cur_m or {}).get("month", "").replace("-", "/") or "本月"
+    _cur_days = int((cur_m or {}).get("days") or 0)
+    _cur_mtd = bool((cur_m or {}).get("is_current"))
+    _cur_span = (f"MTD 進行中，{_cur_days} 天" if _cur_mtd else f"完整月，{_cur_days} 天")
+    _cur_mtd_note = "（金額只含這幾天，不可與完整月相比）" if _cur_mtd else ""
+
     body = f"""
-<h1>📈 本月投資績效</h1>
+<h1>📈 {(_cur_label)} 投資績效</h1>
 <p class="sub">先看結論，再看拆解。口徑唯一計算層 <b>performance_core.py</b>；
-產出 {dt.datetime.now():%Y-%m-%d %H:%M}</p>
+產出 {dt.datetime.now():%Y-%m-%d %H:%M}<br>
+<span style="color:#f59e0b">本頁「本月」＝<b>{(_cur_label)}</b>（{(_cur_span)}）{(_cur_mtd_note)}；上一個完整月請看下方月份表，兩者不可混用。</span></p>
 {_banner}
 {hero}
 {_verdict(cur_m) if cur_m else ""}

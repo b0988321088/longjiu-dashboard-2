@@ -66,7 +66,7 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
               if r.get("shadow") else "影子期已結束，待人工裁決是否轉正式")
 
     return f'''<div class="card" style="border-left:6px solid {tone};background:{bg}">
-<h2>🛡️ 本月投資風險摘要（MTD｜相對口徑）</h2>
+<h2>🛡️ {str(r.get("ym") or "").replace("-", "/")} 投資風險摘要（MTD｜相對口徑）</h2>
 <table>
 <tr><th style="width:28%">本月累積報酬率</th><td><b style="color:{tone};font-size:16px">{_pct(r["ret_pct"])}</b>
 　<span style="color:{tone};font-weight:700">{r["icon"]} {r["label"]}</span></td></tr>
