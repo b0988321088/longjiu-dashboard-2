@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T18:31:35.818596",
+ "generated_at": "2026-12-02T21:38:12.402505",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-02",
  "total_assets": 25932016,
@@ -872,21 +872,21 @@
  "runway_months": 27.1,
  "_runway_months_status": "DEPRECATED 2026-11-06｜來源不明（無寫入者，三種口徑均無法還原），不得作跑道使用。純現金跑道一律讀 cash_runway_months = 7.4（可動用現金 1,176,929 ÷ 月支出 159,210）；收入支撐情境讀 passive_caliber.scenarios()。asset_diff_monitor 已於 2026-11-06 改讀 cash_runway_months。",
  "securities_breakdown": {
-  "0050": 195800.0,
-  "006208": 440600.0,
-  "009816": 259200.0,
-  "00646": 76300.0,
-  "00713": 120100.0,
-  "00878": 449550.0,
-  "0056": 48960.0,
-  "00981A": 187840.0,
-  "00984A": 128000.0,
-  "00919": 202510.0,
-  "00918": 30640.0,
-  "00888": 168180.0,
-  "00983D": 196800.0,
-  "00927": 61040.0,
-  "2610": 22100.0
+  "0050": 194600.0,
+  "006208": 439000.0,
+  "009816": 256860.0,
+  "00646": 76750.0,
+  "00713": 119400.0,
+  "00878": 443100.0,
+  "0056": 48020.0,
+  "00981A": 183200.0,
+  "00984A": 125800.0,
+  "00919": 200410.0,
+  "00918": 30470.0,
+  "00888": 167040.0,
+  "00983D": 196400.0,
+  "00927": 59680.0,
+  "2610": 21850.0
  },
  "securities_tw_growth": 2756160,
  "securities_tw_defense": 0,
@@ -925,7 +925,7 @@
  "mortgage_count": 3,
  "note_rent_status": "房租應收固定 80,100/月 = 1樓24,000 + 二三樓21,000 + 洲際W33,000 + 管理費2,100",
  "insurance_breakdown": {
-  "policy_a_total": 4847893,
+  "policy_a_total": 4852176.0,
   "policy_b_total": 2388404,
   "allianz_ab_total": 7236297,
   "policy_a_funds": {
@@ -10507,31 +10507,31 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-01",
-  "nav_basis_date": "2026-12-01",
-  "estimated_incl_truth_twd": 9083450,
+  "as_of": "2026-12-02",
+  "nav_basis_date": "2026-12-02",
+  "estimated_incl_truth_twd": 9114356,
   "truth_twd": 9121635.0,
-  "diff_twd": -38185.0,
-  "diff_pct": -0.42,
+  "diff_twd": -7279.0,
+  "diff_pct": -0.08,
   "coverage_pct": 86.2,
   "uncovered_truth_twd": 1254824,
   "accounts": {
    "allianz_a": {
-    "estimated_twd": 4856502.0,
+    "estimated_twd": 4879398.0,
     "truth_twd": 4874833.0,
-    "diff_pct": -0.38,
+    "diff_pct": 0.09,
     "coverage_pct": 100.0
    },
    "allianz_b": {
-    "estimated_twd": 1103472.0,
+    "estimated_twd": 1107827.0,
     "truth_twd": 2365548.0,
-    "diff_pct": -53.35,
+    "diff_pct": -53.17,
     "coverage_pct": 47.0
    },
    "firstjin": {
-    "estimated_twd": 1868652.0,
+    "estimated_twd": 1872307.0,
     "truth_twd": 1881254.0,
-    "diff_pct": -0.67,
+    "diff_pct": -0.48,
     "coverage_pct": 100.0
    }
   },
