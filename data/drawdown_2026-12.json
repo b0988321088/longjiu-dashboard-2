@@ -11,7 +11,7 @@
   "chg": 192597.0,
   "pct": 0.74825698280136,
   "net_worth_start": -5173325.0,
-  "net_worth_end": -4994609.0,
+  "net_worth_end": -4980728.0,
   "liab_end": 30912744.0
  },
  "peak": {
@@ -38,10 +38,10 @@
   {
    "label": "證券（台股／美股 ETF、個股）",
    "start": 2564480.0,
-   "end": 2587620.0,
-   "chg": 23140.0,
-   "pct": 0.902327177439481,
-   "share": null
+   "end": 2562580.0,
+   "chg": -1900.0,
+   "pct": -0.07408909408535064,
+   "share": 100.0
   },
   {
    "label": "平台基金（國泰直購＋鉅亨）",
@@ -68,7 +68,7 @@
    "share": null
   }
  ],
- "attrib_closure_gap": 25040.0,
+ "attrib_closure_gap": 0.0,
  "legs": [],
  "securities": [
   {
@@ -607,10 +607,10 @@
  },
  "market": {
   "index_start": 41119.55,
-  "index_end": 41053.66,
-  "index_pct": -0.16024008044834978,
+  "index_end": 41252.01,
+  "index_pct": 0.3221338754923123,
   "index_peak": 41119.55,
-  "index_peak_pct": -0.16024008044834978,
+  "index_peak_pct": 0.3221338754923123,
   "sources": {
    "2026-11-30": "日報 v2",
    "2026-12-01": "日報 v2",
@@ -637,7 +637,7 @@
   {
    "date": "2026-12-02",
    "assets": 25932016.0,
-   "index": 41053.66
+   "index": 41252.01
   }
  ],
  "penetration": {
@@ -657,25 +657,25 @@
  },
  "caliber": {
   "invest_start": 23696082.0,
-  "invest_end": 23895786.0,
+  "invest_end": 23870746.0,
   "net_invest": 0,
-  "pnl_total": 199704.0,
+  "pnl_total": 174664.0,
   "accounting_adj": 0.0,
-  "pnl_market": 199704.0,
-  "pnl_market_pct": 0.8427722355113391,
+  "pnl_market": 174664.0,
+  "pnl_market_pct": 0.7371007578383634,
   "assets_change": 192597.0,
   "net_flow": 17933.0,
   "items": [],
   "source": "data/caliber_adjustments.json",
-  "closure_gap": 25040.0,
-  "real_change": 217637.0,
-  "real_pct": 0.8455396759344102,
+  "closure_gap": 0.0,
+  "real_change": 192597.0,
+  "real_pct": 0.74825698280136,
   "real_by_class": [
    {
     "c": "股票",
-    "gross": 23140.0,
+    "gross": -1900.0,
     "caliber": 0.0,
-    "real": 23140.0
+    "real": -1900.0
    },
    {
     "c": "基金",

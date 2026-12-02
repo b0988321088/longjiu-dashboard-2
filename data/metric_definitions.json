@@ -1,13 +1,13 @@
 {
  "version": 1,
- "generated_at": "2026-12-02T14:12:45+08:00",
+ "generated_at": "2026-12-02T22:24:24+08:00",
  "month": "2026-12",
  "warning": "investment_return / assets_change / unrealized_pnl_cumulative 為三種不同口徑，不得相加、不得互換；cumulative 系列為持有期間累計，禁止當作本月損益。",
  "metrics": {
   "investment_return": {
    "label": "本月實質市場變化（帳面−帳務因素）",
-   "value": 217637.0,
-   "pct": 0.8455396759344102,
+   "value": 192597.0,
+   "pct": 0.74825698280136,
    "period": "月初最後交易日 → 最新估值日",
    "formula": "總資產帳面變化 − 帳務因素（買進/賣出＝現金↔投資內部移轉，不調整；配息已入現金，不重複加）",
    "excludes": [
