@@ -104,10 +104,28 @@ def _freshness(snap: dict, mk: str, end_date: str) -> list[dict]:
     return out
 
 
-def month_series(snap, adj_all, today, current):
+def month_series(snap, adj_all, today, current, db=None):
     """月份序列：閉月以 performance_core（唯一計算層）為準，當月沿用 MTD 計算結果（不重算 → 零漂移）"""
     cur_mk = today.strftime("%Y-%m")
     out = []
+    # 2026-12-02 修：閉月一律走 monthly_history（與績效頁同一入口、同一 db），
+    # 否則 monthly_performance 在 payload 內拿不到 db 推導 → 市值變化變 0，
+    # 月份統計會把 11 月 -105.9 萬顯示成 +15.8 萬。
+    _hist = {}
+    try:
+        # 用磁碟版 snapshot + 獨立連線，避免呼叫端傳入的 snap/db 已被改寫或關閉
+        # （實測：payload 內的 db 會讓 monthly_history 推導不到市值變化）。
+        import sqlite3 as _sq
+        _snap_disk = json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
+        _db_disk = _sq.connect(str(BASE / "dragon_assets.db"))
+        try:
+            _mks = sorted(k for k in adj_all if len(k) == 7 and k[4] == "-")
+            _h = perf_core.monthly_history(_mks, snap=_snap_disk, adjust_all=adj_all, db=_db_disk)
+            _hist = {m["month"]: m for m in (_h.get("months") or [])}
+        finally:
+            _db_disk.close()
+    except Exception:  # noqa: BLE001 — 失敗時退回 monthly_performance（不得中斷產出）
+        _hist = {}
     for mk in sorted(k for k in adj_all if len(k) == 7 and k[4] == "-"):
         y, m = int(mk[:4]), int(mk[5:7])
         a = adj_all.get(mk) or {}
@@ -124,8 +142,13 @@ def month_series(snap, adj_all, today, current):
             basis = "即時計算"
         else:
             # INC-282 A 案 Task 1（2026-10-03）：閉月改讀 performance_core，禁止本檔自行重算。
-            # 註：本呼叫端沿用既有輸入（不傳 db → 不推導市值變化；與改造前逐位元相同）。
-            r = perf_core.monthly_performance(mk, snap=snap, adjust_all=adj_all)
+            # 2026-12-02 修：必須傳 db，否則市值變化推導不到 → 閉月 pnl 退化成「只有配息−手續費」，
+            # 月份統計會把 11 月 -105.9 萬顯示成 +15.8 萬（使用者實測發現）。
+            _h_m = _hist.get(mk)
+            if _h_m is not None:
+                r = _h_m
+            else:
+                r = perf_core.monthly_performance(mk, snap=snap, adjust_all=adj_all, db=db)
             # upd 固定 0.0：本序列歷來不顯示估值更新（Task 2 逐位元不變；是否改為顯示真值屬 Task 3 決策點）
             rows = [{"c": x["c"], "gross": x["gross"], "invest": x["invest"], "upd": 0.0,
                      "mkt": x["mkt"], "div": x["div"], "fee": x["fee"], "pnl": x["pnl"]} for x in r["rows"]]
@@ -401,7 +424,7 @@ def payload() -> dict:
         "rate_ann": ((sub_total / total_mv0 * 12) if total_mv0 else None),
         # 期間序列（2026-09-22 使用者核准：整合為一頁 + 7/8/9 月並列統計）
         "months": month_series(snap, adj_all, today, {"classes": classes, "interest": {"total": interest_total},
-                                                     "grand": {"sub": sub_total}}),
+                                                     "grand": {"sub": sub_total}}, db=db),
         "weeks": _weeks,
         "daily": _daily,
         "interest": {"total": interest_total, "by": adj_interest},
