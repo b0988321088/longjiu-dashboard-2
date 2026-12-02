@@ -67,6 +67,34 @@ def run(label, cmd, timeout=300, stop_on_fail=True):
         print(f"❌ {e}")
         return False
 
+def run_steps(steps, base=None, timeout=300):
+    """依序執行步驟清單，回傳 (ok, 已執行步數)。
+
+    steps 元素可為 (label, cmd) 或 (label, cmd, "advisory")：
+      · 一般步驟失敗 → ok=False 並中止（既有 fail-closed 語意，不變）。
+      · advisory 步驟（2026-12-02 使用者裁決：TWR 一致性顧問模式）→ 一律不設 ok=False、
+        不中止；只有子步驟以 rc=3 宣告 P0 時才中止。
+    抽成函式是為了讓測試能直接餵合成步驟，證明「WARN 不阻斷、一般失敗仍阻斷」。
+    """
+    ok = True
+    ran = 0
+    for step in steps:
+        label, cmd = step[0], step[1]
+        mode = step[2] if len(step) > 2 else ""
+        ran += 1
+        if mode == "advisory":
+            from tools.advisory_step import run as run_advisory
+            res = run_advisory(label, cmd, base=base or BASE, timeout=timeout)
+            if res["p0"]:
+                ok = False
+                break      # 只有 P0 才中斷（P0 程序）
+            continue       # 顧問式：WARN 只記錄，不影響 ok
+        if not run(label, cmd):
+            ok = False
+            break          # 失敗即停（避免在錯誤資料上繼續）
+    return ok, ran
+
+
 def main():
     if len(sys.argv) > 1:
         today_arg = sys.argv[1]
@@ -233,15 +261,14 @@ def main():
         # 2026-11-01 P0：把 FI 驗證器納入主流程（fail-closed）——衍生值與頁面漂移
         #     在產報當下就被擋下，而不是等到 22:40 收工檢查才發現（每天多一輪人工）。
         ("FI 驗證器（fail-closed）", "python tools/verify_ficriteria.py"),
+        # 2026-12-02 使用者裁決（TWR Consistency Advisory Mode）：
+        #   日報「本月累積報酬率」與績效頁 TWR 的估值日／數值一致性＝顧問式檢查，
+        #   排在最後一步、WARN 只回報不阻斷（不得因一般頁面時點差異中斷產線）；
+        #   只有 P0（核心真值讀不到／計算無法執行）才中斷。
+        ("本月TWR一致性（顧問式・不阻斷）",
+         "python scripts/check_twr_consistency.py --advisory", "advisory"),
     ]
-    ok = True
-    _ran = 0
-    for label, cmd in steps:
-        r = run(label, cmd)
-        _ran += 1
-        if not r:
-            ok = False
-            break  # 失敗即停（避免在錯誤資料上繼續）
+    ok, _ran = run_steps(steps)
     # 2026-09-22 INC-238：步驟數改為動態（原寫死「10 步驟」，實際已 20 步 → 每次輸出都說謊）
     print(f"\n{'✅ 全部完成' if ok else '⚠️ 有步驟失敗（見上）'}（{_ran}/{len(steps)} 步驟）")
 
