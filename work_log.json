@@ -819,5 +819,23 @@
   "category": "完成",
   "item": "資產穿透2026-12-01（已產出（五桶市值見 snapshot.penetration.actual_twd））",
   "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+ },
+ {
+  "date": "2026-12-02",
+  "category": "完成",
+  "item": "日報2026-12-02（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
+  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+ },
+ {
+  "date": "2026-12-02",
+  "category": "完成",
+  "item": "資產穿透2026-12-02（已產出（五桶市值見 snapshot.penetration.actual_twd））",
+  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+ },
+ {
+  "date": "2026-12-02",
+  "category": "完成",
+  "item": "TWR advisory 檢查器接入正式排程（結案）（結案範圍：TWR 一致性檢查器＋正式排程接線。commit 9918ede2（tree 8558ed99256c）CIO-Gemini APPROVE、blocking=0、遠端 SHA 驗證一致；正式入口＝regenerate_report.py 9c2b（07:00／22:00 共用，月報重產後檢查）",
+  "detail": "結案範圍：TWR 一致性檢查器＋正式排程接線。commit 9918ede2（tree 8558ed99256c）CIO-Gemini APPROVE、blocking=0、遠端 SHA 驗證一致；正式入口＝regenerate_repor"
  }
 ]
