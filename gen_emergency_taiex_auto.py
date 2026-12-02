@@ -222,6 +222,20 @@ def build(in_json=None, out_dir=None):
     print(f"[HTML] {rail.name} ({rail.stat().st_size:,} bytes)")
     print(f"[HTML] {gh.name} ({gh.stat().st_size:,} bytes)")
     print("[DONE]", NOW)
+    # 2026-12-02（使用者核准）：當日雙鏡像落 repo 根後，立刻重跑 allowlist 掃描器。
+    #   事故：21:37 產出、21:45 回收未收、allowlist 未納 → Pages 404 至隔天手動補。
+    #   只在 repo 根輸出時執行（--out-dir staging 不動白名單；掃描器為單一真值，不手寫清單）。
+    if _od is None:
+        try:
+            import sys as _sys
+            import subprocess as _sp
+            _r = _sp.run([_sys.executable, str(BASE / "scripts" / "gen_pages_allowlist.py")],
+                         cwd=str(BASE), capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", timeout=180)
+            _out = (_r.stdout or "").strip().splitlines()
+            print("[ALLOWLIST] " + (_out[-1] if _out else f"rc={_r.returncode}"))
+        except Exception as _e:  # noqa: BLE001
+            print(f"[ALLOWLIST] 重生成失敗（不阻擋報告輸出）：{_e}")
 
 
 def main(argv=None):
