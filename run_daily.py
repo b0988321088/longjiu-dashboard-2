@@ -21,6 +21,12 @@ import sys
 import base64
 from datetime import date, datetime, timedelta
 from pathlib import Path
+
+# 2026-12-02：資料根＋寫入守門（越權寫入事故防護）。
+# 非正式環境（LONGJIU_BASE 指向沙盒）下，任何解析後落在正式區的寫入一律 PermissionError；
+# 未設 LONGJIU_BASE 且本程式不在正式區 → import 時即 fail-closed，不猜、不退回正式路徑。
+import data_root as _data_root  # noqa: E402
+_data_root.install_write_guard()
 from logging_config import get_logger
 logger = get_logger("run_daily")
 import daily_intel as mi_mod
@@ -39,7 +45,7 @@ except Exception:
 
 BASE = Path(__file__).parent.resolve()
 import json as _json
-from sot_targets import sot_monthly_expense, sot_monthly_income, total_cash, cash_floor as _cf_fn  # INC-270 月支出／月收入＋2026-10-04 P0 總現金／現金底線單一入口
+from sot_targets import sot_monthly_expense, sot_monthly_income, total_cash, cash_floor as _cf_fn, firstjin_label as _firstjin_label  # INC-270 ＋2026-10-04 P0 ＋2026-12-02 第一金識別單一入口
 try:
     _snap_date = _json.load(open(BASE / "snapshot.json", encoding="utf-8")).get("date") or date.today().isoformat()
 except Exception:
@@ -303,7 +309,7 @@ def calibrate_sources() -> dict:
         "allianz_a_current_value": s_allianz_a,
         "allianz_b_current_value": s_allianz_b,
         "firstjin": s_firstjin,
-        "firstjin_label": snap.get("insurance_label_b", "第一金FA81聯博"),
+        "firstjin_label": _firstjin_label(snap),
         "rent_monthly": s_rent,
         # 2026-09-23 INC-241b：常態應收／當月應收明細／當月待收（單一真值，供日報與 _fmt_rent_status 用）
         # 2026-10-04 P0（PEND-20261004-02／CIO 三審必改2）：原為 `… or s_rent or 0`——
@@ -3089,7 +3095,11 @@ def main():
     # 靜態儀表板：統一由 build_dashboard.py 產出（2026-08-27 根治：run_daily 舊邏輯只取代數值、漏連結佔位符 → 儀表板連結失效）
     try:
         import subprocess as _sp
-        _r = _sp.run([sys.executable, str(BASE / "build_dashboard.py")], cwd=BASE, capture_output=True, text=True, timeout=120)
+        _env = dict(os.environ)
+        _env.setdefault("LONGJIU_BASE", str(_data_root.BASE))
+        _env.setdefault("LJ_SANDBOX", "0" if _data_root.IS_PROD else "1")
+        _r = _sp.run([sys.executable, str(BASE / "build_dashboard.py")], cwd=BASE,
+                       capture_output=True, text=True, timeout=120, env=_env)
         if _r.stdout:
             print(_r.stdout.strip().splitlines()[-1] if _r.stdout.strip() else "[RUN_DAILY] 儀表板產出")
     except Exception as _e:

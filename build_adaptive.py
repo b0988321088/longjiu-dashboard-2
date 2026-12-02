@@ -2,6 +2,7 @@
 大轉向資產配置策略 — 使用自適應引擎
 """
 from adaptive_presentation_engine import create_adaptive_presentation
+from sot_targets import firstjin_label as _firstjin_label  # 2026-12-02 第一金基金識別單一入口
 import json, os
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -78,7 +79,7 @@ slides.append({
         f'防守 {DEF:.1f}% vs 目標25% → 缺口13pp，應補',
         f'債券 {BOND:.1f}% → 00983D正確持倉，但比重偏高',
         f'現金 {CASH_PCT:.1f}% vs 目標5% → 超標14pp，應降到160萬',
-        f'不動：安聯A+B {SNAP.get("allianz_combined",0)/10000:.0f}萬、第一金{str(SNAP.get("insurance_label_b") or "M&G入息A").split("（")[0].replace("第一金","")} {SNAP.get("firstjin_current_value",0)/10000:.0f}萬、美股ETF 540萬',
+        f'不動：安聯A+B {SNAP.get("allianz_combined",0)/10000:.0f}萬、{_firstjin_label(SNAP)}{SNAP.get("firstjin_current_value",0)/10000:.0f}萬、美股ETF 540萬',
         '該動：台股+65萬、防守+36萬、現金-151萬'
     ]
 })

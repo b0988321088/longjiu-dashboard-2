@@ -1358,7 +1358,14 @@ def main():
                     _body = _body[len(_cat):].strip().lstrip("：: ")
                 _rows.append({"動作": _act, "類別": _cat, "內容": _body})
             _st = load_json(BASE / "radar_state.json", {})
-            _st["weekly_plan"] = {"日期": _dt.date.today().isoformat(), "rows": _rows}
+            # 2026-12-02：記錄產出時所用的 snapshot 時點與總資產，供下游（審計頁）偵測
+            # 「radar 文字 vs 頁首 snapshot」as-of 不一致，避免同頁兩個真相卻看起來正常。
+            _prov = {"snapshot_as_of": (_snap or {}).get("date")
+                     if isinstance(_snap, dict) else None,
+                     "snapshot_total_assets": (_snap or {}).get("total_assets")
+                     if isinstance(_snap, dict) else None,
+                     "built_at": _dt.datetime.now().isoformat(timespec="seconds")}
+            _st["weekly_plan"] = {"日期": _dt.date.today().isoformat(), "rows": _rows, **_prov}
             save_json(BASE / "radar_state.json", _st)
         except Exception as _e2:
             print(f"  ⚠️ weekly_plan 存檔失敗: {_e2}")

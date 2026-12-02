@@ -9,7 +9,9 @@ logger = get_logger("notion_bridge")
 
 # ── 設定 ──
 _HERMES_ENV = Path(os.path.expanduser("~/AppData/Local/hermes/.env"))
-LJ = Path(os.path.expanduser("~/Desktop/longjiu_system"))
+# 2026-12-02：改走 data_root 單一解析（原本以 home 相對路徑寫死正式目錄，會繞過沙盒隔離）。
+import data_root as _data_root  # noqa: E402
+LJ = _data_root.BASE
 NOTION_TOKEN = ""
 # 動態讀取（從 Hermes 主 .env）
 def _load_env():

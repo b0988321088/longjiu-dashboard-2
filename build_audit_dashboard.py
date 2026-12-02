@@ -65,6 +65,19 @@ def _weekly_plan_html():
             f"<li><b>{r.get('動作','⚪')} {r.get('類別','—')}</b>：{_norm_row(str(r.get('內容', '')))}</li>"
             for r in _rows if r.get("類別") != "質押")
         _src = f"📋 來源：radar_state.weekly_plan（{_d} 全資產面結論）"
+        # 2026-12-02：as-of 一致性閘門 —— radar 文字內的分子/分母來自產出當下的 snapshot，
+        # 若與本頁頁首的 snapshot 總資產不同，必須明示，不得讓同一頁出現兩個看似正常的真相。
+        # 注意：模組級 snapshot 變數名為 s（非 SNAP）；此段不得包 try/except，否則閘門會被靜默吞掉。
+        _wp_total = _wp.get("snapshot_total_assets")
+        _page_total = (s.get("total_assets") or 0) if isinstance(s, dict) else 0
+        if not _wp_total:
+            _src += ("<br><span style=\"color:#fbbf24;font-weight:700\">⚠️ radar 未記錄產出時點總資產"
+                     "（as-of 無法驗證）→ 本區塊金額僅供參考</span>")
+        elif _page_total and int(_wp_total) != int(_page_total):
+            _src += (f"<br><span style=\"color:#f87171;font-weight:700\">⚠️ 時點不一致："
+                     f"radar 產出時總資產 {int(_wp_total):,}（{_wp.get('snapshot_as_of') or _d}）"
+                     f"≠ 本頁總資產 {int(_page_total):,} → 本區塊以 radar 產出時點為準，"
+                     f"金額類結論請以頁首／儀表板為準</span>")
     else:
         _items = "<li>⚠️ 資料暫不可用（radar_state.weekly_plan 讀取失敗或無內容）— 不顯示過期行動建議</li>"
         _src = "📋 來源：radar_state.weekly_plan（讀取失敗／無內容）"
@@ -166,8 +179,12 @@ if not SEC_N:
 SEC_PNL = int(_sec_obj.get("unrealized_pnl", s.get("securities_unrealized_pnl", 0)) or 0)
 CC_PEND = int(s.get("credit_card_pending", 0) or 0)
 # INC-217：保險列標籤與基金列描述改讀 snapshot 真值（原標籤所指之基金代碼已於 9/16 轉換生效、原描述為
-# 四捨五入後的近似金額）→ 標籤取 insurance_label_b、分項金額由 funds_cathay_breakdown 實算。
-FJ_NAME = str(s.get("insurance_label_b") or s.get("firstjin_fund_name") or "第一金保單").split("（")[0].strip()
+# 四捨五入後的近似金額）→ 標籤走單一派生函式、分項金額由 funds_cathay_breakdown 實算。
+# 2026-12-02：第一金基金識別改走 sot_targets.firstjin_fund 單一入口（current_fund 優先），
+#   事故根因＝舊標籤欄位停在 M&G、current_fund 已是新基金，兩套真相並存。
+from sot_targets import firstjin_fund as _firstjin_fund
+_FJF = _firstjin_fund(s)
+FJ_NAME = _FJF["display"].split("（")[0].strip()
 _fcb = s.get("funds_cathay_breakdown", {}) or {}
 def _wan(_v):
     try:

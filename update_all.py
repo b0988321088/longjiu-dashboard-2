@@ -5,12 +5,11 @@ from pathlib import Path
 from datetime import date
 from sot_targets import defensive_caliber  # INC-201：防守合併口徑（SoT 門檻）單一入口
 
-BASE = Path(__file__).resolve().parent
-# Cron no_agent 模式：CWD 可能不是 workdir，手動後備路徑
-if not (BASE / "snapshot.json").exists():
-    _alt = Path(r"C:\Users\bot\Desktop\longjiu_system")
-    if _alt.exists():
-        BASE = _alt
+# 2026-12-02：資料根改由 data_root 單一解析（fail-closed）。
+# 舊行為「BASE 下找不到 snapshot.json 就退回正式路徑」會讓 clone／子目錄執行時把寫入導向正式區
+# （2026-12-02 越權寫入事故根因之一）→ 已移除；未設 LONGJIU_BASE 且非正式區即直接失敗。
+import data_root as _data_root  # noqa: E402
+BASE = _data_root.BASE
 SNAP = BASE / "snapshot.json"
 DB = BASE / "dragon_assets.db"
 HIST = BASE / "asset_diff_history.json"

@@ -3330,3 +3330,57 @@ def set_buy_limit_state(snap: dict, state: str, by: str, reason: str,
         tk_old["invalidated_at"] = ts
         tk_old["invalidated_reason"] = reason
     return {"policy": pol, "token": tk_old or None}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2026-12-02：第一金保單基金識別「單一真相來源」
+#
+# 事故：snapshot 同時存在兩套真相 ——
+#   · insurance_label_b = 「第一金 M&G入息基金A(美元避險月配) 100%（IDXX，11/20 淨值 9.8507）」（舊）
+#   · firstjin_detail.current_fund = FJXX 摩根多重收益（2026-11-26 送出轉換、T+4 12/02 生效，
+#     2026-12-01 截圖確認已完成）
+# 四支讀取端（build_audit_dashboard / build_adaptive / monthly_report / run_daily）各自挑一個欄位，
+# 導致同一事實出現兩種顯示。本函式是唯一入口：current_fund 優先，legacy 只在缺資料時使用且必須標註。
+# 鐵則：不得為了顯示好看而回退到 legacy；找不到就回 missing，由呼叫端顯示異常。
+def firstjin_fund(snap: dict) -> dict:
+    """回傳第一金保單基金的識別資訊（單一真相來源）。
+
+    回傳 dict：code / name / short / display / since / as_of / source
+    source ∈ {current_fund, firstjin_fund_name, legacy, missing}
+    """
+    _s = snap or {}
+    _d = _s.get("firstjin_detail") or {}
+    _cf = _d.get("current_fund") or {}
+    _code = str(_cf.get("code") or "").strip()
+    _name = str(_cf.get("name") or "").strip()
+    _as_of = _d.get("as_of") or _d.get("last_update")
+    if _code or _name:
+        if "多重收益" in _name:
+            _short = "摩根多重收益"
+        else:
+            _short = _name.split("(")[0].split("（")[0].split("-")[0].strip()
+        _display = " ".join(x for x in ("第一金", _code, _short, "100%") if x)
+        return {"code": _code, "name": _name, "short": _short, "display": _display,
+                "since": _cf.get("since"), "as_of": _as_of, "source": "current_fund"}
+    _fn = str(_s.get("firstjin_fund_name") or "").strip()
+    if _fn:
+        return {"code": _fn.split("-")[0].strip(), "name": _fn, "short": _fn,
+                "display": _fn.split("（")[0].strip(),
+                "since": _d.get("as_of"), "as_of": _as_of, "source": "firstjin_fund_name"}
+    _lg = str(_s.get("insurance_label_b") or "").strip()
+    if _lg:
+        return {"code": "", "name": _lg, "short": _lg,
+                "display": _lg.split("（")[0].strip(),
+                "since": None, "as_of": _as_of, "source": "legacy"}
+    return {"code": "", "name": "", "short": "", "display": "第一金保單",
+            "since": None, "as_of": _as_of, "source": "missing"}
+
+
+def firstjin_label(snap: dict) -> str:
+    """報告用單行標籤；legacy／missing 一律明示，不得靜默沿用舊基金名。"""
+    _f = firstjin_fund(snap)
+    if _f["source"] == "legacy":
+        return f"{_f['display']}（⚠️ legacy 標籤：未取得 current_fund）"
+    if _f["source"] == "missing":
+        return "第一金保單（⚠️ 基金識別缺失）"
+    return _f["display"]

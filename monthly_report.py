@@ -5,7 +5,7 @@
 """
 import datetime, json, sys
 from pathlib import Path
-from sot_targets import sot_monthly_expense, sot_monthly_income  # INC-270 月支出／月收入單一入口
+from sot_targets import sot_monthly_expense, sot_monthly_income, firstjin_label as _firstjin_label  # INC-270 月支出／月收入＋2026-12-02 第一金識別單一入口
 try:
     from dividend_caliber import bucket_of as _bucket_of   # 配息分類單一來源（2026-10-01）
 except Exception:
@@ -204,7 +204,7 @@ td{{padding:8px 6px;border-top:1px solid #e5e5ea}}
             v = fval["value"] if isinstance(fval, dict) else fval
             html += f'<tr><td>{pname}</td><td>{fname}</td><td class="num">{v:,.0f}</td></tr>'
     html += f"""<tr style="border-top:2px solid #2563eb;font-weight:700"><td>安聯A+B</td><td></td><td class="num">{ab:,.0f}</td></tr>
-<tr><td>第一金{str(snap.get('insurance_label_b') or 'M&G入息A').split('（')[0].replace('第一金','')}</td><td></td><td class="num">{fj:,.0f}</td></tr>
+<tr><td>{_firstjin_label(snap)}</td><td></td><td class="num">{fj:,.0f}</td></tr>
 <tr style="font-weight:700"><td>保單總值</td><td></td><td class="num">{snap.get('insurance_current_value', 0):,.0f}</td></tr>
 </tbody></table></div>
 
