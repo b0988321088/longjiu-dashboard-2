@@ -250,3 +250,4 @@
 {"ts": "2026-12-02T07:56:21.444145+08:00", "id": "mem-20261202075621-1406", "task": "排程健康摘要 6 支失敗修復與閉環（2026-12-02）", "source": "telegram", "ok": true, "note": "✅ 已入庫 id=mem-20261202075621-1406｜排程健康摘要 6 支失敗修復與閉環（2026-12-02）（decisions 1406 → 1407；備份 dashboard_decisions.json.bak-append-20261202075621）"}
 {"ts": "2026-12-02T13:33:06.864995", "id": "mem-20261202133306-1407", "task": "日報2026-12-02", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261202133306-1407（memory_helper）"}
 {"ts": "2026-12-02T13:33:06.935867", "id": "mem-20261202133306-1408", "task": "資產穿透2026-12-02", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261202133306-1408（memory_helper）"}
+{"ts": "2026-12-02T15:53:36.987069+08:00", "id": "mem-20261202155336-1409", "task": "TWR advisory 檢查器接入正式排程（結案）", "source": "user", "ok": true, "note": "✅ 已入庫 id=mem-20261202155336-1409｜TWR advisory 檢查器接入正式排程（結案）（decisions 1409 → 1410；備份 dashboard_decisions.json.bak-append-20261202155337）"}

@@ -13023,7 +13023,16 @@
       "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
       "status": "completed",
       "source": "auto"
-    }
+    },
+  {
+    "id": "mem-20261202155336-1409",
+    "timestamp": "2026-12-02T15:53:36.987069+08:00",
+    "agent": "Hermes",
+    "task": "TWR advisory 檢查器接入正式排程（結案）",
+    "summary": "結案範圍：TWR 一致性檢查器＋正式排程接線。commit 9918ede2（tree 8558ed99256c）CIO-Gemini APPROVE、blocking=0、遠端 SHA 驗證一致；正式入口＝regenerate_report.py 9c2b（07:00／22:00 共用，月報重產後檢查），sync_all 舊整合保留、互不重複。顧問式語意：PASS／WARN 只留紀錄不阻斷產線，僅 P0（rc=3）中止。22:20 一次性 job c249ba2fdf97 僅為營運觀察，非結案前置條件。風控狀態不變：frozen=true、buy_authorized=false、授權等級=none。9918ede2 保留、不再修改、不再推送。",
+    "status": "completed",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
