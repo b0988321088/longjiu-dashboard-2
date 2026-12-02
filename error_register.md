@@ -2020,3 +2020,24 @@ run_daily、update_all）。只改「畫面有看到的」就會漏掉計算端�
 - 首次發生: 2026-12-01 13:33:41
 - 錯誤: 同義欄位不一致（asset_sync.py 抓到）
 - 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 413c53a9 (four_source_sync)
+- 首次發生: 2026-12-02 13:31:35
+- 錯誤: 同義欄位不一致（asset_sync.py 抓到）；四源不一致，請檢查；日報產出失敗: [RUN_DAILY] 日期：2026-12-02
+[CALIBRATE] 三源校準失敗：{'allianz_value': False}
+
+- 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 0f176a95 (four_source_sync)
+- 首次發生: 2026-12-02 13:32:10
+- 錯誤: 同義欄位不一致（asset_sync.py 抓到）；四源不一致，請檢查；日報產出失敗: p\longjiu_system\run_daily.py", line 221, in calibrate_sources
+    _div_sum += sum(_items.values())
+                ^^^^^^^^^^^^^^^^^^^^
+TypeError: unsupported operand type(s) for +: 'int' and 'dict'
+
+- 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 32a33e31 (four_source_sync)
+- 首次發生: 2026-12-02 13:33:07
+- 錯誤: 穿透三報表不一致（check_penetration_consistency.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
