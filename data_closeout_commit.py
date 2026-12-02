@@ -150,6 +150,38 @@ def collect() -> tuple[list[str], list[str], list[str]]:
     return sorted(set(tracked_pick) | set(missing_reports)), tracked_pick, missing_reports
 
 
+def _heartbeat_stale() -> bool:
+    """心跳是否落後當前真值（snapshot 比心跳檔新 → 該重驗）。"""
+    hb = REPO / "data" / "verifier_heartbeat.json"
+    snap = REPO / "snapshot.json"
+    try:
+        if not hb.exists():
+            return True
+        return snap.stat().st_mtime > hb.stat().st_mtime + 1.0
+    except Exception:  # noqa: BLE001
+        return True
+
+
+def _refresh_heartbeat() -> None:
+    """提交前把驗證器心跳跑到最新（2026-12-02 修：22:45 收工檢查每晚結構性 ❌）。
+
+    事故：22:38 收尾提交後 snapshot 仍被改寫（淨值日／保單說明），22:45 收工檢查讀到
+    舊心跳 → 判定「心跳版本落後於 snapshot」。契約不變：closeout_check 步驟⑧ 仍只讀
+    data/verifier_heartbeat.json、不重跑驗證器（2026-10-05 責任分離裁決）；本函式只
+    負責「在收尾提交前把心跳對齊當前真值」，讓 22:45 讀到的 PASS 對應當前版本。
+    僅在 snapshot 比心跳新時執行 → 無資料變更的晚上維持靜默、不多造 commit。
+    """
+    if not _heartbeat_stale():
+        return
+    r = subprocess.run(
+        [sys.executable, str(REPO / "tools" / "run_verifier_heartbeat.py")],
+        cwd=str(REPO), capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=600,
+    )
+    tail = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
+    print("[HEARTBEAT] " + (tail[-1] if tail else f"rc={r.returncode}"))
+
+
 def unpushed_count() -> int:
     r = git("rev-list", "--count", f"origin/{TARGET_BRANCH}..HEAD")
     try:
@@ -194,6 +226,10 @@ def main() -> int:
             "→ 先把既有 commit 推出去或依 cio_lane 落 RECORD，再重跑本腳本。"
         )
         return 1
+
+    # 2026-12-02（使用者「修復」）：收集檔案前先把驗證器心跳對齊當前真值，
+    # 讓 22:45 收工檢查讀到的 PASS 對應當前 snapshot（詳見 _refresh_heartbeat docstring）。
+    _refresh_heartbeat()
 
     files, tracked_pick, missing_reports = collect()
     if not files:
