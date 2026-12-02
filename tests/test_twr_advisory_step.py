@@ -131,6 +131,30 @@ def main() -> int:
                                   ("ok2", f'"{py}" -c "print(5)"')])
     check(ok is True and ran == 2, "一般步驟全過 → ok", f"ok={ok} ran={ran}")
 
+    print("\n[5] 排程入口接線（regenerate_report.py 9c2b）")
+    import io
+
+    regen = (BASE / "regenerate_report.py").read_text(encoding="utf-8").splitlines()
+
+    def _line_no(pred):
+        return next((i for i, l in enumerate(regen) if pred(l)), None)
+
+    i_month = _line_no(lambda l: "build_performance_monthly.py" in l)
+    i_twr = _line_no(lambda l: l.startswith("# 9c2b."))
+    i_next = _line_no(lambda l: l.startswith("# 9c3."))
+    i_cmd = _line_no(lambda l: "check_twr_consistency.py --advisory" in l)
+    check(i_twr is not None and i_cmd is not None, "regenerate_report 內含 TWR advisory 呼叫",
+          f"9c2b={i_twr} cmd={i_cmd}")
+    check(i_month is not None and i_twr is not None and i_month < i_twr,
+          "順序：月報重產在前、TWR 檢查在後", f"月報={i_month} TWR={i_twr}")
+    check(i_next is not None and i_twr is not None and i_twr < i_next,
+          "位置：接在 9c2 月報段之後（9c3 之前）", f"TWR={i_twr} 9c3={i_next}")
+    _blk = "\n".join(regen[i_twr:i_next])
+    check("tools.advisory_step" in _blk, "使用 tools.advisory_step（WARN 不阻斷）", "")
+    check('sys.exit(3)' in _blk, "P0（rc=3）才中止本輪", "")
+    _sa = (BASE / "sync_all.py").read_text(encoding="utf-8")
+    check("check_twr_consistency.py --advisory" in _sa, "sync_all 原有整合保留（未被移除）", "")
+
     print("\n" + ("✅ 全部 PASS" if not FAILED else f"❌ FAIL（{len(FAILED)} 項）：" + "、".join(FAILED)))
     return 1 if FAILED else 0
 

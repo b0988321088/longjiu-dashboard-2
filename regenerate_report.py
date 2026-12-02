@@ -516,6 +516,24 @@ try:
         print("  ⚠️ 投資績效月度比較產出失敗（不影響日報）：" + (_r9c2.stderr or "").strip()[:160])
 except Exception as _e9c2:
     print(f"  ⚠️ 投資績效月度比較產出異常（不影響日報）: {_e9c2}")
+# 9c2b. TWR 一致性顧問式檢查（2026-12-02 使用者裁決 A）：接在「月報重產」之後，
+#      日報「本月累積報酬率」與 performance_monthly.html 的 TWR 必須同一個數、同一估值日。
+#      07:00 晨間（morning_deploy）與 22:00 晚報（evening_sync）共用本入口（兩者都跑本檔）。
+#      顧問式：WARN（值差 >0.005pp／頁面過期／asof 不同）只寫 data/twr_consistency_*.json，
+#      不阻斷本輪報表流程；只有檢查器回報 P0（核心真值讀不到／計算無法執行，rc=3）才中止本輪。
+#      注意：sync_all.py 亦有同一步（手動一鍵版），兩者互不呼叫、不重複執行。
+try:
+    import tools.advisory_step as _adv
+    _r_twr = _adv.run("本月TWR一致性（顧問式・不阻斷）",
+                      f'"{sys.executable}" scripts/check_twr_consistency.py --advisory',
+                      base=BASE, timeout=120)
+    if _r_twr.get("p0"):
+        print("  ⛔ TWR 檢查 P0（核心真值／計算無法執行）→ 本輪中止，依 P0 程序處理")
+        sys.exit(3)
+except SystemExit:
+    raise
+except Exception as _e_twr:
+    print(f"  ⚠️ TWR 顧問式檢查異常（不影響日報）: {_e_twr}")
 # 9c3. 月度投資績效歸因頁（2026-11-28 使用者核准接線）：performance_attribution_YYYY-MM.html
 #   資料唯一來源＝data/drawdown_YYYY-MM.json#caliber（市場口徑，已排除帳務與新投入）。
 #   因此必須先重跑 drawdown_review.py（否則歸因頁會吃到落後的 drawdown 檔——2026-11-28 實踩：
