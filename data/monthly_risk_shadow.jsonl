@@ -26,4 +26,4 @@
 {"ym": "2026-11", "ret_pct": -4.28, "quality": "ok", "level": "severe", "label": "紅燈｜重大回撤", "net_twd": -1059291.0, "asof": "2026-11-30", "shadow": true, "stance": "防守｜提出減碼檢視清單（需你核准；不自動執行）", "date": "2026-11-30", "gap": "已達最深一級（紅燈）"}
 {"ym": "2026-12", "ret_pct": 0.73, "quality": "degraded", "level": "green", "label": "綠燈｜正常", "net_twd": 172264.0, "asof": "2026-12-01", "shadow": true, "stance": "資料不足 → 不裁示（先補齊估值來源）", "date": "2026-12-01", "gap": "再跌 1.73pp 觸 🟡 檢查損失來源"}
 {"ym": "2026-12", "ret_pct": 0.01, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": 180145.0, "asof": "2026-12-02", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-02", "gap": "再跌 1.01pp 觸 🟡 檢查損失來源"}
-{"ym": "2026-12", "ret_pct": 0.07, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": 190068.0, "asof": "2026-12-03", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-03", "gap": "再跌 1.07pp 觸 🟡 檢查損失來源"}
+{"ym": "2026-12", "ret_pct": 0.41, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": 269255.0, "asof": "2026-12-03", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-03", "gap": "再跌 1.41pp 觸 🟡 檢查損失來源"}

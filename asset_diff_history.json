@@ -1078,13 +1078,13 @@
   },
   "2026-12-03": {
     "date": "2026-12-03",
-    "total_assets": 25932016.0,
+    "total_assets": 26011203.0,
     "total_liabilities": 30912744.0,
-    "net_worth": -4980728.0,
+    "net_worth": -4901541.0,
     "securities_market": 2562580.0,
-    "insurance_current": 9079024.0,
-    "insurance_total": 9079024.0,
-    "fund_market": 12229142.0,
+    "insurance_current": 9121276.0,
+    "insurance_total": 9121276.0,
+    "fund_market": 12266077.0,
     "real_estate": 34017063.0,
     "cash": 2061270.0,
     "other": 0.0,
@@ -1101,7 +1101,7 @@
       "  B-黃金投資 (USDEQ6730 貝萊德世界黃金基金 A10美元(總報酬穩定配息)) (5.9%) ": 140577,
       "安聯A+B合計": 7240580.0,
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1838444.0,
-      "━保單總現値": 9079024.0
+      "━保單總現値": 9121276.0
     },
     "fund_dividend_monthly": 15404.0,
     "monthly_income": 234207.0,
@@ -1112,6 +1112,6 @@
     "bonds": 0.0,
     "unrealized_pnl": 67870,
     "realized_pnl": 23460,
-    "net_worth_incl_re": 29036335.0
+    "net_worth_incl_re": 29115522.0
   }
 }

@@ -46,9 +46,9 @@
   {
    "label": "平台基金（國泰直購＋鉅亨）",
    "start": 12148647.0,
-   "end": 12229142.0,
-   "chg": 80495.0,
-   "pct": 0.6625840721193068,
+   "end": 12266077.0,
+   "chg": 117430.0,
+   "pct": 0.9666096973597142,
    "share": null
   },
   {
@@ -68,7 +68,7 @@
    "share": null
   }
  ],
- "attrib_closure_gap": -36935.0,
+ "attrib_closure_gap": 0.0,
  "legs": [],
  "securities": [
   {
@@ -625,7 +625,7 @@
   "us30y_red": 5.3,
   "us30y_streak": 4,
   "us30y_as_of": "2026-12-02",
-  "defense_pct": 32.5,
+  "defense_pct": 32.6,
   "usd_twd": null
  },
  "series": [
@@ -667,19 +667,19 @@
  },
  "caliber": {
   "invest_start": 23696082.0,
-  "invest_end": 23912998.0,
+  "invest_end": 23949933.0,
   "net_invest": 0,
-  "pnl_total": 216916.0,
+  "pnl_total": 253851.0,
   "accounting_adj": 0.0,
-  "pnl_market": 216916.0,
-  "pnl_market_pct": 0.9154087160907022,
+  "pnl_market": 253851.0,
+  "pnl_market_pct": 1.0712783657652771,
   "assets_change": 271784.0,
   "net_flow": 17933.0,
   "items": [],
   "source": "data/caliber_adjustments.json",
-  "closure_gap": -36935.0,
-  "real_change": 234849.0,
-  "real_pct": 0.9124098721886458,
+  "closure_gap": 0.0,
+  "real_change": 271784.0,
+  "real_pct": 1.0559057296514736,
   "real_by_class": [
    {
     "c": "股票",
@@ -689,9 +689,9 @@
    },
    {
     "c": "基金",
-    "gross": 80495.0,
+    "gross": 117430.0,
     "caliber": 0.0,
-    "real": 80495.0
+    "real": 117430.0
    },
    {
     "c": "保單",

@@ -39,11 +39,11 @@ ul{margin:6px 0 0;padding-left:18px}li{margin:5px 0}
   <h1>📉 2026-11-30 → 2026-12-03 跌幅檢討</h1>
   <div class="sub">資料：snapshot 快照 4 筆｜金額單位 TWD</div>
   <div class="kpi">
-    <div><div class="v ">+234,849</div><div class="l">實質市場變化<br>+0.91%（帳面−帳務）</div></div>
+    <div><div class="v ">+271,784</div><div class="l">實質市場變化<br>+1.06%（帳面−帳務）</div></div>
     <div><div class="v neg">+271,784</div><div class="l">資產變動<br>+1.1%</div></div>
-    <div><div class="v">+100.9%</div><div class="l">相對大盤<br>（大盤 -100.0%）</div></div>
+    <div><div class="v">+101.1%</div><div class="l">相對大盤<br>（大盤 -100.0%）</div></div>
   </div>
-  <div class="kv" style="margin-top:8px"><span>投資部位</span><b>23,696,082 → 23,912,998</b></div>
+  <div class="kv" style="margin-top:8px"><span>投資部位</span><b>23,696,082 → 23,949,933</b></div>
   <div class="kv"><span>帳務修正（不計入績效）</span><b>+0</b></div>
   <div class="kv"><span>本期投入（買進成本）</span><b>0</b></div>
   <div class="kv"><span>現金淨流動</span><b>+17,933</b></div>
@@ -59,10 +59,10 @@ ul{margin:6px 0 0;padding-left:18px}li{margin:5px 0}
 
 <div class="card">
   <div class="sub">三個數字的差別（橫向加總剛好閉合）</div>
-  <div class="kv"><span>① 實質市場變化</span><b>+234,849（+0.91%）</b></div>
+  <div class="kv"><span>① 實質市場變化</span><b>+271,784（+1.06%）</b></div>
   <div class="kv"><span>② 帳務修正</span><b>+0　日幣匯率記錯、ETF 除息時點差（非市場虧損）</b></div>
   <div class="kv"><span>＝ 帳面資產變動</span><b>+271,784（+1.1%）</b></div>
-  <div class="sub" style="margin-top:6px">閉合差 -36935.0；帳務來源 data/caliber_adjustments.json。
+  <div class="sub" style="margin-top:6px">閉合差 0.0；帳務來源 data/caliber_adjustments.json。
     <b>本口徑不扣買進/賣出</b>（現金↔投資內部移轉，本期投入 0、現金淨流 +17,933 僅供對帳），
     <b>配息已入現金不重複加</b>。帳面變動含帳務與金流，不是投資表現。</div>
 </div>
@@ -79,12 +79,12 @@ ul{margin:6px 0 0;padding-left:18px}li{margin:5px 0}
 <h2>一、結論先講</h2>
 <div class="card ok">
   <ul>
-    <li><b>跌幅本身不大，問題在結構。</b>大盤 -100.0%，實質市場變化只 +0.91%（少跌 100.9pp；帳面資產變動 +1.1% 另含帳務與金流）——
+    <li><b>跌幅本身不大，問題在結構。</b>大盤 -100.0%，實質市場變化只 +1.06%（少跌 101.1pp；帳面資產變動 +1.1% 另含帳務與金流）——
         資產配置有效，因為台股只占 12.7%、七成是美元資產。</li>
     <li><b>但「台股純度」的部位全軍覆沒。</b>證券＋保單內台股＋平台台股基金合計 396.8 萬 → 408.0 萬，
         虧 +111,415（+2.8%），佔整體虧損的
         41%。跌的錢幾乎都在台股。</li>
-    <li><b>抗跌的不是「防守桶」，是債券與現金。</b>防守合併口徑 32.5% 這個月照樣跌，
+    <li><b>抗跌的不是「防守桶」，是債券與現金。</b>防守合併口徑 32.6% 這個月照樣跌，
         因為月配基金實質是股債混合；真正守住的是 00983D（-0.5%）與現金（+0.9%）。</li>
     <li><b>真正該盯的是質押水位。</b>LTV 51.13% 已在警戒區（45.0%–53.0%），
         距 53.0% 停止線只剩 1.87pp／池值可再跌 3.52%
@@ -103,8 +103,8 @@ ul{margin:6px 0 0;padding-left:18px}li{margin:5px 0}
 
 <h2>二、錢從哪裡消失</h2>
 <div class="card">
-  <table><tr><th>部位</th><th class="n">帳面變化</th><th class="n">帳務</th><th class="n">真實變化</th><th class="n">占跌幅</th></tr><tr><td>證券（台股／美股 ETF、個股）</td><td class="n neg">-1,900<br><span style="color:#94a3b8;font-size:11px">-0.1%</span></td><td class="n">—</td><td class="n neg">-1,900<br><span style="color:#94a3b8;font-size:11px">-0.1%</span></td><td class="n">100%</td></tr><tr><td>現金（活存／數位帳戶）</td><td class="n pos">+17,933<br><span style="color:#94a3b8;font-size:11px">+0.9%</span></td><td class="n">—</td><td class="n pos">+17,933<br><span style="color:#94a3b8;font-size:11px">+0.9%</span></td><td class="n">—</td></tr><tr><td>平台基金（國泰直購＋鉅亨）</td><td class="n pos">+80,495<br><span style="color:#94a3b8;font-size:11px">+0.7%</span></td><td class="n">—</td><td class="n pos">+80,495<br><span style="color:#94a3b8;font-size:11px">+0.7%</span></td><td class="n">—</td></tr><tr><td>保單（安聯 A/B＋第一金）</td><td class="n pos">+138,321<br><span style="color:#94a3b8;font-size:11px">+1.5%</span></td><td class="n">—</td><td class="n pos">+138,321<br><span style="color:#94a3b8;font-size:11px">+1.5%</span></td><td class="n">—</td></tr></table><div class="sub" style="margin-top:6px">真實＝帳面 − 帳務因素（日幣匯率記錯、ETF 除息時點差）；占跌幅以真實口徑計算。部位 8,982,955 的保單跌 +1.54%，虧的金額超過部位 2,564,480 的證券跌 -0.07%；只看金額會被部位大小誤導，看比例才看得出誰真的出問題。</div>
-  <div class="sub" style="margin-top:6px">月末閉合差 -36,935（應為 0，非 0 表示 snapshot 科目未對齊）</div>
+  <table><tr><th>部位</th><th class="n">帳面變化</th><th class="n">帳務</th><th class="n">真實變化</th><th class="n">占跌幅</th></tr><tr><td>證券（台股／美股 ETF、個股）</td><td class="n neg">-1,900<br><span style="color:#94a3b8;font-size:11px">-0.1%</span></td><td class="n">—</td><td class="n neg">-1,900<br><span style="color:#94a3b8;font-size:11px">-0.1%</span></td><td class="n">100%</td></tr><tr><td>現金（活存／數位帳戶）</td><td class="n pos">+17,933<br><span style="color:#94a3b8;font-size:11px">+0.9%</span></td><td class="n">—</td><td class="n pos">+17,933<br><span style="color:#94a3b8;font-size:11px">+0.9%</span></td><td class="n">—</td></tr><tr><td>平台基金（國泰直購＋鉅亨）</td><td class="n pos">+117,430<br><span style="color:#94a3b8;font-size:11px">+1.0%</span></td><td class="n">—</td><td class="n pos">+117,430<br><span style="color:#94a3b8;font-size:11px">+1.0%</span></td><td class="n">—</td></tr><tr><td>保單（安聯 A/B＋第一金）</td><td class="n pos">+138,321<br><span style="color:#94a3b8;font-size:11px">+1.5%</span></td><td class="n">—</td><td class="n pos">+138,321<br><span style="color:#94a3b8;font-size:11px">+1.5%</span></td><td class="n">—</td></tr></table><div class="sub" style="margin-top:6px">真實＝帳面 − 帳務因素（日幣匯率記錯、ETF 除息時點差）；占跌幅以真實口徑計算。部位 8,982,955 的保單跌 +1.54%，虧的金額超過部位 2,564,480 的證券跌 -0.07%；只看金額會被部位大小誤導，看比例才看得出誰真的出問題。</div>
+  <div class="sub" style="margin-top:6px">月末閉合差 0（應為 0，非 0 表示 snapshot 科目未對齊）</div>
 </div>
 <div class="card">
   <div class="sub"><b>跌的兩段，性質不同</b></div>
@@ -166,7 +166,7 @@ ul{margin:6px 0 0;padding-left:18px}li{margin:5px 0}
 <h2>七、檢討（事實 → 根因 → 修正）</h2>
 <div class="card warn">
   <ol style="margin:6px 0 0;padding-left:18px">
-    <li><b>「防守 32.5%」這個數字會騙人。</b>它這個月照樣虧，因為口徑是「有沒有配息」，
+    <li><b>「防守 32.6%」這個數字會騙人。</b>它這個月照樣虧，因為口徑是「有沒有配息」，
         不是「抗不抗跌」——月配基金是股債混合（股 38–65%），保單 B 帳戶裡還有
         108.8 萬 的台股基金（本月 +5.8%）。<br>
         <span class="dim">根因：</span>防守用配息分類，把「有現金流」誤當成「低波動」。<br>
