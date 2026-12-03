@@ -88,9 +88,9 @@ HUBS = [
             ("performance_attribution_", "🧾 月度績效歸因", ST_OK,
              "07:00／22:00 regenerate_report.py（build_monthly_attribution.py）",
              "月度報酬拆解：資產配置貢獻 vs 選股／選基金貢獻，圖表版。", False),
-            ("monthly_tracker.html", "📅 月度追蹤", ST_BROKEN,
-             "每月 1 日 09:00 monthly_tracker.py（2026-12-01 last_status=error）",
-             "跨月資產／現金流追蹤。⚠️ 最近一次排程失敗，本頁為最後成功版本，不代表本月已更新。", False),
+            ("monthly_tracker.html", "📅 月度追蹤", ST_OK,
+             "每月 1 日 09:00 wrappers/monthly_tracker.py（2026-12-01 失敗已於 12-03 修復）",
+             "跨月資產、負債、淨值、配息、租金、薪資、淨現金流與被動覆蓋的逐月累積。12/01 失敗根因＝Moneybook 匯入檔已歸檔到 moneybook_cur，舊版只掃 moneybook_new；已修掃描目錄並改 rc 契約（資料未到不再判故障）。", False),
         ],
     },
     {

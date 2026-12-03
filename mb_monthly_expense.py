@@ -194,8 +194,11 @@ def pick_source(explicit: str | None) -> Path:
         cands += sorted(BASE.glob(f"{d}/Moneybook_明細_*.csv"))
     cands += sorted(Path.home().glob("Downloads/Moneybook_明細_*.csv"))
     if not cands:
-        raise SystemExit("❌ 找不到 Moneybook_明細_*.csv"
-                         "（請放 moneybook_new/、moneybook_cur/ 或 Downloads/）")
+        # 2026-12-03 修：資料未到（每月 1 日 09:00 常見）不是程式錯誤，改以 rc=4 表達，
+        # 由 wrappers/monthly_tracker.py 視為「待補資料」警告，不再讓 cron 顯示整支故障。
+        sys.stderr.write("❌ 找不到 Moneybook_明細_*.csv"
+                         "（請放 moneybook_new/、moneybook_cur/ 或 Downloads/）\n")
+        raise SystemExit(4)
     return max(cands, key=lambda p: p.stat().st_mtime)
 
 
@@ -239,7 +242,9 @@ def main(argv=None) -> int:
     res = analyze(rows, month)
     # 空月份不得靜默產出 0 元支出（否則會被當成「本月沒花錢」）。
     if not res.get("rows_in_month"):
-        raise SystemExit(f"❌ 來源 {src.name} 無 {month} 的有效明細（疑似選錯檔或該月未匯入）→ 不產出報表")
+        # 2026-12-03：同 rc=4（資料未到／選錯檔），交由 wrapper 轉成警告，不讓 cron 判故障。
+        print(f"❌ 來源 {src.name} 無 {month} 的有效明細（疑似選錯檔或該月未匯入）→ 不產出報表")
+        raise SystemExit(4)
     res["source"] = {"file": str(src.relative_to(BASE)) if str(src).startswith(str(BASE)) else str(src),
                      "sha256": hashlib.sha256(raw).hexdigest(),
                      "rows_total": len(rows),
