@@ -2,8 +2,8 @@
  "month": "2026-12",
  "period": {
   "start": "2026-11-30",
-  "end": "2026-12-02",
-  "days": 3
+  "end": "2026-12-03",
+  "days": 4
  },
  "assets": {
   "start": 25739419.0,
@@ -69,7 +69,17 @@
   }
  ],
  "attrib_closure_gap": 0.0,
- "legs": [],
+ "legs": [
+  {
+   "from": "2026-12-02",
+   "to": "2026-12-03",
+   "chg": 0.0,
+   "pct": 0.0,
+   "idx_from": 41252.01,
+   "idx_to": null,
+   "idx_pct": null
+  }
+ ],
  "securities": [
   {
    "ticker": "2610",
@@ -566,14 +576,14 @@
  "pledge": {
   "ltv_pct": 51.13,
   "stage": "警戒",
-  "as_of": "2026-11-16",
+  "as_of": "2026-11-30",
   "loan": 5900000.0,
   "collateral": 11538737.0,
   "green_cap": 45.0,
   "stop_line": 53.0,
   "buffer_pp": 1.87,
   "pool_can_drop": -3.52,
-  "pool_date": "2026-12-02",
+  "pool_date": "2026-12-03",
   "maint_pct": 195.57181355932204,
   "call_line": 120.0,
   "backup_cash": 844329.0,
@@ -596,6 +606,11 @@
     "date": "2026-12-02",
     "pool": 11538737.0,
     "ltv": 51.13211263936426
+   },
+   {
+    "date": "2026-12-03",
+    "pool": 11538737.0,
+    "ltv": 51.13211263936426
    }
   ],
   "min_ltv": 51.13211263936426,
@@ -607,19 +622,19 @@
  },
  "market": {
   "index_start": 41119.55,
-  "index_end": 41252.01,
-  "index_pct": 0.3221338754923123,
+  "index_end": null,
+  "index_pct": -100.0,
   "index_peak": 41119.55,
-  "index_peak_pct": 0.3221338754923123,
+  "index_peak_pct": -100.0,
   "sources": {
    "2026-11-30": "日報 v2",
    "2026-12-01": "日報 v2",
    "2026-12-02": "日報 v2"
   },
-  "us30y": 5.415,
+  "us30y": 5.425,
   "us30y_red": 5.3,
-  "us30y_streak": 3,
-  "us30y_as_of": "2026-12-01",
+  "us30y_streak": 4,
+  "us30y_as_of": "2026-12-02",
   "defense_pct": 32.6,
   "usd_twd": null
  },
@@ -638,6 +653,11 @@
    "date": "2026-12-02",
    "assets": 25932016.0,
    "index": 41252.01
+  },
+  {
+   "date": "2026-12-03",
+   "assets": 25932016.0,
+   "index": null
   }
  ],
  "penetration": {
