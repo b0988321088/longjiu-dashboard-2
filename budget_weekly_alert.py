@@ -25,7 +25,7 @@ from pathlib import Path
 
 BASE = Path.home() / "Desktop" / "longjiu_system"
 REPORT = BASE / "BUDGET_WEEKLY_REPORT.md"
-WARN_RE = re.compile(r"(P1|P2|資料品質|🚨|⚠️)")
+WARN_RE = re.compile(r"(P1|P2|資料品質|🚨|⚠️|💡)")
 
 
 def main() -> None:
@@ -56,11 +56,13 @@ def main() -> None:
             pick.append(s)
         elif s.startswith("|") and "合計" in s:
             pick.append(s)
-        elif s.startswith(("- 🚨", "- ⚠️", "* 🚨", "* ⚠️")):
+        elif s.startswith(("- 🚨", "- ⚠️", "- 💡", "* 🚨", "* ⚠️")):
             pick.append(s)
     if not pick:
         pick = [ln.strip() for ln in text.splitlines() if WARN_RE.search(ln)][:12]
-    print("💳 每週預算檢查（異常）")
+    # 標題只在真有超支/資料品質問題時稱「異常」；純一次性提醒不算異常
+    hard = any(("🚨" in ln) or ("⚠️" in ln) or ("P1" in ln) or ("P2" in ln) for ln in pick)
+    print("💳 每週預算檢查（異常）" if hard else "💳 每週預算檢查")
     print("\n".join(pick))
     print(f"（完整報告：longjiu_system/BUDGET_WEEKLY_REPORT.md）")
 

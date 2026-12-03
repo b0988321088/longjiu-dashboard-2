@@ -54,6 +54,16 @@
  "cathay_refinance_amount": null,
  "rent_monthly_actual": 24000,
  "cc_monthly_avg_4cards": 38000,
+ "credit_card_budget": {
+  "玉山": 11964,
+  "台新": 5725,
+  "永豐": 11367,
+  "台北富邦": 8944,
+  "_total": 38000,
+  "_calibrated_at": "2026-12-03",
+  "_source": "Moneybook 帳單 CSV（mb_source.load('帳單')，匯出日 2026-12-03）",
+  "_caliber": "逐卡月預算＝該卡近 12 個月有效帳單（金額>0；0 與負數退款不計）中位數，等比校正至 cc_monthly_avg_4cards=38,000（係數 1.0823）。原始中位數：玉山11,056／台新5,290／永豐10,503／富邦8,264（合計35,112，期數 8/12/10/7）。一次性支出（醫療/旅遊/稅費/保費/學費）不計入超支判定，於 budget_daily_check 另行扣除。"
+ },
  "page1": {
   "_status": "DEPRECATED 2026-11-06｜本區塊凍結於 2026-08-08，total_expense 與 runway_months 自該日起未重算；分項曾被手工改動且含已清償利息（保單 13,333＋證金 3,267）、錯置科目（女友還款屬收入）並缺差旅 10,000 與基金質押息 13,029。現行真值一律讀 monthly_fixed_expense／monthly_expense／cash_runway_months／passive_caliber.scenarios()。禁止以本區塊數字做現金流判斷。",
   "actual_cash_flow": {
