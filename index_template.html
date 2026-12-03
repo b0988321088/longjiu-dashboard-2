@@ -94,45 +94,51 @@
 
 __DECISION_BANNER__
 
-<!-- 🔗 重要連結（2026-08-23 更新：9報表+2圖表；每日檔用 2026-08-23，其餘由 update_dashboard_links.py 自動刷新最新檔） -->
+<!-- 🔗 重要連結（2026-12-03 資訊架構整理：30 → 17 顆，細項收進 4 個 Hub；使用者核准 B 方案）
+     原始報表／PNG／生成器／cron／Notion 引用全部保留，未刪任何檔案。
+     Hub 由 build_hub_pages.py 產生；新增按鈕仍須三處同步（模板／links_config.py／產出）。 -->
 <div class="mb-4 p-4 rounded-xl bg-slate-900/70 border border-slate-700/60">
     <div class="flex items-center gap-2 mb-3">
         <span class="text-slate-200 font-bold text-sm">🔗 重要連結</span>
-        <span class="text-[10px] text-slate-500">報表入口｜GitHub Pages</span>
+        <span class="text-[10px] text-slate-500">17 個入口｜細項收在 4 個 Hub｜GitHub Pages</span>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <a href="__RADAR_REPORT__" class="text-xs bg-slate-800/80 hover:bg-orange-600/30 border border-orange-700 rounded-lg px-3 py-2 text-orange-200 transition">📡 機構流向雷達</a>
-        <a href="__MTD_PAGE__" class="text-xs bg-slate-800/80 hover:bg-emerald-600/30 border border-emerald-700 rounded-lg px-3 py-2 text-emerald-200 transition">📊 投資績效（本週/月）</a>
-        <a href="__PERF_MONTHLY__" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">📈 投資績效｜月度比較</a>
-        <a href="grand_pivot_deck.html" class="text-xs bg-slate-800/80 hover:bg-amber-600/30 border border-amber-700 rounded-lg px-3 py-2 text-amber-200 transition">📕 大轉向簡報</a>
-        <a href="__DAILY_REPORT__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📰 日報</a>
-        <a href="__DECISION_CARD__" class="text-xs bg-slate-800/80 hover:bg-amber-600/30 border border-amber-700 rounded-lg px-3 py-2 text-amber-200 transition">📑 決策卡</a>
+    <div class="text-[11px] font-bold text-slate-400 mt-1 mb-1">今日<span class="font-normal text-slate-600 ml-2">每日更新</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+        <a href="__DAILY_REPORT__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-blue-700 rounded-lg px-3 py-2 text-blue-200 transition">📰 日報</a>
         <a href="__CEO_DASH__" class="text-xs bg-slate-800/80 hover:bg-cyan-600/30 border border-cyan-700 rounded-lg px-3 py-2 text-cyan-200 transition">📈 CEO 儀表板</a>
-        <a href="__AUDIT_DASH__" class="text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-indigo-700 rounded-lg px-3 py-2 text-indigo-200 transition">📊 審計儀表板</a>
-        <a href="__COST_PAGE__" class="text-xs bg-slate-800/80 hover:bg-rose-600/30 border border-rose-700 rounded-lg px-3 py-2 text-rose-200 transition">💸 AI 費用</a>
-        <a href="__ASSET_DIFF__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📈 差異分析</a>
-        <a href="__REBALANCE_DASH__" class="text-xs bg-slate-800/80 hover:bg-emerald-600/30 border border-emerald-700 rounded-lg px-3 py-2 text-emerald-200 transition">🔄 再平衡儀表板</a>
-        <a href="__STRESS_REPORT__" class="text-xs bg-slate-800/80 hover:bg-rose-600/30 border border-rose-700 rounded-lg px-3 py-2 text-rose-200 transition">🩺 股災壓力測試</a>
-        <a href="__SQUEEZE__" class="text-xs bg-slate-800/80 hover:bg-sky-600/30 border border-sky-700 rounded-lg px-3 py-2 text-sky-200 transition">🌊 多殺多評估</a>
-        <a href="__PEN_REPORT__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📊 穿透分析</a>
-        <a href="__STRUCT_HEALTH__" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">🏥 結構健檢</a>
-        <a href="__TENDER_INTEL__" class="text-xs bg-slate-800/80 hover:bg-sky-600/30 border border-sky-700 rounded-lg px-3 py-2 text-sky-200 transition">🎯 標案情報</a>
-        <a href="__NATFUND__" class="text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-indigo-700 rounded-lg px-3 py-2 text-indigo-200 transition">🏦 國安基金</a> <a href="__DRAWDOWN__" class="text-xs bg-slate-800/80 hover:bg-rose-600/30 border border-rose-700 rounded-lg px-3 py-2 text-rose-200 transition">📉 跌幅檢討</a>
-        <a href="__ATTRIB_REPORT__" class="text-xs bg-slate-800/80 hover:bg-rose-600/30 border border-rose-700 rounded-lg px-3 py-2 text-rose-200 transition">🧾 月度績效歸因</a>
-        <a href="monthly_tracker.html" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">📅 月度追蹤</a>
-        <!-- 2026-09-22 移除「📈 升息情境」按鈕（使用者核准）：該主題已由 rebalance_dashboard 吸收，
-             且產生器 build_rate_hike_dashboard.py 已被 cleanup_utils 列入淘汰名單 → 按鈕永遠停在 9/14（殭屍按鈕）。
-             檔案 rate_hike_dashboard_2026-09-14.html 保留在 repo／Pages 供直連，不刪檔。 -->
-        <a href="__WEEKLY__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📋 週報</a>
-        <a href="__WEEKLY_REVIEW__" class="text-xs bg-slate-800/80 hover:bg-amber-600/30 border border-amber-700 rounded-lg px-3 py-2 text-amber-200 transition">🔍 動態檢核週報</a>
-        <a href="__MONTHLY_REVIEW__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📜 戰略月報</a>
-        <a href="__MONTHLY_REPORT__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📄 彙整月報</a>
-        <a href="__EMERGENCY__" class="text-xs bg-slate-800/80 hover:bg-red-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">🚨 緊急應變</a>
+        <a href="__ASSET_DIFF__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-blue-700 rounded-lg px-3 py-2 text-blue-200 transition">📈 差異分析</a>
+        <a href="__EMERGENCY__" class="text-xs bg-slate-800/80 hover:bg-red-600/30 border border-red-700 rounded-lg px-3 py-2 text-red-200 transition">🚨 緊急應變</a>
+    </div>
+    <div class="text-[11px] font-bold text-slate-400 mt-1 mb-1">資產核心<span class="font-normal text-slate-600 ml-2">配置與結構</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+        <a href="__HUB_PENETRATION__" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">🔬 穿透健檢 Hub</a>
+        <a href="__REBALANCE_DASH__" class="text-xs bg-slate-800/80 hover:bg-emerald-600/30 border border-emerald-700 rounded-lg px-3 py-2 text-emerald-200 transition">🔄 再平衡</a>
+        <a href="__DECISION_CARD__" class="text-xs bg-slate-800/80 hover:bg-amber-600/30 border border-amber-700 rounded-lg px-3 py-2 text-amber-200 transition">📑 決策卡</a>
         <a href="__RETIREMENT_HTML__" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">🏖️ 退休規劃</a>
-        <a href="__REBALANCE_EVAL__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 transition">📌 再平衡評估</a>
+    </div>
+    <div class="text-[10px] text-slate-500 mb-3 pl-1">↳ 再平衡評估（詳細評估版，非每日更新）：<a class="text-sky-400 hover:underline" href="__REBALANCE_EVAL__">rebalance_eval</a></div>
+    <div class="text-[11px] font-bold text-slate-400 mt-1 mb-1">市場壓力<span class="font-normal text-slate-600 ml-2">下跌情境</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+        <a href="__HUB_MARKET__" class="text-xs bg-slate-800/80 hover:bg-rose-600/30 border border-rose-700 rounded-lg px-3 py-2 text-rose-200 transition">🌊 市場壓力 Hub</a>
+        <a href="__RADAR_REPORT__" class="text-xs bg-slate-800/80 hover:bg-orange-600/30 border border-orange-700 rounded-lg px-3 py-2 text-orange-200 transition">📡 機構流向雷達</a>
+    </div>
+    <div class="text-[11px] font-bold text-slate-400 mt-1 mb-1">績效與月報<span class="font-normal text-slate-600 ml-2">權威入口已標記</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
+        <a href="__HUB_PERF__" class="text-xs bg-slate-800/80 hover:bg-emerald-600/30 border border-emerald-700 rounded-lg px-3 py-2 text-emerald-200 transition">📈 績效 Hub</a>
+        <a href="__HUB_REPORTS__" class="text-xs bg-slate-800/80 hover:bg-blue-600/30 border border-blue-700 rounded-lg px-3 py-2 text-blue-200 transition">📅 週月報 Hub</a>
+    </div>
+    <div class="text-[11px] font-bold text-slate-400 mt-1 mb-1">治理紀錄<span class="font-normal text-slate-600 ml-2">稽核與決策留痕</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2">
+        <a href="__AUDIT_DASH__" class="text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-indigo-700 rounded-lg px-3 py-2 text-indigo-200 transition">📊 審計儀表板</a>
         <a href="__BUFFETT_MD__" class="text-xs bg-slate-800/80 hover:bg-purple-600/30 border border-purple-700 rounded-lg px-3 py-2 text-purple-200 transition">🧠 巴菲特/CTO</a>
-        <a href="__INDUSTRY_PNG__" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">🖼 產業穿透圖</a>
-        <a href="__RISK_PNG__" class="text-xs bg-slate-800/80 hover:bg-teal-600/30 border border-teal-700 rounded-lg px-3 py-2 text-teal-200 transition">🖼 風險因子圖</a>
+        <a href="__COST_PAGE__" class="text-xs bg-slate-800/80 hover:bg-rose-600/30 border border-rose-700 rounded-lg px-3 py-2 text-rose-200 transition">💸 AI 費用</a>
+        <a href="grand_pivot_deck.html" class="text-xs bg-slate-800/80 hover:bg-amber-600/30 border border-amber-700 rounded-lg px-3 py-2 text-amber-200 transition">📕 大轉向簡報</a>
+        <a href="__TENDER_INTEL__" class="text-xs bg-slate-800/80 hover:bg-sky-600/30 border border-sky-700 rounded-lg px-3 py-2 text-sky-200 transition">🎯 標案情報（停用 2026-11-03）</a>
+    </div>
+
+    <div class="text-[10px] text-slate-500 mt-2 leading-relaxed">
+        📌 Hub 內每張卡都標「資料基準日＋狀態徽章（正常／歷史／故障／停用）」，歷史資料不偽裝成最新。<br>
+        📌 績效權威入口＝月度比較；市場壓力權威入口＝多殺多評估。不同基準日的數字不得混用。
     </div>
 </div>
 

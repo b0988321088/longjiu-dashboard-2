@@ -133,9 +133,29 @@ def live_plan_row(_r, snap):
                 r"配息資產合計\s*[\d,]+\s*÷\s*總資產\s*[\d,]+\s*=\s*\d+(?:\.\d+)?%",
                 f"配息資產合計 {_dv:,.0f} ÷ 總資產 {_lta:,.0f} = {_dv / _lta * 100:.1f}%", _t)
     _canon_num = f"{_dv:,.0f}" if _dv > 0 else None
+    _accepted_nums = [_canon_num] if _canon_num else []
+    # ⑦防守桶算式（現金＋債券 ÷ 總資產）：2026-12-03 新增
+    #    事故：首頁「本週交易計畫－防守」沿用正典 md 的 12/01 文字
+    #    （8,461,331 ÷ 25,932,016 = 32.6%），而總資產已 26,093,598 → 同一頁出現兩個總資產。
+    #    百分比一樣但分子分母都是舊的，屬「看起來對、實際錯」的靜默錯誤，故於注入時以真值重算。
+    if "現金＋債券" in _t and _lta > 0:
+        try:
+            _def_amt = float((defensive_caliber(snap) or {}).get("金額") or 0)
+        except Exception as _e:  # noqa: BLE001
+            _def_amt = 0.0
+            print(f"⚠️ 防守桶真值不可得（{type(_e).__name__}: {_e}）→ 保留原文不重算（fail-visible）")
+        if _def_amt > 0:
+            _def_pct = _def_amt / _lta * 100
+            _t = re.sub(
+                r"現金＋債券\s*[\d,]+\s*÷\s*總資產\s*[\d,]+\s*=\s*\d+(?:\.\d+)?%",
+                f"現金＋債券 {_def_amt:,.0f} ÷ 總資產 {_lta:,.0f} = {_def_pct:.1f}%", _t)
+            _t = re.sub(
+                r"(配置參考目標\s*40%\s*[，,]\s*差距\s*)\d+(?:\.\d+)?pp",
+                lambda _m: f"{_m.group(1)}{max(0.0, 40 - _def_pct):.1f}pp", _t)
+            _accepted_nums.append(f"{_def_amt:,.0f}")
     _unfixed = [m for m in re.findall(
         r"[\d,]{7,}\s*÷\s*總資產\s*[\d,]{7,}\s*=\s*\d+(?:\.\d+)?%", _t)
-        if not (_canon_num and m.startswith(_canon_num))]
+        if not any(m.startswith(_a) for _a in _accepted_nums)]
     if _unfixed:
         print(f"⚠️ 未改寫的比例算式（無分子真值 → 保留原文）：{_unfixed}")
     # ⑦乾粉（＝可動用現金 − 生活底線）

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>龍九控股｜市場壓力</title>
+<style>
+  body{margin:0;background:#0f172a;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+    <div style="font-size:20px;font-weight:800">🌊 市場壓力</div>
+    <a href="index.html" style="font-size:12px;color:#38bdf8;text-decoration:none">← 回儀表板</a>
+  </div>
+  <div style="font-size:12px;color:#94a3b8;margin-bottom:14px">下跌情境：現在跌多少、還要補多少、護盤在哪</div>
+  <div class="grid">
+      <div class="card" style="background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:700;font-size:14px;color:#e2e8f0">🌊 多殺多評估</span>
+          <span style="font-size:10px;font-weight:700;color:#22c55e;background:rgba(34,197,94,.12);border:1px solid #22c55e55;border-radius:9999px;padding:1px 8px;white-space:nowrap">● 正常</span><span style="font-size:10px;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid #fbbf2455;border-radius:9999px;padding:1px 8px;white-space:nowrap">★ 權威入口</span>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:#94a3b8">資料基準日：<b style="color:#cbd5e1">2026-12-03</b>　檔案：<code style="color:#7dd3fc">market_squeeze_2026-12-03.html</code></div>
+        <div style="margin-top:6px;font-size:12px;color:#cbd5e1;line-height:1.55">當日融資維持率／多殺多風險分數，含質押補繳預案。下跌時第一個看這張。</div>
+        <div style="margin-top:6px;font-size:11px;color:#64748b">更新方式：cron 15:10（週一～五）market_squeeze_daily.py</div>
+        
+        <div style="margin-top:10px"><a href="market_squeeze_2026-12-03.html" style="display:inline-block;font-size:12px;font-weight:700;color:#0f172a;background:#38bdf8;border-radius:8px;padding:6px 14px;text-decoration:none">開啟報表 →</a></div>
+      </div>
+      <div class="card" style="background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:700;font-size:14px;color:#e2e8f0">📉 跌幅檢討</span>
+          <span style="font-size:10px;font-weight:700;color:#22c55e;background:rgba(34,197,94,.12);border:1px solid #22c55e55;border-radius:9999px;padding:1px 8px;white-space:nowrap">● 正常</span>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:#94a3b8">資料基準日：<b style="color:#cbd5e1">2026-12-03（檔案時間）</b>　檔案：<code style="color:#7dd3fc">drawdown_review_2026-12.html</code></div>
+        <div style="margin-top:6px;font-size:12px;color:#cbd5e1;line-height:1.55">本月實質市場變化口徑的跌幅檢討，排除帳務與金流雜訊。</div>
+        <div style="margin-top:6px;font-size:11px;color:#64748b">更新方式：07:00／22:00 regenerate_report.py（drawdown_review.py）</div>
+        
+        <div style="margin-top:10px"><a href="drawdown_review_2026-12.html" style="display:inline-block;font-size:12px;font-weight:700;color:#0f172a;background:#38bdf8;border-radius:8px;padding:6px 14px;text-decoration:none">開啟報表 →</a></div>
+      </div>
+      <div class="card" style="background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:700;font-size:14px;color:#e2e8f0">🩺 股災壓力測試</span>
+          <span style="font-size:10px;font-weight:700;color:#94a3b8;background:rgba(148,163,184,.12);border:1px solid #94a3b855;border-radius:9999px;padding:1px 8px;white-space:nowrap">● 歷史資料</span>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:#94a3b8">資料基準日：<b style="color:#cbd5e1">2026-11-30</b>　檔案：<code style="color:#7dd3fc">stress_test_2026-11-30.html</code></div>
+        <div style="margin-top:6px;font-size:12px;color:#cbd5e1;line-height:1.55">情境壓力測試：大盤再跌 10/20/30% 對資產與質押維持率的衝擊。</div>
+        <div style="margin-top:6px;font-size:11px;color:#64748b">更新方式：僅手動（build_stress_report.py，掛在 sync_all.py 整合；無 cron）</div>
+        <div style="margin-top:6px;font-size:11px;color:#f87171">⚠️ 此頁不是最新資料，請以徽章與基準日判斷。</div>
+        <div style="margin-top:10px"><a href="stress_test_2026-11-30.html" style="display:inline-block;font-size:12px;font-weight:700;color:#0f172a;background:#38bdf8;border-radius:8px;padding:6px 14px;text-decoration:none">開啟報表 →</a></div>
+      </div>
+      <div class="card" style="background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:12px;padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-weight:700;font-size:14px;color:#e2e8f0">🏦 國安基金</span>
+          <span style="font-size:10px;font-weight:700;color:#94a3b8;background:rgba(148,163,184,.12);border:1px solid #94a3b855;border-radius:9999px;padding:1px 8px;white-space:nowrap">● 歷史資料</span>
+        </div>
+        <div style="margin-top:6px;font-size:11px;color:#94a3b8">資料基準日：<b style="color:#cbd5e1">2026-11-23</b>　檔案：<code style="color:#7dd3fc">national_fund_2026-11-23.html</code></div>
+        <div style="margin-top:6px;font-size:12px;color:#cbd5e1;line-height:1.55">護盤機制與買超清單。護盤啟動與否屬政策面，非每日更新項目。</div>
+        <div style="margin-top:6px;font-size:11px;color:#64748b">更新方式：無獨立排程（build_national_fund.py；由 drawdown_review 取精簡版）</div>
+        <div style="margin-top:6px;font-size:11px;color:#f87171">⚠️ 此頁不是最新資料，請以徽章與基準日判斷。</div>
+        <div style="margin-top:10px"><a href="national_fund_2026-11-23.html" style="display:inline-block;font-size:12px;font-weight:700;color:#0f172a;background:#38bdf8;border-radius:8px;padding:6px 14px;text-decoration:none">開啟報表 →</a></div>
+      </div>
+  </div>
+  <div style="margin-top:16px;font-size:11px;color:#475569;line-height:1.6">
+    📌 本頁由 <code>build_hub_pages.py</code> 產生，請勿手改。<br>
+    📌 歷史資料一律標示原始基準日與徽章，不假裝最新；生成器與原始報表全部保留，未刪除任何檔案。<br>
+    產生時間：2026-12-03 16:06
+  </div>
+</div>
+</body>
+</html>

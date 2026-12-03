@@ -89,6 +89,12 @@ PLACEHOLDER_FIXED = {
     "__COST_PAGE__": "cost.html",               # AI 費用頁（固定檔名：永遠指向最新，不產生舊檔）
     "__MTD_PAGE__": "mtd_performance.html",     # 本月績效頁（固定檔名：每日重產，永遠最新）
     "__PERF_MONTHLY__": "performance_monthly.html",  # 投資績效｜月度比較（固定檔名，2026-10-03 新增）
+    # 2026-12-03 資訊架構整理（使用者核准 B 方案）：首頁 30 → 17 顆，細項收進 4 個 Hub。
+    # Hub 為固定檔名、由 build_hub_pages.py 產生，故走 FIXED（不可用 glob 前綴）。
+    "__HUB_MARKET__": "hub_market_stress.html",      # 市場壓力：多殺多／跌幅檢討／股災壓測／國安基金
+    "__HUB_PERF__": "hub_performance.html",          # 績效：月度比較（權威）／本週月／歸因／月度追蹤
+    "__HUB_REPORTS__": "hub_reports.html",           # 週月報：彙整月報（主要）／週報／動態週報／戰略月報
+    "__HUB_PENETRATION__": "hub_penetration.html",   # 穿透健檢：穿透分析（權威）／結構健檢／兩張 PNG
 }
 
 
