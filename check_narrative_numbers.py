@@ -485,6 +485,30 @@ def _historical_allowed(T: str, base: Path = BASE, asof: str | None = None) -> l
     return out
 
 
+def _declared_basis(src) -> dict:
+    """從產出檔「自己宣告的基準」取回 penetration（＝該內文產出當下的真值）。
+
+    為什麼（2026-12-03 收工檢查連三晚紅的根因）：21:30 美股班的內文用的是 21:36
+    安聯 App 真值更新後的 penetration，但那份 snapshot 中間版本從未進 git（當日只有
+    22:18 之後的 commit）→ _historical_allowed 抓不到 → 內文數字明明是「當時的真值」
+    卻被判對不上。產出檔本身已把 penetration（actual_twd/actual_pct/gaps/targets）
+    寫進 JSON，用它當基準比另存版本檔更直接，且不會放行模型自行推算的數字。
+    """
+    if isinstance(src, Path) or (isinstance(src, str) and src.endswith(".json")):
+        src = _load(Path(src)) if isinstance(src, Path) else _load(Path(src))
+    snap_obj = src
+    if not isinstance(snap_obj, dict):
+        return {}
+    pen = snap_obj.get("penetration")
+    if not isinstance(pen, dict) or not (pen.get("actual_twd") or pen.get("actual_pct")):
+        return {}
+    out: dict = {"penetration": pen}
+    for k in ("total_assets", "industry_penetration", "thresholds_2026_0915", "cash_total"):
+        if k in snap_obj:
+            out[k] = snap_obj[k]
+    return out
+
+
 def scan(T: str, base: Path = BASE) -> list[str]:
     snap = _load(base / "snapshot.json") or {}
     hits: list[str] = []
@@ -507,6 +531,17 @@ def scan(T: str, base: Path = BASE) -> list[str]:
             _hist_n += 1
         if _hist_n:
             print(f"  ℹ️ 內文數字守門：{p.name}（產出時點 {_asof}）併入當日 {_hist_n} 版 snapshot 歷史值")
+        # 2026-12-03：產出檔自帶 penetration（宣告基準）→ 一併併入，補中間版本未進 git 的缺口
+        _own = _declared_basis(p)
+        if _own:
+            _oa = build_allowed(_own)
+            for _lab, _spec in _oa.items():
+                if _lab in allowed:
+                    for _k in ("pct", "twd", "gap", "off"):
+                        allowed[_lab][_k] |= _spec[_k]
+                else:
+                    allowed[_lab] = _spec
+            print(f"  ℹ️ 內文數字守門：{p.name} 以檔內宣告基準（penetration）併入合法值集合")
         hits += scan_text(txt, allowed, p.name)
     hits += forbidden_publish_claims(T, base)
     return hits

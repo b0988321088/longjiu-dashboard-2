@@ -13113,6 +13113,15 @@
       "summary": "使用者 2026-12-03 Telegram 裁決：①美股目標 30%→35%、公差 3%（可接受 32–38%）；②多出的 5pp 由防守型配息扣（17%→12%，範圍 9–20%，上限沿用 20 因防守部位約 72% 為後收基金／保單內不可低成本減碼）；六桶加總維持 100%（科技 15 為硬上限不計入）。背景：美股 36.7% 長期被喊超標，但部位幾乎全在後收級別（富達 CDSC 至 2029/8、貝萊德 B11 至 2029/9），想減也賣不掉 → 放寬目標至結構現實，並把「範圍內靜默」落實到資料層：alert 原只比與目標差 ≥1.5pp，改為落在可接受範圍內一律不進 alert（update_all.calc_penetration 與 update_data 雙寫入者同步修）。同步清掉 7 處寫死 30%（market_squeeze／drawdown_review／buffett_cto×3／build_dashboard×2／build_weekly_report／allocation_alert／run_daily 的「防守合併 ≥60%」舊門檻）。驗證：check_thresholds 全綠；check_dashboard_caliber 原 1 FAIL（≥60% 舊門檻）已修；penetration.alert 美股字樣消失（只剩債券 −4.8pp、債＋現金 −6.8pp、防守合併 33.2% <40 承接解凍）。上線 commit 80f46b18（CIO-Gemini RECORD tree 1499f6c3c13f）→ clean-main 已推、Pages 200 且顯示「美股 35%｜防守 12%」。CIO 複審（Gemini 3.1 Pro，_cio_audit_us35.py）verdict=OK、must_fix 空；兩個觀察點：①防守上限 20% 距目標 12% 有 8pp，待後收 2029/8、2029/9 到期後逐步收緊；②單桶硬上限 40% 距 38% 僅 2pp，急漲會先觸發「停購」（非賣出）。殘留風險：今日 13:30 LLM 內文仍載「美股已超標 7.2pp」（舊標準），明日重產自動對齊。",
       "status": "completed",
       "source": "user"
+    },
+    {
+      "id": "mem-20261203225034-1417",
+      "timestamp": "2026-12-03T22:50:34",
+      "agent": "Hermes",
+      "task": "配置政策調整：美股目標 30→35（範圍 32–38）、防守型配息 17→12；範圍內一律靜默",
+      "summary": "使用者 2026-12-03 Telegram 裁決：①美股目標 30%→35%、公差 3%（可接受 32–38%）；②多出的 5pp 由防守型配息扣（17%→12%，範圍 9–20%，上限沿用 20% 因防守部位約 72% 為後收基金／保單內不可低成本減碼）；六桶加總維持 100%（科技 15 為硬上限不計入）。背景：美股 36.7% 長期被喊超標，但部位幾乎全在後收級別（富達 CDSC 至 2029/8、貝萊德 B11 至 2029/9），想減也賣不掉 → 放寬目標至結構現實，並把「範圍內靜默」落實到資料層：alert 原只比與目標差 ≥1.5pp，改為落在可接受範圍內一律不進 alert（update_all.calc_penetration 與 update_data 雙寫入者同步修）。同步清掉 7 處寫死 30%（market_squeeze／drawdown_review／buffett_cto×3／build_dashboard×2／build_weekly_report／allocation_alert／run_daily 的「防守合併 ≥60%」舊門檻）。驗證：check_thresholds 全綠；check_dashboard_caliber 原 1 FAIL 已修；penetration.alert 美股字樣消失。上線 commit 80f46b18（CIO RECORD tree 1499f6c3c13f）→ clean-main 已推、Pages 200 且顯示「美股 35%｜防守 12%」。CIO 複審（Gemini 3.1 Pro）verdict=OK、must_fix 空；觀察點：①防守上限 20% 距目標 12% 有 8pp，待後收 2029/8、2029/9 到期後逐步收緊；②單桶硬上限 40% 距 38% 僅 2pp，急漲先觸發停購（非賣出）。",
+      "status": "completed",
+      "source": "user"
     }
   ],
   "pending_decisions": [
@@ -13150,5 +13159,5 @@
   "meta": {
     "updated_at": "2026-12-03T22:44:06+08:00"
   },
-  "last_updated": "2026-12-03T22:25:21+08:00"
+  "last_updated": "2026-12-03 22:58:05"
 }

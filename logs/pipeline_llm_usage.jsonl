@@ -2836,3 +2836,4 @@
 {"ts": "2026-12-03T22:19:06", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 570, "cached": 384, "out": 798, "ok": true}
 {"ts": "2026-12-03T22:25:23", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 638, "cached": 384, "out": 148, "ok": true}
 {"ts": "2026-12-03T22:25:48", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 570, "cached": 384, "out": 847, "ok": true}
+{"ts": "2026-12-03T22:49:30", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 632, "cached": 0, "out": 169, "ok": true}
