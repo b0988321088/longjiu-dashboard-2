@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T07:01:32.019675",
+ "generated_at": "2026-12-03T10:24:36.106771",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-03",
  "total_assets": 25932016,
@@ -1185,17 +1185,17 @@
   "last_payout": 15916,
   "base_value_before_dividend_note": "2026-09-18 依第一金 App『我的帳戶表現』截圖（保單帳戶價值 1,889,273）對齊；此鍵為三個穿透計算的第一順位來源，勿回填舊值",
   "累計已給付配息/撥回": 159123,
-  "last_update": "2026-11-26",
+  "last_update": "2026-12-01",
   "note_20261001": "2026-10-01 第一金人壽「我的帳戶表現」：保單帳戶價值 1,861,476（總繳保費 2,000,000、累計提領 0、累計已給付配息/撥回 149,721、含息 +0.56%／不含息 −6.93%）；資產配置 100% ID01 M&G入息基金A(美元避險月配)F（9/16 轉換完成 ✓）。配息明細：ID01 9/18 基準日 765.52831 單位×0.654 USD×31.79＝15,916（10/1 入帳）；FJ33 摩根 9/8 基準日 459.92154×0.636×31.75＝9,287。",
   "note_20261015": "App 我的帳戶表現：保單帳戶價值 1,867,416、累計總繳保費 2,000,000、累計提領 0、累計已給付配息/撥回 149,721；100% ID05 M&G入息基金A(美元避險月配)",
-  "as_of": "2026-11-26",
+  "as_of": "2026-12-01",
   "note_20261016": "保單帳戶價值 1,878,664（10/16 App 我的帳戶表現頁）；本欄為 penetration 報告顯示用（build_penetration_report.py:444 優先讀此鍵）",
   "note_20261021": "保單帳戶價值 1,873,169（10/21 App 我的帳戶表現）；累計總繳保費 2,000,000、累計提領 0、累計已給付配息/撥回 159,123；投資總成本報酬率 -6.26%、含息 +1.61%／不含息 -6.34%；資產配置 100% ID05 M&G入息基金A(美元避險月配)",
   "account_value_20261031": 1862327,
   "cum_dividend_20261031": 169024,
   "cum_dividend": 169024,
   "source": "2026-11-18 第一金「我的帳戶表現」截圖：保單帳戶價值 1,881,254／累計總繳保費 2,000,000／累計提領 0／累計已給付配息撥回 169,024／投資總成本報酬率 -5.84%／總繳保費報酬率 含息 2.51%、不含息 -5.94%／帳戶價值 1,881,254、投報率 含息 2.16%、不含息 1.63%／100% IDXX-M&G入息基金A(美元避險月配)",
-  "last_update_note": "2026-11-10 使用者截圖：第一金 App『我的帳戶表現』頁面資料時間顯示 2026/11/06 15:40:18 → 估值日以 11/06 認列（原系統無此欄，DATE-GATE 回退成 11/09 屬偏新冒充，已修正）。帳戶價值 1,873,523／累計配息 169,024（與系統一致）。",
+  "last_update_note": "2026-12-01 13:19 App 截圖（帳戶價值 1,838,444；100% FJXX 摩根多重收益）",
   "note_20261116": "保單帳戶價值 1,891,558（11/16 App 我的帳戶表現截圖）；與 snapshot 原值一致，確認 11/13 規則檔所載 1,893,969 為舊值，差 2,411 已結案（非系統漏更新）",
   "firstjin_total": 1847017,
   "firstjin_as_of": "2026-11-18",
@@ -2127,8 +2127,8 @@
   "comment": "不預言金融危機，做前置風險偵測；不恐慌殺盤，不主動擴張風險曝險，握好現金彈藥。只產生警示與操作建議，永不自動下單。",
   "indicators": {
    "buffett_index_pct": null,
-   "us30y": 5.415,
-   "us30y_date": "2026-12-01",
+   "us30y": 5.425,
+   "us30y_date": "2026-12-02",
    "ai_magnificent7_share_pct": null,
    "put_premium_cost_pct": null,
    "us_equity_actual_pct": 34,
@@ -5942,9 +5942,8 @@
   "國泰直購（富達/聯博/B11）": "2026-12-01",
   "鉅亨（一般申購＋自由Pay）": "2026-12-01",
   "安聯保單內基金（App）": "2026-11-23",
-  "第一金（ID05 M&G）": "2026-11-20",
   "證券": "2026-12-01（收盤）",
-  "第一金（IDXX M&G）": "2026-11-26"
+  "第一金（FJXX 摩根多重收益）": "2026-12-01"
  },
  "data_freshness": {
   "securities": {
@@ -7153,13 +7152,13 @@
    "floor": 700000
   },
   "dry_powder": 461270,
-  "dry_powder_signed": 449789,
+  "dry_powder_signed": 461270,
   "cash_shortfall": 0,
   "credit_line_available": null,
   "credit_line_note": "⚠️ 無真值來源：可動用信用額度（未動用質押額度／保單借款空間）尚未建檔 → 壓力測試不得推估",
-  "語義": "現金 2,049,789 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,149,789；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
+  "語義": "現金 2,061,270 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,161,270；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
   "source": "sot_targets.cash_layers（派生：cash_total／restricted_cash／cash_floor）",
-  "derived_at": "2026-12-02"
+  "derived_at": "2026-12-03"
  },
  "metrics_registry": {
   "metric_version": "2.0.0",
@@ -7186,25 +7185,25 @@
   },
   "標註規則": "凡顯示未達標（B 級／<100%）處，一律附「（度量修正 v2.0.0，非資產變動）」；月報需獨立一行「口徑變更影響」",
   "source": "sot_targets.metrics_registry",
-  "derived_at": "2026-12-02"
+  "derived_at": "2026-12-03"
  },
  "us30y_gate": {
   "status": "OK",
-  "value": 5.415,
-  "as_of": "2026-12-01",
-  "ref_date": "2026-12-02",
+  "value": 5.425,
+  "as_of": "2026-12-02",
+  "ref_date": "2026-12-03",
   "lag_days": 1,
   "lag_calendar_days": 1,
   "max_lag_days": 3,
   "red_line": 5.3,
-  "streak_days": 66,
-  "mode_a_streak_days": 66,
-  "red_line_streak_days": 3,
+  "streak_days": 67,
+  "mode_a_streak_days": 67,
+  "red_line_streak_days": 4,
   "below_red_line": false,
   "risk_warning": true,
   "mode": "advisory",
   "macro_caution": true,
-  "macro_caution_reason": "US30Y 5.415% ≥ 紅線 5.3%（模式A streak 66 日／紅線 streak 3 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
+  "macro_caution_reason": "US30Y 5.425% ≥ 紅線 5.3%（模式A streak 67 日／紅線 streak 4 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
   "redline_stage": 4,
   "unfreeze_allowed": false,
   "條件閘門通過": true,
@@ -7240,9 +7239,9 @@
    },
    "cash_leg": {
     "passed": true,
-    "現值": 1149789,
+    "現值": 1161270,
     "門檻": 1000000.0,
-    "理由": "可動用現金 1,149,789 ≥ 門檻 1,000,000"
+    "理由": "可動用現金 1,161,270 ≥ 門檻 1,000,000"
    },
    "valve_leg": {
     "passed": true,
@@ -7259,7 +7258,7 @@
     {
      "名稱": "現金 ≥ 自由現金門檻",
      "通過": true,
-     "現值": 1149789,
+     "現值": 1161270,
      "門檻": 1000000.0,
      "註記": "可動用＝cash_layers.unrestricted_cash；指定用途款 900,000 永久排除；分批資金只認列已實際入帳盈餘",
      "來源": "sot_targets.allowable_cash ＋ sabbatical_gate_twd.自由現金_twd"
@@ -7272,7 +7271,7 @@
      "階段": "警戒",
      "階段動作": "不加碼、只回補現金；機會子彈暫停",
      "LTV_自算": 51.13,
-     "LTV_App": 50.39,
+     "LTV_App": 51.13,
      "註記": "內部投資停止線（= thresholds.ltv分級_pct.黃上限），**非銀行追繳線**；銀行追繳線以追繳參考值暫作壓力測試（待銀行書面）｜2026-11-24 裁決：質押解凍門檻取消 → 不再因 LTV 未達標而禁止加碼／買進。保留兩道硬否決：①觸追繳（None%）②逾政策停止線 53%（內部上限，非銀行線）。現階段＝警戒：不加碼、只回補現金；機會子彈暫停（階段標籤僅供顯示，不再作為解凍條件）",
      "來源": "sot_targets.pledge_ltv（fund_pledge_loan ÷ fund_breakdown_cathay；thresholds.ltv分級_pct；v1.2 TD-20261015-02）"
     },
@@ -7294,9 +7293,9 @@
     "擔保品市值": 11538737.0,
     "LTV_pct": 51.13,
     "LTV_self_pct": 51.13,
-    "LTV_app_pct": 50.39,
-    "LTV_app_date": "2026-11-16",
-    "LTV_app_fresh": false,
+    "LTV_app_pct": 51.13,
+    "LTV_app_date": "2026-11-30",
+    "LTV_app_fresh": true,
     "LTV_來源": "self_calc",
     "階段": "警戒",
     "階段動作": "不加碼、只回補現金；機會子彈暫停",
@@ -7395,12 +7394,12 @@
    },
    "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）"
   },
-  "reason": "讀值日 2026-12-01（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 人工凍結生效中（2026-11-16／使用者）→ 須明確人工解凍授權（LTV 回落不自動解除）；限額狀態 FROZEN：人工凍結生效（治理層），買進授權 false",
+  "reason": "讀值日 2026-12-02（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 人工凍結生效中（2026-11-16／使用者）→ 須明確人工解凍授權（LTV 回落不自動解除）；限額狀態 FROZEN：人工凍結生效（治理層），買進授權 false",
   "source": "sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）"
  },
  "redline_policy": {
   "policy": "REDLINE_LONG_DURATION_POLICY",
-  "streak_days": 66,
+  "streak_days": 67,
   "stage": 4,
   "階段區間": "60–∞ 天",
   "應做事項": "CIO 必須重新審查「原本解凍邏輯是否仍適用」",
@@ -7430,7 +7429,7 @@
    }
   ],
   "source": "sot_targets.redline_policy（使用者 2026-09-30 定案）",
-  "derived_at": "2026-12-02"
+  "derived_at": "2026-12-03"
  },
  "rent_note_20260930": "大義街 1 樓店面 10 月租金 24,000 於 2026-09-30 提前入帳 → 歸 2026-10-01（9 月租金實收維持 77,100）；現金 3,752,961 已含此筆。",
  "last_updated": "2026-12-02T13:35:00+08:00",
@@ -10111,13 +10110,13 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-02 16:10:15",
-  "last_date": "2026-12-02",
-  "usd_twd": 32.96,
-  "r1_pct": 0.26,
-  "r5_pct": 0.12,
+  "updated_at": "2026-12-03 09:10:24",
+  "last_date": "2026-12-03",
+  "usd_twd": 32.972,
+  "r1_pct": 0.22,
+  "r5_pct": -0.65,
   "high_60d": 33.189,
-  "low_60d": 31.464,
+  "low_60d": 31.635,
   "usd_exposure_twd": 16259374,
   "每升值1%_帳面影響_twd": 162594,
   "門檻": {
