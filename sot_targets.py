@@ -1885,13 +1885,24 @@ def investment_gate(snap: dict) -> dict:
                          else f"可動用現金 {cash:,.0f} < 門檻 {need:,.0f}")}
     valve_leg = {"passed": (not valve["暫停新增分批"]),
                  "理由": ("無月盈餘轉負情境" if not valve["暫停新增分批"] else "存在月盈餘轉負情境")}
+    # 解凍證據檢查（2026-12-03 裁決 A）：frozen=false 不得自動等於已解凍。
+    # 曾下令凍結者必須留下解凍授權紀錄（授權人＋授權時間＋裁決編號／政策選擇），
+    # 否則 fail-closed —— 系統不得自行創造交易授權。
+    _uf = mf.get("解凍授權")
+    _uf_ok = bool(isinstance(_uf, dict) and _uf.get("授權人") and _uf.get("授權時間")
+                  and (_uf.get("裁決編號") or _uf.get("政策選擇")))
+    _was_frozen = bool(mf.get("下令時間")) or bool(mf.get("frozen"))
+    _need_uf = _was_frozen and not bool(mf.get("frozen"))
     freeze_leg = {"frozen": bool(mf.get("frozen")), "下令人": mf.get("下令人"),
                   "下令時間": mf.get("下令時間"), "原因": mf.get("原因"),
                   "解凍授權": mf.get("解凍授權"),
-                  "passed": (not bool(mf.get("frozen"))),
-                  "理由": ("未處於人工凍結" if not mf.get("frozen")
-                           else f"人工凍結生效中（{mf.get('下令時間') or '日期未載'}／"
-                                f"{mf.get('下令人') or '未載'}）→ 須明確人工解凍授權")}
+                  "解凍證據齊備": (not _need_uf) or _uf_ok,
+                  "passed": (not bool(mf.get("frozen"))) and ((not _need_uf) or _uf_ok),
+                  "理由": ("人工凍結生效中（" + str(mf.get("下令時間") or "日期未載") + "／"
+                           + str(mf.get("下令人") or "未載") + "）→ 須明確人工解凍授權"
+                           if mf.get("frozen") else
+                           ("已解凍且解凍授權紀錄齊備" if ((not _need_uf) or _uf_ok) else
+                            "已解凍但缺解凍授權紀錄（授權人／授權時間／裁決編號）→ fail-closed"))}
     reasons = []
     if not ltv_leg["passed"]:
         reasons.append(ltv_leg["理由"])
@@ -1907,6 +1918,11 @@ def investment_gate(snap: dict) -> dict:
                  "理由": bl["理由"], "授權等級": bl["授權等級"],
                  "單筆可下": bl["單筆可下"], "月額度": bl["月額度"],
                  "月累計": bl["月累計"], "批數可下": bl["批數可下"],
+                 "單筆政策上限": bl.get("單筆政策上限"),
+                 "生效單筆上限": bl.get("生效單筆上限"),
+                 "週期": bl.get("週期"), "週剩餘": bl.get("週剩餘"),
+                 "週筆數可下": bl.get("週筆數可下"),
+                 "限制明細": bl.get("限制明細"),
                  "機會額度": bl["機會額度"]}
     if not limit_leg["passed"]:
         reasons.append(f"限額狀態 {bl['state']}：{bl['理由']}")
@@ -1919,6 +1935,7 @@ def investment_gate(snap: dict) -> dict:
         "freeze_leg": freeze_leg,
         "cash_leg": cash_leg,
         "valve_leg": valve_leg,
+        "advisory": bl.get("advisory"),
         "不可買原因": reasons,
         "語意": "LTV 合格 ≠ 投資解凍 ≠ 買進授權；系統不得因 LTV 低於停止線自行產生買進授權",
         "source": "sot_targets.investment_gate（2026-12-01 修復 P0／三道分離）",
@@ -3175,14 +3192,12 @@ def buy_limit_suspend_reasons(snap: dict, policy: dict | None = None) -> list:
                 out.append(f"R2 池 {pool:,.0f} < 基準 {float(base):,.0f}×0.98")
     except Exception:
         out.append("R2 基準池值無法解析")
-    try:
-        ug = snap.get("us30y_gate") or {}
-        rv = float(ug.get("value") or 0)
-        streak = int(ug.get("red_line_streak") or 0)
-        if rv >= 5.30 and streak >= 5:
-            out.append(f"R3 US30Y {rv:.3f}% ≥5.30 連續 {streak} 日")
-    except Exception:
-        out.append("R3 US30Y 資料無法解析")
+    # R3（2026-12-03 裁決 A｜superseded_by=2026-12-03-A）：
+    # US30Y 由「硬暫停條件（SUSPENDED）」降為「風險警示（advisory）」。
+    # 理由：2026-10-14 v1.2 已定「殖利率不單獨否決台股」；v2-20261201 再把 R3 升為
+    # SUSPENDED，實務上等於讓 5.30% 成為無限期全面凍結開關，與 12/03 裁決衝突。
+    # 長天期債券「新增買單凍結」仍由 us30y_monitor.RED_LINE 獨立負責，本處不動。
+    # 編號 R3 保留（不重編），僅改處置層級，避免既有紀錄對不上。
     out += [f"R4 {e}" for e in pledge_data_health(snap)]
     return out
 
@@ -3204,6 +3219,37 @@ def unfreeze_token_check(snap: dict, policy: dict | None = None) -> tuple:
     if active and tk["grant_id"] != active:
         return (False, "token 與 active_grant_id 不一致")
     return (True, "")
+
+
+def us30y_advisory(snap: dict) -> dict:
+    """US30Y 風險警示（2026-12-03 裁決 A）：只顯示、不阻擋買進。
+
+    與 2026-10-14 v1.2 的「宏觀風險警示」語意一致；差別只在不再進入
+    buy_limit_suspend_reasons，因此不會把 state 打成 SUSPENDED。
+    """
+    ug = (snap or {}).get("us30y_gate") or {}
+    try:
+        rv = float(ug.get("value") or 0)
+    except (TypeError, ValueError):
+        rv = 0.0
+    try:
+        streak = int(ug.get("red_line_streak_days") or ug.get("red_line_streak") or 0)
+    except (TypeError, ValueError):
+        streak = 0
+    red, watch = 5.30, 5.20
+    hit = bool(rv and rv >= red)
+    return {
+        "警示": bool(rv and rv >= watch),
+        "級別": ("紅線警示" if hit else ("貼線觀察" if (rv and rv >= watch) else "正常")),
+        "US30Y": round(rv, 3) if rv else None,
+        "紅線": red,
+        "連續天數": streak,
+        "訊息": (f"US30Y {rv:.3f}% ≥ 紅線 {red:.2f}%（連續 {streak} 日）→ 風險警示；"
+                 "不阻擋買進，但禁止新增長天期債券" if hit else
+                 f"US30Y {rv:.3f}% < 紅線 {red:.2f}%"),
+        "處置": "advisory_only（裁決 A：不得作為全面凍結開關）",
+        "source": "sot_targets.us30y_advisory（2026-12-03 裁決 A）",
+    }
 
 
 def buy_limit_state(snap: dict) -> dict:
@@ -3251,6 +3297,33 @@ def buy_limit_state(snap: dict) -> dict:
     single = min(remain, per_cap)
     if batch >= batch_cap or remain < 1:
         single = 0.0
+    # ── 週層限制（2026-12-03 裁決 A）：10/14 v1.1 週額度與 v2 月額度併存，取最嚴 ──
+    week_cap = float(pol.get("週額度_twd") or 0) or 100000.0      # 政策：每週 100,000
+    week_batch_cap = int(pol.get("週筆數上限") or 0) or 2          # 政策：每週 2 筆
+    per_policy_cap = float(pol.get("單筆政策上限_twd") or 0) or 50000.0  # 政策：單筆 50,000
+    try:
+        _iso = _d.today().isocalendar()
+        week_now = f"{_iso[0]}-W{_iso[1]:02d}"
+    except Exception:
+        week_now = ""
+    week_same = bool(week_now) and str(pol.get("週期") or "") == week_now
+    week_used = float(pol.get("週累計_used_twd") or 0) if week_same else 0.0
+    week_batch = int(pol.get("週批數_used") or 0) if week_same else 0
+    week_remain = max(week_cap - week_used, 0.0)
+    week_batch_remain = max(week_batch_cap - week_batch, 0)
+    # 四層取最嚴：月剩餘、月單筆上限、政策單筆上限、週剩餘
+    single = min(single, per_policy_cap, week_remain)
+    if week_batch_remain <= 0 or week_remain < 1:
+        single = 0.0
+    batch_avail = min(max(batch_cap - batch, 0), week_batch_remain)
+    limit_layers = [
+        {"層級": "政策單筆上限", "上限": per_policy_cap, "已用": None, "剩餘": per_policy_cap},
+        {"層級": "系統單筆上限", "上限": per_cap, "已用": None, "剩餘": per_cap},
+        {"層級": "週額度", "上限": week_cap, "已用": week_used, "剩餘": week_remain},
+        {"層級": "月額度（12 月保留）", "上限": month_cap, "已用": used, "剩餘": remain},
+        {"層級": "週筆數", "上限": week_batch_cap, "已用": week_batch, "剩餘": week_batch_remain},
+        {"層級": "月批數", "上限": batch_cap, "已用": batch, "剩餘": max(batch_cap - batch, 0)},
+    ]
     active = (state == "ACTIVE_LIMITED")
     if not active:
         single = 0.0
@@ -3294,9 +3367,20 @@ def buy_limit_state(snap: dict) -> dict:
         "月剩餘": remain,
         "批數已用": batch,
         "批數上限": batch_cap,
-        "批數可下": max(batch_cap - batch, 0),
+        "批數可下": batch_avail,
         "單筆上限": per_cap,
         "單筆可下": round(single),
+        "單筆政策上限": per_policy_cap,
+        "生效單筆上限": round(min(single, per_policy_cap, per_cap)),
+        "週期": week_now,
+        "週額度": week_cap,
+        "週累計": week_used,
+        "週剩餘": week_remain,
+        "週筆數上限": week_batch_cap,
+        "週筆數已用": week_batch,
+        "週筆數可下": week_batch_remain,
+        "限制明細": limit_layers,
+        "advisory": us30y_advisory(snap),
         "機會額度": opp,
         "frozen": bool(mf.get("frozen")),
         "語意": "限額模式＝能有限度管理風險，但不能自行取得交易授權；暫停解除不等於恢復買進",

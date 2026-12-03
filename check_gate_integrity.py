@@ -194,6 +194,11 @@ def check_f(snap: dict) -> None:
     else:
         warn("F cash_layers 缺失（無法驗證分層派生）")
     for alias in ("bank_assets_moneybook", "real_liquid_assets", "cash", "cash_available"):
+        # 2026-12-03：cash_available 為 2026-10-08 殘值、已標 DEPRECATED（0 消費端、禁再消費、
+        # 裁決保留原始值不刪），不得再當「活躍別名」比對；否則修復＝把廢棄殘值改寫成現值，
+        # 違反保留原始值的裁決。改為跳過任何已標 DEPRECATED 的別名。
+        if "DEPRECATED" in str(snap.get(alias + "_status") or "").upper():
+            continue
         v = snap.get(alias)
         if isinstance(v, (int, float)) and abs(float(v) - total) > 1:
             fail(f"F 別名 {alias}={float(v):,.0f} ≠ cash_total {total:,.0f}")
