@@ -694,6 +694,143 @@ def _fund_table(rows, title="") -> str:
             f'<th class="n">變化</th><th class="n">%</th></tr>{out}</table>')
 
 
+def _prev_month_of(month: str) -> str:
+    y, m = int(month[:4]), int(month[5:7])
+    m -= 1
+    if m == 0:
+        y, m = y - 1, 12
+    return f"{y}-{m:02d}"
+
+
+def _decliners(dd: dict, n: int = 3) -> list[dict]:
+    rows = []
+    for key in ("funds", "policy", "securities"):
+        for r in dd.get(key) or []:
+            pv = _num(r.get("pct"))
+            if pv < 0:
+                rows.append({"name": r.get("name") or r.get("ticker") or "", "pct": pv, "chg": _num(r.get("chg"))})
+    rows.sort(key=lambda x: x["pct"])
+    return rows[:n]
+
+
+def defense_audit_html(month: str) -> str:
+    """上月防守體檢（給「股災」頁用）：所有數字現場讀 drawdown_{month}.json + snapshot.json。
+
+    為什麼獨立一段而不是寫在 report：使用者要的是「跌完之後，防守到底有沒有用」的
+    事後驗證，口徑必須跟當月檢討頁一致（同一份 drawdown json），且不可寫死任何數字。
+    資料不足（該月沒有 drawdown json）→ 回空字串，不讓母頁壞掉。
+    """
+    fp = BASE / "data" / f"drawdown_{month}.json"
+    if not fp.exists():
+        return ""
+    dd = _load(fp)
+    s = _load(BASE / "snapshot.json") or {}
+    a = dd.get("assets") or {}
+    mk = dd.get("market") or {}
+    p2t = dd.get("p2t") or {}
+    cash = dd.get("cash") or {}
+    pl = dd.get("pledge") or {}
+    legs = dd.get("legs") or []
+    attrib = dd.get("attrib") or []
+    pen = dd.get("penetration") or {}
+    buy_n = len(dd.get("buys") or [])
+
+    # 配息實收（該月）：snapshot.dividend_records 為 {月: {項目: 金額}}
+    _dr = (s.get("dividend_records") or {}).get(month) or {}
+    div_sum = sum(_num(v) for v in _dr.values()) if isinstance(_dr, dict) else 0.0
+    _pi = s.get("passive_income") or {}
+    exp = _num(_pi.get("monthly_expense"))
+    cover = (div_sum / exp * 100) if exp else 0.0
+
+    _ddm = ((s.get("dual_dimension_metric") or {}).get("防禦維度") or {})
+    def_pct = _num(_ddm.get("佔比"))
+    def_floor = 50.0
+    _cl = s.get("cash_layers") or {}
+    unrest = _num(_cl.get("unrestricted_cash") or cash.get("unrestricted"))
+    floor_cash = _num(cash.get("floor"))
+    powder = unrest - floor_cash
+
+    id_pct = _num(mk.get("index_pct"))
+    ratio = (a.get("pct") or 0) / id_pct if id_pct else 0
+    _tgt = (s.get("penetration") or {}).get("targets") or {}
+    bond_tgt = _num(_tgt.get("債券"))
+    bond_gap = (_num(pen.get("債券")) - bond_tgt) if bond_tgt else 0.0
+
+    kpi = f"""<div class="kpi">
+  <div><div class="v neg">{signed_money(p2t.get('chg'))}</div><div class="l">峰谷（{dd.get('peak', {}).get('date', '')}→{dd.get('trough', {}).get('date', '')}｜{signed_pct(p2t.get('pct'))}）</div></div>
+  <div><div class="v {'neg' if _num(a.get('pct')) < 0 else 'pos'}">{signed_pct(a.get('pct'))}</div><div class="l">全月資產 {wan(a.get('end'))}</div></div>
+  <div><div class="v {'neg' if id_pct < 0 else 'pos'}">{signed_pct(id_pct)}</div><div class="l">同期加權指數</div></div>
+  <div><div class="v">{ratio:.2f}</div><div class="l">抗跌比（我的跌幅 ÷ 大盤）</div></div>
+</div>"""
+
+    leg_rows = ""
+    for lg in legs:
+        _ip = _num(lg.get("idx_pct"))
+        _rp = _num(lg.get("pct"))
+        _eat = (abs(_rp) / abs(_ip) * 100) if _ip else 0
+        leg_rows += (f"<tr><td>{lg.get('from', '')} → {lg.get('to', '')}</td>"
+                     f"<td class='n {'neg' if _rp < 0 else 'pos'}'>{signed_pct(_rp)}</td>"
+                     f"<td class='n {'neg' if _ip < 0 else 'pos'}'>{signed_pct(_ip)}</td>"
+                     f"<td class='n'>{_eat:.0f}%</td></tr>")
+
+    att_rows = ""
+    for r in attrib:
+        att_rows += (f"<tr><td>{r.get('label', '')}</td><td class='n'>{signed_money(r.get('chg'))}</td>"
+                     f"<td class='n'>{signed_pct(r.get('pct'))}</td><td class='n'>{_num(r.get('share')):.0f}%</td></tr>")
+
+    dec = _decliners(dd)
+    dec_li = "".join(f"<li>{x['name']} <b class='neg'>{signed_pct(x['pct'])}</b>"
+                     f"（{signed_money(x['chg'])}）</li>" for x in dec) or "<li class='dim'>—</li>"
+
+    return f"""
+<h2>上月防守體檢（{month}）</h2>
+<div class="card">
+  <div class="sub"><b>跌幅與節奏</b>：這是事後驗證「防守有沒有用」，不是事後檢討操作</div>
+  {kpi}
+  <table style="margin-top:10px">
+    <tr><th>區間</th><th class="n">我的資產</th><th class="n">加權指數</th><th class="n">吃到跌幅</th></tr>
+    {leg_rows}
+  </table>
+  <div class="legend">跌得少是配置換來的；同一組配置在反彈段也只吃同樣比例 ——「吃到跌幅」在漲段即為參與度。</div>
+</div>
+<div class="card">
+  <div class="sub"><b>錢從哪裡少的</b>（本月買進 {buy_n} 筆，已含在金額變化內，非純報酬）</div>
+  <table>
+    <tr><th>類別</th><th class="n">金額變化</th><th class="n">幅度</th><th class="n">佔跌幅</th></tr>
+    {att_rows}
+  </table>
+  <div class="sub" style="margin-top:10px"><b>單檔最痛（前 {len(dec)} 名）</b></div>
+  <ul>{dec_li}</ul>
+</div>
+<div class="card">
+  <div class="sub"><b>防守五檢（現值，非當月值）</b></div>
+  <table>
+    <tr><th>檢查</th><th class="n">現況</th><th>門檻／對照</th></tr>
+    <tr><td>配息現金流</td><td class="n">{wan(div_sum)}</td>
+        <td>{month} 實收 vs 月支出 {wan(exp)} → 覆蓋 <b class="{'pos' if cover >= 100 else 'neg'}">{cover:.1f}%</b></td></tr>
+    <tr><td>債券</td><td class="n">{pct(pen.get('債券'))}</td>
+        <td>現行目標 {pct(bond_tgt)} → {signed_pct(bond_gap)}（{month} 月底口徑 vs 現行目標，口徑差需自行留意）</td></tr>
+    <tr><td>防禦維度</td><td class="n">{pct(def_pct)}</td>
+        <td>震盪標準 ≥{pct(def_floor, 0)} → {'達標' if def_pct >= def_floor else f'差 {def_floor - def_pct:.1f}pp'}</td></tr>
+    <tr><td>可變現緩衝</td><td class="n">{wan(unrest)}</td>
+        <td>生活底線 {wan(floor_cash)} → 乾粉 <b>{wan(powder)}</b></td></tr>
+    <tr><td>質押 LTV</td><td class="n">{pct(pl.get('ltv_pct'), 2)}</td>
+        <td>停止線 {pct(pl.get('stop_line'))}（距 {_num(pl.get('buffer_pp')):.2f}pp）｜池值可再跌 {_num(pl.get('pool_can_drop')):.2f}%</td></tr>
+  </table>
+</div>
+<div class="card">
+  <div class="sub"><b>結論</b></div>
+  <ul>
+    <li>{month} 資產 {signed_pct(a.get('pct'))}、大盤 {signed_pct(id_pct)}，抗跌比 {ratio:.2f}；
+        峰谷 {signed_pct(p2t.get('pct'))}，配息實收 {wan(div_sum)}（覆蓋 {cover:.1f}%）。</li>
+    <li>防守的弱點不是配置比例，是<b>可變現緩衝</b>：LTV {pct(pl.get('ltv_pct'), 2)}、距停止線
+        {_num(pl.get('buffer_pp')):.2f}pp，追繳時後收部位賣不掉，唯一緩衝是現金。</li>
+    <li>有效動作：配息先進現金、不自動轉投資（把乾粉 {wan(powder)} 往上墊），而不是為了幾 pp 的缺口去買債。</li>
+  </ul>
+</div>
+"""
+
+
 def render(d: dict, embedded: bool = False) -> str:
     a, m, tw, pl = d["assets"], d["market"], d["tw"], d["pledge"]
     cal = d.get("caliber") or {}
@@ -961,7 +1098,8 @@ def render(d: dict, embedded: bool = False) -> str:
 本頁為紀律檢討，非投資建議；第 ①③④⑤ 條的規則修正屬提案，需你裁決後才寫入 thresholds。</div>
 """
 
-    body = head + chart + verdict + attrib + sec + pol + tw_block + market + review + nxt
+    audit = defense_audit_html(_prev_month_of(d["month"]))
+    body = head + chart + verdict + attrib + sec + pol + tw_block + market + review + nxt + audit
     if embedded:
         patch_css = """<style>
 .kpi{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}

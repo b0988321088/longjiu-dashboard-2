@@ -582,6 +582,16 @@ def build():
         if _num(prev["total_assets"]) else 0
     d_tot = _num(cur["total_assets"]) - _num(prev["total_assets"])
 
+    # 上月防守體檢（2026-12-03 使用者核准）：直接複用 drawdown_review 的資料驅動區塊，
+    # 不在本檔重寫一份（避免兩處口徑分岔）。取不到就空字串，不讓本頁壞掉。
+    try:
+        import drawdown_review as _ddr
+        _prev_m = _ddr._prev_month_of(str(TODAY)[:7])
+        _audit_html = _ddr.defense_audit_html(_prev_m)
+    except Exception as _e:  # noqa: BLE001
+        _audit_html = ""
+        print(f"⚠️ 上月防守體檢略過：{type(_e).__name__}")
+
     html = f"""<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -824,6 +834,7 @@ a{{color:#34d399}}
 </table>
 </div>
 
+{_audit_html}
 <h2>十、結論與行動</h2>
 <div class="card">
 <ul>
