@@ -2048,3 +2048,10 @@ TypeError: unsupported operand type(s) for +: 'int' and 'dict'
 [CALIBRATE] 三源校準失敗：{'allianz_value': False, 'firstjin_value': False}
 
 - 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 451e3de5 (four_source_sync)
+- 首次發生: 2026-12-03 13:47:52
+- 錯誤: 日報產出失敗: [RUN_DAILY] 日期：2026-12-03
+[CALIBRATE] 三源校準失敗：{'firstjin_value': False}
+；穿透三報表不一致（check_penetration_consistency.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
