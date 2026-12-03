@@ -499,6 +499,19 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     _rent_recv = tv.get("rent_received_records", {}) or {}
     _rm = _REPORT_M  # 2026-12-01：租金當月實收改跟報表日
     _rent_got = sum(v for d, items in _rent_recv.items() if str(d).startswith(_rm) for v in items.values())
+    # 2026-12-03：覆蓋率雙情境（配息一律採保守底線，分母月支出）
+    # 目的：租金延遲入帳時，單一覆蓋率會把「已收 24,000」誤讀成常態水位；改以足額收租／當月實收並列。
+    _cov_full = _cov_cash = None
+    try:
+        _exp_m = float(tv.get("monthly_expense") or 0)
+        if _exp_m > 0 and _div_expected is not None:
+            if _rent_tgt is not None:
+                _cov_full = f"{(_div_expected + _rent_tgt) / _exp_m * 100:.1f}%"
+            _cov_cash = f"{(_div_expected + (_rent_got or 0)) / _exp_m * 100:.1f}%"
+    except Exception:
+        _cov_full = _cov_cash = None
+    _cov_txt = (f"足額收租 {_cov_full}／當月實收租金 {_cov_cash}"
+                if _cov_full and _cov_cash else "⚠️ 缺真值")
     _fund_bd = tv.get("funds_breakdown", {}) or {}
     if _fund_bd:
         # 支援兩種結構：扁平 {name: val} 或嵌套 {群組: {name: val}}
@@ -1436,6 +1449,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
       </table>
       <p style="font-size:11px;color:#6e6e73;margin-top:6px">📌 口徑速記：{_sal_act_txt}｜月支出 {tv['monthly_expense']:,}（v4 定版）｜配息 {monthly_dividend:,}（實收=常態）/ {_nn(_div_expected)}（保守）｜被動保守 {_nn(_div_expected + _rent_tgt) if (_div_expected is not None and _rent_tgt is not None) else "⚠️ 缺真值"}（配息 {_nn(_div_expected)} + 房租 {_nn(_rent_tgt)}）</p>
       <p style="font-size:11px;color:#b45309;margin-top:2px">⚠️ 配息為截至今日實收，月底前依配息接力時程陸續補齊（撥回入帳後覆蓋率更高）</p>
+      <p style="font-size:11px;color:#0f766e;margin-top:2px">📊 覆蓋率雙情境：{_cov_txt}（分子皆採配息保守 {_nn(_div_expected)}；分母月支出 {tv['monthly_expense']:,}）</p>
       <p style="font-size:11px;color:#6e6e73;margin-top:4px">🕒 資料新鮮度：{_fresh_line}</p>
     </div>
   </div>
