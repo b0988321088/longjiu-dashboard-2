@@ -2062,3 +2062,8 @@ TypeError: unsupported operand type(s) for +: 'int' and 'dict'
 [CALIBRATE] 三源校準失敗：{'allianz_value': False}
 ；穿透三報表不一致（check_penetration_consistency.py 抓到）
 - 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 3ee655ca (four_source_sync)
+- 首次發生: 2026-12-03 21:49:42
+- 錯誤: 穿透三報表不一致（check_penetration_consistency.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
