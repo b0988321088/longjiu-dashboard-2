@@ -560,6 +560,7 @@ def generate_buffett_report(pen: dict, market_text: str = "") -> list:
             f"{_usd_prompt_block(_snap)}"
             f"產業與風險因子：{_industry_context()}\n"
             f"{market_text}\n"
+            f"{_gate_brief(_snap)}\n"
             f"硬性約束（違反即無效，不可建議）：現金=底線制{cash_floor_label(_snap)}（{cash_caliber_note(_snap)}）；"
             f"台股加碼單筆≤5萬、8-12週分批；美股逢彈減碼≤20萬/次；新增資金全台幣（禁止兌外幣/匯率避險建議）；"
             f"債券等 US30Y<5.30%；石油 Locked 禁建議；防守（現金＋債券）{defensive_combined_phrase(_snap)}；黃金 Locked 禁建議（2026-11-24 使用者指示：超跌不打算再買，既有部位保留不賣）；不動產(REITs)禁建議（實體3,401萬已超配）；"
@@ -656,7 +657,36 @@ def us30y_note() -> str:
     except Exception:
         return "US30Y 資料無法取得（us30y_state.json 缺漏或格式異常）"
     _pos = "已站上" if _r >= _usp.ACTION_THRESHOLD else ("貼近" if _r >= _usp.WARN_DISPLAY_ONLY else "未觸及")
-    return f"US30Y {_r:.2f}%（{_d} 收盤）{_pos}{_usp.ACTION_THRESHOLD:.2f}% 凍結線"
+    return (f"US30Y {_r:.2f}%（{_d} 收盤）{_pos}{_usp.ACTION_THRESHOLD:.2f}% 警示線"
+            "（2026-12-03 裁決 A：已非全面凍結開關；長天期債券新增仍凍結）")
+
+
+def _gate_brief(snap: dict | None = None) -> str:
+    """2026-12-03：投資閘門現況（供 LLM prompt，禁止寫死）。
+
+    背景：解凍後日報的 LLM 敘述仍寫「買進授權 false／凍結未解」，
+    與系統實際 ACTIVE_LIMITED 相反。根因是 prompt 從未餵入閘門狀態，
+    模型只能沿用舊印象。此處改為現讀 buy_limit_state，並明示「解凍≠逐筆授權」。
+    """
+    try:
+        import sot_targets as _st
+        _s = snap if isinstance(snap, dict) else json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
+        _b = _st.buy_limit_state(_s)
+        _g = _st.investment_gate(_s)
+        _state = str(_b.get("state") or "")
+        _auth = "✅" if _g.get("買進授權") else "❌"
+        if _state == "ACTIVE_LIMITED":
+            return (f"投資閘門：ACTIVE_LIMITED（人工凍結已於 2026-12-03 裁決 A 解除）；"
+                    f"買進授權 {_auth} 但受額度控制：單筆≤{_b.get('生效單筆上限', 0):,}、"
+                    f"每週≤{_b.get('週筆數可下', 0)} 筆/≤{_b.get('週額度', 0):,.0f}、"
+                    f"本月剩餘額度 {_b.get('月剩餘', 0):,.0f}；解凍≠逐筆授權，"
+                    f"不得寫成建議立即買進，且本日尚未執行任何買進、賣出或轉換")
+        if _state == "FROZEN":
+            return "投資閘門：FROZEN（人工凍結生效中）→ 買進授權 false"
+        return (f"投資閘門：{_state or '未知'}→ 買進授權 {_auth}；"
+                f"{(_g.get('不可買原因') or ['—'])[0]}")
+    except Exception as _e:
+        return f"投資閘門：無法取得（{type(_e).__name__}）→ 視同未授權"
 
 
 def generate_cto_report(pen: dict, market_text: str = "") -> list:
@@ -681,6 +711,7 @@ def generate_cto_report(pen: dict, market_text: str = "") -> list:
             f"{_usd_prompt_block(_snap)}"
             f"產業與風險因子：{_industry_context()}\n"
             f"{market_text}\n"
+            f"{_gate_brief(_snap)}\n"
             f"硬性約束（違反即無效，不可建議）：現金=底線制{cash_floor_label(_snap)}（{cash_caliber_note(_snap)}）；"
             f"台股加碼單筆≤5萬、8-12週分批（不可建議單筆大額）；美股逢彈減碼≤20萬/次；新增資金全台幣（禁止兌外幣/匯率避險建議）；"
             f"債券等 US30Y<5.30%（禁建議買債）；石油 Locked 禁建議；防守（現金＋債券）{defensive_combined_phrase(_snap)}；黃金 Locked 禁建議（2026-11-24 使用者指示：超跌不打算再買，既有部位保留不賣）；不動產(REITs)禁建議（實體3,401萬已超配）；"
