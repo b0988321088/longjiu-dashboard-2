@@ -253,6 +253,38 @@ def verdict(a: dict) -> dict:
 
 
 # ────────────────────────── 渲染層 ──────────────────────────
+def _unfreeze_triggers(snap: dict | None = None) -> list[str]:
+    """解凍／買進觸發條件（2026-12-03 裁決 A：改由閘門現讀，禁止寫死舊條件）。
+
+    背景：本卡原寫死「台股解凍雙閘門：US30Y < 5.30 連 2 日 ＋ 高息負債清償」。
+    該條件已被 2026-12-03 裁決 A 取代（superseded_by=2026-12-03-A）：
+    US30Y 5.30% 改列警示線、不再是否決全部交易的開關；台股改走限額模式。
+    寫死的後果＝系統已 ACTIVE_LIMITED，日報卻還在叫讀者等舊解凍條件。
+    """
+    try:
+        import sot_targets as _st
+        _s = snap if isinstance(snap, dict) else json.loads(
+            (Path(__file__).resolve().parents[2] / "snapshot.json").read_text(encoding="utf-8"))
+        _b = _st.buy_limit_state(_s)
+        _g = _st.investment_gate(_s)
+        _state = str(_b.get("state") or "")
+        _adv = _b.get("advisory") or {}
+        _us = _adv.get("US30Y")
+        _us_txt = (f"US30Y {_us:.2f}% 為警示線（非全面凍結開關）" if _us
+                   else "US30Y 讀值缺漏（視同無法判定）")
+        if _state == "ACTIVE_LIMITED":
+            return [f"台股已解凍（限額模式 ACTIVE_LIMITED）：單筆 ≤{int(_b.get('生效單筆上限') or 0):,}、"
+                    f"本週 ≤{int(_b.get('週筆數可下') or 0)} 筆、本月剩餘 {int(_b.get('月剩餘') or 0):,}",
+                    f"{_us_txt}；長天期債券新增仍維持獨立凍結"]
+        if _state == "FROZEN":
+            return ["人工凍結生效中（買進授權 false）→ 須解凍授權紀錄方可恢復"]
+        if _state:
+            return [f"買進暫停（{_state}）：" + "；".join((_g.get('不可買原因') or ["—"])[:2])]
+    except Exception:
+        pass
+    return ["解凍狀態無法判定（資料缺漏視同未授權）"]
+
+
 def render(snap: dict | None = None, theme: str = "light") -> str:
     if snap is None:
         snap = _load("snapshot.json")
@@ -370,8 +402,7 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
         f"現金 < 底線 {_m(a['floor'])}",
         f"質押維持率 ≤ 通知線 {a['line_notice']:.0f}%（目前 {_pc(a['maint'])}，池需跌 {_pc(a['drop_notice'], 2)}）",
         f"美股超硬上限 {a['cap'].get('美股市值型', '—')}% 或科技超 {a['tgt'].get('科技', '—')}%",
-        "台股解凍雙閘門：US30Y < 5.30 連 2 日 ＋ 高息負債清償",
-    ]
+    ] + _unfreeze_triggers(snap)
     trig_html = "".join(f"<li>{t}</li>" for t in trig)
     watch_html = ("".join(f"<li>{w}</li>" for w in v["watch"])) or "<li>無</li>"
     reason_html = ("<br>".join(f"・{r}" for r in v["reasons"]) + "<br>") if v["reasons"] else ""

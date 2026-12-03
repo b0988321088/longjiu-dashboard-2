@@ -13076,6 +13076,16 @@
       "status": "completed",
       "source": "user",
       "superseded_by": "2026-12-03-A"
+    },
+    {
+      "id": "mem-20261203144513-supersede1118",
+      "timestamp": "2026-12-03T14:45:13.631987+08:00",
+      "agent": "Hermes",
+      "task": "政策取代：11/18 舊解凍條件 → superseded_by=2026-12-03-A",
+      "summary": "2026-12-03 使用者裁決 A：11/18 舊解凍條件（LTV<45%、US30Y<5.20%、現金達指定倍數）正式被取代，標記 superseded_by=2026-12-03-A，歷史紀錄保留不刪。US30Y 5.30% 改列風險警示（非全面凍結開關）；台股改走限額模式 ACTIVE_LIMITED。連帶修正日報防禦卡寫死的『台股解凍雙閘門：US30Y < 5.30 連 2 日 ＋ 高息負債清償』，改為讀 buy_limit_state 動態產生。",
+      "status": "completed",
+      "source": "user",
+      "superseded_by": "2026-12-03-A"
     }
   ],
   "pending_decisions": [
@@ -13111,7 +13121,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-03T14:40:51+08:00"
+    "updated_at": "2026-12-03T14:45:14+08:00"
   },
-  "last_updated": "2026-12-03T14:40:51+08:00"
+  "last_updated": "2026-12-03T14:45:14+08:00"
 }
