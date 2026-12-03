@@ -734,7 +734,10 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     # 基金順序（2026-08-10 修正：安聯AI/A10 仍在保單成分（snapshot 實證），
     # 非「8/6 已轉出」— 移除錯誤標記，恢復顯示配息排程；M&G 8/10 摩根轉回）
     _rc_funds = ['摩根JPM', '安聯收益成長', 'M&G入息', 'PIMCO', '安聯AI收益', '聯博', '貝萊德A10']
-    _rc_out = {}
+    # 2026-12-03：安聯AI收益(USDEQ6270)／聯博全球多元收益(USDEQ5230) 已不在保單成分（snapshot
+    # insurance_breakdown 逐檔查無）→ 標「已轉出」，避免行事曆顯示成「還會配息」的假訊號。
+    # 貝萊德A10 仍持有（貝萊德世界黃金A10），不得列入。
+    _rc_out = {"安聯AI收益": "已轉出", "聯博": "已轉出"}
     # 2026-10-10：月份動態化（原寫死 9-12 月，已過月份仍列入 → 使用者抓包「還停在九月」）
     _cur_m = _REPORT_MONTH  # 2026-12-01：配息行事曆月份改跟報表日
     _rc_all_m = sorted([m for m in _rc_data.keys() if str(m).isdigit()], key=int) if _rc_data else []
