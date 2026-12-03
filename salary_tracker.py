@@ -150,6 +150,20 @@ def plan_updates(records: dict, detected: list) -> tuple[list, list, list]:
         dets = by_month[month]
         rec = (records or {}).get(month) or {}
         if len(dets) > 1:
+            # 2026-12-04 修（每日重複 WARN）：若既有紀錄已把「本薪＋retro_pay」兩筆都登錄，
+            #   MB 每次掃到同兩筆就會天天告警。改為金額集合相符即視為已知（no-op），
+            #   只有「出現第三筆」或「金額對不上」才要人工確認。
+            _rec_amt = _amount((rec or {}).get("amount"))
+            _rr = (rec or {}).get("retro_pay")
+            _rec_retro = _amount(_rr.get("amount") if isinstance(_rr, dict) else _rr)   # retro_pay 可能是 dict
+            if _rec_amt and _rec_retro:
+                _known = sorted([round(_rec_amt), round(_rec_retro)])
+                _seen = sorted(round(x["amount"]) for x in dets)
+                if _known == _seen:
+                    infos.append(
+                        f"{month} 偵測 {len(dets)} 筆（{', '.join(str(int(x)) for x in _seen)}）"
+                        f" 已於紀錄標記為本薪＋補發（retro_pay）→ no-op")
+                    continue
             warnings.append(
                 f"{month} 偵測到 {len(dets)} 筆台電薪資入帳（{', '.join(str(int(x['amount'])) for x in dets)}）"
                 f" → 不寫入，請人工確認是否為獎金/補發："

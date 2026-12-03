@@ -1029,7 +1029,17 @@ elif ok and _cio_ok and _date_ok:
         # allowlist 是 .txt（不在 _SNAP_EXT）→ 以內容指紋差異認定為本輪產物
         if _al_ok:
             _al_after = _hl.sha256((BASE / _AL_F).read_bytes()).hexdigest() if (BASE / _AL_F).exists() else ""
-            if _al_after and _al_after != _al_before:
+            # 2026-12-04 修（buffett_*.md／structural_health_*.html 每日 404）：
+            #   原判準只看「本次執行前後是否變動」。若 allowlist 在上一輪（或手動）已重生、
+            #   但沒進 commit → 本輪 hash 不變 → 永遠不推 → CI 名單缺當日新檔 → Pages 404。
+            #   補：對 HEAD 仍是 dirty 也要納入。
+            try:
+                _al_dirty = bool(subprocess.run(
+                    ["git", "status", "--porcelain", "--", _AL_F], cwd=str(BASE),
+                    capture_output=True, text=True).stdout.strip())
+            except Exception:
+                _al_dirty = False
+            if _al_after and (_al_after != _al_before or _al_dirty):
                 if _AL_F not in _push_files:
                     _push_files.append(_AL_F)
                 print(f"  📄 allowlist 有變更 → 納入本輪發布（{_AL_F}）")

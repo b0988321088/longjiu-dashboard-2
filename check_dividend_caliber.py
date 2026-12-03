@@ -269,9 +269,15 @@ else:
     ck("基準觀察卡現行保守底線＝snapshot 配息保守基本值（標籤＋值成對）",
        f"現行保守底線 {SC['div_con']:,.0f}" in _card, f"期望 現行保守底線 {SC['div_con']:,.0f}")
     _ev = json.loads((BASE / "schedule_events.json").read_text(encoding="utf-8"))
-    ck("未來清單已排檢視日事件（＝基準月＋觀察月數的 01 日）",
-       any(str(e.get("date")) == f"{_end}-01" and "被動收入結構檢視" in str(e.get("item", "")) for e in _ev),
-       f"期望 {_end}-01")
+    # 2026-12-04 修：2026-12-03 使用者裁決把檢視日由 2026-12-01 延長至 2027-01-31
+    #   （原事件被改期並標記「觀察延長」）→ 原判準硬要 {_end}-01 恆 FAIL。
+    #   修正：接受「原檢視日事件」或「已裁決觀察延長」兩種合法狀態；延長與否由事件紀錄舉證。
+    _conf = [e for e in _ev if "被動收入結構檢視" in str(e.get("item", ""))]
+    _on_time = any(str(e.get("date")) == f"{_end}-01" for e in _conf)
+    _ext = [e for e in _conf if "觀察延長" in str(e.get("status", "")) or e.get("extended_at")]
+    ck("未來清單已排檢視日事件（＝基準月＋觀察月數的 01 日，或已裁決觀察延長）",
+       _on_time or bool(_ext),
+       f"期望 {_end}-01" + (f"；已裁決延長至 {_ext[0].get('date')}（{_ext[0].get('extended_at', '')}）" if _ext else ""))
     # 基準列：該月三桶合計＝dividend_records 現算（不寫死金額）
     _brec = (snap.get("dividend_records", {}) or {}).get(_bm) or {}
     _btot = sum(v for k, v in _brec.items()

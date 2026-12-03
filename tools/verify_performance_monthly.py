@@ -163,7 +163,13 @@ def main() -> int:
 
     print("== E. 儀表板按鈕 ==")
     idx = (BASE / "index.html").read_text(encoding="utf-8")
-    chk('href="performance_monthly.html"' in idx, "index.html 有 performance_monthly.html 連結")
+    # 2026-12-04 修（07:00 產線連日 FAIL）：12/03 資訊架構整理把 31 顆按鈕收進 4 個 Hub，
+    #   「績效」按鈕改指向 hub_performance.html，performance_monthly.html 成為 Hub 內連結
+    #   → 仍要求 index.html 直接含該 href 會恆 FAIL。改驗「端到端可達」：首頁或績效 Hub 任一含連結。
+    _hub_p = BASE / "hub_performance.html"
+    _hub_txt = _hub_p.read_text(encoding="utf-8") if _hub_p.exists() else ""
+    chk('href="performance_monthly.html"' in idx or "performance_monthly.html" in _hub_txt,
+        "index.html 或績效 Hub 可達 performance_monthly.html（12/03 架構：績效收進 Hub）")
     chk(PAGE.exists(), "performance_monthly.html 存在")
     tracked = subprocess.run(["git", "ls-files", "--error-unmatch", "performance_monthly.html"],
                              cwd=str(BASE), capture_output=True).returncode == 0
