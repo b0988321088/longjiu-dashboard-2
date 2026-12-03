@@ -16,6 +16,7 @@ from __future__ import annotations
 import public_mask  # 2026-10-12 資安處置：公開面遮蔽（唯一實作）
 
 import json
+import os
 import re
 import sys
 import base64
