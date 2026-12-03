@@ -1084,13 +1084,16 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
         if _ddm:
             _df = _ddm.get("防禦維度", {}); _inc = _ddm.get("收入維度", {})
             _dc2 = _df.get("組成", {})
+            # 2026-12-03：配息承接門檻一律讀 SoT（defensive_combined_metric.門檻＝40），
+            # 原本寫死 ≥60% → 12/01 政策升級後成為舊值（儀表板口徑檢查 C1 FAIL）。
+            _dcm_thr = float((_snap_dd.get("defensive_combined_metric") or {}).get("門檻") or 0) or None
             _dual_dim = f"""<div class="callout" style="border-left:3px solid #8b5cf6;margin-top:10px">
   <h3>🧭 雙維度資產定位（2026-08-21 定稿）</h3>
   <p style="margin:4px 0">🛡️ <b>防禦維度 {_df.get('佔比',0)}%</b>（{_df.get('公式','')}｜抗跌/LTV保護）＝ 債券 {_dc2.get('債券類',0):,} + 現金 {_dc2.get('現金/貨幣停泊',0):,} + 低波 {_dc2.get('低波高股息防禦',0):,} + 配息型基金權益 {_dc2.get('配息型基金權益',0):,} + 避險衛星（2026-10-30 結案，不計入；黃金部位保留於原五桶）</p>
   <p style="margin:4px 0">💵 <b>收入引擎 {_inc.get('佔比',0)}%</b>（{_inc.get('公式','')}｜現金流覆蓋）＝ 全配息資產 + 房租 {_nn(_rent_tgt)}/月</p>
   <p style="font-size:11px;color:#94a3b8;margin:4px 0">核心：配息≠防守，兩維度分離計算、獨立風控；{_df.get('備註','')}</p>
   <p style="margin:8px 0 2px 0">🎯 <b>四大市場情境（當前：區間震盪）：</b>多頭 防禦≥40/收入≥60/LTV≤55 ｜ <b>震盪 防禦≥50/收入≥65/LTV≤52</b> ｜ 股債雙殺 防禦≥55/收入≥70/LTV≤50 ｜ 熊市 防禦≥60/收入≥70/LTV≤48</p>
-  <p style="font-size:12px;margin:4px 0">📐 現況對照（震盪標準 防禦≥50／收入≥65）：防禦 {_df.get('佔比',0):.1f}% {'✅' if _df.get('佔比',0)>=50 else '⚠️ 未達'}（抗跌／LTV 保護；配息承接判準＝合併口徑 {(_dcm_pct or 0):.1f}% ≥60% {'✅ 已足' if (_dcm_pct or 0)>=60 else '⚠️ 不足'}，兩者不同問題、勿混讀） ｜ 收入 {_inc.get('佔比',0):.1f}% {'✅' if _inc.get('佔比',0)>=65 else '⚠️ 未達'}｜LTV 見第八章風險紅線（動態）</p>
+  <p style="font-size:12px;margin:4px 0">📐 現況對照（震盪標準 防禦≥50／收入≥65）：防禦 {_df.get('佔比',0):.1f}% {'✅' if _df.get('佔比',0)>=50 else '⚠️ 未達'}（抗跌／LTV 保護；配息承接判準＝合併口徑 {(_dcm_pct or 0):.1f}% ≥{_dcm_thr:g}% {'✅ 已足' if _dcm_thr and (_dcm_pct or 0)>=_dcm_thr else '⚠️ 不足'}，兩者不同問題、勿混讀） ｜ 收入 {_inc.get('佔比',0):.1f}% {'✅' if _inc.get('佔比',0)>=65 else '⚠️ 未達'}｜LTV 見第八章風險紅線（動態）</p>
 </div>"""
     except Exception:
         _dual_dim = ""

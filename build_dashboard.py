@@ -1832,13 +1832,13 @@ def main():
             _sign = "+" if _g >= 0 else ""
             return f'<li>{emoji} <strong>{label}</strong>：{_v:.1f}%（目標 {target}%，<span class="{_cls}">{_sign}{_g:.1f}pp</span>）</li>'
         _pen_html = (
-            _pen_li("台股", "台股市值型成長", 10, "TW")
-            + _pen_li("美股", "美股市值型成長", 30, "🇺🇸")
-            + _pen_li("防守", "防守型配息", 30, "🛡️")
-            + _pen_li("債券", "債券", 25, "💵")
-            + _pen_li("現金", "現金/安全網", 5, "💰")
+            _pen_li("台股", "台股市值型成長", _tgt.get("台股市值型目標", 12), "TW")
+            + _pen_li("美股", "美股市值型成長", _tgt.get("美股市值型目標", 35), "US")
+            + _pen_li("防守", "防守型配息", _tgt.get("配息型目標", 12), "🛡️")
+            + _pen_li("債券", "債券", _tgt.get("債券型目標", 30), "💵")
+            + _pen_li("現金", "現金/安全網", _tgt.get("現金目標", 10), "💰")
         )
-        _buf_card = f'''<div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800 space-y-2"><span class="text-xs font-bold text-teal-400">🎯 策略建議</span><ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed"><li class='text-amber-300'><strong>🚨 指示卡（08/23 核心‑衛星保守成長版）：</strong>目標配置＝台股15/美股30/防守20/債券20/現金15，為中長期方向，容許數月階段偏離；債券鎖短中期投資等級（存續期1-5年，BBB-以上）；平衡基金僅限衛星≤防禦20%；兩條底線＝現金 ≥{cash_caliber(snap)['life']:,.0f}（單一口徑現金底線）、US30Y {_usp.bond_freeze_text()} 停新增長債；Lombard 橋接需手動開啟且借款≤擔保品4成</li></ul><div class="mt-3 pt-3 border-t border-slate-700"><span class="text-xs font-bold text-amber-400">📝 巴菲特視角</span><ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4 mt-2">{"".join(f"<li>{l.replace('**','')}</li>" for l in _buf_lines[:8])}</ul></div></div>''' if _buf_lines else ""
+        _buf_card = f'''<div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800 space-y-2"><span class="text-xs font-bold text-teal-400">🎯 策略建議</span><ul class="text-xs text-slate-300 space-y-1.5 leading-relaxed"><li class='text-amber-300'><strong>🚨 指示卡（08/23 核心‑衛星保守成長版）：</strong>目標配置＝台股{_tgt.get("台股市值型目標", 12)}/美股{_tgt.get("美股市值型目標", 35)}/防守{_tgt.get("配息型目標", 12)}/債券{_tgt.get("債券型目標", 30)}/現金{_tgt.get("現金目標", 10)}，為中長期方向，容許數月階段偏離；債券鎖短中期投資等級（存續期1-5年，BBB-以上）；平衡基金僅限衛星≤防禦20%；兩條底線＝現金 ≥{cash_caliber(snap)['life']:,.0f}（單一口徑現金底線）、US30Y {_usp.bond_freeze_text()} 停新增長債；Lombard 橋接需手動開啟且借款≤擔保品4成</li></ul><div class="mt-3 pt-3 border-t border-slate-700"><span class="text-xs font-bold text-amber-400">📝 巴菲特視角</span><ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4 mt-2">{"".join(f"<li>{l.replace('**','')}</li>" for l in _buf_lines[:8])}</ul></div></div>''' if _buf_lines else ""
         _cto_card = f'''<div class="bg-slate-900/40 p-4 rounded-xl border border-slate-800 space-y-2"><span class="text-xs font-bold text-red-400">⚡ CTO 技術視角</span><ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">{"".join(f"<li>{l.replace('**','')}</li>" for l in _cto_lines[:9])}</ul></div>''' if _cto_lines else ""
         _buf_html = f'''<div class="luxury-card p-6 space-y-4">
             <h3 class="text-md font-bold text-white">智慧審查：巴菲特配置哲學與實操</h3>

@@ -30,8 +30,8 @@ except Exception:
     _tech_cap_snap = 15
 TARGETS = {
     "tw_equity": _snap_tgt.get("台股市值型目標", 12),
-    "us_equity": _snap_tgt.get("美股市值型目標", 30),
-    "defensive": _snap_tgt.get("配息型目標", 17),
+    "us_equity": _snap_tgt.get("美股市值型目標", 35),
+    "defensive": _snap_tgt.get("配息型目標", 12),
     "bond": _snap_tgt.get("債券型目標", 30),
     "cash": _snap_tgt.get("現金目標", 10),
     "tech_exposure": _tech_cap_snap,
@@ -632,7 +632,7 @@ def generate_buffett_report(pen: dict, market_text: str = "") -> list:
     else:
         lines.append("  ✅ 台股市值合理範圍（維持逐步架構）")
     if _us_gv > 5:
-        lines.append(f"  ⚠️ 美股超配 {_us_gv:.0f}pp：不急砍，逢反彈分批減碼收斂至30%")
+        lines.append(f"  ⚠️ 美股超配 {_us_gv:.0f}pp：不急砍，逢反彈分批減碼收斂至{TARGETS['us_equity']:.0f}%")
     elif _us_gv < -5:
         lines.append("  ✅ 美股低配：觀察期不追高，逢回檔小單")
     else:
@@ -750,7 +750,7 @@ def generate_cto_report(pen: dict, market_text: str = "") -> list:
             if cat == "tw_equity":
                 lines.append("  tw_equity：凍結大額單，僅回檔小單分批（單筆≤5萬）")
             elif cat == "us_equity":
-                lines.append("  us_equity：逢反彈分批減碼，收斂至30%目標")
+                lines.append(f"  us_equity：逢反彈分批減碼，收斂至{TARGETS['us_equity']:.0f}%目標")
             elif cat == "defensive":
                 lines.append("  defensive：第一優先，00878/00713 分批建倉")
             else:

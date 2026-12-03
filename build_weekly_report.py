@@ -247,6 +247,20 @@ def main():
     </tbody></table>"""
 
     # ===== 四、下週行動（動態讀取 radar_state.weekly_plan.rows，禁止寫死）=====
+    # 2026-12-03：美股段落改讀 SoT（原本寫死「39.3%→30%」，政策已改 35±3）
+    _snapw = load("snapshot.json") or {}
+    _penw = _snapw.get("penetration") or {}
+    _us_now = (_penw.get("actual_pct") or {}).get("美股市值型成長")
+    _us_tgt = ((_penw.get("targets") or {}).get("美股市值型")
+               or (_penw.get("targets") or {}).get("美股市值型目標"))
+    _usbw = (_snapw.get("可接受範圍_pct") or {}).get("美股市值型成長") or {}
+    _us_in_band = (_usbw.get("下限") is not None and isinstance(_us_now, (int, float))
+                   and float(_usbw["下限"]) <= float(_us_now) <= float(_usbw["上限"]))
+    _us_line = (
+        f"{_us_now:.1f}%（可接受範圍 {_usbw.get('下限')}–{_usbw.get('上限')}% 內）→ 不加碼亦不減碼；部位多為後收／保單內"
+        if _us_in_band else
+        f"{_us_now:.1f}%（目標 {_us_tgt}%）→ 停新增＋配息導流（不賣後收）"
+    ) if isinstance(_us_now, (int, float)) else "無穿透真值"
     _rs = load("radar_state.json") or {}
     _wp = _rs.get("weekly_plan", {}) or {}
     _plan_rows = [r for r in (_wp.get("rows") or []) if r.get("內容")]
@@ -264,7 +278,7 @@ def main():
         act4 = f"""<ol style="padding-left:18px;margin:0">
 <li><b>質押撥款</b>：{_pf.pledge_status_line()}</li>
 <li><b>PI 送件</b>：撥款後盤點財力 proxy（門檻 {_PI_THR/10_000:,.0f}萬）</li>
-<li><b>美股逢彈減碼</b>（39.3%→30%，≤10萬/次）→ 資金導向防守</li>
+<li><b>美股</b>：{_us_line}</li>
 <li><b>現金回補</b>（≥70萬底線）</li>
 <li><b>每週六再平衡評估</b>＋保單 JPM 轉換後穿透追蹤</li>
 </ol>"""
@@ -273,7 +287,7 @@ def main():
     ceo = f"""<ul style="padding-left:18px;margin:0;font-size:13px">
 <li><b>負債率雙軌</b>：含不動產 {snap.get('debt_ratio', 36.3):.1f}%｜流動 {snap.get('total_liabilities',0)/total*100:.1f}% — 8/15 還債後大幅下降</li>
 <li><b>套利引擎不關閉</b>：負債 ≤4% 是低成本資本（借4%投5%），還債≠目標，利差&gt;開支才是退休基礎</li>
-<li><b>保單 JPM 轉換正確</b>：貝萊德科技減持 → 債券權重升，美股超標收斂</li>
+<li><b>保單 JPM 轉換正確</b>：貝萊德科技減持 → 債券權重升，美股權重回歸目標區間</li>
 <li><b>質押現況</b>：{_pf.pledge_status_line()}</li>
 <li><b>時間哲學</b>：台電身份=護城河；先等 9 等晉升再評估侍親留停；2027/2 年終後評估資產公司節稅</li>
 </ul>"""

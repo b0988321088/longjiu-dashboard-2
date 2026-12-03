@@ -130,6 +130,8 @@ def compute() -> dict:
     gate = cur.get("us30y_gate") or {}
     uc = gate.get("unfreeze_conditions") or {}
     pl = uc.get("pledge_ltv") or {}
+    # 2026-12-03：可接受範圍 SoT（snapshot.可接受範圍_pct）——本頁美股段落一律依此判斷靜默
+    _us_band = (cur.get("可接受範圍_pct") or {}).get("美股市值型成長") or {}
 
     loan = _num(cur.get("fund_pledge_loan"))
     pool = sum(_num(v) for v in (cur.get("fund_breakdown_cathay") or {}).values())
@@ -247,6 +249,17 @@ def compute() -> dict:
         "exposure": {
             "tw_bucket": tw_bucket, "tw_pct": _num((pen.get("actual_pct") or {}).get("台股市值型成長")),
             "us_pct": _num((pen.get("actual_pct") or {}).get("美股市值型成長")),
+            # 2026-12-03：目標與可接受範圍一律讀 SoT（禁寫死 30%）——
+            # 美股目標已由使用者裁決 30→35（範圍 32–38），寫死會讓本頁與日報打架。
+            "us_target": _num(((pen.get("targets") or {}).get("美股市值型")
+                               or (pen.get("targets") or {}).get("美股市值型目標"))),
+            "us_band_lo": _num((_us_band or {}).get("下限")),
+            "us_band_hi": _num((_us_band or {}).get("上限")),
+            "us_in_band": bool(
+                (_us_band or {}).get("下限") is not None and (_us_band or {}).get("上限") is not None
+                and _num((_us_band or {}).get("下限")) <= _num((pen.get("actual_pct") or {}).get("美股市值型成長"))
+                <= _num((_us_band or {}).get("上限"))
+            ),
             "bond_pct": _num((pen.get("actual_pct") or {}).get("債券")),
             "cash_pct": _num((pen.get("actual_pct") or {}).get("現金/安全網")),
             "active_mv": active_mv, "active_cost": active_cost,
@@ -409,7 +422,7 @@ def render(d: dict) -> str:
 <div class="card">
   <div class="kpi">
     <div><b>{pct(e['tw_pct'], 1)}</b><span>台股桶（{wan(e['tw_bucket'])}）</span></div>
-    <div><b>{pct(e['us_pct'], 1)}</b><span>美股桶（目標 30%）</span></div>
+    <div><b>{pct(e['us_pct'], 1)}</b><span>美股桶（目標 {e['us_target']:g}%）</span></div>
     <div><b>{pct(e['bond_pct'], 1)}</b><span>債券</span></div>
     <div><b>{pct(e['cash_pct'], 1)}</b><span>現金（目標 5%）</span></div>
   </div>
@@ -438,7 +451,7 @@ def render(d: dict) -> str:
             配息導流往防守型配息</td>
         <td class="n dim">不動本金</td></tr>
     <tr><td><b>C 減碼</b></td>
-        <td>美股超配 +{_num(e['us_pct']) - 30:.1f}pp → <b>反彈站回 40,000 執行第一筆 20 萬</b>（4–6 週）；<br>
+        <td>{('美股 ' + pct(e['us_pct'], 1) + '（可接受範圍 ' + str(e['us_band_lo']) + '–' + str(e['us_band_hi']) + '% 內 → 不減碼）；<br>部位多為後收基金／保單內，CDSC 未到期不可低成本變現') if e.get('us_in_band') else ('美股超配 +' + str(_num(e['us_pct']) - _num(e['us_target'])) + 'pp → <b>反彈站回 40,000 執行第一筆 20 萬</b>（4–6 週）')}；<br>
             主動型 4 檔反彈至成本 −10% 內分批減</td>
         <td class="n pos">↓風險</td></tr>
   </table>

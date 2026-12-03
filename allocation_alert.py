@@ -18,11 +18,12 @@ if len(sys.argv) > 1:
 # 原硬編碼（台20／美30／防20／債15／現15，容忍 10pp）是 7 月口徑，
 # 與使用者 9/13 裁示（台10／美30／防30／債25／現5）衝突 → 已改為動態讀取。
 _TARGET_FALLBACK = {
-    "台股市值型成長": 10,
-    "美股市值型成長": 30,
-    "收益型（高股息）": 30,
-    "債券": 25,
-    "現金/安全網": 5,
+    # 2026-12-03 使用者裁決：美股 35、防守型配息 12（其餘 12/30/10）——僅在讀不到 SoT 時使用
+    "台股市值型成長": 12,
+    "美股市值型成長": 35,
+    "收益型（高股息）": 12,
+    "債券": 30,
+    "現金/安全網": 10,
 }
 _TOLERANCE_FALLBACK_PP = 6
 
@@ -37,11 +38,12 @@ def load_thresholds(snapshot_path):
         if not _bt:
             return dict(_TARGET_FALLBACK), _TOLERANCE_FALLBACK_PP
         return {
-            "台股市值型成長": _bt.get("台股市值型", 10),
-            "美股市值型成長": _bt.get("美股市值型", 30),
-            "收益型（高股息）": _bt.get("收益型（高股息）", 30),
-            "債券": _bt.get("債券", 25),
-            "現金/安全網": _bt.get("現金", 5),
+            "台股市值型成長": _bt.get("台股市值型", 12),
+            "美股市值型成長": _bt.get("美股市值型", 35),
+            # SoT 鍵為「防守型配息」；舊鍵「收益型（高股息）」保留相容
+            "收益型（高股息）": _bt.get("防守型配息", _bt.get("收益型（高股息）", 12)),
+            "債券": _bt.get("債券", 30),
+            "現金/安全網": _bt.get("現金", 10),
         }, float(_lad.get("導流", _TOLERANCE_FALLBACK_PP))
     except Exception:
         return dict(_TARGET_FALLBACK), _TOLERANCE_FALLBACK_PP

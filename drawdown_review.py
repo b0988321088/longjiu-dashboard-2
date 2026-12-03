@@ -916,6 +916,12 @@ def render(d: dict, embedded: bool = False) -> str:
 </div>
 """
 
+    # 2026-12-03：美股落在可接受範圍內 → 本表不得出現「減碼可執行」（裁示②靜默）
+    _usb = (_load(BASE / "snapshot.json").get("可接受範圍_pct") or {}).get("美股市值型成長") or {}
+    _us_cur = _num(d['penetration'].get('美股市值型成長'))
+    _us_in_band = (_usb.get("下限") is not None and _usb.get("上限") is not None
+                   and float(_usb["下限"]) <= _us_cur <= float(_usb["上限"]))
+
     nxt = f"""
 <h2>八、下一步（只列既有規則現況，沒有新動作）</h2>
 <div class="card">
@@ -924,8 +930,8 @@ def render(d: dict, embedded: bool = False) -> str:
     <tr><td>台股加碼（B6–B10）</td><td class="n">{pct(d['penetration'].get('台股市值型成長'))}</td>
         <td>解凍三條件：US30Y &lt; {pct(m['us30y_red'], 2)}、LTV 階段回綠（&lt;{pct(pl.get('green_cap'))}）、現金 ≥100 萬
         （未達：{'、'.join(pl.get('unfreeze_missing') or []) or '—'}）</td><td>暫停，等條件到位</td></tr>
-    <tr><td>美股減碼</td><td class="n">{pct(d['penetration'].get('美股市值型成長'))}（目標 30%）</td>
-        <td>不受 US30Y 限制（減碼恆可執行）；單筆 ≤20 萬、4–6 週</td><td>可執行，未執行</td></tr>
+    <tr><td>美股減碼</td><td class="n">{pct(d['penetration'].get('美股市值型成長'))}（目標 {pct((d['penetration'].get('targets') or {}).get('美股市值型', (d['penetration'].get('targets') or {}).get('美股市值型目標')), 0)}）</td>
+        <td>{('可接受範圍 ' + str(_usb.get('下限')) + '–' + str(_usb.get('上限')) + '% 內 → 不動（部位多為後收/保單內）') if _us_in_band else '不受 US30Y 限制（減碼恆可執行）；單筆 ≤20 萬、4–6 週'}</td><td>{'範圍內，不減碼' if _us_in_band else '可執行，未執行'}</td></tr>
     <tr><td>主動型 ETF</td><td class="n">{wan(act_mv)}</td>
         <td>提案上限 10% 總資產（現 {pct(act_mv / (a['end'] or 1) * 100)}）</td><td>待裁決</td></tr>
     <tr><td>質押池</td><td class="n">LTV {pct(pl.get('ltv_pct'), 2)}／維持率 {pct(pl.get('maint_pct'), 1)}</td>

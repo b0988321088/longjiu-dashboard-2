@@ -200,7 +200,11 @@ def main():
         if "=" in a:
             k, v = a.split("=", 1)
             args[k.strip("-")] = v
-    if "--check" in sys.argv or not args:
+    # 2026-12-03：新增 --recalc（只重算派生層：穿透／gaps／alert／負債／防守合併口徑…），
+    #   供「只改政策 SoT 或結構參數、金額未變」時使用；原本無參數＝check 模式會早早 return，
+    #   導致改完 thresholds 後 penetration.targets 仍是舊值（實測：美股目標改了、gaps 還是 6.7pp）。
+    _recalc_only = "--recalc" in sys.argv
+    if "--check" in sys.argv or (not args and not _recalc_only):
         # 檢查模式 ＋ 真值層自癒（四塊派生一律重算後寫回）
         from asset_sync import verify_synonyms
         snap = json.loads(SNAP.read_text(encoding="utf-8"))
@@ -473,6 +477,22 @@ def main():
     }
     # INC-201：與 update_all.calc_penetration 同口徑（防守看合併口徑、門檻讀 SoT），
     # 否則兩處 alert 會互相打架（誰後寫誰贏）。
+    # 2026-12-03 使用者裁決：alert 也必須遵守裁示②（落在可接受範圍內＝完全靜默）。
+    #   原本只比「與目標差 ≥1.5pp」→ 目標 35、實際 36.7 仍吐「超標1.7pp」，
+    #   但 32–38 是明示可接受範圍 → 顯示層 band_filter 蓋得掉、penetration.alert 蓋不掉，
+    #   下游（pipeline_summary／drawdown_review）直接讀 alert 就又冒出超標字樣。
+    #   解法：範圍內的桶一律不進 alert（單一判斷源＝sot_targets.acceptable_band）。
+    _silent = set()
+    try:
+        from sot_targets import acceptable_band as _ab_fn
+        _tmp_snap = dict(snap)
+        _tmp_snap["penetration"] = dict(_new_pen)
+        _silent = {k for k, v in _ab_fn(_tmp_snap).items() if not v.get("顯示行動")}
+        # 科技為「硬上限」桶，band 名＝科技、gaps 名＝科技曝險 → 對映
+        if "科技" in _silent:
+            _silent.add("科技曝險")
+    except Exception as _e_ab:
+        print(f"ℹ️ [penetration] 可接受範圍判斷略過（{type(_e_ab).__name__}: {_e_ab}）→ alert 維持舊口徑")
     _dcx2 = defensive_caliber(snap)
     if _dcx2.get("門檻") is not None:
         _dtxt = (f"防守合併口徑 {_dcx2['佔比']}%（≥{_dcx2['門檻']} 承接凍結 ✅；單桶 {_ap['防守型配息']}% 僅結構參考）"
@@ -483,7 +503,7 @@ def main():
                  f"{abs(_new_pen['gaps']['防守型配息'])}pp")
     _new_pen["alert"] = "；".join(
         [f"{_k} {'超標' if _v > 0 else '不足'}{abs(_v)}pp" for _k, _v in _new_pen["gaps"].items()
-         if abs(_v) >= 1.5 and _k != "防守型配息"] + [_dtxt]) or "各桶均在容忍範圍"
+         if abs(_v) >= 1.5 and _k != "防守型配息" and _k not in _silent] + [_dtxt]) or "各桶均在容忍範圍"
     _new_pen["updated_at"] = datetime.date.today().isoformat()
     _new_pen["source"] = "update_all.calc_penetration（四源同步）"
     # 2026-11-09 裁決 A+C：分母宣告（五桶 pct 一律占總資產；防禦維度分母另計）。

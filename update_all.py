@@ -369,9 +369,22 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
                         f"（<{_dcx['門檻']} 承接解凍）")
     else:
         _def_txt = f"防守型配息 {'超標' if _gaps['防守型配息'] > 0 else '不足'}{abs(_gaps['防守型配息'])}pp"
+    # 2026-12-03 使用者裁決（裁示②落實到資料層）：落在可接受範圍（snapshot.可接受範圍_pct）內者
+    #   一律不進 alert。原本只比「與目標差 ≥1.5pp」→ 目標 35、實際 36.7 會吐「超標1.7pp」，
+    #   但 32–38 是明示可接受範圍 → 顯示層 band_filter 會蓋掉、alert 本身不會，下游直接讀 alert 就復活。
+    _bands_cfg = (snap or {}).get("可接受範圍_pct") or {}
+    _silent_keys = set()
+    for _bk, _bn in (("台股市值型成長", "台股市值型成長"), ("美股市值型成長", "美股市值型成長"),
+                     ("債券", "債券"), ("科技曝險", "科技")):
+        _cfgb = _bands_cfg.get(_bn) or {}
+        _lo, _hi = _cfgb.get("下限"), _cfgb.get("上限")
+        _nowv = _actual_pct.get(_cfgb.get("現值鍵") or _bk)
+        if (isinstance(_lo, (int, float)) and isinstance(_hi, (int, float))
+                and isinstance(_nowv, (int, float)) and _lo <= _nowv <= _hi):
+            _silent_keys.add(_bk)
     _alert = "；".join(
         [f"{_k} {'超標' if _v > 0 else '不足'}{abs(_v)}pp" for _k, _v in _gaps.items()
-         if abs(_v) >= 1.5 and _k != "防守型配息"] + [_def_txt]) or "各桶均在容忍範圍"
+         if abs(_v) >= 1.5 and _k != "防守型配息" and _k not in _silent_keys] + [_def_txt]) or "各桶均在容忍範圍"
 
     return {"台股市值型成長": tw, "美股市值型成長": us, "防守型配息": def_v, "債券": bond_v, "現金/安全網": c,
             "指定用途款": round(_rst), "restricted_cash": round(_rst),
