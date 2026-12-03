@@ -35,7 +35,11 @@ import sys
 from datetime import date, timedelta
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_PATTERN = r"2026-(10-(2[4-9]|3[01])|11-)"
+DEFAULT_PATTERN = r"20\d{2}-\d{2}-\d{2}"
+# 2026-12-03 修正：原本寫死 `2026-(10-(2[4-9]|3[01])|11-)`，只放行 10/24–10/31 與 11 月的報表檔，
+# 12 月起所有「非當日、未被首頁引用」的日報（如 daily_report_v2_2026-12-01/02）既不入 pattern、
+# 也不在 allowlist（allowlist 由首頁引用自動展開）→ 線上 404（repo 內有檔、raw 200，極難察覺）。
+# 改為「檔名含任何 ISO 日期」一律納入，體積改由下方 --keep-days／--max-mb 護欄控管（單一機制、不再靠硬編碼日期窗）。
 IMG_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg")
 DATE_RE_DASH = re.compile(r"(20\d{2})-(\d{2})-(\d{2})")
 DATE_RE_PLAIN = re.compile(r"(20\d{2})(\d{2})(\d{2})")
