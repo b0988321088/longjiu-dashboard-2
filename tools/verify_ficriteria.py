@@ -160,8 +160,11 @@ def main():
     def _gate(*a, **k):
         return sab.acceptance_level(*a, free_cash_min=fc_min, **k)
 
-    ck("Gate 三條全達標 → 🟢 GO",
-       _gate(cov, strc, rw, fc_min, floor, months, trend).startswith("🟢"))
+    # 2026-12-04 校正：原斷言直接吃「現況」輸入（cov/strc/rw），常態配息改雙軌後
+    # 壓力情境 97.8% < 100% → Gate 轉 🟡，本條即假 FAIL。GO 是「邏輯正確性」，
+    # 必須用達標情境構造；現況燈號已由上一條 traffic_light 現算式檢查涵蓋。
+    ck("Gate 三條全達標 → 🟢 GO（達標情境構造；現況燈號由上一條現算式檢查）",
+       _gate(105.0, 105.0, gate + 50, fc_min + 1, floor, months, trend).startswith("🟢"))
     ck("變異：自由現金 <門檻 → 🟡 WAIT",
        _gate(cov, strc, rw, fc_min - 1, floor, months, trend).startswith("🟡"))
     ck("變異：壓力 <100% → 🟡 WAIT",

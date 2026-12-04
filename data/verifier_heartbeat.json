@@ -1,16 +1,16 @@
 {
  "verifier": "tools/verify_ficriteria.py",
- "last_run_at": "2026-12-04T14:20:31.207216+08:00",
- "last_success_at": "2026-12-04T14:20:31.207216+08:00",
- "last_failure_at": "2026-12-01T18:30:40.910492+08:00",
- "duration_ms": 850,
+ "last_run_at": "2026-12-04T14:41:02.085304+08:00",
+ "last_success_at": "2026-12-04T14:41:02.085304+08:00",
+ "last_failure_at": "2026-12-04T14:39:45.080468+08:00",
+ "duration_ms": 833,
  "exit_code": 0,
  "pass_count": 57,
  "fail_count": 0,
  "execution_status": "PASS",
  "consecutive_failure_count": 0,
- "snapshot_mtime": "2026-12-04T14:17:08.428920+08:00",
- "verifier_mtime": "2026-10-13T17:00:05.555761+08:00",
- "inputs_changed_since_prev_run": true,
+ "snapshot_mtime": "2026-12-04T14:24:15.688673+08:00",
+ "verifier_mtime": "2026-12-04T14:40:58.583810+08:00",
+ "inputs_changed_since_prev_run": false,
  "summary_found": true
 }
