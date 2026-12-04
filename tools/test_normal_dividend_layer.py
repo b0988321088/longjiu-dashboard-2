@@ -40,16 +40,16 @@ def main() -> int:
     pi = snap["passive_income"]
 
     # ── 正向 ──────────────────────────────────────────────────────────────
-    ck("P1 常態層＝配息常態 177,072 ＋ 租金常態 80,100 ＝ 257,172（覆蓋 161.5%）",
-       near(sc["norm"]["income"], 257172) and near(sc["norm"]["coverage"], 161.5)
-       and near(sc["norm"]["surplus"], 97962), f"{sc['norm']}")
-    ck("P2 拆解等式：基金常態 80,000 ＋ 保單常態 97,072 ＝ 177,072（snapshot 與計算一致）",
-       pi.get("fund_dividend_normal_fund") == 80000 and pi.get("fund_dividend_normal_policy") == 97072
-       and pi.get("fund_dividend_normal") == 177072
-       and snap.get("monthly_dividend_normal") == 177072
-       and sc["div_norm"] == 177072)
-    ck("P3 壓力情境改用常態配息：177,072×0.8＋80,100−33,000 ＝ 188,758（118.6%）",
-       near(sc["stress"]["income"], 188758, 1.0) and near(sc["stress"]["coverage"], 118.6, 0.1),
+    ck("P1 常態層＝配息常態 135,726 ＋ 租金常態 80,100 ＝ 215,826（覆蓋 135.6%）",
+       near(sc["norm"]["income"], 215826) and near(sc["norm"]["coverage"], 135.6)
+       and near(sc["norm"]["surplus"], 56616), f"{sc['norm']}")
+    ck("P2 拆解等式：基金常態 95,000 ＋ 保單常態 40,726 ＝ 135,726（snapshot 與計算一致）",
+       pi.get("fund_dividend_normal_fund") == 95000 and pi.get("fund_dividend_normal_policy") == 40726
+       and pi.get("fund_dividend_normal") == 135726
+       and snap.get("monthly_dividend_normal") == 135726
+       and sc["div_norm"] == 135726)
+    ck("P3 壓力情境改用常態配息：135,726×0.8＋80,100−33,000 ＝ 155,681（97.8%）",
+       near(sc["stress"]["income"], 155681, 1.0) and near(sc["stress"]["coverage"], 97.8, 0.1),
        f"{sc['stress']}")
 
     # ── 負向（缺鍵回退；不得塌成 0、不得用當月實收冒充）─────────────────────
@@ -75,7 +75,7 @@ def main() -> int:
     c = pc.scenarios(s3)
     ck("N3 保守鍵為 0 時：保守層照 0 計（不退回實收），常態層不受影響",
        near(c["div_con"], 0) and near(c["extreme"]["income"], 0 * pc.STRESS_DIV_RATIO + c["rent_norm"] - c["vacancy"])
-       and near(c["div_norm"], 177072), f"con={c['div_con']} extreme={c['extreme']['income']}")
+       and near(c["div_norm"], 135726), f"con={c['div_con']} extreme={c['extreme']['income']}")
 
     # ── 回歸（三層隔離）────────────────────────────────────────────────────
     ck("R1 保守層不變：180,100／113.1%／盈餘 +20,890",
@@ -94,9 +94,20 @@ def main() -> int:
        and near(_ex["surplus"], -32110)
        and near(_ex["runway_days"] or 0, _runway_expect, 3.0),
        f"{_ex}｜推導跑道 {_runway_expect:.1f} 天（可動用 {_cash_avail:,.0f} ÷ 每日缺口 {_gap_per_day:,.1f}）")
-    ck("R3 實收層不變：142,909／89.8%／−16,301",
-       near(sc["act"]["income"], 142909) and near(sc["act"]["coverage"], 89.8)
-       and near(sc["act"]["surplus"], -16301), f"{sc['act']}")
+    # R3（2026-12-04 校正）：實收層會隨當月入帳移動（12/04 只收到部分配息），
+    # 凍結字面值等於每天假 FAIL → 改鎖「口徑」：income = 當月配息實收 + 當月租金實收。
+    _pi = snap.get("passive_income") or {}
+    _div_act = snap.get("dividend_month_actual")
+    if _div_act is None:
+        _div_act = _pi.get("dividend_actual_sum")
+    _div_act = float(_div_act or 0)
+    _rent_act = _pi.get("rent_monthly_actual")
+    _rent_act = float(_pi.get("rent_monthly") or 0) if _rent_act is None else float(_rent_act)
+    _exp_act = float(snap.get("monthly_expense") or 0) or 1.0
+    _inc_act = _div_act + _rent_act
+    ck("R3 實收層口徑：當月配息實收 ＋ 當月租金實收（不退回上月、不吃常態）",
+       near(sc["act"]["income"], _inc_act) and near(sc["act"]["coverage"], _inc_act / _exp_act * 100)
+       and near(sc["act"]["surplus"], _inc_act - _exp_act), f"{sc['act']}｜推導 {_inc_act:,.0f}")
 
     print(f"\n結果：{11 - len(fails)} PASS / {len(fails)} FAIL")
     return 1 if fails else 0

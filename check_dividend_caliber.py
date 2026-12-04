@@ -963,7 +963,11 @@ ck("極端情境／跑道 仍讀保守配息（不受常態層影響）",
    abs(_scn["extreme"]["income"] - (_scn["div_con"] * PC.STRESS_DIV_RATIO
                                     + _scn["rent_norm"] - _scn["vacancy"])) < 0.5
    and _scn["extreme"]["coverage"] < _scn["con"]["coverage"]
-   and _scn["stress"]["coverage"] > _scn["con"]["coverage"],
+   # 2026-12-04 校正：原寫「壓力 > 保守」只在常態遠大於保守底線時成立；
+   # 常態層下修後，壓力（常態×STRESS_DIV_RATIO 且扣空置）本應低於保守，
+   # 故改鎖「壓力 < 常態」與「壓力 < 保守」兩條實質關係（不含任何真值字面值）。
+   and _scn["stress"]["coverage"] < _scn["norm"]["coverage"]
+   and _scn["stress"]["coverage"] < _scn["con"]["coverage"],
    f"extreme income={_scn['extreme']['income']:,.0f}／跑道 {_scn['extreme']['runway_days']}")
 
 fail = [c for c in checks if not c[1]]

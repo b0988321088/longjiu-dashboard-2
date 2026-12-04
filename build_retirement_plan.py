@@ -145,6 +145,15 @@ goal_passive = (_sc_t.get("被動現金流", {}) or {}).get("goal", "—")
 # 2026-09-27：情境口徑改由 passive_caliber 單一來源計算（_SC 已於上方建立，勿重複建）。
 div_actual = _SC["div_act"]
 div_norm = _SC["div_norm"]           # 2026-09-28：壓力情境基準（常態月配）
+# 2026-12-04 使用者核准：常態配息改雙軌（基金實績＋保單 PENDING），顯示層須標「暫定」，
+# 避免把待驗證值當定版用。狀態／檢核日一律取 snapshot，不寫死。
+_pi_norm = snap.get("passive_income") or {}
+_norm_pending = str(_pi_norm.get("normal_status") or "") == "pending_verify"
+_norm_flag = ""
+if _norm_pending:
+    _norm_flag = (f"（<b>暫定</b>・保單桶驗證中 {_pi_norm.get('normal_verify_date') or ''}"
+                  f"；基金 {_pi_norm.get('fund_dividend_normal_fund', 0):,.0f}"
+                  f"＋保單 {_pi_norm.get('fund_dividend_normal_policy', 0):,.0f}）")
 rent_actual = _SC["rent_act"]
 fire_income_actual = _SC["act"]["income"]       # 當月實收＝配息實收＋房租實收
 fire_cov_actual = _SC["act"]["coverage"]
@@ -360,7 +369,7 @@ ul{{margin:6px 0;padding-left:18px}} li{{margin:4px 0}}
 <tr><th>情境</th><th>假設</th><th>月被動</th><th>覆蓋率</th><th>判定</th><th>現金續航（FI 跑道）</th></tr>
 <tr><td>🟢 正常（保守底線）</td><td>配息/房租/支出正常（保守底線 {div_c:,.0f} 判準）</td><td>{fire_income:,}</td><td>{fire_cov:.1f}%</td><td class="{cov_band_cls}">{'🟢' if fire_cov>=150 else ('🟡' if fire_cov>=120 else '🔴')} {cov_band}</td><td>{_rw_normal}</td></tr>
 <tr><td>🟢 正常（當月實收）</td><td>配息實收 {div_actual:,.0f} ＋ 租金 {rent_actual:,.0f}</td><td>{div_actual + rent_actual:,.0f}</td><td>{fire_cov_actual:.1f}%</td><td class="{actual_band_cls}">{'🟢' if fire_cov_actual>=150 else ('🟡' if fire_cov_actual>=120 else '🔴')} {actual_band}</td><td>{_rw_actual}</td></tr>
-<tr><td>🟡 壓力（判準）</td><td>常態配息 −20%（{div_norm:,.0f}→{div_norm*0.8:,.0f}）＋ 洲際W 空置</td><td>{_stress_income:,.0f}</td><td class="{_stress_cls}">{stress_cov:.1f}%</td><td class="{_stress_cls}">{_stress_txt}</td><td>{_rw_stress}</td></tr>
+<tr><td>🟡 壓力（判準）</td><td>常態配息 −20%（{div_norm:,.0f}→{div_norm*0.8:,.0f}）＋ 洲際W 空置{_norm_flag}</td><td>{_stress_income:,.0f}</td><td class="{_stress_cls}">{stress_cov:.1f}%</td><td class="{_stress_cls}">{_stress_txt}</td><td>{_rw_stress}</td></tr>
 <tr><td>🔴 極端（參考）</td><td>配息掉到保守值 {div_c:,} 再 −20%（≈常態 −46%）＋ 洲際W 空置</td><td>{_ext_income:,.0f}</td><td class="{_ext_cls}">{_ext_cov:.1f}%</td><td class="{_ext_cls}">{_ext_txt}</td><td>{_rw_ext}</td></tr>
 </table>
 <p class="callout">覆蓋率三層（<b>經驗級距·非留停門檻</b>，僅作相對水位參考）：🟢 &gt;150% 非常安全｜🟡 120-150% 基本安全｜🔴 &lt;120% 不能完全依賴資產（<b>不含一次性資本利得</b>）。留停判定請看三條門檻（保守 ≥100%、壓力 ≥100%、跑道 ≥540 天＋現金 ≥底線），150% 另列為加碼級理想值。<br>

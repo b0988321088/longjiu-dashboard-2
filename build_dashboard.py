@@ -2314,7 +2314,14 @@ def main():
                    # 2026-10-15 使用者裁決：新增常態層並列（基金常態 80,000＋保單常態 97,072；
                    # 保單值為暫定規劃值）。與實收／保守互不覆寫。
                    f'<span class="text-amber-300">｜常態 {_sc["norm"]["coverage"]:.1f}%'
-                   f'（配息 {_sc["div_norm"]:,.0f} ＋ 房租 {_sc["rent_norm"]:,.0f}）</span></div>'
+                   f'（配息 {_sc["div_norm"]:,.0f} ＋ 房租 {_sc["rent_norm"]:,.0f}）'
+                   # 2026-12-04 核准（A 修正版）：常態改雙軌，保單桶待 12/08 摩根首配驗證
+                   # → 狀態一律讀 snapshot.passive_income.normal_status，不寫死日期／金額。
+                   + (f'｜<span class="text-amber-500">暫定・保單桶驗證中 '
+                      f'{(snap.get("passive_income") or {}).get("normal_verify_date", "")}</span>'
+                      if str((snap.get("passive_income") or {}).get("normal_status") or "") == "pending_verify"
+                      else '')
+                   + '</span></div>'
                    f'<div class="flex flex-wrap gap-3 text-[10px] mt-1">'
                    f'<span class="text-emerald-400">💰 月盈餘：保守 {_pcal.surplus_text(_sc["con"]["surplus"])}'
                    f'／實收 {_sur_act_txt}'
