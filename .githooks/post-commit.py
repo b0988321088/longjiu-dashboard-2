@@ -224,3 +224,34 @@ try:
         print(f"  📜 decision-trail: {_hash} appended")
 except Exception as _e:
     print(f"  ⚠️ decision-trail skip: {_e}")
+
+# 2026-12-04 事故防線：含程式檔的 commit 若沒落審查紀錄，pre-push 閘門會擋下整段 range，
+# 當晚 22:00 晚報、22:38 收尾提交、22:45 收工檢查全部連帶失敗（實例已發生）。
+# hook 不能改變 commit 結果，只在大聲提醒，讓「留在本機的程式 commit」當場被看見。
+try:
+    _CODE_EXT = {
+        ".py", ".sh", ".bat", ".ps1", ".cmd", ".toml",
+        ".yml", ".yaml", ".js", ".ts", ".sql",
+    }
+    _head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=BASE
+    ).stdout.strip()
+    _files = subprocess.run(
+        ["git", "show", "--pretty=format:", "--name-only", "HEAD"],
+        capture_output=True, text=True, cwd=BASE,
+    ).stdout.splitlines()
+    _code = sorted({f for f in _files if Path(f).suffix.lower() in _CODE_EXT})
+    _rec = ""
+    _rf = BASE / ".git" / "CIO_APPROVED"
+    if _rf.exists():
+        try:
+            _rec = _rf.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            _rec = ""
+    if _code and _head and _head[:12] not in _rec and _head[:8] not in _rec:
+        print("  ⛔ 本 commit 含程式檔但尚無審查紀錄：" + "、".join(_code[:5]))
+        print("     → 立刻送審＋推送，否則 22:00 晚報／22:38 收尾提交／22:45 收工檢查會整串失敗：")
+        print("       python cio_gemini_review.py --range origin/clean-main..HEAD")
+        print("       git push origin HEAD:clean-main")
+except Exception as _e:  # noqa: BLE001
+    print(f"  ⚠️ code-review guard skip: {_e}")

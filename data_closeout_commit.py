@@ -182,6 +182,23 @@ def _refresh_heartbeat() -> None:
     print("[HEARTBEAT] " + (tail[-1] if tail else f"rc={r.returncode}"))
 
 
+def _has_cio_record(sha: str) -> bool:
+    """commit 是否已落審查紀錄（.git/CIO_APPROVED 以 tree/commit 逐筆綁定）。
+
+    2026-12-04 事故：本腳本原本只印「不是本腳本產生的」，無法判斷是哪一顆卡住、
+    為什麼卡住。程式檔缺紀錄時 pre-push 閘門會擋下整段 range，下游每一顆都推不出去。
+    """
+    p = REPO / ".git" / "CIO_APPROVED"
+    if not p.exists():
+        return False
+    try:
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    s = (sha or "").strip()
+    return bool(s) and (s in txt or s[:12] in txt or s[:8] in txt)
+
+
 def unpushed_count() -> int:
     r = git("rev-list", "--count", f"origin/{TARGET_BRANCH}..HEAD")
     try:
@@ -219,13 +236,43 @@ def main() -> int:
     _head0 = git("rev-parse", "HEAD").stdout.strip()
     ahead = unpushed_count()
     if ahead > 0:
-        heads = git("log", "--oneline", f"origin/{TARGET_BRANCH}..HEAD").stdout.strip()
-        print(
-            f"❌ 收尾提交中止：推送範圍已有 {ahead} 顆未推 commit（不是本腳本產生的）\n"
-            f"{heads}\n"
-            "→ 先把既有 commit 推出去或依 cio_lane 落 RECORD，再重跑本腳本。"
-        )
+        # 2026-12-04 檢討：原本只印「不是本腳本產生的」＋ hash 清單，看不出根因。
+        # 實際事故：一支缺 CIO 紀錄的程式 commit 讓 pre-push 閘門擋下整段 range，
+        # 晚報（22:00）與 nightly sync 各自 commit 後推不出去，本腳本 22:38 拒動、
+        # 22:45 收工檢查跟著 ❌。改為逐顆診斷（含程式檔？有無紀錄？）＋可複製的修復指令。
+        rows = git(
+            "log", "--format=%h%x09%s", f"origin/{TARGET_BRANCH}..HEAD"
+        ).stdout.strip().splitlines()
+        print(f"❌ 收尾提交中止：推送範圍已有 {ahead} 顆未推 commit（不是本腳本產生的），逐顆診斷：")
+        code_missing: list[str] = []
+        for row in rows:
+            if "\t" not in row:
+                continue
+            _h, _subj = row.split("\t", 1)
+            _files = [
+                p.strip()
+                for p in git("show", "--pretty=format:", "--name-only", _h).stdout.splitlines()
+                if p.strip()
+            ]
+            _code = sorted({p for p in _files if Path(p).suffix.lower() in CODE_EXT})
+            _rec = _has_cio_record(_h)
+            if _code:
+                _tag = "✅ 有紀錄" if _rec else "❌ 無紀錄 → 卡住 pre-push 閘門（根因）"
+                print(f"   - {_h} {_subj[:60]}｜含程式檔 {len(_code)} 支 {_code[:3]}｜{_tag}")
+                if not _rec:
+                    code_missing.append(_h)
+            else:
+                print(
+                    f"   - {_h} {_subj[:60]}｜純資料/報表｜"
+                    f"{'✅ 有紀錄' if _rec else '⚠️ 無紀錄（可用 auto_record 補）'}"
+                )
+        print("   → 修復：")
+        if code_missing:
+            print(f"      python cio_gemini_review.py --range origin/{TARGET_BRANCH}..HEAD")
+        print(f"      git push origin HEAD:{TARGET_BRANCH}")
+        print("      程式檔不得走 AUTO 車道；純資料 commit 才可用 auto_record.py --commit <sha> 補紀錄。")
         return 1
+
 
     # 2026-12-02（使用者「修復」）：收集檔案前先把驗證器心跳對齊當前真值，
     # 讓 22:45 收工檢查讀到的 PASS 對應當前 snapshot（詳見 _refresh_heartbeat docstring）。
