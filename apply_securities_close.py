@@ -38,7 +38,11 @@ UA = {"User-Agent": "Mozilla/5.0 (longjiu-securities-close)"}
 _UA_MIS = {**UA, "Referer": "https://mis.twse.com.tw/stock/", "Accept": "application/json"}
 
 MIRROR_KEYS = ("securities_total", "securities_total_market_value", "securities_market",
-               "securities_market_value", "securities_current", "securities_current_value")
+               "securities_market_value", "securities_current", "securities_current_value",
+               # 2026-12-04（P1）：asset_sync.py 把 total_stock_value 也列為同義欄位，
+               # 本清單漏了它 → 每次收盤更新都留下一個舊值別名，Step 4b 直接判不一致。
+               "total_stock_value")
+
 
 
 def _get(url: str, timeout: int = 20) -> bytes:
@@ -258,6 +262,14 @@ def main() -> int:
     sec["holdings"] = [dict(h) for h in holds]
     sec["holdings_note"] = ("本區塊為別名鏡像，真值＝頂層 holdings；"
                             "由 apply_securities_close.py 收盤更新時同步寫入。")
+    # 2026-12-04（P1）：匯入日必須跟著寫（tools/stamp_import.py 的單一寫入者規則）。
+    # 原版只寫金額不寫 source_import_dates → 「匯入日 12/03 < as-of 12/04」，
+    # check_dashboard_sync 判紅、卡片顯示落後。金額進去、日期沒進去是同一類病。
+    sid = snap.get("source_import_dates")
+    if isinstance(sid, dict):
+        for _k in list(sid):
+            if "證券" in _k:
+                sid[_k] = target.isoformat()
 
     ins = snap.get("insurance_total") or 0
     fund = snap.get("fund_market") or 0
