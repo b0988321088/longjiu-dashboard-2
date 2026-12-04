@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-04T15:29:24+08:00",
+ "generated_at": "2026-12-04T20:24:30+08:00",
  "month": "2026-12",
  "warning": "investment_return / assets_change / unrealized_pnl_cumulative 為三種不同口徑，不得相加、不得互換；cumulative 系列為持有期間累計，禁止當作本月損益。",
  "metrics": {
@@ -28,7 +28,7 @@
   },
   "unrealized_pnl_cumulative": {
    "label": "累計未實現損益（非本月）",
-   "securities": 51020.0,
+   "securities": 50710,
    "insurance": -866123,
    "note": "持有期間累計數字，不得列為本月虧損、不得與月度指標相加",
    "source": "snapshot.securities.unrealized_pnl / insurance_total − cost"

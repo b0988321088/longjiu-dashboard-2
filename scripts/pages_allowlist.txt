@@ -10,7 +10,7 @@ audit_dashboard_2026-09-04.html
 audit_dashboard_2026-10-10.html
 audit_dashboard_2026-10-14.html
 audit_dashboard_2026-10-30.html
-audit_dashboard_2026-12-02.html
+audit_dashboard_2026-12-04.html
 buffett_cto_report_2026-09-06.md
 buffett_cto_report_2026-09-08.md
 buffett_cto_report_2026-10-12.md
@@ -20,7 +20,7 @@ buffett_cto_report_2026-12-04.md
 ceo_dashboard_2026-09-04.html
 ceo_dashboard_2026-10-09.html
 ceo_dashboard_2026-10-30.html
-ceo_dashboard_2026-12-03.html
+ceo_dashboard_2026-12-04.html
 cio_review.json
 cost.html
 cost_data.json
@@ -51,7 +51,6 @@ emergency_report_2026-09-07.html
 emergency_report_2026-10-09.html
 emergency_report_2026-10-15.html
 emergency_report_2026-11-03.html
-emergency_report_2026-12-03.html
 emergency_report_2026-12-04.html
 emergency_taiex_report_2026-12-04.html
 grand_pivot_deck.html
