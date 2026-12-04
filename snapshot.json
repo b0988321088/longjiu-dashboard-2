@@ -7191,14 +7191,14 @@
    "定義": "現金底線內、不得動用的部分（cash_floor）",
    "floor": 700000
   },
-  "dry_powder": 481146,
-  "dry_powder_signed": 481146,
+  "dry_powder": 528494,
+  "dry_powder_signed": 528494,
   "cash_shortfall": 0,
   "credit_line_available": null,
   "credit_line_note": "⚠️ 無真值來源：可動用信用額度（未動用質押額度／保單借款空間）尚未建檔 → 壓力測試不得推估",
   "語義": "現金 2,081,146 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,181,146；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
   "source": "sot_targets.cash_layers（派生：cash_total／restricted_cash／cash_floor）",
-  "derived_at": "2026-12-04"
+  "derived_at": "2026-12-04T14:05:16"
  },
  "metrics_registry": {
   "metric_version": "2.0.0",
@@ -11131,7 +11131,7 @@
   "pct": -11.01,
   "source": "安聯 App 12/02 10:33（淨值未更新，與 12/01 同值）"
  },
- "dry_powder": 461270,
+ "dry_powder": 528494,
  "dry_powder_signed": 461270,
  "allianz_note_20261202": "安聯 12/02 10:33 總覽：A 4,852,176（-3.02%）／B 2,388,404（-11.01%，淨值沿用 12/01）＝7,240,580；A 逐檔明細頁未提供，差額 4,283 記於 allianz_a_detail_gap（不得反推）",
  "allianz_a_update_20261202": {
