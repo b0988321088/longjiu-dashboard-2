@@ -1,6 +1,6 @@
 {
  "date": "2026-12-04",
- "generated_at": "2026-12-04T13:37:15",
+ "generated_at": "2026-12-04T22:00:23",
  "mode": "advisory",
  "result": "PASS",
  "exit_code": 0,
@@ -8,8 +8,8 @@
  "canonical": {
   "ym": "2026-12",
   "asof": "2026-12-04",
-  "twr": 0.005921336945589495,
-  "twr_pct": 0.592134,
+  "twr": 0.005908335236070039,
+  "twr_pct": 0.590834,
   "twr_reliable": true,
   "days": 4,
   "snap_date": "2026-12-04"
@@ -23,7 +23,7 @@
   },
   "perf_page": {
    "file": "performance_monthly.html",
-   "twr_pct": 0.592134,
+   "twr_pct": 0.590834,
    "asof": "2026-12-04"
   },
   "daily_page": {
@@ -41,7 +41,7 @@
   {
    "id": "B_PERF_PAGE",
    "status": "PASS",
-   "detail": "+0.5921%（asof 2026-12-04）"
+   "detail": "+0.5908%（asof 2026-12-04）"
   },
   {
    "id": "C_DAILY_PAGE",

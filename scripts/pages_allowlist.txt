@@ -110,6 +110,7 @@ market_squeeze_2026-11-19.html
 market_squeeze_2026-11-20.html
 market_squeeze_2026-11-30.html
 market_squeeze_2026-12-03.html
+market_squeeze_2026-12-04.html
 monthly_report_2026-08.html
 monthly_report_2026-09.html
 monthly_report_2026-10.html
