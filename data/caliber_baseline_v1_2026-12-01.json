@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-01",
+  "files": [
+    "index.html",
+    "performance_attribution_2026-12.html",
+    "mtd_performance.html",
+    "performance_monthly.html",
+    "cost.html",
+    "structural_health_20261201.html",
+    "drawdown_review_2026-12.html",
+    "daily_report_v2_2026-12-01.html",
+    "asset_diff_2026-12-01.html",
+    "penetration_report_2026-12-01.html",
+    "rebalance_dashboard_2026-12-01.html",
+    "rebalance_eval_2026-12-01.html"
+  ],
+  "fail": 21,
+  "warn": 13,
+  "findings": [
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "index.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": "eading-relaxed mt-1\">操作規範：⚪台股：桶位（12.6%，可接受範圍 7–13%）；⏸️美股：（37.0% vs 目標30%，超配 +7.0pp）；↳美股：調度欄位：戰略"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "index.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": "height:1.7\">🎯 本週交易計畫（動態）：⚪ 台股：桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增，不否決台股）｜⏸️ 美股：（"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "index.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": "\"類別\": \"台股\", \"動作\": \"⚪\", \"內容\": \"桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增，不否決台股）\"}, {\"類別"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "daily_report_v2_2026-12-01.html",
+      "rule": "舊防守合併門檻 ≥60%",
+      "ctx": "）：防禦 49.0% ⚠️ 未達（抗跌／LTV 保護；配息承接判準＝合併口徑 32.6% ≥60% ⚠️ 不足，兩者不同問題、勿混讀） ｜ 收入 69.5% ✅｜LTV 見第八章風險紅線（"
+    },
+    {
+      "id": "C1",
+      "level": "WARN",
+      "file": "daily_report_v2_2026-12-01.html",
+      "rule": "舊美元曝險門檻 <60%",
+      "ctx": "黃金 105萬 + 00642U 石油 26萬（台幣計價不推高美元曝險）＋台幣側加碼壓回美元曝險<60%</li><li>⛔ 已作廢（9/12 取代，口徑清查 9/15）：③ 紅燈：停止新增美元"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "rebalance_dashboard_2026-12-01.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": "px;color:#d1fae5\">⚪ <b>台股</b>：桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增，不否決台股）</div><d"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "rebalance_dashboard_2026-12-01.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": "<div class=\"a-desc\">桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增，不否決台股）</div>"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": ".6%</td> <td>10%</td> <td>範圍內</td> <td>🟢 範圍內（7–13%）靜默</td> </tr> <tr> <td>美股</td> <td>37.0%</td"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "舊台股範圍 7–13",
+      "ctx": "> <li><strong>台股</strong>（參考）：桶位（12.3%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.325% 僅凍結長債新增，不否決台股）</li> <l"
+    },
+    {
+      "id": "C1",
+      "level": "FAIL",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "舊債券範圍 22–28",
+      "ctx": ".7%</td> <td>25%</td> <td>範圍內</td> <td>🟢 範圍內（22–28%）靜默</td> </tr> <tr> <td>現金</td> <td>7.9%</td>"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "index.html",
+      "rule": "四要素缺標示",
+      "ctx": "政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "performance_attribution_2026-12.html",
+      "rule": "四要素缺標示",
+      "ctx": "產生時間、來源、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "mtd_performance.html",
+      "rule": "四要素缺標示",
+      "ctx": "來源、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "performance_monthly.html",
+      "rule": "四要素缺標示",
+      "ctx": "產生時間、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "cost.html",
+      "rule": "四要素缺標示",
+      "ctx": "基準日、來源、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "structural_health_20261201.html",
+      "rule": "四要素缺標示",
+      "ctx": "基準日、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "drawdown_review_2026-12.html",
+      "rule": "四要素缺標示",
+      "ctx": "基準日、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "daily_report_v2_2026-12-01.html",
+      "rule": "四要素缺標示",
+      "ctx": "產生時間、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "asset_diff_2026-12-01.html",
+      "rule": "四要素缺標示",
+      "ctx": "產生時間、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "penetration_report_2026-12-01.html",
+      "rule": "四要素缺標示",
+      "ctx": "基準日、產生時間、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "rebalance_dashboard_2026-12-01.html",
+      "rule": "四要素缺標示",
+      "ctx": "產生時間、政策版本"
+    },
+    {
+      "id": "C2",
+      "level": "WARN",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "四要素缺標示",
+      "ctx": "產生時間、政策版本"
+    },
+    {
+      "id": "C4",
+      "level": "FAIL",
+      "file": "cash_layers",
+      "rule": "語義字串寫死舊金額",
+      "ctx": "字串 2,043,337 vs 現值 2,049,789"
+    },
+    {
+      "id": "C4",
+      "level": "FAIL",
+      "file": "cash_layers",
+      "rule": "語義字串寫死舊金額",
+      "ctx": "字串 2,043,337 vs 現值 1,149,789"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "index.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "leading-relaxed mt-1\">操作規範：⚪台股：桶位（12.6%，可接受範圍 7–13%）；⏸️美股：（37.0% vs 目標30%，超配 +7.0"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "index.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "-height:1.7\">🎯 本週交易計畫（動態）：⚪ 台股：桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "index.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "{\"類別\": \"台股\", \"動作\": \"⚪\", \"內容\": \"桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "rebalance_dashboard_2026-12-01.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "1px;color:#d1fae5\">⚪ <b>台股</b>：桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "rebalance_dashboard_2026-12-01.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "<div class=\"a-desc\">桶位（12.6%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.301% 僅凍結長債新增"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "6%</td> <td>10%</td> <td>範圍內</td> <td>🟢 範圍內（7–13%）靜默</td> </tr> <tr> <td>美股</td"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "7%</td> <td>25%</td> <td>範圍內</td> <td>🟢 範圍內（22–28%）靜默</td> </tr> <tr> <td>現金</td"
+    },
+    {
+      "id": "C5",
+      "level": "FAIL",
+      "file": "rebalance_eval_2026-12-01.html",
+      "rule": "範圍與 SoT 不同源",
+      "ctx": "l> <li><strong>台股</strong>（參考）：桶位（12.3%，可接受範圍 7–13%）→ 範圍內不動作（US30Y 5.325% 僅凍結長債新增"
+    },
+    {
+      "id": "C6",
+      "level": "FAIL",
+      "file": "daily_report_v2_2026-12-01.html",
+      "rule": "凍結期出現金額型指令（減碼）",
+      "ctx": "｜ 債券 +0pp<br/> <strong>⑤ 板塊輪動：</strong>科技/AI/半導體 減碼 -2.6pp（669,225元）；確定收益板塊 加碼 +2.6pp（669,225元）<br/> ⑧ 緊急應"
+    },
+    {
+      "id": "C6",
+      "level": "FAIL",
+      "file": "daily_report_v2_2026-12-01.html",
+      "rule": "凍結期出現金額型指令（加碼）",
+      "ctx": "塊輪動：</strong>科技/AI/半導體 減碼 -2.6pp（669,225元）；確定收益板塊 加碼 +2.6pp（669,225元）<br/> ⑧ 緊急應變：美股 2026-11-30 21:30（分析標的："
+    }
+  ],
+  "_baseline_type": "RECONSTRUCTED_BASELINE",
+  "_immutable": true,
+  "_do_not_overwrite": "此檔為重建基線，不得被 gate 重跑覆蓋（v1 工具輸出已改名為 caliber_baseline_v1_*，與 caliber_check_* 分離）",
+  "_reconstructed_at": "2026-12-01T20:11:46",
+  "_reconstructed_why": "施工前第一次 gate 執行的 21 筆明細未落檔（gate 每次覆寫同名 caliber_check_<date>.json），故以「已還原的施工前產物（git HEAD 版報表）＋未校正規則 v1」重跑重建，數字與當時一致(F A I L 21)。",
+  "_rule_version": "v1（未校正：C1 無 27–33 語境過濾、C4 無允許集合）",
+  "_rule_impl": "tools/check_dashboard_caliber_v1.py",
+  "_evidence_inputs": [
+    "git HEAD 版 12 份報表（施工前狀態，已還原）",
+    "snapshot.json（還原版）",
+    "check_dashboard_caliber v1 規則"
+  ],
+  "_not_equal_to": "不等於施工前原始快照；僅為可重現的重建基線"
+}

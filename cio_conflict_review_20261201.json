@@ -1,0 +1,61 @@
+{
+ "model": "gemini-3.1-pro-preview",
+ "review": {
+  "verdict": "APPROVE",
+  "items": [
+   {
+    "id": "A",
+    "severity": "P0",
+    "agree": true,
+    "note": "Critical fix. A single source of truth function `ltv_gate_decision()` is mandatory to prevent conflicting signals. Adopting the 11/24 ruling (LTV only hard vetoes at 53%) is the correct business logic. Must be deployed today."
+   },
+   {
+    "id": "B",
+    "severity": "P1",
+    "agree": true,
+    "note": "Data consistency issue. Aligning with the screenshot (FJ33) and clearing the pending status is correct. Fix today."
+   },
+   {
+    "id": "C",
+    "severity": "P1",
+    "agree": true,
+    "note": "Masking logic should only apply to output/display, never to the internal state/snapshot. Adding validation at the snapshot write layer is a solid preventative measure. Fix today."
+   },
+   {
+    "id": "D",
+    "severity": "P2",
+    "agree": true,
+    "note": "Good DX improvement. Auto-overwrite unless manually edited is a standard pattern. Can be moved to backlog."
+   },
+   {
+    "id": "E",
+    "severity": "P1",
+    "agree": true,
+    "note": "Automated validation prevents silent drift between the collateral pool and fund totals. Fix today."
+   },
+   {
+    "id": "F",
+    "severity": "P1",
+    "agree": true,
+    "note": "Eliminating redundant state is a core principle. Deriving cash layers from a single source removes manual sync errors. Fix today."
+   },
+   {
+    "id": "G",
+    "severity": "P2",
+    "agree": true,
+    "note": "Namespace separation (`bucket_` vs `securities_`) is a clean way to prevent accidental overwrites during fuzzy matching. Can be moved to backlog."
+   },
+   {
+    "id": "H",
+    "severity": "P2",
+    "agree": true,
+    "note": "Dynamic calculation is always preferred over hardcoded numbers. Quick win, but can wait if time is tight."
+   }
+  ],
+  "missed": [
+   "For item A, while `ltv_gate_decision()` centralizes the logic, you missed addressing the state machine of the 'freeze/unfreeze' lifecycle. If a manual override or specific condition triggered the freeze, relying solely on the 53% threshold might ignore the original intent of the freeze. Ensure the new function accounts for manual lock states.",
+   "For item E, checking `擔保池.合計 == funds_cathay` is good, but you should also ensure that the individual components summing up to `擔保池.合計` are validated against their respective source systems to prevent offsetting errors."
+  ],
+  "summary": "Overall excellent root-cause analysis and proposed solutions. Prioritize P0 and P1 items (A, B, C, E, F) for immediate fixing today to ensure system stability, accurate reporting, and prevent user confusion. P2 items (D, G, H) are structural improvements that can be scheduled for the backlog."
+ }
+}

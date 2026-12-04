@@ -1,0 +1,102 @@
+# P0 施工驗收證據（2026-12-01，未發布，本機）
+## 1. 閘門狀態（施工後）
+=== 全儀表板資料口徑一致性 v1｜2026-12-01｜檢查 12 份報表 ===
+FAIL 0｜WARN 13
+
+[WARN]
+  C1 daily_report_v2_2026-12-01.html            舊美元曝險門檻 <60%
+
+## 2. 產物還原前的 git status
+ M DAILY_REPORT_PIPELINE_RULE.md
+ M build_rebalance_dashboard.py
+ M build_rebalance_report.py
+ M cost.html
+ M cost_data.json
+ M cost_log.csv
+ M daily_condensed_intel_2026-12-01.json
+ M daily_intel_report_20261201.json
+ M daily_report_assembly.py
+ M daily_report_v2_2026-12-01.html
+ M dashboard_decisions.json
+ M data/ai_cost_daily.jsonl
+ M data/artifact_manifest.json
+ M data/dis_status_2026-12-01.json
+ M data/drawdown_2026-12.json
+ M data/market_squeeze.json
+ M data/metric_definitions.json
+ M data/monthly_risk_shadow.jsonl
+ M data/natfund_watch_state.json
+ M data/policy_switch_watch.json
+ M data/reminder_log.jsonl
+ M data/us_tw_daily.json
+ M data/verifier_heartbeat.json
+ M dragon_assets.db
+ M drawdown_review_2026-12.html
+ M health_alert_state.json
+ M index.html
+ M logs/pipeline_llm_usage.jsonl
+ M mtd_data.json
+ M mtd_performance.html
+ M pending_decisions.json
+ M performance_attribution_2026-12.html
+ M performance_monthly.html
+ M policy_switch_watch_state.json
+ M radar_state.json
+ M rebalance_dashboard_2026-12-01.html
+ M rebalance_eval_2026-12-01.html
+ M rebalance_summary_2026-12-01.md
+ M regenerate_report.py
+ M risk_factor_penetration_2026-12-01.png
+
+## 3. 22:38 車道管制（產物還原後）
+還原時間：2026-12-01T19:54:45
+還原清單（17 檔報表／真值）：index.html, radar_state.json, daily_report_v2_2026-12-01.html,
+  asset_diff_2026-12-01.html, penetration_report_2026-12-01.html, rebalance_dashboard_2026-12-01.html,
+  rebalance_eval_2026-12-01.html, rebalance_summary_2026-12-01.md, snapshot.json, cost.html,
+  mtd_performance.html, performance_attribution_2026-12.html, performance_monthly.html,
+  drawdown_review_2026-12.html, structural_health_20261201.html, retirement_plan_2026-12-01.html
+刪除本輪新檔：rebalance_summary_2026-12-01.auto.md, rebalance_summary_2026-12-01.md.bak_000000, rebalance_report_2026-12-01.html
+保留（程式修正）：run_daily.py, daily_report_assembly.py, build_rebalance_report.py, build_rebalance_dashboard.py, regenerate_report.py
+保留（新工具）：tools/check_dashboard_caliber.py, tools/sync_rebalance_policy.py
+保留（證據）：data/caliber_baseline_2026-12-01.json（FAIL 21）, data/caliber_after_p0_2026-12-01.json（FAIL 0）
+
+### data_closeout_commit --dry-run（還原後）
+[dry-run] 收尾提交計畫（2026-12-01 19:54）：25 檔
+  M DAILY_REPORT_PIPELINE_RULE.md
+  M cost_data.json
+  M cost_log.csv
+  M daily_condensed_intel_2026-12-01.json
+  M daily_intel_report_20261201.json
+  M dashboard_decisions.json
+  M data/ai_cost_daily.jsonl
+  M data/artifact_manifest.json
+  M data/dis_status_2026-12-01.json
+  M data/drawdown_2026-12.json
+  M data/market_squeeze.json
+  M data/metric_definitions.json
+  M data/monthly_risk_shadow.jsonl
+  M data/natfund_watch_state.json
+  M data/policy_switch_watch.json
+  M data/reminder_log.jsonl
+  M data/us_tw_daily.json
+  M data/verifier_heartbeat.json
+  M dragon_assets.db
+  M health_alert_state.json
+  M mtd_data.json
+  M pending_decisions.json
+  M policy_switch_watch_state.json
+  M risk_factor_penetration_2026-12-01.png
+  M usd_fx_state.json
+
+
+### 驗證：車道內 .py 數量 / 本輪報表數量
+含 .py：0（程式不會被提交）｜含本輪報表 HTML：0（含 DAILY_REPORT_PIPELINE_RULE.md 為既有 1 行變更，非本輪）
+
+### 還原後狀態驗證（證明舊版回歸、未發布新版）
+index.html 「7–13」出現次數：3（還原成功，舊版回歸）
+daily_report 「理論值；凍結期執行 0」次數：0（還原成功，P0-2 未上線）
+
+### 閘門（還原後，預期 FAIL 復現＝產物陳舊）
+=== 全儀表板資料口徑一致性 v1｜2026-12-01｜檢查 12 份報表 ===
+FAIL 20｜WARN 13
+

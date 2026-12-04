@@ -1,0 +1,112 @@
+{
+ "date": "2026-12-01",
+ "files": [
+  "index.html",
+  "performance_attribution_2026-12.html",
+  "mtd_performance.html",
+  "performance_monthly.html",
+  "cost.html",
+  "structural_health_20261201.html",
+  "drawdown_review_2026-12.html",
+  "daily_report_v2_2026-12-01.html",
+  "asset_diff_2026-12-01.html",
+  "penetration_report_2026-12-01.html",
+  "rebalance_dashboard_2026-12-01.html",
+  "rebalance_eval_2026-12-01.html"
+ ],
+ "fail": 0,
+ "warn": 13,
+ "findings": [
+  {
+   "id": "C1",
+   "level": "WARN",
+   "file": "daily_report_v2_2026-12-01.html",
+   "rule": "舊美元曝險門檻 <60%",
+   "ctx": "黃金 105萬 + 00642U 石油 26萬（台幣計價不推高美元曝險）＋台幣側加碼壓回美元曝險<60%</li><li>⛔ 已作廢（9/12 取代，口徑清查 9/15）：③ 紅燈：停止新增美元"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "index.html",
+   "rule": "四要素缺標示",
+   "ctx": "政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "performance_attribution_2026-12.html",
+   "rule": "四要素缺標示",
+   "ctx": "產生時間、來源、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "mtd_performance.html",
+   "rule": "四要素缺標示",
+   "ctx": "來源、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "performance_monthly.html",
+   "rule": "四要素缺標示",
+   "ctx": "產生時間、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "cost.html",
+   "rule": "四要素缺標示",
+   "ctx": "基準日、來源、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "structural_health_20261201.html",
+   "rule": "四要素缺標示",
+   "ctx": "基準日、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "drawdown_review_2026-12.html",
+   "rule": "四要素缺標示",
+   "ctx": "基準日、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "daily_report_v2_2026-12-01.html",
+   "rule": "四要素缺標示",
+   "ctx": "產生時間、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "asset_diff_2026-12-01.html",
+   "rule": "四要素缺標示",
+   "ctx": "產生時間、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "penetration_report_2026-12-01.html",
+   "rule": "四要素缺標示",
+   "ctx": "基準日、產生時間、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "rebalance_dashboard_2026-12-01.html",
+   "rule": "四要素缺標示",
+   "ctx": "產生時間、政策版本"
+  },
+  {
+   "id": "C2",
+   "level": "WARN",
+   "file": "rebalance_eval_2026-12-01.html",
+   "rule": "四要素缺標示",
+   "ctx": "產生時間、政策版本"
+  }
+ ]
+}
