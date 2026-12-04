@@ -328,6 +328,9 @@ def target_allocation(snap: dict, light: str, regime: dict) -> dict:
         shift = {"台股市值型成長": 0, "美股市值型成長": 0, "防守型配息": 0, "債券": 0}
 
     rows = []
+    _apct = (snap.get("penetration", {}) or {}).get("actual_pct", {}) or {}
+    _bands = snap.get("可接受範圍_pct", {}) or {}
+    _shift_sum = 0.0
     for k, cfg in s.items():
         t = cfg["target"]
         v = t + shift.get(k, 0)
@@ -336,8 +339,24 @@ def target_allocation(snap: dict, light: str, regime: dict) -> dict:
         lo = t - cfg.get("drift", 0)
         hi = t + cfg.get("drift", 0)
         v = max(lo, min(hi, v))
+        _shift_sum += v
+        # 2026-12-04 修復（P1）：本列金額＝「燈號相對 SAA 目標的戰術位移幅度」，
+        # 不是現況偏離；若不標示，會被讀成與「再平衡建議」清單方向相反（CEO 儀表板已誤讀）。
+        # 可不可執行看 snapshot.可接受範圍_pct（10/02 裁示②：範圍內完全靜默）。
+        _cur = _apct.get(k)
+        _dev = round(float(_cur) - float(t), 1) if isinstance(_cur, (int, float)) else None
+        _band = _bands.get(k) or {}
+        _blo, _bhi = _band.get("下限"), _band.get("上限")
+        _in_band = (isinstance(_cur, (int, float)) and _blo is not None and _bhi is not None
+                    and float(_blo) <= float(_cur) <= float(_bhi))
         rows.append({"資產": k, "target": t, "燈號偏移後": round(v, 1),
-                     "建議金額(±)": round(abs(v - t) / 100 * total)})
+                     "建議金額(±)": round(abs(v - t) / 100 * total),
+                     "方向": "減" if v < t else ("加" if v > t else "維持"),
+                     "口徑": "燈號戰術偏移（相對 SAA 目標的位移幅度，非現況偏離）",
+                     "現況偏離pp": _dev,
+                     "現況在範圍內": _in_band,
+                     "可執行": ("範圍內（靜默）：只停新增，不執行本列金額" if _in_band
+                             else "範圍外：可執行性見「再平衡建議」清單")})
 
     # 避險衛星（2026-08-21 裁示；2026-10-30 使用者裁決「整體機制結案」→ 目標作廢、不再加碼、不再列建議）
     _hs = snap.get("hedge_satellite") or {}
@@ -366,7 +385,15 @@ def target_allocation(snap: dict, light: str, regime: dict) -> dict:
     cash_now = snap.get("penetration", {}).get("actual_pct", {}).get("現金/安全網", 0)
     rows.append({"資產": "台幣現金+短定存", "target": "底線制", "燈號偏移後": None,
                  "建議金額(±)": f"底線 {HARD['現金底線']/10000:.0f}萬，超額部署收益資產"})
-    return {"基準": tgt, "rows": rows, "總資產": total, "現金現況%": cash_now}
+    # 2026-12-04 修復（P1）：紅燈偏移 -2/-8/+2/+5 淨合計 -3pp，原設計不揭露 → 偏移後六桶不等於 100。
+    # 揭露殘差（歸現金底線制緩衝），避免被當成新的資產配置基準。
+    _alloc_sum = round(_shift_sum + float(tgt.get("現金") or 0) + float(tgt.get("黃金") or 0), 1)
+    _resid = round(100 - _alloc_sum, 1)
+    return {"基準": tgt, "rows": rows, "總資產": total, "現金現況%": cash_now,
+            "燈號偏移後合計%": _alloc_sum,
+            "未分配pp(歸現金緩衝)": _resid,
+            "合計校驗": ("OK" if abs(_resid) < 0.05 else
+                     f"偏移後合計 {_alloc_sum}% ≠100：差 {_resid:+.1f}pp 歸現金底線制緩衝（非新增配置目標）")}
 
 
 # ---------------------------------------------------------------- 板塊傾斜
@@ -531,42 +558,68 @@ def _risk_narrative(regime: dict, us30y: float | None, fx: dict) -> str:
 
 
 def _rebalance_suggestion(snap: dict, regime: dict, light: str) -> dict:
-    """偏離 → 階梯 → 建議（情境調整後金額，分批 4-6 週，人工確認）"""
+    """偏離 → 階梯 → 建議（情境調整後金額，分批 4-6 週，人工確認）
+
+    2026-12-04 修復（P1，CEO 儀表板已誤讀的兩個缺陷）：
+      ①方向寫死：防守/債券的 action 原本固定「增持」→ 防守實際 17.1% 已超目標 12%，
+        卻輸出「偏離 +5.2pp｜增持 1,765,811」，與 rows 方向相反、照做會反向加碼。
+        改為方向一律由偏離符號決定（dev>0＝減碼、dev<0＝增持）。
+      ②未吃可接受範圍：10/02 裁示②「偏離／動作一律以可接受範圍判定，範圍內完全靜默」，
+        原碼硬編 ±2/±5pp 階梯 → 防守 17.1% 明明在 9–20% 內仍被要求增持。
+        改為先判 snapshot.可接受範圍_pct，範圍內＝觀察（靜默、金額 0）。
+    """
     pen = snap.get("penetration", {})
     apct = pen.get("actual_pct", {})
     tgt = pen.get("targets", {})
+    bands = snap.get("可接受範圍_pct", {}) or {}
     total = snap.get("total_assets", 0)
     tech = regime.get("科技重新定價", {}).get("score") or 0
     rot = regime.get("確定收益輪動", {}).get("score") or 0
     usd = regime.get("美元信用壓力", {}).get("score") or 0
     out = []
-    for label, cur_k, tgt_k, action, base, mult_src, mult_max in [
-        ("美股", "美股市值型成長", "美股市值型目標", "減碼" if apct.get("美股市值型成長", 0) > tgt.get("美股市值型目標", 30) else "觀望",
-         "20萬/次", tech, 1.5),
-        ("防守配息", "防守型配息", "配息型目標", "增持", "0", rot, 1.3),
-        ("債券", "債券", "債券型目標", "增持", "0", usd, 1.3),
+    for label, cur_k, tgt_k, mult_src, mult_max in [
+        ("美股", "美股市值型成長", "美股市值型目標", tech, 1.5),
+        ("防守配息", "防守型配息", "配息型目標", rot, 1.3),
+        ("債券", "債券", "債券型目標", usd, 1.3),
     ]:
         cur, t = apct.get(cur_k, 0), tgt.get(tgt_k, 0)
         dev = cur - t
+        band = bands.get(cur_k) or {}
+        blo, bhi = band.get("下限"), band.get("上限")
+        if blo is not None and bhi is not None and float(blo) <= float(cur) <= float(bhi):
+            out.append({"資產": label, "現況%": round(cur, 1), "目標%": t,
+                        "偏離pp": round(dev, 1),
+                        "建議": f"觀察（可接受範圍 {blo}–{bhi}% 內，靜默）", "金額": 0})
+            continue
+        action = "減碼" if dev > 0 else "增持"
+        if label == "美股":
+            _tgt_note = "逢反彈減碼美股科技（單次≤20萬）" if action == "減碼" else "不追高，優先補非科技/市值型"
+        elif label == "防守配息":
+            _tgt_note = ("僅停新增＋配息導流（後收/保單內不可減，不追價賣出）" if action == "減碼"
+                         else "00878/00713 配息導流+回檔小單（單次≤5萬）")
+        else:
+            _tgt_note = ("凍結新增（US30Y≥5.30%）；到期不續作長天期，短天期/00983D 亦須人工核准"
+                         if action == "增持" else "超配：優先減短天期/避免利息稅，不減核心直債")
         if abs(dev) <= 2:
-            out.append({"資產": label, "偏離pp": round(dev, 1), "建議": "觀察（P3）", "金額": 0})
+            out.append({"資產": label, "現況%": round(cur, 1), "目標%": t,
+                        "偏離pp": round(dev, 1), "建議": "觀察（P3）", "金額": 0,
+                        "標的": _tgt_note})
             continue
         if abs(dev) <= 5:
             note = ""
             if label == "美股" and (tech or 0) >= 50:
                 note = "＋核准減碼案續行（8/19：逢反彈≤20萬/次，優先科技）"
-            out.append({"資產": label, "偏離pp": round(dev, 1), "建議": f"戰術觀察（P2）{note}",
-                        "金額": round(abs(dev) / 100 * total), "分批": "-"})
+            out.append({"資產": label, "現況%": round(cur, 1), "目標%": t,
+                        "偏離pp": round(dev, 1), "建議": f"戰術觀察（P2）{note}",
+                        "金額": round(abs(dev) / 100 * total), "標的": _tgt_note})
             continue
         amt = abs(dev) / 100 * total
         mult = min(mult_max, 1 + (mult_src / 100) * 0.5)
         amt = amt * mult
-        out.append({"資產": label, "偏離pp": round(dev, 1), "建議": action,
-                    "金額": round(amt),
+        out.append({"資產": label, "現況%": round(cur, 1), "目標%": t,
+                    "偏離pp": round(dev, 1), "建議": action, "金額": round(amt),
                     "分批": f"4-6 週分批，單次≤該類市值15%（情境倍率×{mult:.2f}）" if amt > 0 else "-",
-                    "標的": "逢反彈減碼美股科技（單次≤20萬）" if label == "美股"
-                    else "00878/00713 配息導流+回檔小單（單次≤5萬）" if label == "防守配息"
-                    else "美元直債梯(1-5Y 優先)/00983D 底倉（US30Y≥5.30% 凍結新增）"})
+                    "標的": _tgt_note})
     if light == "🟡 黃燈":
         out.insert(0, {"資產": "全域", "偏離pp": 0.0, "建議": f"警戒區（US30Y {_usp.band_text()}）：{_usp.band_action()}；債券不主動大筆新增",
                        "金額": 0, "分批": ""})
