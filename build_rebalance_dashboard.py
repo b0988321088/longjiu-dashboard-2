@@ -644,7 +644,7 @@ def main():
         f'<td class="num">{_pcal.runway_text(_pcs["extreme"]["runway_days"])}</td></tr></table>'
         '<div style="font-size:11px;color:var(--sub);margin-top:8px">'
         '保守底線＝判準層（配息基本值＋房租常態）｜當月實收＝配息實收＋房租實收｜'
-        '壓力情境＝常態配息 −20%＋洲際W 空置（<b>留停判準</b>）｜極端情境＝配息掉到保守值再 −20%＋空置（跑道分母）。'
+        '壓力情境＝單因子取較差（常態配息 −20% 或 洲際W 空置，不疊加；<b>留停判準</b>）｜極端情境＝配息掉到保守值再 −20%＋空置（雙因子，跑道分母）。'
         'FI 跑道＝現金 ÷ 月缺口；「月盈餘」KPI 為含薪資口徑，與本表不同。</div></div>' 
     )
     # 2026-10-07 裁決②：口徑統一＝usd_exposure_monitor.current.合計（單一真值；原讀 top-level usd_exposure_pct）

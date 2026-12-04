@@ -91,7 +91,8 @@ _floor_s = float(_cash_floor_fn(snap) or 0)
 _sch = snap.get("sabbatical_checklist", {}) or {}
 _sc_t = _sch.get("目標_2027_02", {}) or {}
 # 2026-09-28：壓力／極端情境一律讀 passive_caliber 單一來源（原本此處自算 div_c×0.8＋空置，
-# 口徑校正要改兩處）。壓力＝常態配息×0.8＋常態租金−空置（正式判準）；極端＝保守配息再打折。
+# 口徑校正要改兩處）。壓力＝單因子取較差（常態配息×0.8＋常態租金　vs　常態配息＋常態租金−空置）；
+# 極端＝保守配息再打折＋空置（雙因子，參考軌）。
 # 使用者 2026-09-28 裁示：A 級門檻由「正常 ≥150%」改為三條（保守100%＋壓力100%＋跑道540天
 # ＋現金底線），150% 降為加碼級理想值 → 本頁所有門檻文字同步改版。
 try:
@@ -369,7 +370,7 @@ ul{{margin:6px 0;padding-left:18px}} li{{margin:4px 0}}
 <tr><th>情境</th><th>假設</th><th>月被動</th><th>覆蓋率</th><th>判定</th><th>現金續航（FI 跑道）</th></tr>
 <tr><td>🟢 正常（保守底線）</td><td>配息/房租/支出正常（保守底線 {div_c:,.0f} 判準）</td><td>{fire_income:,}</td><td>{fire_cov:.1f}%</td><td class="{cov_band_cls}">{'🟢' if fire_cov>=150 else ('🟡' if fire_cov>=120 else '🔴')} {cov_band}</td><td>{_rw_normal}</td></tr>
 <tr><td>🟢 正常（當月實收）</td><td>配息實收 {div_actual:,.0f} ＋ 租金 {rent_actual:,.0f}</td><td>{div_actual + rent_actual:,.0f}</td><td>{fire_cov_actual:.1f}%</td><td class="{actual_band_cls}">{'🟢' if fire_cov_actual>=150 else ('🟡' if fire_cov_actual>=120 else '🔴')} {actual_band}</td><td>{_rw_actual}</td></tr>
-<tr><td>🟡 壓力（判準）</td><td>常態配息 −20%（{div_norm:,.0f}→{div_norm*0.8:,.0f}）＋ 洲際W 空置{_norm_flag}</td><td>{_stress_income:,.0f}</td><td class="{_stress_cls}">{stress_cov:.1f}%</td><td class="{_stress_cls}">{_stress_txt}</td><td>{_rw_stress}</td></tr>
+<tr><td>🟡 壓力（判準）</td><td>單因子取較差：常態配息 −20%（{div_norm:,.0f}→{div_norm*0.8:,.0f}）或 洲際W 空置（不疊加）{_norm_flag}</td><td>{_stress_income:,.0f}</td><td class="{_stress_cls}">{stress_cov:.1f}%</td><td class="{_stress_cls}">{_stress_txt}</td><td>{_rw_stress}</td></tr>
 <tr><td>🔴 極端（參考）</td><td>配息掉到保守值 {div_c:,} 再 −20%（≈常態 −46%）＋ 洲際W 空置</td><td>{_ext_income:,.0f}</td><td class="{_ext_cls}">{_ext_cov:.1f}%</td><td class="{_ext_cls}">{_ext_txt}</td><td>{_rw_ext}</td></tr>
 </table>
 <p class="callout">覆蓋率三層（<b>經驗級距·非留停門檻</b>，僅作相對水位參考）：🟢 &gt;150% 非常安全｜🟡 120-150% 基本安全｜🔴 &lt;120% 不能完全依賴資產（<b>不含一次性資本利得</b>）。留停判定請看三條門檻（保守 ≥100%、壓力 ≥100%、跑道 ≥540 天＋現金 ≥底線），150% 另列為加碼級理想值。<br>

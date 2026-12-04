@@ -48,8 +48,8 @@ def main() -> int:
        and pi.get("fund_dividend_normal") == 135726
        and snap.get("monthly_dividend_normal") == 135726
        and sc["div_norm"] == 135726)
-    ck("P3 壓力情境改用常態配息：135,726×0.8＋80,100−33,000 ＝ 155,681（97.8%）",
-       near(sc["stress"]["income"], 155681, 1.0) and near(sc["stress"]["coverage"], 97.8, 0.1),
+    ck("P3 壓力情境單因子取較差：min(135,726×0.8＋80,100, 135,726＋80,100−33,000) ＝ 182,826（114.8%）",
+       near(sc["stress"]["income"], 182826, 1.0) and near(sc["stress"]["coverage"], 114.8, 0.1),
        f"{sc['stress']}")
 
     # ── 負向（缺鍵回退；不得塌成 0、不得用當月實收冒充）─────────────────────
@@ -57,8 +57,8 @@ def main() -> int:
     s1.pop("monthly_dividend_normal", None)
     s1["passive_income"].pop("fund_dividend_normal", None)
     a = pc.scenarios(s1)
-    ck("N1 只缺常態鍵 → 回退 fund_dividend_monthly（舊行為 170,586／壓力 115.3%）",
-       near(a["div_norm"], 170586) and near(a["stress"]["coverage"], 115.3), f"div_norm={a['div_norm']}")
+    ck("N1 只缺常態鍵 → 回退 fund_dividend_monthly（舊行為 170,586／壓力 136.0%）",
+       near(a["div_norm"], 170586) and near(a["stress"]["coverage"], 136.0), f"div_norm={a['div_norm']}")
     ck("N1b 回退時不得用當月實收冒充常態",
        not near(a["div_norm"], a["div_act"]), f"norm={a['div_norm']} act={a['div_act']}")
 

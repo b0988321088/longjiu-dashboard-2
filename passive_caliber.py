@@ -19,7 +19,10 @@ run_daily 生效，儀表板與退休規劃頁仍用常態 80,100）。這裡集
    回退順序：monthly_dividend_normal → pi.fund_dividend_normal → pi.fund_dividend_monthly →
    dividend_month_expected（保留舊行為，0 是有效值不算缺值）。三層（實收／保守／常態）各自獨立、
    互不覆寫；保守 100,000 與極端情境／跑道一律不受常態層影響。
-3b. 壓力情境（正式判準）＝ 常態月配 × STRESS_DIV_RATIO ＋ 房租常態 − 洲際W 空置額
+3b. 壓力情境（正式判準）＝ 單因子取較差，不疊加：
+   min(常態月配 × STRESS_DIV_RATIO ＋ 房租常態,  常態月配 ＋ 房租常態 − 洲際W 空置額)
+   （2026-12-04 使用者裁決 B：原為兩因子同時疊加，實務上配息掉兩成與單一店面空租
+     同時發生的機率低，且會讓判準失真；雙因子疊加降級為極端情境參考軌）
    （空置額讀 snapshot.rent_breakdown.洲際W，不寫死）。
    2026-09-28 使用者裁示：原本用「保守配息再砍 20%」是雙重打折（100,000 本身已是
    下緣），等於把下限再打一次 → 判準虛高。改以常態月配（monthly_dividend_total，
@@ -114,7 +117,9 @@ def scenarios(snap: dict) -> dict:
         # 常態層（2026-10-15 新增）：未打折的常態被動＝常態配息＋租金常態，' + nl +
          "norm": _one(div_norm + rent_norm),
         "act": _one(div_act + rent_act),
-        "stress": _one(div_norm * STRESS_DIV_RATIO + rent_norm - vacancy),
+        # 2026-12-04 裁決 B：單因子取較差（配息打折 或 店面空置），不疊加
+        "stress": _one(min(div_norm * STRESS_DIV_RATIO + rent_norm,
+                          div_norm + rent_norm - vacancy)),
         "extreme": _one(div_con * STRESS_DIV_RATIO + rent_norm - vacancy),
     }
 

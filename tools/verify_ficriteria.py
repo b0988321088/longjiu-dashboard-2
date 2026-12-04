@@ -90,8 +90,10 @@ def main():
     print("== 2) 情境口徑（相對式：期望值現算，不寫死） ==")
     ck("保守 = 保守配息＋常態租金", round(sc["con"]["income"]) == round(div_con + rent),
        f"{sc['con']['income']}")
-    ck("壓力 = 常態配息×0.8＋常態租金−空置（單次打折）",
-       round(sc["stress"]["income"]) == round(div_norm * pc.STRESS_DIV_RATIO + rent - vacancy),
+    # 2026-12-04 裁決 B：壓力＝單因子取較差（配息打折 或 空置），不疊加；雙因子留給極端情境
+    ck("壓力 = min(常態配息×0.8＋常態租金, 常態配息＋常態租金−空置)（單因子）",
+       round(sc["stress"]["income"]) == round(min(div_norm * pc.STRESS_DIV_RATIO + rent,
+                                                  div_norm + rent - vacancy)),
        f"{sc['stress']['income']}")
     ck("極端 = 保守配息×0.8＋常態租金−空置（原壓力口徑，降為參考軌）",
        round(sc["extreme"]["income"]) == round(div_con * pc.STRESS_DIV_RATIO + rent - vacancy),

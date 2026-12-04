@@ -877,6 +877,11 @@ allowed = {"build_retirement_plan.py", "snapshot.json", "snapshot.json.bak",
            # 2026-12-02（使用者授權修復晨間閘門）：mb_extract 帳戶解析口徑修正
            #   （欄位實為「帳戶金額」、卡戶以信用額度>0 排除；原寫法永遠回 0 並把卡費算成現金）
            "mb_extract.py",
+           # 2026-12-04（使用者裁決 B）：壓力情境改單因子取較差（配息-20% 或 洲際W 空置，不疊加），
+           #   雙因子疊加降級為極端情境參考軌；連帶更新產出頁文字與常態層測試期望值
+           "passive_caliber.py", "build_retirement_plan.py", "build_rebalance_dashboard.py",
+           "sabbatical_checklist_update.py", "test_normal_dividend_layer.py",
+           "verify_ficriteria.py",   # 同批：壓力情境斷言改單因子取較差
            }
 # 逐日產物：命名比對，跨月不失效（舊版 allowed_prefixes 釘死 2026-09）
 _DAILY = re.compile(r"^(asset_diff|retirement_plan|daily_report_v2|rebalance_dashboard|"
@@ -953,9 +958,10 @@ ck("三層互不覆寫：保守配息＝宣告鍵且 ≠ 常態配息 ≠ 實收
    _scn["div_con"] == _pi.get("fund_dividend_conservative")
    and _scn["div_con"] != _scn["div_norm"] and _scn["div_act"] != _scn["div_norm"],
    f"保守 {_scn['div_con']}／常態 {_scn['div_norm']}／實收 {_scn['div_act']}")
-ck("壓力情境＝常態配息×STRESS_DIV_RATIO ＋ 租金常態 − 洲際W 空置（實算一致）",
+ck("壓力情境＝單因子取較差（配息打折 或 洲際W 空置，不疊加）",
    abs(_scn["stress"]["income"]
-       - (_scn["div_norm"] * PC.STRESS_DIV_RATIO + _scn["rent_norm"] - _scn["vacancy"])) < 0.5
+       - min(_scn["div_norm"] * PC.STRESS_DIV_RATIO + _scn["rent_norm"],
+             _scn["div_norm"] + _scn["rent_norm"] - _scn["vacancy"])) < 0.5
    and abs(_scn["stress"]["coverage"]
            - _scn["stress"]["income"] / _exp_m * 100) < 0.05,
    f"stress income={_scn['stress']['income']:,.0f}／{_scn['stress']['coverage']:.1f}%")
@@ -963,11 +969,10 @@ ck("極端情境／跑道 仍讀保守配息（不受常態層影響）",
    abs(_scn["extreme"]["income"] - (_scn["div_con"] * PC.STRESS_DIV_RATIO
                                     + _scn["rent_norm"] - _scn["vacancy"])) < 0.5
    and _scn["extreme"]["coverage"] < _scn["con"]["coverage"]
-   # 2026-12-04 校正：原寫「壓力 > 保守」只在常態遠大於保守底線時成立；
-   # 常態層下修後，壓力（常態×STRESS_DIV_RATIO 且扣空置）本應低於保守，
-   # 故改鎖「壓力 < 常態」與「壓力 < 保守」兩條實質關係（不含任何真值字面值）。
+   # 2026-12-04 裁決 B（單因子取較差）後鎖兩條實質關係：
+   #   壓力必低於常態（打折或空置至少扣一項）、壓力必高於極端（極端是雙因子疊加）。
    and _scn["stress"]["coverage"] < _scn["norm"]["coverage"]
-   and _scn["stress"]["coverage"] < _scn["con"]["coverage"],
+   and _scn["stress"]["coverage"] > _scn["extreme"]["coverage"],
    f"extreme income={_scn['extreme']['income']:,.0f}／跑道 {_scn['extreme']['runway_days']}")
 
 fail = [c for c in checks if not c[1]]
