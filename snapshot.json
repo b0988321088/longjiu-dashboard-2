@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04T13:38:20",
+ "generated_at": "2026-12-04T14:17:08",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-04",
  "total_assets": 26112695.0,
@@ -3240,16 +3240,16 @@
  "defensive_combined_metric": {
   "口徑": "現金＋債券（2026-12-01 起；高股息不列入）",
   "組成": {
-   "現金（總現金口徑）": 2081146,
+   "現金（總現金口徑）": 2128494,
    "債券": 6577527
   },
   "配息資產合計_legacy": null,
-  "金額": 8658673,
-  "佔比": 33.2,
+  "金額": 8706021,
+  "佔比": 33.3,
   "門檻": 40,
   "已足": false,
   "性質": "配置參考目標（非強制門檻、非交易觸發）",
-  "差距_pp": 6.8,
+  "差距_pp": 6.7,
   "waive": "2026-11-25 裁決：配息桶 30% 缺口 waive 不補，維持原有效力，不因本次提高目標而自動撤銷；不得因低於目標就買進債券／賣股票／解凍",
   "derived_at": "2026-12-03",
   "source": "sot_targets.build_defensive_metric（組成加總派生：安聯×allianz_combined／國泰×fund_breakdown_cathay／防守ETF×holdings ticker／第一金×firstjin_fl65_current_value）",
