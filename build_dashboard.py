@@ -1349,9 +1349,18 @@ def main():
                 _gf_due_txt = f"{int(_gf_due[5:7])}/{int(_gf_due[8:10])}"
             except Exception:
                 _gf_due_txt = _gf_due or "—"
+            # 2026-12-05：延期口徑 —— 今日應結清（按日計息，隨日期長）與上限（合約截止日）分開顯示，
+            #   原版只印單一「到期應結清」會在延期後低估應收（利息按日累積）。
+            _gf_today = float((_sn_db.get("receivables") or {}).get("女友借款") or 0)
+            _gf_cap = float((((_sn_db.get("receivables_breakdown") or {}).get("女友借款") or {}).get("結清金額")) or 0)
+            try:
+                _gf_daily = round(float(_gfi.get("金額") or 0) * float(str(_gfi.get("利率") or "0").split("%")[0] or 0) / 100 / 365)
+            except Exception:
+                _gf_daily = 0
+            _gf_def = "延期至 12 月內｜" if (_gfi.get("延期紀錄_20261205") or _gfi.get("延期紀錄")) else ""
             rep["__GF_LOAN_LINE__"] = (
-                f"⚠️ 未清償 女友借款（每月還 {_gf_m:,}，{_gf_due_txt} 到期）餘本金 {_gf_bal:,.0f}"
-                f"｜到期應結清 {float(((_sn_db.get('receivables_breakdown') or {}).get('女友借款') or {}).get('結清金額') or 0):,.0f}"
+                f"⚠️ 未清償 女友借款（每月還 {_gf_m:,}，{_gf_def}{_gf_due_txt} 計息上限）餘本金 {_gf_bal:,.0f}"
+                f"｜今日應結清 {_gf_today:,.0f}（每日 +{_gf_daily:,}，上限 {_gf_cap:,.0f}）"
                 if _gf_m else "")
             _gf_payd = int("".join(ch for ch in str(_gfi.get("還款日") or "5") if ch.isdigit()) or 5)
             _gf_recs = _sn_db.get("girlfriend_repayment_records") or {}
