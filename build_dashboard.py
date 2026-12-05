@@ -1350,7 +1350,8 @@ def main():
             except Exception:
                 _gf_due_txt = _gf_due or "—"
             rep["__GF_LOAN_LINE__"] = (
-                f"⚠️ 還款中 女友借款（每月還 {_gf_m:,}，預計 {_gf_due_txt} 清償）餘本金 {_gf_bal:,.0f}"
+                f"⚠️ 未清償 女友借款（每月還 {_gf_m:,}，{_gf_due_txt} 到期）餘本金 {_gf_bal:,.0f}"
+                f"｜到期應結清 {float(((_sn_db.get('receivables_breakdown') or {}).get('女友借款') or {}).get('結清金額') or 0):,.0f}"
                 if _gf_m else "")
             _gf_payd = int("".join(ch for ch in str(_gfi.get("還款日") or "5") if ch.isdigit()) or 5)
             _gf_recs = _sn_db.get("girlfriend_repayment_records") or {}

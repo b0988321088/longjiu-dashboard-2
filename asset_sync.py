@@ -268,16 +268,23 @@ def personal_loan_remaining(info: dict, today=None, records: dict | None = None)
     except Exception:
         return amt
     today = today or _dt.date.today()
-    # 最後清償日（例：2026-12-05）→ 當天最後一期清掉餘額，之後歸零
+    # 2026-12-05 修：清償日到期**不再自動歸零**。原邏輯 today >= 最後清償 → return 0.0，
+    #   導致「12/05 到期、錢還沒進來」時應收款直接消失、儀表板看起來像已清償
+    #   （使用者 2026-12-05 反映「借款還沒清償」）。改為：只有實收確認
+    #   （info["已清償"] 為真）才歸零；未確認則續列應收（逾期），期數與利息
+    #   一律算到清償日為止、不再往上累加。
     _final = str(info.get("最後清償") or "").strip()
+    _fd = None
     if _final:
         try:
-            if today >= _dt.date.fromisoformat(_final):
-                return 0.0
+            _fd = _dt.date.fromisoformat(_final)
         except Exception:
-            pass
+            _fd = None
+    if _fd and today >= _fd and info.get("已清償"):
+        return 0.0
+    _cap = _fd if (_fd and today > _fd) else today
     n, y, m = 0, d0.year, d0.month
-    while (y, m) <= (today.year, today.month):
+    while (y, m) <= (_cap.year, _cap.month):
         try:
             pd = _dt.date(y, m, payday)
         except ValueError:
@@ -291,19 +298,23 @@ def personal_loan_remaining(info: dict, today=None, records: dict | None = None)
     #   推算會出現「儀表板已收 6,000、應收餘額還沒掉」的同一事實兩套數字。
     #   期數取 max(排程推算, 實收紀錄月份數)；未來月份不計。有實收無排程（提早入帳）也算。
     if records:
-        _now_m = today.strftime("%Y-%m")
+        _now_m = _cap.strftime("%Y-%m")
         _nrec = len({str(k)[:7] for k in records
                      if str(k)[:4].isdigit() and str(k)[:7] <= _now_m})
         n = max(n, _nrec)
     _principal = max(0.0, amt - pay * n)
     if _principal <= 0:
         return 0.0
-    # 未收利息：月息 = 原始金額 × 年息 ÷ 12（單利，以原始金額計）× 已過期數
+    # 未收利息：2026-12-05 統一為合約口徑「實際天數單利」（11/07 裁決「依照合約」）。
+    #   原「月息 × 期數」為近似值，會與 personal_loan_clearance 的按日口徑並存
+    #   （276,250 vs 275,466 兩套數字）。到期未清償者一律算到清償日為止。
     _m = _re.search(r"([\d.]+)\s*%", str(info.get("利率") or ""))
     _rate = float(_m.group(1)) if _m else 0.0
     if _rate <= 0:
         return _principal
-    return _principal + (amt * _rate / 100.0 / 12.0) * n
+    _end = _fd if (_fd and today >= _fd) else today
+    _days = max(0, (_end - d0).days)
+    return _principal + round(amt * _rate / 100.0 * _days / 365.0)
 
 
 def cc_unpaid(snap: dict) -> int:
@@ -315,10 +326,13 @@ def cc_unpaid(snap: dict) -> int:
 
 
 def personal_loan_clearance(info: dict) -> float:
-    """最後清償日應結清金額 = 本金餘（扣到清償日當期為止）＋ 累計未收利息。
+    """最後清償日應結清金額 = 本金餘（扣到清償日當期為止）＋ 未收利息。
 
     例：300,000／6,000／5% 年息、12/5 清償 → 5 期（8/5…12/5）→ 本金 270,000
-    ＋利息 6,250 = **276,250**。純供備忘明細，不影響資產/負債口徑。
+    ＋利息 300,000×5%×133÷365 = 5,466 → **275,466**。
+    2026-12-05：口徑改為合約「實際天數單利」（11/07 裁決「依照合約」），
+    與 personal_loan_remaining 同源，不再用月息×期數近似（舊值 276,250）。
+    純供備忘明細，不影響資產/負債口徑。
     """
     import datetime as _dt
     import re as _re
@@ -345,7 +359,8 @@ def personal_loan_clearance(info: dict) -> float:
             m, y = 1, y + 1
     _m = _re.search(r"([\d.]+)\s*%", str(info.get("利率") or ""))
     _rate = float(_m.group(1)) if _m else 0.0
-    return max(0.0, amt - pay * n) + (amt * _rate / 100.0 / 12.0) * n
+    _days = max(0, (df - d0).days)
+    return max(0.0, amt - pay * n) + round(amt * _rate / 100.0 * _days / 365.0)
 
 
 def rebuild_receivables(snap: dict) -> dict:
