@@ -33,8 +33,11 @@ REVIEWER_FALLBACK_NOTE = "CIO-review-chain（異質：Pollinations／nous-longca
 
 
 def _git(*args: str, timeout: int = 60) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", cwd=str(BASE), timeout=timeout)
+    # 2026-12-05（INC-190 同型根除）：`-c core.quotepath=false` → `--name-only` 不再把
+    #   中文檔名轉義；本檔以 split() 解析檔名清單，被 quote 會切壞。
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], capture_output=True,
+                          text=True, encoding="utf-8", errors="replace",
+                          cwd=str(BASE), timeout=timeout)
 
 
 def governance_invariant(commit: str) -> str:

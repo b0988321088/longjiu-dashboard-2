@@ -69,8 +69,11 @@ def _setup_stdout() -> None:
 
 
 def git(*args: str, check: bool = False, timeout: int = 180):
+    # 2026-12-05（INC-190 同型根除）：`-c core.quotepath=false` → 中文檔名不被轉義。
+    #   本檔以 splitlines() 收集 `--name-only` / `ls-files`，被 quote 的檔名會讓
+    #   is_data_file() 判型失敗 → 該檔永遠不進收尾提交（線上 404）。
     r = subprocess.run(
-        ["git", *args], cwd=str(REPO), capture_output=True, text=True,
+        ["git", "-c", "core.quotepath=false", *args], cwd=str(REPO), capture_output=True, text=True,
         encoding="utf-8", errors="replace", timeout=timeout,
     )
     if check and r.returncode != 0:

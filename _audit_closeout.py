@@ -279,6 +279,24 @@ _cc = int(s["cc_liability"])
 _rec = int(s["receivables_total"])
 _bup = s["liabilities_build_up"]
 _bd = (s.get("receivables_breakdown") or {})["女友借款"]
+# 2026-12-05（口徑不變量；當日實踩）：應收（按日計息）與結清金額（算到清償日）
+#   原本由兩個各自實作的函式產生，12/05 出現「結清 270,250 < 應收 275,000」的矛盾
+#   （舊值為月息×期數近似）。這裡加一條：結清金額必須 ≥ 當前應收，且等於即時複算，
+#   任何一邊漂移都會在當晚稽核亮紅，不再靠人眼發現。
+_clr_ok, _clr_bad = True, []
+try:
+    if str(R) not in sys.path:
+        sys.path.insert(0, str(R))
+    from asset_sync import personal_loan_clearance as _plc  # noqa: E402 — 結清金額唯一實作
+    for _k, _v in (s.get("receivables_clearance") or {}).items():
+        _loan = (s.get("personal_loans") or {}).get(_k) or {}
+        _rec_k = int((s.get("receivables") or {}).get(_k, 0))
+        _now = int(_plc(_loan))
+        if int(_v) < _rec_k or int(_v) != _now:
+            _clr_ok = False
+            _clr_bad.append(f"{_k} 結清 {int(_v):,}／應收 {_rec_k:,}／複算 {_now:,}")
+except Exception as _e:  # noqa: BLE001 — 無法複算即視為不通過（fail-visible）
+    _clr_ok, _clr_bad = False, [f"無法複算：{type(_e).__name__}: {_e}"]
 checks = [
     (f"snapshot 負債 = DB assets = DB liabilities（DB 負債列 = {L_SRC or '無'}）",
      bool(l13) and d13[1] is not None and s["total_liabilities"] == int(d13[1]) == l13[0]),
@@ -291,6 +309,7 @@ checks = [
     (f"信用卡當期未繳三源一致（{_cc:,}）", bool(l13) and _cc == l13[1] == _bup["信用卡_當期未繳_全額扣繳"]),
     (f"歷史列未被污染（{hist_days} 個重疊日 assets = liabilities）", hist_days > 0 and not hist_bad),
     (f"應收款備忘可重建（{_rec:,}）", _rec == s["receivables"]["女友借款"] == _bd["本金"] + _bd["未收利息"]),
+    (f"應收結清金額 ≥ 當前應收且等於即時複算（{'；'.join(_clr_bad) if _clr_bad else '一致'}）", _clr_ok),
     ("負債拆解可完全解釋", sum([_bup["房貸_含國泰"],
                               _bup["保單借貸"],
                               _bup["券商質押"],

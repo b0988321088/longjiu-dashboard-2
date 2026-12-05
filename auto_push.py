@@ -200,8 +200,17 @@ def commit_has_code(base: Path, commit: str) -> list[str]:
     `reviews/`／`logs/` 的 commit 被當成「純資料 commit」而補落 AUTO 章 —— 閘門照樣必擋
     （CIO_REQUIRED），且那顆 commit 留在範圍內會讓所有 producer 一起被擋。
     """
-    p = run(["git", "diff-tree", "--no-commit-id", "--name-status", "-M", "-r", commit], base)
-    paths = [f for line in p.stdout.splitlines() for f in line.split("\t")[1:] if f]
+    # 2026-12-05：改用 auto_record.changed_paths（-z NUL 解析）——舊版 split("\t") 對中文檔名
+    #   會拿到轉義字串，force_cio_paths 判錯 → 整批被擋或誤放。
+    try:
+        if str(base) not in sys.path:
+            sys.path.insert(0, str(base))
+        from auto_record import changed_paths as _changed_paths  # noqa: E402 — 路徑解析單一入口
+        paths = _changed_paths(base, commit)
+    except Exception as e:  # noqa: BLE001 — 解析不可用 → fail-closed
+        print(f"⚠️ 無法解析 commit 變更清單（{e}）→ 保守處理：視為含強制 CIO 類檔",
+              file=sys.stderr)
+        return ["<changed_paths unavailable>"]
     try:
         if str(base) not in sys.path:
             sys.path.insert(0, str(base))

@@ -44,8 +44,12 @@ DECLARED: tuple[str, ...] = ("asset_diff_history.json", "buffett_cto_report_*.md
 
 
 def _git(root: Path, *args: str, timeout: int = 300) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=str(root), capture_output=True,
-                          text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    # 2026-12-05（INC-190 同型根除）：`-c core.quotepath=false` → 中文檔名不再被轉義成
+    #   `"\346\270\254..."`。本檔用 porcelain 的 `ln[3:]` 與 `--name-only` 切行，
+    #   一旦檔名被 quote，宣告清單比對必然失準（漏提交或 fail-closed 誤擋）。
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=str(root),
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=timeout)
 
 
 def declared_paths(root: Path = BASE) -> list[str]:

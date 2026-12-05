@@ -119,6 +119,26 @@ def base_dir() -> Path:
     return Path(p.stdout.strip())
 
 
+def git_paths(base: Path, *args: str) -> list[str]:
+    """git 路徑類輸出的單一解析入口（一律 `-z` ＋ bytes 解碼）。
+
+    為什麼（2026-12-05 INC-190 根除）：`--name-only` / `--name-status` 在
+    `core.quotepath=true`（預設）下會把非 ASCII 檔名轉義成 `"\\346\\270\\254..."`，
+    用 `split("\\t")` / `splitlines()` 解析就拿到**不存在的路徑** → 漏提交、誤判閘門、
+    中文檔名被拒。本 repo 現有 20 個中文檔名，屬實質風險而非理論風險。
+    呼叫端只需傳「原本的參數」，本函式負責補 `-z` 與 NUL 切分。
+    """
+    p = subprocess.run(["git", *args, "-z"], cwd=base, capture_output=True, timeout=180)
+    if p.returncode != 0:
+        raise RuntimeError(p.stderr.decode("utf-8", "replace").strip()[:300])
+    return [t for t in p.stdout.decode("utf-8", "surrogateescape").split("\0") if t]
+
+
+def changed_paths(base: Path, commit: str) -> list[str]:
+    """該 commit 的變更路徑（含 rename 的舊/新兩邊）。"""
+    return [p for _, p in changed_files(base, commit)]
+
+
 def changed_files(base: Path, commit: str) -> list[tuple[str, str]]:
     """[(status, path)]；同時涵蓋改名/複製的舊路徑（-M）。
 
