@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05 18:30",
+ "generated_at": "2026-12-05 22:20",
  "days": 14,
  "ledger_rows": 88,
  "backfilled": [],
@@ -136,17 +136,17 @@
   },
   {
    "date": "2026-12-05",
-   "ds_twd": 8,
+   "ds_twd": 10,
    "gemini_twd": 0,
    "free_twd": 0,
-   "total_twd": 8,
-   "calls": 234,
+   "total_twd": 10,
+   "calls": 274,
    "cer": 0,
    "q429": 0
   }
  ],
  "today": {
-  "total_twd": 8,
+  "total_twd": 10,
   "cer": 0,
   "q429": 0
  },
@@ -208,8 +208,8 @@
   }
  },
  "wallets": {
-  "ds_balance_cny": 64.6,
-  "ds_balance_twd": 306,
+  "ds_balance_cny": 64.27,
+  "ds_balance_twd": 304,
   "ds_source": "API",
   "ds_daily_twd": 42,
   "ds_daily_src": "餘額真值（最近 7 個日曆日，8 個樣本）",
@@ -373,14 +373,14 @@
   "baseline_date": "2026-09-22",
   "start_date": "2026-09-23",
   "days": 74,
-  "ds_twd": 2827.0,
+  "ds_twd": 2829.0,
   "gem_twd": 3.0,
   "free_twd": 0.0,
   "free_calls": 560,
-  "calls": 57713,
+  "calls": 57753,
   "cer": 159,
   "pending": false,
-  "total_twd": 2830.0
+  "total_twd": 2832.0
  },
  "page": {
   "top_n": 3,
