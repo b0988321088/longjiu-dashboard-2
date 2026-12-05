@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05 07:00",
+ "generated_at": "2026-12-05 18:30",
  "days": 14,
  "ledger_rows": 88,
  "backfilled": [],
@@ -136,17 +136,17 @@
   },
   {
    "date": "2026-12-05",
-   "ds_twd": 2,
+   "ds_twd": 8,
    "gemini_twd": 0,
    "free_twd": 0,
-   "total_twd": 2,
-   "calls": 47,
+   "total_twd": 8,
+   "calls": 234,
    "cer": 0,
    "q429": 0
   }
  ],
  "today": {
-  "total_twd": 2,
+  "total_twd": 8,
   "cer": 0,
   "q429": 0
  },
@@ -208,12 +208,12 @@
   }
  },
  "wallets": {
-  "ds_balance_cny": 65.84,
-  "ds_balance_twd": 311,
+  "ds_balance_cny": 64.6,
+  "ds_balance_twd": 306,
   "ds_source": "API",
-  "ds_daily_twd": 43,
-  "ds_daily_src": "餘額真值（最近 7 個日曆日，7 個樣本）",
-  "ds_days_left": 7.3,
+  "ds_daily_twd": 42,
+  "ds_daily_src": "餘額真值（最近 7 個日曆日，8 個樣本）",
+  "ds_days_left": 7.2,
   "gemini_balance_twd": 1000,
   "gemini_daily_twd": 0,
   "gemini_days_left": null,
@@ -366,21 +366,21 @@
   {
    "code": "A6",
    "level": "warn",
-   "msg": "DeepSeek 剩餘 7.3 天 < 14 天"
+   "msg": "DeepSeek 剩餘 7.2 天 < 14 天"
   }
  ],
  "governance": {
   "baseline_date": "2026-09-22",
   "start_date": "2026-09-23",
   "days": 74,
-  "ds_twd": 2821.0,
+  "ds_twd": 2827.0,
   "gem_twd": 3.0,
   "free_twd": 0.0,
   "free_calls": 560,
-  "calls": 57526,
+  "calls": 57713,
   "cer": 159,
   "pending": false,
-  "total_twd": 2824.0
+  "total_twd": 2830.0
  },
  "page": {
   "top_n": 3,
