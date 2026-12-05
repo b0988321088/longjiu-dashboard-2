@@ -224,8 +224,16 @@ def calibrate_sources() -> dict:
     _div_records = snap.get("dividend_records", {}) or {}
     _div_sum = 0
     for _d, _items in _div_records.items():
-        if str(_d).startswith(_today_m):
-            _div_sum += sum(_items.values())
+        if not str(_d).startswith(_today_m) or not isinstance(_items, dict):
+            continue
+        # 2026-12-05（INC 12/02 日報產出失敗根除）：項目值可能是 dict（例如帶來源備註的
+        #   明細列），舊版直接 sum(_items.values()) 會 TypeError: int + dict → 整份日報
+        #   產出失敗。改為只累加數值，其餘型別明確略過。
+        for _v in _items.values():
+            if isinstance(_v, bool):
+                continue
+            if isinstance(_v, (int, float)):
+                _div_sum += float(_v)
     # 只顯示當月實際已收到配息，月初為 0（預估欄位僅供規劃參考，不混入「本月已收」）
     monthly_dividend = _div_sum if _div_sum > 0 else 0
     # 快取欄位只當無任何來源時使用

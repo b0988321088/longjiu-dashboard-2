@@ -120,19 +120,35 @@ def base_dir() -> Path:
 
 
 def changed_files(base: Path, commit: str) -> list[tuple[str, str]]:
-    """[(status, path)]；同時涵蓋改名/複製的舊路徑（-M）。"""
-    p = run(["git", "diff-tree", "--no-commit-id", "--name-status", "-M", "-r", commit], base)
+    """[(status, path)]；同時涵蓋改名/複製的舊路徑（-M）。
+
+    2026-12-05（INC-190 根除）：改走 `-z` NUL 分隔 ＋ bytes 解碼。
+    舊版 `--name-status`（無 -z）會把非 ASCII 檔名轉義成 `"\\346\\226\\260..."`，
+    split("\\t") 之後拿到的是轉義字串 → 與真實路徑比對失敗 → 中文檔名被誤判成
+    未經核准變更而擋掉推送。`-z` 同時讓 rename/copy 變成 `R100\\0old\\0new\\0`。
+    """
+    p = subprocess.run(["git", "diff-tree", "--no-commit-id", "--name-status", "-z", "-M", "-r", commit],
+                       cwd=base, capture_output=True, timeout=120)
     if p.returncode != 0:
-        print(f"❌ 讀變更清單失敗：{p.stderr.strip()}", file=sys.stderr)
+        print(f"❌ 讀變更清單失敗：{p.stderr.decode('utf-8', 'replace').strip()}", file=sys.stderr)
         sys.exit(4)
+    toks = [t for t in p.stdout.decode("utf-8", "surrogateescape").split("\0") if t != ""]
     out: list[tuple[str, str]] = []
-    for line in p.stdout.splitlines():
-        parts = line.split("\t")
-        if len(parts) >= 2:
-            st = parts[0]
-            for path in parts[1:]:
-                if path:
-                    out.append((st, path))
+    i = 0
+    while i < len(toks):
+        st = toks[i]
+        i += 1
+        if st[:1] in ("R", "C"):          # R100 / C75 → 舊路徑＋新路徑
+            if i + 1 >= len(toks):
+                break
+            out.append((st, toks[i]))
+            out.append((st, toks[i + 1]))
+            i += 2
+        else:                              # M / A / D / T … → 單一路徑
+            if i >= len(toks):
+                break
+            out.append((st, toks[i]))
+            i += 1
     return out
 
 
