@@ -13149,7 +13149,16 @@
       "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
       "status": "completed",
       "source": "auto"
-    }
+    },
+  {
+    "id": "mem-20261205110612-1422",
+    "timestamp": "2026-12-05T11:06:12.999901+08:00",
+    "agent": "Hermes",
+    "task": "行動提醒結案：OI-07",
+    "summary": "使用者回覆已處理。備註：2026-12-05 使用者確認：11/26 保單轉換已完成（11/20 送件、T+4 11/26 生效，安聯A 內 USDEQ5440 已入帳）。兩卡互斥爭議隨完成而消滅，卡A 卡B 皆不再送件。真值已反映：policy_a_funds USDEQ5440 1,970,184 / USDEQ3490 1,303,638",
+    "status": "已核准",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
