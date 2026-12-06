@@ -18,7 +18,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SB = os.path.dirname(HERE)
 SCRIPT = os.path.join(SB, "tools", "live_bundle.py")
-FIX = os.path.join(SB, "fixtures")
+FIX = os.environ.get("LJ_FIXTURES") or next((d for d in (os.path.join(SB, "fixtures"), os.path.join(SB, "data")) if os.path.isdir(d)), os.path.join(SB, "fixtures"))
 
 RESULTS = []
 

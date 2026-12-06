@@ -12,8 +12,8 @@ import os
 import sys
 
 SB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = os.path.abspath(os.path.join(SB, "..", "longjiu_system"))
-BUNDLE = os.path.join(SB, "OUT", "live_bundle.json")
+REPO = os.environ.get("LJ_REPO") or (SB if os.path.isfile(os.path.join(SB, "snapshot.json")) else os.path.abspath(os.path.join(SB, "..", "longjiu_system")))
+BUNDLE = next((q for q in (os.path.join(SB, "data", "live_bundle.json"), os.path.join(SB, "OUT", "live_bundle.json")) if os.path.isfile(q)), os.path.join(SB, "data", "live_bundle.json"))
 
 pass_n = fail_n = 0
 

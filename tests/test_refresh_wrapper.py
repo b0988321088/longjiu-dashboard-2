@@ -13,8 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SB = HERE.parent
-WRAPPER = SB / "deploy" / "scripts" / "refresh_live_bundle.py"
-GOOD = json.loads((SB / "OUT" / "live_bundle.json").read_text(encoding="utf-8"))
+WRAPPER = next((q for q in (SB / "scripts" / "refresh_live_bundle.py", SB / "deploy" / "scripts" / "refresh_live_bundle.py") if q.is_file()), SB / "scripts" / "refresh_live_bundle.py")
+GOOD = json.loads((next(q for q in (SB / "data" / "live_bundle.json", SB / "OUT" / "live_bundle.json") if q.is_file())).read_text(encoding="utf-8"))
 
 pass_n = fail_n = 0
 

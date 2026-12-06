@@ -2,7 +2,7 @@ import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 globalThis.__LJ_LIVE_TEST = true;
 await import(pathToFileURL(process.cwd() + '/assets/live_freshness.js').href);
-const b = JSON.parse(fs.readFileSync('OUT/live_bundle.json', 'utf8'));
+const b = JSON.parse(fs.readFileSync(fs.existsSync('data/live_bundle.json') ? 'data/live_bundle.json' : 'OUT/live_bundle.json', 'utf8'));
 const html = globalThis.__ljLive.renderBlocks(b);
 const must = {
   '估值卡': html.includes('📊 估值（基金 NAV）'),

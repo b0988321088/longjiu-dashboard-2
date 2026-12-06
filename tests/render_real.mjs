@@ -6,7 +6,7 @@ import fs from 'node:fs';
 globalThis.__LJ_LIVE_TEST = true;
 await import(pathToFileURL(process.cwd() + '/assets/live_freshness.js').href);
 
-const b = JSON.parse(fs.readFileSync('OUT/live_bundle.json', 'utf8'));
+const b = JSON.parse(fs.readFileSync(fs.existsSync('data/live_bundle.json') ? 'data/live_bundle.json' : 'OUT/live_bundle.json', 'utf8'));
 const html = globalThis.__ljLive.render(b);
 
 const checks = {
