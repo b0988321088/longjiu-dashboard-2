@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "updated_at": "2026-12-06",
- "說明": "持股穿透資料層。只存『權重/來源/日期』等靜態事實，金額一律由引擎在計算時自 snapshot 動態取（禁止在此寫死市值）。缺資料一律 level=未穿透，不得推定為低風險。",
+ "說明": "持股穿透資料層。只存『權重/來源/日期』等靜態事實，金額一律由引擎在計算時自 snapshot 動態取（禁止在此寫死市值）。缺資料一律 level=未穿透，不得推定為低風險。｜2026-12-06 補 13 檔台股 ETF 前十大、保單B 卓越50 與 0050 連結代理、台股基金、修正第一金 FJXX 載體對應。",
  "level_定義": {
   "已穿透": "取得個股明細與權重，可直接合併計算重疊",
   "部分穿透": "僅取得產業權重，無個股明細",
@@ -15,37 +15,62 @@
     "key": "0050"
    },
    "level": "已穿透",
-   "source": "元大投信官網 持股比重頁",
-   "source_url": "https://www.yuantaetfs.com/product/detail/0050/ratio",
-   "date": "2026-11-05",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=0050.tw",
+   "date": "2026-12-04",
    "top_holdings": [
     {
      "ticker": "2330",
      "name": "台積電",
-     "weight": 58.87
+     "weight": 59.57
     },
     {
      "ticker": "2454",
      "name": "聯發科",
-     "weight": 5.47
+     "weight": 6.12
     },
     {
      "ticker": "2317",
      "name": "鴻海",
-     "weight": 3.08
+     "weight": 2.94
     },
     {
      "ticker": "2308",
      "name": "台達電",
-     "weight": 2.34
+     "weight": 2.5
     },
     {
      "ticker": "3711",
      "name": "日月光投控",
-     "weight": 2.04
+     "weight": 2.07
+    },
+    {
+     "ticker": "1303",
+     "name": "南亞",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2383",
+     "name": "台光電",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 1.21
+    },
+    {
+     "ticker": "2881",
+     "name": "富邦金",
+     "weight": 1.17
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 1.15
     }
    ],
-   "note": "官網僅列前五大；權重為股票部位口徑"
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "006208": {
    "名稱": "富邦台50",
@@ -53,11 +78,63 @@
     "type": "ticker",
     "key": "006208"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "富邦投信持股頁本次抓取失敗；待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=006208.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 59.59
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 6.12
+    },
+    {
+     "ticker": "2317",
+     "name": "鴻海",
+     "weight": 2.94
+    },
+    {
+     "ticker": "2308",
+     "name": "台達電",
+     "weight": 2.5
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 2.08
+    },
+    {
+     "ticker": "2383",
+     "name": "台光電",
+     "weight": 1.4
+    },
+    {
+     "ticker": "1303",
+     "name": "南亞",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 1.22
+    },
+    {
+     "ticker": "2881",
+     "name": "富邦金",
+     "weight": 1.18
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 1.15
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00878": {
    "名稱": "國泰永續高股息",
@@ -65,11 +142,63 @@
     "type": "ticker",
     "key": "00878"
    },
-   "level": "部分穿透",
-   "source": "industry_penetration.py L2 產業權重",
-   "date": "2026-08-31",
-   "top_holdings": [],
-   "note": "僅產業權重（資訊科技 46.8%），無個股明細"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00878.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 8.87
+    },
+    {
+     "ticker": "2382",
+     "name": "廣達",
+     "weight": 8.35
+    },
+    {
+     "ticker": "2412",
+     "name": "中華電",
+     "weight": 6.03
+    },
+    {
+     "ticker": "2886",
+     "name": "兆豐金",
+     "weight": 5.22
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 4.99
+    },
+    {
+     "ticker": "2357",
+     "name": "華碩",
+     "weight": 4.4
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 3.75
+    },
+    {
+     "ticker": "3045",
+     "name": "台灣大",
+     "weight": 3.36
+    },
+    {
+     "ticker": "2301",
+     "name": "光寶科",
+     "weight": 3.33
+    },
+    {
+     "ticker": "1216",
+     "name": "統一",
+     "weight": 3.19
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "0056": {
    "名稱": "元大高股息",
@@ -77,11 +206,63 @@
     "type": "ticker",
     "key": "0056"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "元大官網維護頁；待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=0056.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "1303",
+     "name": "南亞",
+     "weight": 9.76
+    },
+    {
+     "ticker": "2890",
+     "name": "永豐金",
+     "weight": 4.39
+    },
+    {
+     "ticker": "2880",
+     "name": "華南金",
+     "weight": 4.29
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 4.02
+    },
+    {
+     "ticker": "2357",
+     "name": "華碩",
+     "weight": 3.98
+    },
+    {
+     "ticker": "2603",
+     "name": "長榮",
+     "weight": 3.77
+    },
+    {
+     "ticker": "2886",
+     "name": "兆豐金",
+     "weight": 3.74
+    },
+    {
+     "ticker": "3231",
+     "name": "緯創",
+     "weight": 3.7
+    },
+    {
+     "ticker": "2408",
+     "name": "南亞科",
+     "weight": 3.45
+    },
+    {
+     "ticker": "2382",
+     "name": "廣達",
+     "weight": 3.3
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00919": {
    "名稱": "群益台灣精選高息",
@@ -89,11 +270,63 @@
     "type": "ticker",
     "key": "00919"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00919.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2881",
+     "name": "富邦金",
+     "weight": 14.25
+    },
+    {
+     "ticker": "2882",
+     "name": "國泰金",
+     "weight": 12.49
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 10.6
+    },
+    {
+     "ticker": "2382",
+     "name": "廣達",
+     "weight": 9.86
+    },
+    {
+     "ticker": "2887",
+     "name": "台新新光金",
+     "weight": 7.79
+    },
+    {
+     "ticker": "2357",
+     "name": "華碩",
+     "weight": 5.6
+    },
+    {
+     "ticker": "2603",
+     "name": "長榮",
+     "weight": 5.59
+    },
+    {
+     "ticker": "2883",
+     "name": "凱基金",
+     "weight": 4.97
+    },
+    {
+     "ticker": "2379",
+     "name": "瑞昱",
+     "weight": 2.94
+    },
+    {
+     "ticker": "3034",
+     "name": "聯詠",
+     "weight": 2.85
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00713": {
    "名稱": "元大台灣高息低波",
@@ -101,11 +334,63 @@
     "type": "ticker",
     "key": "00713"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00713.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "3045",
+     "name": "台灣大",
+     "weight": 10.07
+    },
+    {
+     "ticker": "1216",
+     "name": "統一",
+     "weight": 8.99
+    },
+    {
+     "ticker": "2892",
+     "name": "第一金",
+     "weight": 7.18
+    },
+    {
+     "ticker": "2912",
+     "name": "統一超",
+     "weight": 6.33
+    },
+    {
+     "ticker": "4904",
+     "name": "遠傳",
+     "weight": 5.22
+    },
+    {
+     "ticker": "2884",
+     "name": "玉山金",
+     "weight": 5.08
+    },
+    {
+     "ticker": "2880",
+     "name": "華南金",
+     "weight": 4.33
+    },
+    {
+     "ticker": "5876",
+     "name": "上海商銀",
+     "weight": 3.78
+    },
+    {
+     "ticker": "1402",
+     "name": "遠東新",
+     "weight": 3.53
+    },
+    {
+     "ticker": "2633",
+     "name": "台灣高鐵",
+     "weight": 2.11
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00918": {
    "名稱": "大華優利高填息30",
@@ -113,11 +398,63 @@
     "type": "ticker",
     "key": "00918"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00918.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2603",
+     "name": "長榮",
+     "weight": 7.77
+    },
+    {
+     "ticker": "2887",
+     "name": "台新新光金",
+     "weight": 6.96
+    },
+    {
+     "ticker": "2357",
+     "name": "華碩",
+     "weight": 6.77
+    },
+    {
+     "ticker": "2884",
+     "name": "玉山金",
+     "weight": 5.94
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 5.9
+    },
+    {
+     "ticker": "2618",
+     "name": "長榮航",
+     "weight": 5.59
+    },
+    {
+     "ticker": "2886",
+     "name": "兆豐金",
+     "weight": 5.18
+    },
+    {
+     "ticker": "6669",
+     "name": "緯穎",
+     "weight": 4.79
+    },
+    {
+     "ticker": "3231",
+     "name": "緯創",
+     "weight": 4.76
+    },
+    {
+     "ticker": "2890",
+     "name": "永豐金",
+     "weight": 4.68
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00888": {
    "名稱": "永豐台灣ESG",
@@ -125,11 +462,58 @@
     "type": "ticker",
     "key": "00888"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00888.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 33.05
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 14.12
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 6.72
+    },
+    {
+     "ticker": "3045",
+     "name": "台灣大",
+     "weight": 3.99
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 3.53
+    },
+    {
+     "ticker": "3231",
+     "name": "緯創",
+     "weight": 3.24
+    },
+    {
+     "ticker": "4958",
+     "name": "臻鼎-KY",
+     "weight": 2.87
+    },
+    {
+     "ticker": "2308",
+     "name": "台達電",
+     "weight": 2.67
+    },
+    {
+     "ticker": "2301",
+     "name": "光寶科",
+     "weight": 2.48
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00981A": {
    "名稱": "主動統一台股增長",
@@ -137,11 +521,58 @@
     "type": "ticker",
     "key": "00981A"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "主動式 ETF 持股每日變動；待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00981A.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 15.92
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 8.82
+    },
+    {
+     "ticker": "2383",
+     "name": "台光電",
+     "weight": 8.46
+    },
+    {
+     "ticker": "3017",
+     "name": "奇鋐",
+     "weight": 7.69
+    },
+    {
+     "ticker": "3037",
+     "name": "欣興",
+     "weight": 5.72
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 5.53
+    },
+    {
+     "ticker": "6223",
+     "name": "旺矽",
+     "weight": 4.86
+    },
+    {
+     "ticker": "3653",
+     "name": "健策",
+     "weight": 4.69
+    },
+    {
+     "ticker": "2345",
+     "name": "智邦",
+     "weight": 4.39
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00984A": {
    "名稱": "主動安聯台灣高息",
@@ -149,11 +580,63 @@
     "type": "ticker",
     "key": "00984A"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00984A.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "3443",
+     "name": "創意",
+     "weight": 3.65
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 3.43
+    },
+    {
+     "ticker": "1303",
+     "name": "南亞",
+     "weight": 3.11
+    },
+    {
+     "ticker": "2603",
+     "name": "長榮",
+     "weight": 2.97
+    },
+    {
+     "ticker": "6505",
+     "name": "台塑化",
+     "weight": 2.85
+    },
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 2.82
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 2.78
+    },
+    {
+     "ticker": "2618",
+     "name": "長榮航",
+     "weight": 2.63
+    },
+    {
+     "ticker": "9933",
+     "name": "中鼎",
+     "weight": 2.38
+    },
+    {
+     "ticker": "1326",
+     "name": "台化",
+     "weight": 2.31
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00927": {
    "名稱": "群益半導體收益",
@@ -161,11 +644,63 @@
     "type": "ticker",
     "key": "00927"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "半導體集中度高，優先穿透對象；待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00927.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 16.0
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 14.72
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 8.1
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 6.71
+    },
+    {
+     "ticker": "2379",
+     "name": "瑞昱",
+     "weight": 6.58
+    },
+    {
+     "ticker": "3034",
+     "name": "聯詠",
+     "weight": 5.08
+    },
+    {
+     "ticker": "5347",
+     "name": "世界",
+     "weight": 2.86
+    },
+    {
+     "ticker": "6526",
+     "name": "達發",
+     "weight": 2.33
+    },
+    {
+     "ticker": "2451",
+     "name": "創見",
+     "weight": 2.29
+    },
+    {
+     "ticker": "6239",
+     "name": "力成",
+     "weight": 2.28
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
   },
   "00983D": {
    "名稱": "主動富邦複合收益",
@@ -185,11 +720,58 @@
     "type": "ticker",
     "key": "00646"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=00646.tw",
+   "date": "2026-12-03",
+   "top_holdings": [
+    {
+     "ticker": "AAPL",
+     "name": "Apple",
+     "weight": 7.8
+    },
+    {
+     "ticker": "NVDA",
+     "name": "NVIDIA",
+     "weight": 5.61
+    },
+    {
+     "ticker": "MSFT",
+     "name": "Microsoft",
+     "weight": 5.34
+    },
+    {
+     "ticker": "AMZN",
+     "name": "Amazon",
+     "weight": 3.91
+    },
+    {
+     "ticker": "GOOGL",
+     "name": "Alphabet - Class A Common Stock",
+     "weight": 2.64
+    },
+    {
+     "ticker": "AVGO",
+     "name": "Broadcom",
+     "weight": 2.52
+    },
+    {
+     "ticker": "META",
+     "name": "Meta",
+     "weight": 2.13
+    },
+    {
+     "ticker": "GOOG",
+     "name": "Alphabet - Class C Capital Stock",
+     "weight": 2.11
+    },
+    {
+     "ticker": "TSLA",
+     "name": "Tesla",
+     "weight": 1.84
+    }
+   ],
+   "note": "前十大揭露（2026-12-03 S&P500 名單）；台積電ADR 未入前十大，間接曝險未計"
   },
   "安聯收益成長AM": {
    "名稱": "保單A-USDEQ3490 安聯收益成長基金-AM穩定月收(美元)",
@@ -684,10 +1266,10 @@
    "名稱": "第一金人壽 FJXX 摩根投資基金-多重收益(美元對沖)A股(每月派息)",
    "match": {
     "type": "name_contains",
-    "key": "JPM多重收益"
+    "key": "第一金摩根"
    },
    "level": "已穿透",
-   "source": "與 USDEQ5440 同一投資組合（MoneyDJ JFZA5）",
+   "source": "與 USDEQ5440 同一投資組合（MoneyDJ JFZA5）；載體＝第一金人壽保單現值",
    "date": "2026-10-31",
    "別名": [
     "FJXX",
@@ -699,7 +1281,437 @@
     "科技比重": 0.099,
     "科技比重_說明": "同摩根多重收益組合口徑（直接科技 4.50＋Nasdaq 掩護性 ETF 6.30×0.85）；權益/債券比沿用 snapshot.firstjin_detail.current_fund.穿透比率（晨星 46.07／46.69）"
    },
-   "note": "2026-12-06：第一金於 12/02 已 100% 轉入摩根多重收益，先前穿透只計權益、未計科技（少算約 18 萬），本次補上。"
+   "note": "2026-12-06 修正：原 match key『JPM多重收益』誤抓安聯A/B 的 USDEQ5440 部位（虛增 1,346,277），改為只抓第一金保單自身現值 1,860,409；持股沿用同一組合權重表。",
+   "top_holdings": [
+    {
+     "ticker": "",
+     "name": "JPM NASDAQ EQUITY PREMIUM INCOME ACTIVE UCITS ETF（掩護性買權，非個股）",
+     "weight": 6.3
+    },
+    {
+     "ticker": "MSFT",
+     "name": "Microsoft",
+     "weight": 1.2
+    },
+    {
+     "ticker": "2330",
+     "name": "Taiwan Semiconductor",
+     "weight": 1.0
+    },
+    {
+     "ticker": "NVDA",
+     "name": "Nvidia",
+     "weight": 0.9
+    },
+    {
+     "ticker": "GOOGL",
+     "name": "Alphabet",
+     "weight": 0.5
+    },
+    {
+     "ticker": "ASML",
+     "name": "ASML",
+     "weight": 0.5
+    },
+    {
+     "ticker": "AVGO",
+     "name": "Broadcom",
+     "weight": 0.4
+    },
+    {
+     "ticker": "",
+     "name": "CCO HOLDING 4.75 2030（債券）",
+     "weight": 0.4
+    },
+    {
+     "ticker": "",
+     "name": "Engie",
+     "weight": 0.4
+    },
+    {
+     "ticker": "ABBV",
+     "name": "AbbVie",
+     "weight": 0.4
+    }
+   ]
+  },
+  "009816": {
+   "名稱": "凱基台灣TOP50",
+   "match": {
+    "type": "ticker",
+    "key": "009816"
+   },
+   "level": "已穿透",
+   "source": "MoneyDJ ETF 持股頁",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=009816.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 43.0
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 6.05
+    },
+    {
+     "ticker": "2881",
+     "name": "富邦金",
+     "weight": 3.74
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 3.48
+    },
+    {
+     "ticker": "2317",
+     "name": "鴻海",
+     "weight": 2.87
+    },
+    {
+     "ticker": "2882",
+     "name": "國泰金",
+     "weight": 2.66
+    },
+    {
+     "ticker": "2308",
+     "name": "台達電",
+     "weight": 2.62
+    },
+    {
+     "ticker": "2412",
+     "name": "中華電",
+     "weight": 2.3
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 2.0
+    }
+   ],
+   "note": "前十大揭露；非完整持倉，實際曝險更高"
+  },
+  "元大卓越50": {
+   "名稱": "保單B-NTDET0010 元大台灣卓越50",
+   "match": {
+    "type": "name_contains",
+    "key": "B-NTDET0010"
+   },
+   "level": "已穿透",
+   "source": "以 0050 同日持股表代理（同一指數同一結構）",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=0050.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 59.57
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 6.12
+    },
+    {
+     "ticker": "2317",
+     "name": "鴻海",
+     "weight": 2.94
+    },
+    {
+     "ticker": "2308",
+     "name": "台達電",
+     "weight": 2.5
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 2.07
+    },
+    {
+     "ticker": "1303",
+     "name": "南亞",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2383",
+     "name": "台光電",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 1.21
+    },
+    {
+     "ticker": "2881",
+     "name": "富邦金",
+     "weight": 1.17
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 1.15
+    }
+   ],
+   "note": "保單B 內部基金於 snapshot 無獨立持股表；以同日 0050 權重代理，屬估算口徑（等級 B-）"
+  },
+  "0050連結": {
+   "名稱": "0050 連結基金（一般申購＋自由Pay）",
+   "match": {
+    "type": "name_contains",
+    "key": "連結基金"
+   },
+   "level": "已穿透",
+   "source": "以 0050 同日持股表代理",
+   "source_url": "https://www.moneydj.com/etf/x/basic/basic0007.xdjhtm?etfid=0050.tw",
+   "date": "2026-12-04",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 59.57
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 6.12
+    },
+    {
+     "ticker": "2317",
+     "name": "鴻海",
+     "weight": 2.94
+    },
+    {
+     "ticker": "2308",
+     "name": "台達電",
+     "weight": 2.5
+    },
+    {
+     "ticker": "3711",
+     "name": "日月光投控",
+     "weight": 2.07
+    },
+    {
+     "ticker": "1303",
+     "name": "南亞",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2383",
+     "name": "台光電",
+     "weight": 1.4
+    },
+    {
+     "ticker": "2891",
+     "name": "中信金",
+     "weight": 1.21
+    },
+    {
+     "ticker": "2881",
+     "name": "富邦金",
+     "weight": 1.17
+    },
+    {
+     "ticker": "2303",
+     "name": "聯電",
+     "weight": 1.15
+    }
+   ],
+   "note": "連結基金持股與 0050 一致；以同日 0050 權重代理（等級 B-）"
+  },
+  "統一奔騰": {
+   "名稱": "統一奔騰基金",
+   "match": {
+    "type": "name_contains",
+    "key": "統一奔騰"
+   },
+   "level": "已穿透",
+   "source": "MoneyDJ 基金持股頁（2026/10）",
+   "source_url": "https://www.moneydj.com/funddj/yp/yp013000.djhtm?a=acps10",
+   "date": "2026-10-31",
+   "top_holdings": [
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 9.69
+    },
+    {
+     "ticker": "3653",
+     "name": "健策",
+     "weight": 9.3
+    },
+    {
+     "ticker": "3017",
+     "name": "奇鋐",
+     "weight": 8.28
+    },
+    {
+     "ticker": "3037",
+     "name": "欣興",
+     "weight": 7.79
+    },
+    {
+     "ticker": "2383",
+     "name": "台光電",
+     "weight": 7.45
+    },
+    {
+     "ticker": "2454",
+     "name": "聯發科",
+     "weight": 7.21
+    },
+    {
+     "ticker": "6223",
+     "name": "旺矽",
+     "weight": 5.43
+    },
+    {
+     "ticker": "3443",
+     "name": "創意",
+     "weight": 4.78
+    },
+    {
+     "ticker": "8046",
+     "name": "南電",
+     "weight": 4.32
+    }
+   ],
+   "note": "前十大揭露（2026/10）"
+  },
+  "路博邁台灣5G": {
+   "名稱": "路博邁台灣5G股票基金（累積＋月配）",
+   "match": {
+    "type": "name_contains",
+    "key": "路博邁台灣5G"
+   },
+   "level": "部分穿透",
+   "source": "MoneyDJ 基金持股頁",
+   "source_url": "https://www.moneydj.com/funddj/yp/yp013000.djhtm?a=acnb02",
+   "date": "2026-10-31",
+   "top_holdings": [
+    {
+     "ticker": "8046",
+     "name": "南電",
+     "weight": 4.72
+    },
+    {
+     "ticker": "3529",
+     "name": "力旺",
+     "weight": 4.48
+    },
+    {
+     "ticker": "2313",
+     "name": "華通",
+     "weight": 4.45
+    },
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 4.29
+    }
+   ],
+   "note": "僅取得前四名個股權重，其餘未揭露 → 部分穿透"
+  },
+  "台新美日台半導體": {
+   "名稱": "台新美日台半導體基金A(日圓)",
+   "match": {
+    "type": "name_contains",
+    "key": "台新美日台半導體"
+   },
+   "level": "部分穿透",
+   "source": "MoneyDJ 基金持股頁",
+   "source_url": "https://www.moneydj.com/funddj/yp/yp013000.djhtm?a=actt217",
+   "date": "2026-10-31",
+   "top_holdings": [
+    {
+     "ticker": "AMD",
+     "name": "超微半導體",
+     "weight": 5.02
+    },
+    {
+     "ticker": "MU",
+     "name": "美光科技",
+     "weight": 4.68
+    },
+    {
+     "ticker": "2330",
+     "name": "台積電",
+     "weight": 4.08
+    },
+    {
+     "ticker": "MSFT",
+     "name": "Microsoft",
+     "weight": 3.18
+    }
+   ],
+   "note": "僅取得前四名個股權重 → 部分穿透"
+  },
+  "摩根多重收益_鉅亨": {
+   "名稱": "鉅亨-摩根基金JPM多重收益A穩定月配（小額）",
+   "match": {
+    "type": "name_contains",
+    "key": "摩根基金-JPM多重收益"
+   },
+   "level": "已穿透",
+   "source": "與 USDEQ5440 同一投資組合",
+   "source_url": "https://m.moneydj.com/b4.aspx?a=JFZA5",
+   "date": "2026-10-31",
+   "top_holdings": [
+    {
+     "ticker": "",
+     "name": "JPM NASDAQ EQUITY PREMIUM INCOME ACTIVE UCITS ETF（掩護性買權，非個股）",
+     "weight": 6.3
+    },
+    {
+     "ticker": "MSFT",
+     "name": "Microsoft",
+     "weight": 1.2
+    },
+    {
+     "ticker": "2330",
+     "name": "Taiwan Semiconductor",
+     "weight": 1.0
+    },
+    {
+     "ticker": "NVDA",
+     "name": "Nvidia",
+     "weight": 0.9
+    },
+    {
+     "ticker": "GOOGL",
+     "name": "Alphabet",
+     "weight": 0.5
+    },
+    {
+     "ticker": "ASML",
+     "name": "ASML",
+     "weight": 0.5
+    },
+    {
+     "ticker": "AVGO",
+     "name": "Broadcom",
+     "weight": 0.4
+    },
+    {
+     "ticker": "",
+     "name": "CCO HOLDING 4.75 2030（債券）",
+     "weight": 0.4
+    },
+    {
+     "ticker": "",
+     "name": "Engie",
+     "weight": 0.4
+    },
+    {
+     "ticker": "ABBV",
+     "name": "AbbVie",
+     "weight": 0.4
+    }
+   ],
+   "note": "平台小額部位，權重引用同檔組合"
   }
  }
 }

@@ -3507,5 +3507,63 @@
    }
   ],
   "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
+ },
+ {
+  "generated_at": "2026-12-06T22:21:15+08:00",
+  "producer": "cost_watch_digest.py",
+  "report_base_date": null,
+  "source_dates": {
+   "cost_ledger": "2026-12-06"
+  },
+  "artifacts": [
+   {
+    "artifact": "cost.html",
+    "sha256": "a63d537553f11a38cbe0184cb47d7a9747f4571c014f8f4399c090dc0c8df15e",
+    "exists": true,
+    "bytes": 24190
+   },
+   {
+    "artifact": "cost_data.json",
+    "sha256": "bbba95c72eaca2d42d35278872b5a2d134c6f4735d09e40cbb7d9f5bc05639c3",
+    "exists": true,
+    "bytes": 7170
+   },
+   {
+    "artifact": "data/ai_cost_daily.jsonl",
+    "sha256": "e34c318b3b8902c101ed5fc3da0ac01f3b79f280081f2f2b43ad331b44746592",
+    "exists": true,
+    "bytes": 20778
+   }
+  ],
+  "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
+ },
+ {
+  "generated_at": "2026-12-06T22:30:19+08:00",
+  "producer": "cost_watch_close.py",
+  "report_base_date": "2026-12-06",
+  "source_dates": {
+   "cost_ledger": "2026-12-06"
+  },
+  "artifacts": [
+   {
+    "artifact": "cost.html",
+    "sha256": "a63d537553f11a38cbe0184cb47d7a9747f4571c014f8f4399c090dc0c8df15e",
+    "exists": true,
+    "bytes": 24190
+   },
+   {
+    "artifact": "cost_data.json",
+    "sha256": "bbba95c72eaca2d42d35278872b5a2d134c6f4735d09e40cbb7d9f5bc05639c3",
+    "exists": true,
+    "bytes": 7170
+   },
+   {
+    "artifact": "data/ai_cost_daily.jsonl",
+    "sha256": "e34c318b3b8902c101ed5fc3da0ac01f3b79f280081f2f2b43ad331b44746592",
+    "exists": true,
+    "bytes": 20778
+   }
+  ],
+  "note": "close rc=0；B 案停止於留痕，未 commit／未 push"
  }
 ]
