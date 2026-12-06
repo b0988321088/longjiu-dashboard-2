@@ -177,13 +177,69 @@ def _fix_etf_labels(text: str) -> tuple[str, list[str]]:
     return text, fixes
 
 
+def _tech_allowed_values(snap: dict) -> list:
+    """內文可引用的「科技」合法數字：桶口徑＋GICS 資訊科技口徑。
+
+    與 check_narrative_numbers.py 的 allowed 集合同源（都是 snapshot 派生），
+    差別只在這裡是「產出端先收斂」，那邊是「產出後守門」。
+    """
+    vals = []
+    p = ((snap or {}).get("penetration") or {}).get("actual_pct") or {}
+    if p.get("美股市值型成長_科技") not in (None, ""):
+        try:
+            vals.append(float(p["美股市值型成長_科技"]))
+        except (TypeError, ValueError):
+            pass
+    ind = (((snap or {}).get("industry_penetration") or {}).get("產業") or {})
+    row = ind.get("資訊科技") if isinstance(ind, dict) else None
+    if isinstance(row, dict) and row.get("佔比") not in (None, ""):
+        try:
+            vals.append(float(row["佔比"]))
+        except (TypeError, ValueError):
+            pass
+    return vals
+
+
+def _normalize_tech_numbers(text: str, allowed: list | None, tech_exp: float, tech_cap: float) -> tuple[str, list[str]]:
+    """產出端收斂：任何「科技 X%」若 X 不在合法口徑 → 改寫成 canonical 句。
+
+    為什麼要這層：LLM 每次換一種措辭（逼近／貼近／接近／觸及…）就會漏掉紅線改寫，
+    內文數字守門便 FAIL。與其不斷補措辭，不如讓「不合法的科技數字」一律不存在。
+    合法值（桶口徑 13.7、GICS 資訊科技 26.6）原樣保留 —— 那不是錯，是另一個口徑。
+    """
+    fixes: list[str] = []
+    if not text:
+        return text, fixes
+    _ok = {round(float(v), 1) for v in (allowed or [])}
+    _ok.add(round(float(tech_exp), 1))
+    _canon = f"高科技 {tech_exp:.1f}%（紅線 {tech_cap:.0f}%）"
+    pat = re.compile(r"(?<!非)(?:科技桶|科技)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*%")
+
+    def _sub(m: "re.Match[str]") -> str:
+        try:
+            v = round(float(m.group(1)), 1)
+        except ValueError:
+            return m.group(0)
+        if v in _ok:
+            return m.group(0)
+        fixes.append(f"科技數字 {v:g}% 非合法口徑 {sorted(_ok)} → {_canon}")
+        return _canon
+
+    out = pat.sub(_sub, text)
+    # 收斂後常留下「…（紅線 15%）貼近15%紅線」這種殘尾（原句紅線在後、距離超過句式A 的 12 字窗）
+    out = re.sub(r"(（紅線\s*\d+%）)\s*(?:逼近|貼近|接近|觸及|瀕臨)\s*(?:紅線\s*)?\d+(?:\.\d+)?\s*%(?:紅線)?", r"\1", out)
+    return out, fixes
+
+
 def _enforce_report_rules(text: str, *, tech_exp: float | None = None,
-                          tech_cap: float | None = None) -> tuple[str, list[str]]:
+                          tech_cap: float | None = None,
+                          tech_allowed: list | None = None) -> tuple[str, list[str]]:
     """報告輸出規則守門（2026-10-15 B1／R3）→ (修正後文字, 修正清單)。
 
     ① 交易授權紀律必須存在（條件成立≠授權；缺 → 由程式補回固定句）
     ② 紅線數字／主語配對必須等於程式真值
     ③ ETF 標籤必須等於 SECTOR_LABELS 真值
+    ④ 科技數字必須屬於合法口徑（桶口徑或 GICS），否則改寫為 canonical
     """
     if not text:
         return text, []
@@ -191,8 +247,9 @@ def _enforce_report_rules(text: str, *, tech_exp: float | None = None,
     _cap = float(tech_cap if tech_cap is not None else TARGETS.get("tech_exposure", 15))
     _exp = float(tech_exp if tech_exp is not None else 0.0)
     text, _f1 = _fix_redline_numbers(text, _exp, _cap)
+    text, _f1b = _normalize_tech_numbers(text, tech_allowed, _exp, _cap)
     text, _f2 = _fix_etf_labels(text)
-    fixes += _f1 + _f2
+    fixes += _f1 + _f1b + _f2
     # 舊版「承接額度凍結未解」句與新口徑衝突：先移除，再由下方補回交易授權紀律
     text = re.sub(r"[^。\n]*承接(?:額度)?凍結未解[^。\n]*[。]?", "", text)
     text = re.sub(r"[^。\n]*本週不進場[^。\n]*[。]?", "", text)
@@ -553,6 +610,7 @@ def generate_buffett_report(pen: dict, market_text: str = "") -> list:
         _usd_cap_val = float(_usd_cap(_snap) or 63)   # 2026-10-07 裁決②：政策門檻單一來源
         _tech_exp_val = (_snap.get("penetration", {}) or {}).get("actual_pct", {}).get("美股市值型成長_科技", 0)
         _tech_cap_val = TARGETS["tech_exposure"]
+        _tech_allowed_val = _tech_allowed_values(_snap)
         # 2026-10-07 裁決①：advisory 時美元曝險整項不進 prompt（連數字都不餵，防線前移到輸入端）
         _usd_clause = ("" if _usd_is_advisory(_snap)
                        else f"美元曝險{_usd_exp_val:.1f}%（{_usd_label(_snap)}{_usd_cap_val:.0f}%）、")
@@ -579,7 +637,8 @@ def generate_buffett_report(pen: dict, market_text: str = "") -> list:
         if _usd_hits:
             print(f"  ⚠️ [usd-advisory] 巴菲特輸出中和 {len(_usd_hits)} 句：{_usd_hits[0]['片段'][:60]}")
         # 2026-10-15 B1（R3）：禁制語意／紅線配對／ETF 標籤一律由程式強制
-        _out, _rule_fixes = _enforce_report_rules(_out, tech_exp=_tech_exp_val, tech_cap=_tech_cap_val)
+        _out, _rule_fixes = _enforce_report_rules(_out, tech_exp=_tech_exp_val, tech_cap=_tech_cap_val,
+                                                  tech_allowed=_tech_allowed_val)
         if _rule_fixes:
             print(f"  ⚠️ [R3] 巴菲特輸出規則修正 {len(_rule_fixes)} 項：{_rule_fixes[0][:70]}")
         if _out:
@@ -706,6 +765,7 @@ def generate_cto_report(pen: dict, market_text: str = "") -> list:
         _usd_cap_val = float(_usd_cap(_snap) or 63)   # 2026-10-07 裁決②：政策門檻單一來源
         _tech_exp_val = (_snap.get("penetration", {}) or {}).get("actual_pct", {}).get("美股市值型成長_科技", 0)
         _tech_cap_val = TARGETS["tech_exposure"]
+        _tech_allowed_val = _tech_allowed_values(_snap)
         # 2026-10-07 裁決①：advisory 時美元曝險整項不進 prompt（連數字都不餵，防線前移到輸入端）
         _usd_clause2 = ("" if _usd_is_advisory(_snap)
                         else f"美元曝險{_usd_exp_val:.1f}%（{_usd_label(_snap)}{_usd_cap_val:.0f}%）、")
@@ -730,7 +790,8 @@ def generate_cto_report(pen: dict, market_text: str = "") -> list:
         if _usd_hits:
             print(f"  ⚠️ [usd-advisory] CTO 輸出中和 {len(_usd_hits)} 句：{_usd_hits[0]['片段'][:60]}")
         # 2026-10-15 B1（R3）：同巴菲特分支，禁制語意／紅線配對／ETF 標籤由程式強制
-        _out, _rule_fixes = _enforce_report_rules(_out, tech_exp=_tech_exp_val, tech_cap=_tech_cap_val)
+        _out, _rule_fixes = _enforce_report_rules(_out, tech_exp=_tech_exp_val, tech_cap=_tech_cap_val,
+                                                  tech_allowed=_tech_allowed_val)
         if _rule_fixes:
             print(f"  ⚠️ [R3] CTO 輸出規則修正 {len(_rule_fixes)} 項：{_rule_fixes[0][:70]}")
         if _out:
@@ -889,5 +950,35 @@ def main(**kwargs):
                          json={"chat_id": TG_CHAT_ID, "text": msg}, timeout=10)
         except: pass
 
+def _selftest_rules() -> int:
+    """產出端數字收斂自測（正／負向）。`python buffett_cto_analyzer.py --selftest`
+
+    負向（必須改）：LLM 用不同措辭寫出非法的科技數字。
+    正向（必須不動）：另一個合法口徑（GICS 26.6）、複合詞（非科技／科技股）、已是 canonical。
+    """
+    al = [13.7, 26.6]
+    cases = [
+        ("科技14.0%貼近15%紅線", "高科技 13.7%（紅線 15%）"),
+        ("科技 14.4% 偏高", "高科技 13.7%（紅線 15%） 偏高"),
+        ("科技 24.5% 逼近紅線 15%", "高科技 13.7%（紅線 15%）"),
+        ("科技桶 14.0%", "高科技 13.7%（紅線 15%）"),
+        ("科技：14.0%", "高科技 13.7%（紅線 15%）"),
+        ("科技 26.6%（GICS 資訊科技口徑）", "科技 26.6%（GICS 資訊科技口徑）"),
+        ("非科技 6.3%，屬防禦部位", "非科技 6.3%，屬防禦部位"),
+        ("科技股 20% 表現較佳", "科技股 20% 表現較佳"),
+        ("高科技 13.7%（紅線 15%）", "高科技 13.7%（紅線 15%）"),
+    ]
+    bad = 0
+    for src, want in cases:
+        got, _ = _normalize_tech_numbers(src, al, 13.7, 15.0)
+        ok = got.strip() == want.strip()
+        bad += 0 if ok else 1
+        print(("PASS" if ok else "FAIL"), "|", src, "→", got, "" if ok else f"(want: {want})")
+    print(f"--- 分析器規則自測：{len(cases)-bad}/{len(cases)} 通過")
+    return 0 if bad == 0 else 1
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        sys.exit(_selftest_rules())
     main()
