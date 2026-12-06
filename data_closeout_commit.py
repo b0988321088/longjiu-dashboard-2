@@ -225,6 +225,14 @@ def main() -> int:
         print("⏸️ PUSH_HOLD 生效：跳過收尾 commit/push；發布待另行授權")
         return 0
 
+    # L1-B: 刷新 live bundle（fail-open：失敗只記 log，不阻擋收尾；候選檔→驗證→原子替換）
+    try:
+        subprocess.run([sys.executable, str(REPO / "scripts" / "refresh_live_bundle.py"),
+                        "--repo", str(REPO), "--out", "data/live_bundle.json"],
+                       cwd=str(REPO), timeout=180, capture_output=True)
+    except Exception:
+        pass
+
     now = datetime.now()
     stamp = now.strftime("%Y-%m-%d %H:%M")
 

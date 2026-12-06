@@ -5,6 +5,7 @@ asset_diff_2026-10-12.html
 asset_diff_2026-10-15.html
 asset_diff_2026-11-03.html
 asset_diff_2026-12-06.html
+assets/live_freshness.js
 assets/tailwind.min.js
 audit_dashboard_2026-09-04.html
 audit_dashboard_2026-10-10.html
@@ -37,6 +38,7 @@ dashboard_tab3.html
 dashboard_tab4.html
 dashboard_tab5.html
 dashboard_v2.html
+data/live_bundle.json
 drawdown_review_2026-11.html
 drawdown_review_2026-12.html
 dynamic_monthly_review_2026-08.html

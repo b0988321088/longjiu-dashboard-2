@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://b0988321088.github.io/longjiu-dashboard-2/spec/live_bundle.schema.json",
+  "title": "longjiu live_bundle",
+  "description": "龍九資料回流通道：單一 bundle、8 個核准 domain。前端一次 fetch。",
+  "type": "object",
+  "required": ["schema_version", "producer", "bundle_generated_at", "bundle_date",
+               "summary", "domains", "alerts", "excluded"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "producer": { "type": "string" },
+    "bundle_generated_at": { "type": "string", "format": "date-time" },
+    "bundle_date": { "type": "string", "format": "date" },
+    "summary": {
+      "type": "object",
+      "required": ["domains_total", "ok", "stale", "expired", "missing_or_error", "alert_count"],
+      "additionalProperties": false,
+      "properties": {
+        "domains_total": { "type": "integer", "const": 8 },
+        "ok": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "stale": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "expired": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "missing_or_error": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "last_good_used": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "unavailable": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "alert_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "domains": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["macro", "drawdown", "twr", "dis", "radar", "valuation", "verifier", "penetration"],
+      "properties": {
+        "macro": { "$ref": "#/definitions/domain" },
+        "drawdown": { "$ref": "#/definitions/domain" },
+        "twr": { "$ref": "#/definitions/domain" },
+        "dis": { "$ref": "#/definitions/domain" },
+        "radar": { "$ref": "#/definitions/domain" },
+        "valuation": { "$ref": "#/definitions/domain" },
+        "verifier": { "$ref": "#/definitions/domain" },
+        "penetration": { "$ref": "#/definitions/domain" }
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "domain", "code", "message"],
+        "properties": {
+          "level": { "enum": ["warn", "alert"] },
+          "domain": { "type": "string" },
+          "code": {
+            "enum": ["MISSING", "ERROR", "STALE", "EXPIRED",
+                     "MARKET_CONCLUSION_BLOCKED", "ESTIMATE_GAP", "VERIFIER_FAIL"]
+          },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "description": "未納入的資料域，只放名稱與理由，不得含任何資料值",
+      "items": {
+        "type": "object",
+        "required": ["domain", "reason"],
+        "additionalProperties": false,
+        "properties": { "domain": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    }
+  },
+  "definitions": {
+    "domain": {
+      "type": "object",
+      "required": ["label", "status", "source_as_of", "generated_at", "lag_days",
+                   "max_lag_days", "source_files", "payload_origin"],
+      "properties": {
+        "label": { "type": "string" },
+        "status": { "enum": ["ok", "stale", "expired", "missing", "error"] },
+        "source_as_of": {
+          "type": ["string", "null"],
+          "description": "原始資料日（可能是估值日／成交日），不是 bundle 產生時間"
+        },
+        "generated_at": {
+          "type": ["string", "null"],
+          "description": "該 domain 產出檔自身標記的產生時間（若有），≠ source_as_of"
+        },
+        "lag_days": { "type": ["integer", "null"], "minimum": 0 },
+        "max_lag_days": { "type": "integer", "minimum": 0 },
+        "source_files": { "type": "array", "items": { "type": "string" } },
+        "payload": { "type": ["object", "null"] },
+        "payload_origin": { "enum": ["source", "last_known_good", "unavailable"] },
+        "payload_source_as_of": {
+          "type": ["string", "null"],
+          "description": "last_known_good 時，該 payload 原本的資料日"
+        },
+        "payload_source_bundle_at": { "type": ["string", "null"] },
+        "error": { "type": "string" }
+      }
+    }
+  }
+}
