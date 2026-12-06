@@ -2890,12 +2890,61 @@ def reconcile_month_derived() -> list[str]:
     return []
 
 
+def reconcile_receivables() -> list[str]:
+    """2026-12-06：應收（女友借款）按合約「按日計息」，但唯一寫入者 asset_sync 只在
+    `--rebuild-liabilities`（真值日）跑 → 平日 07:00 產線不重算，卡片停在上一版。
+
+    實踩：12/06 07:00 產線跑完，儀表板仍顯示 12/05 的 275,466（真值 275,507，每日 +41），
+    若不清，12/31 收款日當天也會顯示舊額，直接影響「該收多少」。
+    做法：讀 snapshot → `asset_sync.rebuild_receivables()`（純函式、與真值日同一實作）
+    → 僅在 5 個 receivables 欄位有差異時寫回（indent=1 canonical）→ 回傳說明；無漂移不寫檔。
+    呼叫點：run_daily.main()／regenerate_report.py 讀 snapshot 之前。
+    """
+    try:
+        from asset_sync import rebuild_receivables  # noqa: PLC0415  與真值日同一實作
+    except Exception as _e:  # noqa: BLE001
+        return [f"⚠️ 應收重算略過（import asset_sync 失敗）：{_e}"]
+
+    _p = Path(__file__).resolve().parent / "snapshot.json"
+    try:
+        _snap = json.loads(_p.read_text(encoding="utf-8"))
+    except Exception as _e:  # noqa: BLE001
+        return [f"⚠️ 應收重算略過（snapshot 讀取失敗）：{_e}"]
+
+    _keys = ("receivables", "receivables_total", "receivables_clearance",
+             "receivables_breakdown", "receivables_note")
+    _old = {k: _snap.get(k) for k in _keys}
+    try:
+        _new_snap = rebuild_receivables(json.loads(json.dumps(_snap)))
+    except Exception as _e:  # noqa: BLE001
+        return [f"⚠️ 應收重算略過（rebuild_receivables 失敗）：{_e}"]
+
+    _changed = [k for k in _keys if _new_snap.get(k) != _old.get(k)]
+    if not _changed:
+        return []
+    for _k in _changed:
+        _snap[_k] = _new_snap.get(_k)
+    _desc = []
+    for _k in ("receivables", "receivables_clearance"):
+        if _k in _changed:
+            _desc.append(f"{_k} {_old.get(_k)} → {_new_snap.get(_k)}")
+    changes = ["🔧 應收款已按合約重算：" + ("；".join(_desc) or "、".join(_changed))]
+    try:
+        _p.write_text(json.dumps(_snap, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception as _e:  # noqa: BLE001
+        return [f"⚠️ 應收重算寫檔失敗：{_e}"] + changes
+    return changes
+
+
 def main():
     print(f"[RUN_DAILY] 日期：{TODAY}")
 
     # 2026-10-25：先重算月內會漂移的衍生欄位（房租待收／配息實收），再校準；
     #   否則 07:00 儀表板閘門第 14 條會拿舊 gap 擋下整班（見函式 docstring）。
     for _rc in reconcile_month_derived():
+        print(f"[RECONCILE] {_rc}")
+    # 2026-12-06：應收按合約「按日計息」，需每日重算（真值日才跑的重算在平日不會動）
+    for _rc in reconcile_receivables():
         print(f"[RECONCILE] {_rc}")
 
     # 校準
