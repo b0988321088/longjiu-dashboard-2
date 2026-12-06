@@ -574,12 +574,34 @@ _def_t = sum(v for t, v in _hd.items() if t in ("00878", "00713", "0056", "00919
 _tw_t = sum(v for t, v in _hd.items() if t in ("0050", "006208", "009816", "00981A", "00984A"))
 _us_t = sum(v for t, v in _hd.items() if t in ("00646", "009823", "009824"))
 _bd_t = _hd.get("00983D", 0)
+# 2026-12-06：個股層改讀穿透引擎（原本寫死「台積電權重 ~50-57%」與「~367 萬」兩個人工估算值）
+try:
+    import holdings_penetration as _hp_mod
+    _hpr = _hp_mod.run(snap)
+    _items = _hp_mod.resolve_amounts(snap)
+    def _tick_sum(_ticks):
+        _tot = 0.0
+        for _it in _items.values():
+            for _h in (_it.get("top_holdings") or []):
+                if str(_h.get("ticker")) in _ticks:
+                    _tot += float(_it.get("amount") or 0) * float(_h.get("weight") or 0) / 100.0
+        return _tot
+    _ta = float(snap.get("total_assets") or 1)
+    _tsm = _tick_sum(("2330", "TSM"))      # 台積電現貨＋ADR（兩者同一家公司）
+    _nvda = _tick_sum(("NVDA",))
+    _tsm_pct = _tsm / _ta * 100
+    _nvda_pct = _nvda / _ta * 100
+    _dup = (_hpr.get("overlap") or {}).get("重複持股") or []
+    _top_dup = "、".join(f"{x.get('name')} {float(x.get('twd') or 0)/1e4:.0f}萬" for x in _dup[:3])
+except Exception as _e:
+    _tsm = _nvda = _tsm_pct = _nvda_pct = 0.0
+    _top_dup = f"（穿透引擎不可用：{type(_e).__name__}）"
 w(f"<tr><td>🔴 高股息族群</td><td class='num'>{_def_t:,}</td><td class='num'>{_def_t/_sec_t*100:.1f}%</td><td>擁擠+成分重疊（00878/0056/00919 前十大同籃）</td></tr>")
-w(f"<tr><td>🟡 台股市值</td><td class='num'>{_tw_t:,}</td><td class='num'>{_tw_t/_sec_t*100:.1f}%</td><td>台積電權重 ~50-57%</td></tr>")
+w(f"<tr><td>🟡 台股市值</td><td class='num'>{_tw_t:,}</td><td class='num'>{_tw_t/_sec_t*100:.1f}%</td><td>台積電 {_tsm_pct:.1f}%（間接持有 {_tsm:,.0f}）</td></tr>")
 w(f"<tr><td>🟢 美股</td><td class='num'>{_us_t:,}</td><td class='num'>{_us_t/_sec_t*100:.1f}%</td><td>009824 100% 科技</td></tr>")
 w(f"<tr><td>🟢 債券</td><td class='num'>{_bd_t:,}</td><td class='num'>{_bd_t/_sec_t*100:.1f}%</td><td>低風險</td></tr>")
 w("</tbody></table>")
-w("<p style='font-size:12px;color:#64748b'>⚠️ 全組合半導體&科技鏈穿透（估算）：證券 ~107 萬 + 基金 ~32 萬 + 保單底層 ~228 萬 ≈ <strong>367 萬（總資產 ~22.6%）</strong>；半導體純曝險粗估 ~240 萬（~14.8%），主要來源＝保單底層（貝萊德世界科技/安聯AI）+ 台股市值 ETF 台積電權重。建議週報以成分權重精算。</p>")
+w(f"<p style='font-size:12px;color:#64748b'>⚠️ 個股層穿透（動態計算，資料源＝各 ETF／基金最新前十大）：台積電 <strong>{_tsm:,.0f}（總資產 {_tsm_pct:.1f}%）</strong>、輝達 <strong>{_nvda:,.0f}（{_nvda_pct:.1f}%）</strong>，兩者同屬 AI 供應鏈、非分散。重複持股前三大：{_top_dup}。單一持股再跌 10% 對總資產影響：台積電 {-_tsm*0.1:,.0f}、輝達 {-_nvda*0.1:,.0f}。</p>")
 w("<p style='font-size:12px;color:#64748b'>🚨 行動建議：00919/00918 停加碼（平準金+重疊度最高）；高股息族群不新增資金；00878 續持（建倉計畫內）；新資金優先現金/債券/00713 低波。</p>")
 w("</div>")
 
