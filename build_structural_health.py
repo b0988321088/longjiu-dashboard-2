@@ -576,7 +576,7 @@ _report = f"""<!DOCTYPE html>
   <section>
     <h2>③ 資產配置 vs 目標<span class="hint">偏離 ≤3pp 綠／≤8pp 黃／&gt;8pp 紅</span></h2>
     <div class="bars">{bars}</div>
-    <p class="foot-note">單桶硬上限：美股 40%／科技 25%／台股 15%；防守合併口徑 {pctf(S.defensive_caliber(snap).get('佔比'))}（門檻 60%）。</p>
+    <p class="foot-note">單桶硬上限：美股 40%／科技 25%／台股 15%；防守（現金＋債券）{pctf(S.defensive_caliber(snap).get('佔比'))}（目標 {S.defensive_caliber(snap).get('門檻')}%，2026-11-25 裁決缺口 waive 不補）。</p>
   </section>
 
   <section>

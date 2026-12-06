@@ -149,7 +149,39 @@ def check_vs_snapshot(path: Path) -> int:
     return 0
 
 
+ABOLISHED_RE = re.compile(r'防守[^。\n]{0,40}門檻\s*60')
+_DAY_REPORTS = ('daily_report_v2_{d}.html', 'rebalance_eval_{d}.html',
+                'rebalance_dashboard_{d}.html', 'dynamic_weekly_review_{d}.html')
+
+
+def abolished_caliber_hits(day: str) -> list:
+    """2026-12-01 起防守口徑＝現金＋債券／目標 40%（snapshot.thresholds_2026_0915.
+    防守合併口徑_pct 明載：凍結承接 60「僅為歷史紀錄，不得再作為防守是否充足的判準」）。
+
+    但報告（eval／週報／結構健康）仍可能引用舊句「防守合併 xx%（門檻 60，已足）」→
+    同一份文件出現兩套判準，讀者只會看到「已足」那個。這裡機械掃當日產物，歷史檔不動。
+    """
+    hits = []
+    files = [REPO / 'index.html'] + [REPO / t.format(d=day) for t in _DAY_REPORTS]
+    _sh = newest('structural_health_*.html')
+    if _sh:
+        files.append(_sh)
+    for p in files:
+        if p.exists():
+            for m in ABOLISHED_RE.finditer(text_of(p)):
+                hits.append(f"{p.name}：{m.group(0)[:48]}")
+    return hits
+
+
 def main() -> int:
+    _hits = abolished_caliber_hits(dt.date.today().isoformat())
+    if _hits:
+        print(f"❌ 廢除口徑殘留：{len(_hits)} 處「防守…門檻 60」（2026-12-01 起應為 現金＋債券／目標 40）：")
+        for _h in _hits[:6]:
+            print("   -", _h)
+        print("   → 舊合併口徑（配息＋債券 60）已廢除，不得再作為「防守已足」的判準。")
+        return 1
+
     if len(sys.argv) >= 3 and sys.argv[1] == '--vs-snapshot':
         return check_vs_snapshot(Path(sys.argv[2]))
     if len(sys.argv) >= 3:
