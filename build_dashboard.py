@@ -2107,6 +2107,33 @@ def main():
         if _crl:
             _c0 = _crl[0]
             _st = _c0.get("structured") or {}
+            # 2026-12-06（修・靜態統計漂移）：pending 筆數是可變統計，快照日寫死會與頁面其他
+            #   區塊互斥（實踩：12/02 快照寫「5 筆中 2 關案」，12/05 實際已是 3 關案）。
+            #   渲染時以 pending_decisions.json 即時重算覆蓋該句，並在註記列標明重算時點。
+            try:
+                _pn_list = json.loads((BASE / "pending_decisions.json").read_text(encoding="utf-8"))
+            except Exception:
+                _pn_list = []
+            _pn_cnt = {"關案": 0, "已確認": 0, "待處理": 0}
+            for _px in _pn_list:
+                if str(_px.get("status") or "") in _pn_cnt:
+                    _pn_cnt[str(_px.get("status"))] += 1
+            _pn_ok = bool(_pn_list)  # 讀不到就別謊報 0 筆：原樣顯示快照文字（CIO 2026-12-06 risk）
+            _pn_live = ((f"pending_decisions {len(_pn_list)} 筆中 {_pn_cnt['關案']} 關案／"
+                         f"{_pn_cnt['已確認']} 已確認，實際未結 {_pn_cnt['待處理']} 筆")
+                        if _pn_ok else "pending 即時統計不可用（pending_decisions.json 讀取失敗）")
+
+            def _pn_fix(items):
+                """只把「pending_decisions N 筆中…」這類筆數句換成即時值，其餘文字原樣保留。"""
+                if not _pn_ok:
+                    return [str(_sx) for _sx in (items or [])]
+                _out = []
+                for _sx in (items or []):
+                    _tx = str(_sx)
+                    _tx = re.sub(r"pending_decisions\s*\d+\s*筆中[^。\n]*?筆", _pn_live, _tx)
+                    _tx = re.sub(r"pending_decisions\s*\d+\s*筆中[^。\n]*$", _pn_live, _tx)
+                    _out.append(_tx)
+                return _out
             def _cio_sec(ico, title, color, items):
                 if not items:
                     return ""
@@ -2119,12 +2146,15 @@ def main():
             # 2026-11-13：本段內文（含現金緩衝、盈餘、pending 金額）為該日快照，若未同步會與頁首 KPI 互斥
             #   （實踩：11/11 快照寫「盈餘 66,758／現金 2,145,414／緩衝 2.2%」，11/13 真值已是 74,997／2,091,679）。
             #   標明「以此日期為準」，避免被當現況引用。
+            import time as _ptime
             _h += (f'<div style="font-size:10.5px;color:#94a3b8;margin:2px 0 4px 0">'
-                   f'※ 本段數字以 {_c0.get("date")} 當日為準（歷史快照）；現況請看頁首 KPI 與穿透表</div>')
+                   f'※ 本段文字為 {_c0.get("date")} 當日快照；現況請看頁首 KPI 與穿透表。'
+                   f'pending 統計已即時重算（{_ptime.strftime("%m-%d %H:%M")}）：'
+                   f'<span style="color:#93c5fd">{_html.escape(_pn_live)}</span></div>')
             _h += _cio_sec("✅", "已核准", "#34d399", _st.get("approved"))
             _h += _cio_sec("⏳", "已核准待執行", "#fbbf24", filter_closed_review_items(_st.get("pending_exec")))
             _h += _cio_sec("⏸️", "延後 / 凍結", "#94a3b8", _st.get("frozen"))
-            _h += _cio_sec("📌", "Pending 關鍵", "#93c5fd", _st.get("pending_notes"))
+            _h += _cio_sec("📌", "Pending 關鍵", "#93c5fd", _pn_fix(_st.get("pending_notes")))
             _objs = _st.get("objections") or []
             if _objs:
                 _ob = "".join(
