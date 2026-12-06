@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "updated_at": "2026-11-05",
+ "updated_at": "2026-12-06",
  "說明": "持股穿透資料層。只存『權重/來源/日期』等靜態事實，金額一律由引擎在計算時自 snapshot 動態取（禁止在此寫死市值）。缺資料一律 level=未穿透，不得推定為低風險。",
  "level_定義": {
   "已穿透": "取得個股明細與權重，可直接合併計算重疊",
@@ -252,8 +252,14 @@
      "weight": 0.79
     }
    ],
-   "note": "資料月份 2026/09；產業表 L1 官方（資訊科技 25.1%）",
-   "source_url": "https://www.moneydj.com/funddj/yp/yp013001.djhtm?a=tlz64"
+   "note": "資料月份 2026/09；產業表 L1 官方（資訊科技 25.1%）｜2026-12-06：科技比重由假設 0.20 改為有據 0.116（前五大科技合計，下限值）。",
+   "source_url": "https://www.moneydj.com/funddj/yp/yp013001.djhtm?a=tlz64",
+   "分類": {
+    "權益比重": 0.65,
+    "債券比重": 0.35,
+    "科技比重": 0.116,
+    "科技比重_說明": "前五大全為科技 11.60（NVDA3.28+AAPL2.62+MSFT2.29+GOOGL1.82+AMZN1.60），僅前十大口徑、未含其餘科技持股 → 以 11.60 為下限（2026-12-06 取代原假設 0.20）"
+   }
   },
   "富達全球動能多元B": {
    "名稱": "富達全球動能多元B股C月配息美元",
@@ -448,16 +454,89 @@
    "source_url": "https://www.moneydj.com/funddj/yp/yp013001.djhtm?a=pima1"
   },
   "M&G入息": {
-   "名稱": "保單B-USDEQ5700 M&G入息A(美元避險月配)F",
+   "名稱": "M&G入息基金A(美元避險月配)（USDEQ5700／第一金 IDXX）",
    "match": {
     "type": "name_contains",
     "key": "USDEQ5700"
    },
-   "level": "部分穿透",
-   "source": "industry_penetration.py L1+L3 晨星",
-   "date": "2026-06-30",
-   "top_holdings": [],
-   "note": "僅產業表"
+   "level": "已穿透",
+   "source": "MoneyDJ 持股明細（MMG23）",
+   "source_url": "https://m.moneydj.com/b4.aspx?a=MMG23",
+   "date": "2026-09-30",
+   "top_holdings": [
+    {
+     "ticker": "",
+     "name": "M&G LUX GBL EMER MKTS FD EUR C INC",
+     "weight": 6.9
+    },
+    {
+     "ticker": "",
+     "name": "NASDAQ 100 E-MINI DEC 26（期貨）",
+     "weight": 5.9
+    },
+    {
+     "ticker": "",
+     "name": "TREASURY 2035（公債）",
+     "weight": 5.8
+    },
+    {
+     "ticker": "",
+     "name": "BRAZIL NOTAS 2033",
+     "weight": 2.9
+    },
+    {
+     "ticker": "",
+     "name": "SOUTH AFRICA 8.875% 2035",
+     "weight": 2.9
+    },
+    {
+     "ticker": "",
+     "name": "EBRD 2027",
+     "weight": 2.7
+    },
+    {
+     "ticker": "",
+     "name": "TREASURY CPI 2055",
+     "weight": 2.6
+    },
+    {
+     "ticker": "",
+     "name": "UK CONV GILT 4.5% 2035",
+     "weight": 2.3
+    },
+    {
+     "ticker": "",
+     "name": "TREASURY 2055",
+     "weight": 2.2
+    },
+    {
+     "ticker": "",
+     "name": "UK CONV GILT 2054",
+     "weight": 2.2
+    },
+    {
+     "ticker": "MSFT",
+     "name": "MICROSOFT",
+     "weight": 0.9
+    },
+    {
+     "ticker": "NVDA",
+     "name": "NVIDIA",
+     "weight": 0.7
+    },
+    {
+     "ticker": "AAPL",
+     "name": "APPLE",
+     "weight": 0.7
+    }
+   ],
+   "分類": {
+    "權益比重": 0.45,
+    "債券比重": 0.55,
+    "科技比重": 0.073,
+    "科技比重_說明": "直接科技 2.30（MSFT0.90+NVDA0.70+AAPL0.70）＋Nasdaq 100 期貨 5.90×0.85＝5.02 → 7.32% ≈ 0.073（2026-12-06 依 MoneyDJ 2026/09/30，取代原假設 0.15）"
+   },
+   "note": "2026-12-06 補穿透。此檔債券與新興市場債為主體，科技曝險靠 5.90% 的 Nasdaq 期貨，屬「隱形科技」。"
   },
   "第一金M&G": {
    "名稱": "第一金 M&G入息基金A(美元避險月配)F",
@@ -469,7 +548,7 @@
    "source": "industry_penetration.py L1",
    "date": "2026-06-30",
    "top_holdings": [],
-   "note": "僅產業表"
+   "note": "僅產業表｜2026-12-02 已轉出至摩根，歷史紀錄保留，現行請看 第一金FJXX。"
   },
   "聯博AD": {
    "名稱": "聯博全球多元收益AD美元月配",
@@ -516,16 +595,78 @@
    "source_url": "https://www.moneydj.com/funddj/yp/yp013001.djhtm?a=albg6"
   },
   "摩根多重收益": {
-   "名稱": "保單A-USDEQ5440 摩根多重收益(美元對沖)A穩定月配",
+   "名稱": "保單A-USDEQ5440／第一金FJXX 摩根投資基金-多重收益(美元對沖)A股(穩定月配)",
    "match": {
     "type": "name_contains",
     "key": "USDEQ5440"
    },
-   "level": "未穿透",
-   "source": null,
-   "date": null,
-   "top_holdings": [],
-   "note": "待補"
+   "level": "已穿透",
+   "source": "MoneyDJ 持股明細（JFZA5，A股美元對沖每月派息，同一投資組合）",
+   "source_url": "https://m.moneydj.com/b4.aspx?a=JFZA5",
+   "date": "2026-10-31",
+   "top_holdings": [
+    {
+     "ticker": "",
+     "name": "JPM NASDAQ EQUITY PREMIUM INCOME ACTIVE UCITS ETF（掩護性買權，非個股）",
+     "weight": 6.3
+    },
+    {
+     "ticker": "MSFT",
+     "name": "Microsoft",
+     "weight": 1.2
+    },
+    {
+     "ticker": "2330",
+     "name": "Taiwan Semiconductor",
+     "weight": 1.0
+    },
+    {
+     "ticker": "NVDA",
+     "name": "Nvidia",
+     "weight": 0.9
+    },
+    {
+     "ticker": "GOOGL",
+     "name": "Alphabet",
+     "weight": 0.5
+    },
+    {
+     "ticker": "ASML",
+     "name": "ASML",
+     "weight": 0.5
+    },
+    {
+     "ticker": "AVGO",
+     "name": "Broadcom",
+     "weight": 0.4
+    },
+    {
+     "ticker": "",
+     "name": "CCO HOLDING 4.75 2030（債券）",
+     "weight": 0.4
+    },
+    {
+     "ticker": "",
+     "name": "Engie",
+     "weight": 0.4
+    },
+    {
+     "ticker": "ABBV",
+     "name": "AbbVie",
+     "weight": 0.4
+    }
+   ],
+   "分類": {
+    "權益比重": 0.55,
+    "債券比重": 0.45,
+    "科技比重": 0.099,
+    "科技比重_說明": "直接科技 4.50（MSFT1.20+TSMC1.00+NVDA0.90+GOOGL0.50+ASML0.50+AVGO0.40）＋隱形科技 Nasdaq 掩護性 ETF 6.30×0.85＝5.36 → 9.86% ≈ 0.099（2026-12-06 依 MoneyDJ 2026/10/31 明細，取代原假設 0.15）"
+   },
+   "note": "2026-12-06 使用者要求核對「摩根的輝達比例」→ 補穿透。重點：第一大持股是 6.30% 的 Nasdaq 掩護性買權 ETF，NVDA 直接權重僅 0.90%，但科技尾巴不可忽略；本檔為多重資產（股 55／債 45），非科技基金。",
+   "別名": [
+    "JPM多重收益",
+    "多重收益基金"
+   ]
   },
   "元大龍頭": {
    "名稱": "保單B-NTDEQ2640 元大台灣高股息優質龍頭(B)",
@@ -538,6 +679,27 @@
    "date": "2026-08-31",
    "top_holdings": [],
    "note": "僅產業表（資訊科技 76.31%）"
+  },
+  "第一金FJXX": {
+   "名稱": "第一金人壽 FJXX 摩根投資基金-多重收益(美元對沖)A股(每月派息)",
+   "match": {
+    "type": "name_contains",
+    "key": "JPM多重收益"
+   },
+   "level": "已穿透",
+   "source": "與 USDEQ5440 同一投資組合（MoneyDJ JFZA5）",
+   "date": "2026-10-31",
+   "別名": [
+    "FJXX",
+    "JPM多重收益"
+   ],
+   "分類": {
+    "權益比重": 0.533,
+    "債券比重": 0.467,
+    "科技比重": 0.099,
+    "科技比重_說明": "同摩根多重收益組合口徑（直接科技 4.50＋Nasdaq 掩護性 ETF 6.30×0.85）；權益/債券比沿用 snapshot.firstjin_detail.current_fund.穿透比率（晨星 46.07／46.69）"
+   },
+   "note": "2026-12-06：第一金於 12/02 已 100% 轉入摩根多重收益，先前穿透只計權益、未計科技（少算約 18 萬），本次補上。"
   }
  }
 }

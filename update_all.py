@@ -55,7 +55,37 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
                 return _k
         return None
 
+    # ── 2026-12-06：科技比重改「有據優先」──────────────────────────────
+    # 摩根多重收益／安聯收益成長／M&G 入息原用 _TECH 的假設值（0.15/0.20/0.15），
+    # 使用者 2026-12-06 要求核對「摩根的輝達比例」→ 補入 MoneyDJ 持股明細。
+    # 規則：data/fund_holdings.json 的 分類.科技比重 是證據來源，_TECH 降為退路；
+    # 有證據就用證據，避免「假設值冒充真值」。
+    def _load_tech_evidence() -> dict:
+        try:
+            _fh = json.loads((BASE / "data" / "fund_holdings.json").read_text(encoding="utf-8")).get("holdings") or {}
+        except Exception:
+            return {}
+        _out = {}
+        for _k, _v in _fh.items():
+            _w = (_v.get("分類") or {}).get("科技比重")
+            _keys = [(_v.get("match") or {}).get("key") or _k] + list(_v.get("別名") or [])
+            if _w is None:
+                continue
+            for _kk in _keys:
+                if not _kk:
+                    continue
+                try:
+                    _out[str(_kk)] = float(_w)
+                except (TypeError, ValueError):
+                    pass
+        return _out
+
+    _TECH_EVID = _load_tech_evidence()
+
     def _tr(_fn):
+        _ev = _match_fund_key(_fn, _TECH_EVID)
+        if _ev:
+            return _TECH_EVID[_ev]
         _matched_key = _match_fund_key(_fn, _TECH)
         return _TECH.get(_matched_key, 0.15) if _matched_key else 0.15
 
@@ -100,7 +130,7 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
 
             # 2026-10-07：台股／防守籃保單基金（元大高股息…）不得計入美股科技
             _tech_ratio = 0 if any(_k in n for _k in _INS_EQ_DEF + _INS_EQ_TW) \
-                else _TECH.get(_match_fund_key(n, _TECH), 0.15)
+                else _tr(n)   # 2026-12-06：證據優先（fund_holdings 分類.科技比重），_TECH 僅退路
             ins_tech_calculated += round(fv[n] * _tech_ratio)
 
             if "黃金基金" in n or "黃金" in n:
@@ -139,7 +169,7 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
 
                 # 2026-10-07：台股／防守籃保單基金（元大高股息…）不得計入美股科技
                 _tech_ratio = 0 if any(_k in n for _k in _INS_EQ_DEF + _INS_EQ_TW) \
-                    else _TECH.get(_match_fund_key(n, _TECH), 0.15)
+                    else _tr(n)   # 2026-12-06：證據優先（fund_holdings 分類.科技比重），_TECH 僅退路
                 ins_tech_calculated += round(fv[n] * _tech_ratio)
 
                 if "黃金基金" in n or "黃金" in n:
@@ -262,6 +292,11 @@ def calc_penetration(cash, ins, sec, funds, bond_portion=None, fund_ratios=None,
         sec_tw = sec
     ins_eq += _fj_eqv
     ins_bonds += _fj_bond
+    # 2026-12-06：第一金已 100% 轉入摩根多重收益（FJXX），先前只計權益、未計科技，
+    # 科技曝險少算約 18 萬 → 科技比照 fund_holdings 證據（找不到就不計，不猜）。
+    _fj_tech_name = ((_fjd.get("current_fund") or {}).get("name") or "")
+    if _fj_tech_name:
+        ins_tech += round(_fj * _tr(_fj_tech_name))   # 科技比重以「基金規模」為分母，故乘 _fj 非權益部位
     # 衛星（黃金/健康基金）在保單內、債券比 0 → 落在 ins_eq（美股主桶）；但現金
     # 餘數法已排除衛星（見 c = total - (tw+us+def+bond+衛星)）→ 若不同步從美股
     # 扣回，衛星被雙重扣除（2026-09-03 實證：908,606 蒸發 → 五桶≠總資產、
