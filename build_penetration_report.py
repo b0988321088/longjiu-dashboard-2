@@ -205,6 +205,11 @@ w("</style></head><body>")
 
 w("<h1>📊 龍九控股 穿透分析報告（詳細版）</h1>")
 w(f"<p class='meta'>{today} ｜ 穿透分母 = {total:,} TWD（＝總資產，含指定款／在途／衛星）</p>")
+# 2026-12-06：重疊與風險獨立區塊的入口按鈕（使用者要求：穿透分析裡要有單獨一顆按鈕）
+w("<div style='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px'>"
+  "<a href='#s-overlap' style='display:inline-block;padding:10px 16px;border-radius:10px;"
+  "background:#f59e0b;color:#0b1220;font-weight:700;font-size:14px;text-decoration:none'>"
+  "🔁 重疊與風險（同質商品／重複持股）</a></div>")
 w("<div class='callout'>📏 <b>兩個分母不可互換</b>：本報告各桶佔比的分母＝<b>總資產</b>"
   f"（{int(total):,}，已含指定款、在途及衛星資產）；<b>防禦維度</b>另以「總資產－指定用途款」為分母"
   f"（{int(total - round(_restricted_cash)):,}，指定用途款 {int(round(_restricted_cash)):,}）。"
@@ -594,6 +599,7 @@ try:
     _dup = (_hpr.get("overlap") or {}).get("重複持股") or []
     _top_dup = "、".join(f"{x.get('name')} {float(x.get('twd') or 0)/1e4:.0f}萬" for x in _dup[:3])
 except Exception as _e:
+    _hpr = None
     _tsm = _nvda = _tsm_pct = _nvda_pct = 0.0
     _top_dup = f"（穿透引擎不可用：{type(_e).__name__}）"
 w(f"<tr><td>🔴 高股息族群</td><td class='num'>{_def_t:,}</td><td class='num'>{_def_t/_sec_t*100:.1f}%</td><td>擁擠+成分重疊（00878/0056/00919 前十大同籃）</td></tr>")
@@ -604,6 +610,64 @@ w("</tbody></table>")
 w(f"<p style='font-size:12px;color:#64748b'>⚠️ 個股層穿透（動態計算，資料源＝各 ETF／基金最新前十大）：台積電 <strong>{_tsm:,.0f}（總資產 {_tsm_pct:.1f}%）</strong>、輝達 <strong>{_nvda:,.0f}（{_nvda_pct:.1f}%）</strong>，兩者同屬 AI 供應鏈、非分散。重複持股前三大：{_top_dup}。單一持股再跌 10% 對總資產影響：台積電 {-_tsm*0.1:,.0f}、輝達 {-_nvda*0.1:,.0f}。</p>")
 w("<p style='font-size:12px;color:#64748b'>🚨 行動建議：00919/00918 停加碼（平準金+重疊度最高）；高股息族群不新增資金；00878 續持（建倉計畫內）；新資金優先現金/債券/00713 低波。</p>")
 w("</div>")
+
+# ===== 重疊與風險（獨立區塊，頂部按鈕跳轉）=====
+_sg = (_hpr or {}).get("similar_groups") or {}
+_ov = (_hpr or {}).get("overlap") or {}
+_grp = _sg.get("群組") or []
+_dup = _ov.get("重複持股") or []
+if _grp or _dup:
+    _newest = _ov.get("最新資料日") or ""
+    _oldest = _ov.get("最舊資料日") or ""
+    _same_t = _ov.get("時點是否一致")
+    w("<div class='card' id='s-overlap' style='border-left:4px solid #f59e0b'>")
+    w("<h2>🔁 重疊與風險（同質商品／重複持股）</h2>")
+    w(f"<p class='meta'>判讀原則：商品名稱不同，穿透後指向同一批股票 → 群內金額<b>不可</b>視為分散。"
+      f"持股資料時點 {_newest}（最舊 {_oldest}）"
+      f"{'，時點一致' if _same_t else '，⚠️ 時點不一致，權重僅供相對比較'}</p>")
+    w("<h3 style='margin:14px 0 6px;font-size:14px'>① 同質商品群（買了幾個包裝，其實同一批股票）</h3>")
+    w("<table><thead><tr><th>群組</th><th class='num'>商品數</th><th class='num'>群金額</th>"
+      "<th class='num'>佔總資產</th><th>群內共同持股（前 3）</th></tr></thead><tbody>")
+    for _g in _grp:
+        _top = "、".join(f"{x['name']} {x['twd']/1e4:.0f}萬（{x['在幾檔']}檔）"
+                         for x in (_g.get("共同持股") or [])[:3]) or "—"
+        w(f"<tr><td>{_g['群組']}</td><td class='num'>{_g['商品數']}</td>"
+          f"<td class='num'>{_g['群金額']:,.0f}</td><td class='num'>{_g['群金額']/_ta*100:.1f}%</td>"
+          f"<td style='font-size:12px'>{_top}</td></tr>")
+    w("</tbody></table>")
+    w("<h3 style='margin:16px 0 6px;font-size:14px'>② 個股重複持有 TOP 8（同一檔股票被幾個商品包裝）</h3>")
+    w("<table><thead><tr><th>個股</th><th class='num'>穿透金額</th><th class='num'>佔總資產</th>"
+      "<th class='num'>持有商品數</th><th>主要載體</th></tr></thead><tbody>")
+    for _x in _dup[:8]:
+        _src = "、".join(f"{d['product']} {d['amount']/1e4:.0f}萬" for d in (_x.get("明細") or [])[:3])
+        w(f"<tr><td>{_x['name']}（{_x['ticker']}）</td><td class='num'>{_x['twd']:,.0f}</td>"
+          f"<td class='num'>{_x['twd']/_ta*100:.2f}%</td><td class='num'>{_x.get('持有商品數', 0)}</td>"
+          f"<td style='font-size:12px'>{_src}</td></tr>")
+    w("</tbody></table>")
+    # ③ 降風險與去重：由數據生成（不含自動交易、不取代裁決）
+    _big = max(_grp, key=lambda g: g.get("群金額") or 0) if _grp else None
+    _bul = []
+    if _big:
+        _bul.append(f"<b>最大同質群＝{_big['群組']}</b>（{_big['商品數']} 檔、{_big['群金額']:,.0f}、"
+                    f"{_big['群金額']/_ta*100:.1f}%）→ 新資金<b>不再投入同群</b>；要減碼從群內「權重最大那一檔」下手，"
+                    f"不是每檔各減一點（各減一點＝成本翻倍、效果相同）。")
+    if _tsm_pct:
+        _bul.append(f"<b>台積電 {_tsm:,.0f}（{_tsm_pct:.1f}%）分散在 {next((x.get('持有商品數', 0) for x in _dup if x.get('ticker') == '2330'), 0)} 個商品</b>"
+                    f"→ 想降台積電不必賣 5 檔 ETF，賣掉「重疊度最高的那一檔」效果最直接；"
+                    f"跌 10% 對總資產影響 {-_tsm*0.1:,.0f}（{-_tsm_pct*0.1:.2f}pp）。")
+    if _nvda_pct:
+        _bul.append(f"<b>輝達 {_nvda:,.0f}（{_nvda_pct:.1f}%）＋台積電同屬 AI 供應鏈</b>"
+                    f"→ 兩檔合計 {_tsm + _nvda:,.0f}（{(_tsm + _nvda)/_ta*100:.1f}%），"
+                    f"不是兩個獨立風險；評估集中度時要看合計，不是分開看。")
+    if _bul:
+        w("<h3 style='margin:16px 0 6px;font-size:14px'>③ 去重與降風險（依現值生成，非交易指令）</h3>")
+        w("<ul style='font-size:13px;line-height:1.75;padding-left:20px'>")
+        for _b in _bul:
+            w(f"<li>{_b}</li>")
+        w("</ul>")
+    w(f"<p class='meta'>口徑：同質群定義見 <code>data/similar_products.json</code>；"
+      f"個股金額＝各商品市值 × 該股權重（只含已揭露前十大，未揭露部分不計 → 真實曝險只會更高）。</p>")
+    w("</div>")
 
 w("<p class='meta'>龍九控股 ｜ 穿透分析 v2.1<br>數據源: snapshot.json + calc_penetration</p>")
 w("</body></html>")
