@@ -136,7 +136,7 @@ def resolve_amounts(snap: dict, audit: dict | None = None) -> dict:
         # 不同載體各自計入後合併；同載體重複資料列已在 _dedupe_within_carrier 去除
         amt = sum(r["amount"] for r in hit)
         out[key] = dict(item, amount=amt, resolved=bool(hit),
-                        carriers=[{"carrier": r["carrier"], "label": r["label"],
+                        carriers=[{"carrier": r["carrier"], "label": r["label"], "name": r["name"],
                                    "amount": round(r["amount"], 0)} for r in hit])
     return out
 
@@ -344,14 +344,118 @@ def hedge_history(threshold=-1.0) -> dict:
     return _HEDGE_CACHE[threshold]
 
 
+def similar_groups(items: dict) -> dict:
+    """同質商品群：表面多檔、底層同一批股票。
+
+    群組定義在 data/similar_products.json（可維護），只做「事實呈現」：
+    群內金額、群內共同持股金額、群內重複名稱佔比。不產生交易建議。
+    """
+    cfg = (_j("data/similar_products.json") or {})
+    groups = cfg.get("groups") or {}
+    rows = []
+    for gname, keys in groups.items():
+        members = [(k, items[k]) for k in keys if k in items and items[k].get("amount")]
+        if not members:
+            continue
+        amt = sum(i["amount"] for _, i in members)
+        agg = {}
+        for k, i in members:
+            for h in (i.get("top_holdings") or []):
+                t = str(h.get("ticker") or "").strip()
+                if (not t) or t in ("—", "-", "None"):
+                    continue
+                agg.setdefault(t, {"ticker": t, "name": h.get("name"), "twd": 0.0, "在幾檔": 0})
+                agg[t]["twd"] += i["amount"] * _f(h.get("weight")) / 100.0
+                agg[t]["在幾檔"] += 1
+        common = sorted(agg.values(), key=lambda x: -x["twd"])[:5]
+        rows.append({
+            "群組": gname,
+            "商品數": len(members),
+            "群金額": round(amt, 0),
+            "共同持股": [{"ticker": c["ticker"], "name": c["name"], "twd": round(c["twd"], 0),
+                          "在幾檔": c["在幾檔"]} for c in common],
+            "說明": "群內多檔包裝穿透後指向同一批股票；不可視為分散",
+        })
+    return {"群組": rows,
+            "說明": "同質商品群只揭露重複度；帳戶分散度仍以載體（保單/平台）為準"}
+
+
+def concentration(items: dict, top: int = 5) -> dict:
+    """單一個股集中度：該股被幾個商品持有、最大單一商品佔比。"""
+    agg = {}
+    for k, i in items.items():
+        if not i.get("amount") or not i.get("top_holdings"):
+            continue
+        for h in (i.get("top_holdings") or []):
+            t = str(h.get("ticker") or "").strip()
+            if (not t) or t in ("—", "-", "None"):
+                continue
+            nm = str(h.get("name") or "").upper()
+            if any(x in nm for x in ("ETF", "FUTR", "FUTURE", "GOLD", "TBA", "TIPS", "可轉債", "期貨")):
+                continue
+            amt = i["amount"] * _f(h.get("weight")) / 100.0
+            rec = agg.setdefault(t, {"ticker": t, "name": h.get("name"), "twd": 0.0, "商品": {}})
+            rec["twd"] += amt
+            rec["商品"][k] = rec["商品"].get(k, 0.0) + amt
+    out = []
+    for r in sorted(agg.values(), key=lambda x: -x["twd"])[:top]:
+        biggest = max(r["商品"].items(), key=lambda kv: kv[1])
+        out.append({"ticker": r["ticker"], "name": r["name"], "twd": round(r["twd"], 0),
+                    "持有商品數": len(r["商品"]),
+                    "最大單一商品": biggest[0],
+                    "最大單一佔比_pct": round(biggest[1] / r["twd"] * 100, 1) if r["twd"] else None})
+    return {"個股": out, "說明": "只含已揭露前十大；未揭露部位不在分母內"}
+
+
+def record_coverage(snap: dict, items: dict) -> dict:
+    """資料層是否覆蓋完整部位：找出「沒被任何商品 key 認領」的載體記錄。
+
+    只做事實揭露，不猜測。未納入金額必須等於（可投資部位 − 資料層總額），
+    不等就代表有記錄被重複認領（同一筆被兩個 key 匹配）→ 標 fail-visible。
+    """
+    recs, _dup = _dedupe_within_carrier(_carrier_records(snap))
+    used = {}
+    for _k, i in items.items():
+        for c in (i.get("carriers") or []):
+            key = (c["carrier"], c.get("name") or "", round(float(c["amount"])))
+            used[key] = used.get(key, 0) + 1
+    missing, twins = [], []
+    for r in recs:
+        key = (r["carrier"], r["name"], round(float(r["amount"])))
+        if used.get(key, 0) <= 0:
+            missing.append({"carrier": r["carrier"], "name": r["name"][:40],
+                            "amount": round(r["amount"], 0)})
+        elif used[key] > 1:
+            twins.append({"carrier": r["carrier"], "name": r["name"][:40],
+                          "amount": round(r["amount"], 0), "被認領次數": used[key]})
+    layer = sum(i["amount"] for i in items.values())
+    total_assets = _f(snap.get("total_assets"))
+    cash = _f(((snap.get("penetration") or {}).get("actual_twd") or {}).get("現金/安全網"))
+    investable = total_assets - cash if total_assets else None
+    miss_amt = sum(m["amount"] for m in missing)
+    return {
+        "資料層總額": round(layer, 0),
+        "可投資部位": round(investable, 0) if investable else None,
+        "未納入筆數": len(missing),
+        "未納入金額": round(miss_amt, 0),
+        "未納入清單": sorted(missing, key=lambda x: -x["amount"])[:12],
+        "重複認領": twins,
+        "差額檢核": (round((investable or 0) - layer - miss_amt, 0) if investable else None),
+        "說明": "差額檢核應為 0；非 0 表示同一筆被多個 key 認領或快照結構改變",
+    }
+
+
 def run(snap: dict | None = None) -> dict:
     snap = snap if snap is not None else _j("snapshot.json")
     items = resolve_amounts(snap)
     return {
         "generated_at": snap.get("generated_at"),
         "coverage": coverage(items),
+        "coverage_scope": record_coverage(snap, items),
         "overlap": overlap(items),
         "dual": dual_tech(snap),
+        "similar_groups": similar_groups(items),
+        "concentration": concentration(items),
         "correlation": correlation(),
         "hedge": hedge_history(),
         "items": {k: {kk: vv for kk, vv in v.items() if kk != "top_holdings"} for k, v in items.items()},
