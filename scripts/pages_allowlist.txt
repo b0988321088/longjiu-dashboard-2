@@ -4,7 +4,7 @@ asset_diff_2026-09-08.html
 asset_diff_2026-10-12.html
 asset_diff_2026-10-15.html
 asset_diff_2026-11-03.html
-asset_diff_2026-12-07.html
+asset_diff_2026-12-08.html
 assets/tailwind.min.js
 audit_dashboard_2026-09-04.html
 audit_dashboard_2026-10-10.html
@@ -16,7 +16,7 @@ buffett_cto_report_2026-09-08.md
 buffett_cto_report_2026-10-12.md
 buffett_cto_report_2026-10-15.md
 buffett_cto_report_2026-11-03.md
-buffett_cto_report_2026-12-07.md
+buffett_cto_report_2026-12-08.md
 ceo_dashboard_2026-09-04.html
 ceo_dashboard_2026-10-09.html
 ceo_dashboard_2026-10-30.html
@@ -30,7 +30,7 @@ daily_report_v2_2026-09-08.html
 daily_report_v2_2026-10-12.html
 daily_report_v2_2026-10-15.html
 daily_report_v2_2026-11-03.html
-daily_report_v2_2026-12-07.html
+daily_report_v2_2026-12-08.html
 dashboard_tab1.html
 dashboard_tab2.html
 dashboard_tab3.html
@@ -108,6 +108,7 @@ industry_penetration_2026-12-04.png
 industry_penetration_2026-12-05.png
 industry_penetration_2026-12-06.png
 industry_penetration_2026-12-07.png
+industry_penetration_2026-12-08.png
 investment_performance.html
 investment_structure_plan_card_2026-10-20.html
 market_squeeze_2026-11-19.html
@@ -145,18 +146,18 @@ rebalance_dashboard_2026-09-08.html
 rebalance_dashboard_2026-10-12.html
 rebalance_dashboard_2026-10-15.html
 rebalance_dashboard_2026-11-03.html
-rebalance_dashboard_2026-12-07.html
+rebalance_dashboard_2026-12-08.html
 rebalance_eval_2026-09-05.html
 rebalance_eval_2026-10-12.html
 rebalance_eval_2026-10-15.html
 rebalance_eval_2026-11-03.html
-rebalance_eval_2026-12-07.html
+rebalance_eval_2026-12-08.html
 rebalance_summary_2026-09-06.md
 retirement_plan_2026-09-02.html
 retirement_plan_2026-10-12.html
 retirement_plan_2026-10-15.html
 retirement_plan_2026-11-03.html
-retirement_plan_2026-12-07.html
+retirement_plan_2026-12-08.html
 risk_factor_penetration_2026-09-08.png
 risk_factor_penetration_2026-10-12.png
 risk_factor_penetration_2026-10-15.png
@@ -203,6 +204,7 @@ risk_factor_penetration_2026-12-04.png
 risk_factor_penetration_2026-12-05.png
 risk_factor_penetration_2026-12-06.png
 risk_factor_penetration_2026-12-07.png
+risk_factor_penetration_2026-12-08.png
 schedule_events.json
 snapshot.json
 stress_test_2026-12-05.html
