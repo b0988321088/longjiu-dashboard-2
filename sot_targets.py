@@ -3184,14 +3184,28 @@ def buy_limit_suspend_reasons(snap: dict, policy: dict | None = None) -> list:
             out.append(f"R1 LTV {v:.2f}% ≥ 回凍線 {thr:.2f}%")
     except Exception as e:
         out.append(f"R1 LTV 無法計算（{type(e).__name__}）")
+    # R2（2026-12-07 裁決 C｜fail-closed）：基準未建立不得「靜默跳過」。
+    # 舊版 `if base:` 在基準為 None／0 時直接略過 → 風控基準不存在卻顯示可買進（空轉）。
+    # 現行：基準缺失／≤0／不可解析、池值不可取得 → 一律列入暫停原因（禁止新增買進）。
     try:
-        base = pol.get("基準池值")
-        if base:
-            pool = float(snap.get("funds_cathay") or 0)
-            if pool < float(base) * 0.98:
-                out.append(f"R2 池 {pool:,.0f} < 基準 {float(base):,.0f}×0.98")
+        base_raw = pol.get("基準池值")
+        if base_raw is None or base_raw == "":
+            out.append("R2 基準池值缺失（fail-closed：風控基準未建立，禁止新增買進）")
+        else:
+            base = float(base_raw)
+            if base <= 0:
+                out.append("R2 基準池值缺失（fail-closed：風控基準未建立，禁止新增買進）")
+            else:
+                try:
+                    pool = float(snap.get("funds_cathay") or 0)
+                except (TypeError, ValueError):
+                    pool = 0.0
+                if pool <= 0:
+                    out.append("R2 池值無法取得（fail-closed）")
+                elif pool < base * 0.98:
+                    out.append(f"R2 池 {pool:,.0f} < 基準 {base:,.0f}×0.98")
     except Exception:
-        out.append("R2 基準池值無法解析")
+        out.append("R2 基準池值無法解析（fail-closed）")
     # R3（2026-12-03 裁決 A｜superseded_by=2026-12-03-A）：
     # US30Y 由「硬暫停條件（SUSPENDED）」降為「風險警示（advisory）」。
     # 理由：2026-10-14 v1.2 已定「殖利率不單獨否決台股」；v2-20261201 再把 R3 升為
