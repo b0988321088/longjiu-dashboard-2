@@ -59,16 +59,40 @@ def _pledge_metrics():
     pool = float(s.get("funds_cathay") or 0)
     if loan <= 0 or pool <= 0:
         return None
-    ltv = loan / pool * 100
+    ltv_self = loan / pool * 100              # 自算 LTV（當日逐檔淨值口徑）
     stop = 53.0
     pool_at_stop = loan / stop * 100          # LTV 觸 53% 時的池值
     # 2026-12-01 修（使用者核准 Bug②）：原式 (pool/pool_at_stop-1) 是除以「目標池值」，
     # 等於把跌幅放大了 (pool-pool_at_stop)/pool_at_stop 倍；正確應除以「現池值」。
     # 例：11,538,737 → 11,132,075 應為 3.52%，原式得 3.65%。
     buf_pct = (1 - pool_at_stop / pool) * 100  # 池值還能跌幾 %
-    maint = pool / loan * 100                 # 維持率
-    return {"loan": loan, "pool": pool, "ltv": ltv, "stop": stop,
+    maint = pool / loan * 100                 # 維持率（自算：當日逐檔淨值口徑）
+    # 2026-12-08 裁決 C-2（使用者）：維持率必須同時標示「系統自算」與「銀行通知」。
+    # 兩者分母不同源（自算用當日逐檔淨值；銀行用其估值日＋計息口徑）→ 數值必然有差，
+    # 例如自算 196.56% vs 銀行通知 195%。不得只顯示其中一個。
+    _now = s.get("ltv_stage_now") or {}
+    app_ltv = bank_maint = None
+    try:
+        app_ltv = float(_now.get("LTV_pct"))
+    except (TypeError, ValueError):
+        app_ltv = None
+    try:
+        bank_maint = float(_now.get("維持率_pct"))
+    except (TypeError, ValueError):
+        bank_maint = None
+    # LTV 也雙標（2026-12-08 裁決 C-2）：採用值＝自算與 App 取較保守（較高），
+    # 與 sot_targets.pledge_ltv_detail 同政策；自算原始值另存供對照。
+    ltv = max(_v for _v in (ltv_self, app_ltv) if _v is not None) if app_ltv else ltv_self
+    return {"loan": loan, "pool": pool, "ltv": ltv, "ltv_self": ltv_self, "stop": stop,
             "pool_at_stop": pool_at_stop, "buf_pct": buf_pct, "maint": maint,
+            "app_ltv": app_ltv, "app_date": str(_now.get("判定日") or "") or None,
+            "app_maint": (round(10000.0 / app_ltv, 2) if app_ltv else None),
+            "bank_maint": bank_maint,
+            "bank_maint_txt": (((str(_now.get("維持率_顯示") or "").split("（")[0].strip()
+                                 or ("%.0f" % bank_maint))
+                                + "（原值 %.2f%%）" % bank_maint)
+                               if bank_maint is not None else None),
+            "maint_date": str(_now.get("維持率_日期") or _now.get("判定日") or "") or None,
             "pool_at_160": loan * 1.60, "pool_at_140": loan * 1.40}
 
 
@@ -76,20 +100,34 @@ def _pledge_block(theme: str) -> str:
     m = _pledge_metrics()
     if not m:
         return ""
+    # 維持率雙標（2026-12-08 裁決 C-2）：自算為主，銀行通知同列；兩者不得互相覆蓋
+    _mt = f"{m['maint']:.2f}%（自算）"
+    if m.get("bank_maint_txt"):
+        _d = ("，" + m["maint_date"][5:]) if m.get("maint_date") else ""
+        _mt += "｜銀行通知 " + m["bank_maint_txt"] + _d
+    elif m.get("app_maint") is not None:
+        _mt += "｜App 反推 %.2f%%" % m["app_maint"]
+    # LTV 雙標：採用值（較保守）＋自算原始值；兩者不同時必須同時呈現
+    _lt = f"{m['ltv']:.2f}%"
+    if m.get("app_ltv") and abs(m["ltv"] - m["ltv_self"]) >= 0.005:
+        if abs(m["ltv"] - m["app_ltv"]) < 0.005:
+            _lt += "（銀行；自算 %.2f%%）" % m["ltv_self"]
+        else:
+            _lt += "（自算 %.2f%%／銀行 %.2f%%）" % (m["ltv_self"], m["app_ltv"])
     flag = "🔴" if m["ltv"] >= m["stop"] else ("🟡" if m["ltv"] >= 52 else "🟢")
     if theme == "dark":
         return ("<div class='luxury-card p-6 space-y-3'>"
-                f"<h4 class=\"text-md font-bold text-white\">🏦 質押水位（LTV {flag} {m['ltv']:.2f}%）</h4>"
+                f"<h4 class=\"text-md font-bold text-white\">🏦 質押水位（LTV {flag} {_lt}）</h4>"
                 "<ul class='text-xs text-slate-300 space-y-1.5 list-disc pl-4'>"
-                f"<li>借款 {m['loan']:,.0f}／擔保池 {m['pool']:,.0f}｜維持率 {m['maint']:.2f}%</li>"
+                f"<li>借款 {m['loan']:,.0f}／擔保池 {m['pool']:,.0f}｜維持率 {_mt}</li>"
                 f"<li>距 {m['stop']:.0f}% 停止線：池需 <b>{m['pool_at_stop']:,.0f}</b>"
                 f"（還能跌 {m['buf_pct']:.2f}%）</li>"
                 f"<li>距 160% 通知線：池需 {m['pool_at_160']:,.0f}｜140% 追繳線：池需 {m['pool_at_140']:,.0f}</li>"
                 "</ul></div>")
     return ('<div class="callout callout-bear">'
-            f"<strong>🏦 質押水位（LTV {flag} {m['ltv']:.2f}%）</strong>"
+            f"<strong>🏦 質押水位（LTV {flag} {_lt}）</strong>"
             f"<div>借款 <b>{m['loan']:,.0f}</b>／擔保池 <b>{m['pool']:,.0f}</b>"
-            f"｜維持率 <b>{m['maint']:.2f}%</b></div>"
+            f"｜維持率 <b>{_mt}</b></div>"
             f"<div>距 {m['stop']:.0f}% 停止線：池需 <b>{m['pool_at_stop']:,.0f}</b>"
             f"（還能跌 <b>{m['buf_pct']:.2f}%</b>）</div>"
             f"<div style=\"font-size:13px;color:#6b7280\">160% 通知線池需 {m['pool_at_160']:,.0f}｜"

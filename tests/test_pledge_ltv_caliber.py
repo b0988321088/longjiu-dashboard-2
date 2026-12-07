@@ -44,7 +44,8 @@ def chk(ok: bool, name: str, detail: object = "") -> None:
 
 
 def make(loan: float = LOAN, pool: float = POOL,
-         app_ltv: float | None = None, app_age_days: int | None = None) -> dict:
+         app_ltv: float | None = None, app_age_days: int | None = None,
+         bank_maint: float | None = None) -> dict:
     """最小可用 snapshot：門檻取自真實 snapshot，不寫死政策數字。"""
     snap: dict = {SOT_KEY: {"ltv分級_pct": copy.deepcopy(GRADES)}}
     snap["fund_pledge_loan"] = loan
@@ -52,6 +53,9 @@ def make(loan: float = LOAN, pool: float = POOL,
     if app_ltv is not None:
         day = (datetime.date.today() - datetime.timedelta(days=int(app_age_days or 0))).isoformat()
         snap["ltv_stage_now"] = {"LTV_pct": app_ltv, "判定日": day}
+        if bank_maint is not None:
+            snap["ltv_stage_now"]["維持率_pct"] = bank_maint
+            snap["ltv_stage_now"]["維持率_日期"] = day
     return snap
 
 
@@ -127,6 +131,31 @@ def main() -> int:
             chk(False, f"T8 {name} → 應 raise KeyError", "未拋錯")
         except KeyError as exc:
             chk(True, f"T8 {name} → fail-closed（KeyError）", str(exc)[:40])
+
+    # ── T9 維持率雙標（2026-12-08 裁決 C-2：銀行通知與自算必須同時標注）────────
+    _d = pledge_ltv_detail(make(app_ltv=51.13, app_age_days=8, bank_maint=195.57))
+    _exp_self = POOL / LOAN * 100          # 維持率＝池值÷借款；LTV 才是 LOAN/POOL
+    chk(abs(_d["維持率_自算_pct"] - _exp_self) < 0.01,
+        "T9 維持率_自算＝池值÷借款（當日淨值口徑）",
+        f"{_d['維持率_自算_pct']} vs {_exp_self:.2f}")
+    chk(_d.get("維持率_App_pct") is not None
+        and abs(_d["維持率_App_pct"] - 10000.0 / 51.13) < 0.01,
+        "T9 維持率_App＝LTV 倒數（銀行估值口徑）", _d.get("維持率_App_pct"))
+    chk(_d.get("維持率_銀行通知_pct") == 195.57,
+        "T9 銀行通知原值必須原樣保留（不得改精度或覆蓋）",
+        _d.get("維持率_銀行通知_pct"))
+    chk(abs(_d["維持率_差異_pp"]) < 2,
+        "T9 兩口徑差異以 pp 表示且量級合理", _d["維持率_差異_pp"])
+
+    # ── T10 補截圖提醒門檻（裁決 C：不是每天亮）──────────────────────────
+    chk(pledge_ltv_detail(make(app_ltv=51.13, app_age_days=8))["需補截圖提醒"] is False,
+        "T10 gap 0.26pp／8 天 → 不提醒", None)
+    chk(pledge_ltv_detail(make(app_ltv=51.13, app_age_days=31))["需補截圖提醒"] is True,
+        "T10 超過 30 天 → 提醒", None)
+    chk(pledge_ltv_detail(make(app_ltv=52.50, app_age_days=2))["需補截圖提醒"] is True,
+        "T10 偏差 >0.5pp → 提醒", None)
+    chk(pledge_ltv_detail(make())["需補截圖提醒"] is True,
+        "T10 完全無截圖 → 提醒", None)
 
     print("=" * 78)
     ok = sum(1 for r in RESULTS if r[0])

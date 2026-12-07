@@ -1538,10 +1538,11 @@ def pledge_ltv_detail(snap: dict) -> dict:
             _app_ltv = None
         _app_date = str(_now.get("判定日") or "") or None
     _app_fresh = False
+    _app_age = None            # 2026-12-08 裁決 C：截圖年齡要能揭露（不只 fresh/stale 二元）
     if _app_ltv is not None and _app_date:
         try:
-            _age = (dt.date.today() - dt.date.fromisoformat(_app_date)).days
-            _app_fresh = 0 <= _age <= 7
+            _app_age = (dt.date.today() - dt.date.fromisoformat(_app_date)).days
+            _app_fresh = 0 <= _app_age <= 7
         except ValueError:
             _app_fresh = False
     # ── 2026-12-08 修復（P1，使用者裁決）：保守取值優先於新鮮度 ───────────────
@@ -1566,6 +1567,22 @@ def pledge_ltv_detail(snap: dict) -> dict:
         "LTV_app_fresh": _app_fresh,
         # 2026-12-08 修復（P1）：過期但仍被採用的 App 值必須看得見，不得靜默
         "LTV_app_stale": bool(_app_ltv is not None and not _app_fresh),
+        # ── 2026-12-08 裁決 C（使用者）：自算為主，截圖僅作保守校正 ──────────────
+        # 提醒門檻（不是每天亮）：①完全沒有截圖 ②截圖超過 30 天 ③自算與截圖差 >0.5pp
+        # ——三者任一成立才需補截圖；其餘情況僅保留 age／gap 數字供查，不中斷閱讀。
+        "LTV_app_age_days": _app_age,
+        "LTV_app_gap_pp": round(abs(ltv - ltv_self), 2),
+        # ── 2026-12-08 裁決 C-2（使用者）：維持率必須同時標示「系統自算」與「銀行通知」──────
+        # 兩者互為 LTV 倒數，但**分母不同源**：自算用當日逐檔淨值、銀行用其估值日＋計息口徑
+        # → 數值必然有小差（例：自算 196.56% vs 銀行通知 195%）。不得只顯示其中一個，
+        #    也不得以其中一個覆蓋另一個（使用者明示）。
+        "維持率_自算_pct": round(pool / float(loan) * 100.0, 2),
+        "維持率_App_pct": (round(10000.0 / _app_ltv, 2) if _app_ltv else None),
+        "維持率_銀行通知_pct": (_now.get("維持率_pct") if isinstance(_now, dict) else None),
+        "維持率_差異_pp": (round(10000.0 / _app_ltv - pool / float(loan) * 100.0, 2)
+                          if _app_ltv else None),
+        "需補截圖提醒": bool(_app_ltv is None or _app_age is None
+                            or abs(ltv - ltv_self) > 0.5 or _app_age > 30),
         "LTV_來源": ("bank_app(stale)" if (_app_use is not None and not _app_fresh)
                      else ("bank_app" if (_app_fresh and _app_ltv is not None and _app_ltv >= ltv_self)
                            else "self_calc")),

@@ -459,7 +459,7 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
 <tr><th>持股穿透完整度</th><td>已穿透 {_pc(hp_cov.get("分級佔比", {}).get("已穿透"))}／部分穿透 {_pc(hp_cov.get("分級佔比", {}).get("部分穿透"))}／未穿透 {_pc(hp_cov.get("分級佔比", {}).get("未穿透"))}　<span style="color:#6e6e73;font-size:12px">未穿透不等於低風險；重複持股僅就已知商品合併</span></td></tr>
 <tr><th>高股息不是防禦</th><td>防守型配息 {_pc(a["defi_pct"])} 為台股高股息 ETF，實測週跌幅：{etf_txt}（與台股同向，不列為防禦資產）</td></tr>
 <tr><th>債券與現金</th><td>債券 {_pc(a["bond_pct"])}／可動用現金 {_pc(a["cash_pct"])}（總現金 {_pc((a["cash"] / a["total"] * 100) if (a["cash"] and a["total"]) else None)} 含指定用途款 {_m((a["cash"] - a["avail"]) if (a["cash"] is not None and a["avail"] is not None) else None)}）；防禦效果以壓力測試驗證（下表），不看比例本身</td></tr>
-<tr><th>槓桿</th><td>質押維持率 <b>{_pc(a["maint"])}</b>（借款 {_m(a["loan"])}／池 {_m(a["pool"])}）｜停止線與通知線緩衝詳見本區「🏦 質押水位」</td></tr>
+<tr><th>槓桿</th><td>質押維持率 <b>{_pc(a["maint"])}</b>（自算口徑；銀行 App 通知值另見「🏦 質押水位」雙標）｜借款 {_m(a["loan"])}／池 {_m(a["pool"])}｜停止線與通知線緩衝詳見本區「🏦 質押水位」</td></tr>
 </table>
 <table>
 <tr><th>資產分類（重新歸類）</th><th>代表標的</th><th>金額</th><th>占比</th><th>防禦判定</th></tr>
