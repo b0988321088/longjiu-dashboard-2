@@ -17,7 +17,8 @@ from datetime import date, timedelta
 from pathlib import Path
 import us30y_policy as _usp  # 2026-11-04 US30Y 門檻口徑單一來源（5.20 顯示／5.30 行動）
 
-BASE = Path("C:/Users/bot/Desktop/longjiu_system")
+# 2026-12-07 修復：原本硬編絕對路徑 → 任何沙盒/複本環境都會誤讀正式區資料（T5 假紅）
+BASE = Path(__file__).resolve().parent
 today = date.today()
 
 # -------- 輸入變數 --------

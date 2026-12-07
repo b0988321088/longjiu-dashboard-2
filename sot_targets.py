@@ -1832,15 +1832,29 @@ def set_manual_freeze(snap: dict, by: str, reason: str, at: str | None = None) -
             "來源": "sot_targets.set_manual_freeze"}
 
 
-def clear_manual_freeze(snap: dict, by: str, reason: str, at: str | None = None) -> dict:
-    """產生「人工解凍」新狀態（純函式）。必須有明確授權人與理由，否則拒絕。"""
+def clear_manual_freeze(snap: dict, by: str, reason: str, at: str | None = None,
+                        ruling_id: str | None = None, policy: str | None = None) -> dict:
+    """產生「人工解凍」新狀態（純函式）。必須有明確授權人、理由與裁決依據，否則拒絕。
+
+    2026-12-07 修復（契約不一致）：investment_gate 自 2026-12-03 裁決 A 起要求解凍授權必須含
+    「裁決編號」或「政策選擇」，但本 helper 只寫授權人／授權時間／理由 → 用它產生的紀錄
+    100% 過不了 gate（fail-closed），helper 與守門員契約不一致。現在本函式同樣要求裁決依據，
+    讓兩邊一致：缺裁決依據即拒絕產生（不會再產生「看似合規、實際過不了」的解凍紀錄）。
+    """
     if not str(by or "").strip() or not str(reason or "").strip():
         raise ValueError("人工解凍必須有明確授權人與理由（不得由系統自行解除）")
+    if not str(ruling_id or "").strip() and not str(policy or "").strip():
+        raise ValueError("人工解凍必須載明裁決編號或政策選擇（與 investment_gate 契約一致，fail-closed）")
     _cur = manual_freeze_state(snap)
+    _auth = {"授權人": str(by).strip(),
+             "授權時間": at or dt.date.today().isoformat(),
+             "理由": str(reason).strip()}
+    if str(ruling_id or "").strip():
+        _auth["裁決編號"] = str(ruling_id).strip()
+    if str(policy or "").strip():
+        _auth["政策選擇"] = str(policy).strip()
     return {"frozen": False, "下令人": _cur.get("下令人"), "下令時間": _cur.get("下令時間"),
-            "原因": _cur.get("原因"), "解凍授權": {"授權人": str(by).strip(),
-                                              "授權時間": at or dt.date.today().isoformat(),
-                                              "理由": str(reason).strip()},
+            "原因": _cur.get("原因"), "解凍授權": _auth,
             "來源": "sot_targets.clear_manual_freeze"}
 
 

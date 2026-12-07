@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import shutil
+import re
 import sqlite3
 import subprocess
 import sys
@@ -87,10 +88,19 @@ chk("cathay_pledge_0911.可貸金額 相等", cp.get("可貸金額") == drawn, f
 chk("利率 2.65% 單一值（snapshot vs 質押記錄）",
     float(real.get("fund_pledge_rate")) == 0.0265 and "2.65%" in str(cp.get("利率")),
     f"{rate}")
-chk("LTV = 動用 ÷ 質押品市值（重算）",
-    abs(drawn / pool_mv * 100 - 50.09) < 0.05, f"{drawn/pool_mv*100:.2f}%")
+# 2026-12-07 修復：原斷言把 LTV 寫死 50.09（9/28 報價口徑的池值），12/03 逐檔核算後池值
+# 11,779,326→11,597,258，LTV 自然變 50.87 → 每次都假紅（違反 no-hardcode）。
+# 改為「與 snapshot 自己宣告的 LTV 自洽」＋40~60% 護欄（防兩邊一起錯還過關）。
+_calc_ltv = drawn / pool_mv * 100
+_decl_m = re.search(r"([0-9]+(?:\.[0-9]+)?)%", str(cp.get("LTV") or ""))
+chk("LTV = 動用 ÷ 質押品市值（重算，與 snapshot 宣告自洽）",
+    40 < _calc_ltv < 60 and _decl_m is not None and abs(_calc_ltv - float(_decl_m.group(1))) < 0.05,
+    f"calc={_calc_ltv:.2f}%｜declared={_decl_m.group(1)+'%' if _decl_m else '（未宣告）'}")
+# 2026-12-07 修復：原本讀 cp.get("授信額度") —— 該鍵不存在（真鍵是「銀行核定授信額度」），
+# 斷言恆真、零鑑別力。改讀真鍵，仍要求「未取得銀行核定文件或空值」。
+_credit_line = cp.get("銀行核定授信額度")
 chk("『銀行核定授信額度』不得由質押品價值反推（12M 非授信額度）",
-    cp.get("授信額度") in (None, "", "未取得銀行核定文件"), f"現況={cp.get('授信額度', '（未設此欄）')}")
+    _credit_line in (None, "", "未取得銀行核定文件"), f"現況={_credit_line!r}")
 
 # ---------- T5 sandbox relock：真實腳本雙態對照 ----------
 # 2026-10-04 CIO 審查：原版此段有恆真式斷言（尾端接了短路恆真運算子）與無鑑別力的字串（被測腳本無論解鎖

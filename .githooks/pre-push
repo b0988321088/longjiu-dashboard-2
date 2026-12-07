@@ -19,6 +19,17 @@ if [ -f "$GIT_DIR_HOLD/PUSH_HOLD" ]; then
         exit 1
     fi
 fi
+# 2026-12-07 新增：allowlist 完整性硬閘門（INC-PAGES-DEPLOY-1280322）
+# 事故：market_squeeze_2026-12-07.html 只在工作區、未入庫，但 allowlist 已列 → CI 全新 checkout
+#       build_pages_site.py fail-loud exit 1 → deploy skip → 線上停在舊版（本機組站看不出來）。
+# 位置：置於 PUSH_HOLD 之後、publish_gate 之前，且不分 lane（純資料批也照擋）。
+if [ -f scripts/pages_allowlist.txt ] && [ -f tools/check_allowlist_tracked.py ]; then
+    if ! python tools/check_allowlist_tracked.py --ref HEAD --quiet; then
+        python tools/check_allowlist_tracked.py --ref HEAD >&2 || true
+        echo "⛔ PUSH 被拒絕：allowlist 有條目未入庫（CI 會建置失敗，整個站不上線）" >&2
+        exit 1
+    fi
+fi
 # 龍九 pre-push 閘門 v5（2026-10-07）
 # 修正 v2 漏洞：只驗 HEAD tree → 改成驗「本次推送範圍內每一個 commit 的 tree」。
 #

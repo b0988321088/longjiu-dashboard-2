@@ -84,32 +84,35 @@ def main() -> int:
     print(f"隔離 DB：{db}\n")
 
     SNAP_SRC = ROOT.parent / "longjiu_system" / "snapshot.json"
+    # 2026-12-07 修復：來源 snapshot 的 date 每天變動，fixture 原本把 as_of 寫死 2026-12-01
+    # → 20 筆穿透紀錄被拆成兩個估值日，R4「估值日不一致」必然 FAIL（假紅）。改為動態取，斷言未動。
+    SNAP_DATE = json.loads(SNAP_SRC.read_text(encoding="utf-8")).get("date") or "2026-12-01"
 
     # ── bootstrap（自既有 snapshot.json，建立基線快照）────────
-    recs, missing = from_snapshot_json(SNAP_SRC, as_of="2026-12-01")
-    sid0 = hub.create_snapshot("2026-12-01", source="bootstrap:snapshot.json", note="測試基線")
+    recs, missing = from_snapshot_json(SNAP_SRC, as_of=SNAP_DATE)
+    sid0 = hub.create_snapshot(SNAP_DATE, source="bootstrap:snapshot.json", note="測試基線")
     hub.add_records(sid0, recs)
     n0 = hub.commit_snapshot(sid0)
     print(f"基線快照 {sid0}：{n0} 筆（missing {len(missing)}）\n")
 
     # ── 1 手動輸入 ────────────────────────────────────────
     print("【1】手動輸入")
-    sid_manual = hub.create_snapshot("2026-12-01", source="手動輸入")
+    sid_manual = hub.create_snapshot(SNAP_DATE, source="手動輸入")
     rid = hub.add_record(sid_manual, {"category": "asset", "key": "asset.cash.yushan",
                                       "value": 38500, "currency": "TWD", "unit": "TWD",
-                                      "as_of": "2026-12-01", "source": "手動輸入:玉山 App",
+                                      "as_of": SNAP_DATE, "source": "手動輸入:玉山 App",
                                       "verification_status": "confirmed", "note": "測試"})
     ok("手動新增單筆", rid.startswith("rec-"), rid)
     # B-3：只含 1 筆的快照不得提交（會讓其餘 19 筆從生效版本消失）
     hub.abandon_snapshot(sid_manual)
 
     pv_m = preview(hub, sid0, [{"category": "asset", "key": "asset.tw_stock.total", "value": "29100000",
-                                "as_of": "2026-12-01", "source": "手動輸入", "currency": "TWD",
+                                "as_of": SNAP_DATE, "source": "手動輸入", "currency": "TWD",
                                 "unit": "TWD", "level": 2}])
     ok("手動輸入可預覽", pv_m["can_commit"], f"valid={pv_m['valid']}")
     ok("預覽為合併模式並保留其餘資料", pv_m["counts"]["preserved"] >= 19, str(pv_m["counts"]))
     ok("預覽正確標記修改 1 筆", pv_m["counts"]["modified"] == 1, str(pv_m["counts"]))
-    res_m = commit_preview(hub, pv_m, as_of="2026-12-01", source="手動輸入")
+    res_m = commit_preview(hub, pv_m, as_of=SNAP_DATE, source="手動輸入")
     recs_m = hub.load_records(res_m["snapshot_id"])
     n_after_m = len(recs_m)
     ok("單筆更新後仍保有完整資料（B-1）", n_after_m >= 20, f"{n_after_m} 筆")
@@ -119,19 +122,19 @@ def main() -> int:
     # ── 2 CSV 匯入 ───────────────────────────────────────
     print("\n【2】CSV 匯入")
     rows_csv = [
-        {"category": "asset", "key": "asset.cash.total", "value": "2100000", "as_of": "2026-12-01",
+        {"category": "asset", "key": "asset.cash.total", "value": "2100000", "as_of": SNAP_DATE,
          "source": "CSV:銀行彙總", "currency": "TWD", "unit": "TWD",
          "verification_status": "unverified", "level": "2"},
         {"category": "asset", "key": "asset.us_stock.total", "value": "9500000",
-         "as_of": "2026-12-01", "source": "CSV:複委託", "currency": "TWD", "unit": "TWD", "level": "2"},
+         "as_of": SNAP_DATE, "source": "CSV:複委託", "currency": "TWD", "unit": "TWD", "level": "2"},
         {"category": "asset", "key": "asset.realestate.total", "value": "18000000",
-         "as_of": "2026-12-01", "source": "CSV:房產", "currency": "TWD", "unit": "TWD", "level": "2"},
+         "as_of": SNAP_DATE, "source": "CSV:房產", "currency": "TWD", "unit": "TWD", "level": "2"},
     ]
     csv_path = tmp / "in.csv"
     make_csv(csv_path, rows_csv)
     pv = preview(hub, hub.latest_committed()["snapshot_id"], read_table(csv_path))
     ok("CSV 解析與預覽", pv["can_commit"] and pv["valid"] == 3, f"valid={pv['valid']} errors={len(pv['errors'])}")
-    res = commit_preview(hub, pv, as_of="2026-12-01", source="CSV 匯入")
+    res = commit_preview(hub, pv, as_of=SNAP_DATE, source="CSV 匯入")
     sid_csv = res["snapshot_id"]
     ok("CSV 寫入新快照（合併後仍完整）", res["records"] >= 20, f"{res['records']} 筆")
 
@@ -140,21 +143,21 @@ def main() -> int:
     xlsx_path = tmp / "in.xlsx"
     make_xlsx(xlsx_path, [
         ["category", "key", "value", "as_of", "source", "currency", "unit"],
-        ["asset", "asset.cash.total", "2200000", "2026-12-01", "Excel:銀行彙總", "TWD", "TWD"],
-        ["asset", "asset.us_stock.total", "9500000", "2026-12-01", "Excel:複委託", "TWD", "TWD"],
+        ["asset", "asset.cash.total", "2200000", SNAP_DATE, "Excel:銀行彙總", "TWD", "TWD"],
+        ["asset", "asset.us_stock.total", "9500000", SNAP_DATE, "Excel:複委託", "TWD", "TWD"],
     ])
     pv_x = preview(hub, hub.latest_committed()["snapshot_id"], read_table(xlsx_path))
     ok("Excel(xlsx) 解析與預覽", pv_x["can_commit"] and pv_x["valid"] == 2,
        f"valid={pv_x['valid']} errors={pv_x['errors'][:1]}")
-    res_x = commit_preview(hub, pv_x, as_of="2026-12-01", source="Excel 匯入")
+    res_x = commit_preview(hub, pv_x, as_of=SNAP_DATE, source="Excel 匯入")
     ok("Excel 寫入新快照（合併後仍完整）", res_x["records"] >= 20, f"{res_x['records']} 筆")
 
     # ── 4 缺欄位／錯誤幣別 ────────────────────────────────
     print("\n【4】缺欄位與錯誤幣別")
-    bad = [{"category": "asset", "key": "asset.cash.y", "value": "100", "as_of": "2026-12-01"},  # 缺 source
-           {"category": "asset", "key": "asset.cash.z", "value": "100", "as_of": "2026-12-01",
+    bad = [{"category": "asset", "key": "asset.cash.y", "value": "100", "as_of": SNAP_DATE},  # 缺 source
+           {"category": "asset", "key": "asset.cash.z", "value": "100", "as_of": SNAP_DATE,
             "source": "測試", "currency": "XXX", "unit": "TWD"},                                # 幣別錯
-           {"category": "asset", "key": "asset.cash.w", "value": "abc", "as_of": "2026-12-01",
+           {"category": "asset", "key": "asset.cash.w", "value": "abc", "as_of": SNAP_DATE,
             "source": "測試", "currency": "TWD", "unit": "TWD"},                                # 非數字
            {"category": "asset", "key": "asset.cash.v", "value": "100", "as_of": "2099-01-01",
             "source": "測試", "currency": "TWD", "unit": "TWD"}]                                # 未來日期
@@ -163,7 +166,7 @@ def main() -> int:
        f"errors={len(pv_bad['errors'])}")
     blocked = False
     try:
-        commit_preview(hub, pv_bad, as_of="2026-12-01", source="錯誤測試")
+        commit_preview(hub, pv_bad, as_of=SNAP_DATE, source="錯誤測試")
     except HubError:
         blocked = True
     ok("有錯誤時拒絕寫入（不 partial write）", blocked)
@@ -172,20 +175,20 @@ def main() -> int:
 
     # ── 5 重複資料 ───────────────────────────────────────
     print("\n【5】重複資料")
-    dup = [{"category": "asset", "key": "asset.cash.dup", "value": "1", "as_of": "2026-12-01",
+    dup = [{"category": "asset", "key": "asset.cash.dup", "value": "1", "as_of": SNAP_DATE,
             "source": "A", "currency": "TWD", "unit": "TWD"},
-           {"category": "asset", "key": "asset.cash.dup", "value": "2", "as_of": "2026-12-01",
+           {"category": "asset", "key": "asset.cash.dup", "value": "2", "as_of": SNAP_DATE,
             "source": "B", "currency": "TWD", "unit": "TWD"}]
     pv_d = preview(hub, sid0, dup)
     ok("匯入檔內重複被攔截", any("重複資料" in e["error"] for e in pv_d["errors"]),
        pv_d["errors"][0]["error"] if pv_d["errors"] else "")
-    sid_dup = hub.create_snapshot("2026-12-01", source="重複測試")
+    sid_dup = hub.create_snapshot(SNAP_DATE, source="重複測試")
     hub.add_record(sid_dup, {"category": "asset", "key": "asset.cash.same", "value": 1,
-                             "currency": "TWD", "unit": "TWD", "as_of": "2026-12-01", "source": "A"})
+                             "currency": "TWD", "unit": "TWD", "as_of": SNAP_DATE, "source": "A"})
     dup_blocked = False
     try:
         hub.add_record(sid_dup, {"category": "asset", "key": "asset.cash.same", "value": 2,
-                                 "currency": "TWD", "unit": "TWD", "as_of": "2026-12-01", "source": "B"})
+                                 "currency": "TWD", "unit": "TWD", "as_of": SNAP_DATE, "source": "B"})
     except HubError:
         dup_blocked = True
     ok("同快照同 key 重複寫入被 DB 擋", dup_blocked)
@@ -211,7 +214,7 @@ def main() -> int:
     write_blocked = False
     try:
         hub.add_record(sid0, {"category": "asset", "key": "asset.cash.new", "value": 1,
-                              "currency": "TWD", "unit": "TWD", "as_of": "2026-12-01", "source": "X"})
+                              "currency": "TWD", "unit": "TWD", "as_of": SNAP_DATE, "source": "X"})
     except HubError:
         write_blocked = True
     ok("committed 快照不得再寫入", write_blocked)
@@ -220,12 +223,12 @@ def main() -> int:
 
     # ── 7 現金分層（900k 只扣一次）────────────────────────
     print("\n【7】現金分層")
-    sid_cash = hub.create_snapshot("2026-12-01", source="現金規則測試")
+    sid_cash = hub.create_snapshot(SNAP_DATE, source="現金規則測試")
     for k, v in [("asset.cash.total", 2049789), ("asset.cash.restricted_debt_reserve", 900000),
                  ("risk_policy.cash_floor", 700000)]:
         cat = "asset" if k.startswith("asset") else "risk_policy"
         hub.add_record(sid_cash, {"category": cat, "key": k, "value": v, "currency": "TWD",
-                                  "unit": "TWD", "as_of": "2026-12-01", "source": "測試"})
+                                  "unit": "TWD", "as_of": SNAP_DATE, "source": "測試"})
     hub.commit_snapshot(sid_cash)
     m = compute(hub, sid_cash)
     c = m["cash"]
@@ -239,7 +242,7 @@ def main() -> int:
 
     # ── 8 金融資產 vs 房地產 ─────────────────────────────
     print("\n【8】金融資產與房地產分離")
-    sid_re = hub.create_snapshot("2026-12-01", source="房產分離測試")
+    sid_re = hub.create_snapshot(SNAP_DATE, source="房產分離測試")
     # B1（2026-12-01 裁決）：必要類別缺一即不得產出完整淨值。
     # 本情境原缺基金／保單／負債，現補齊，並改以「有負債」驗算雙口徑。
     for cat_k, key, v in [("asset", "asset.cash.total", 1000000),
@@ -249,7 +252,7 @@ def main() -> int:
                           ("asset", "asset.realestate.total", 18000000),
                           ("liability", "liability.total", 1000000)]:
         hub.add_record(sid_re, {"category": cat_k, "key": key, "value": v, "currency": "TWD",
-                                "unit": "TWD", "as_of": "2026-12-01", "source": "測試"})
+                                "unit": "TWD", "as_of": SNAP_DATE, "source": "測試"})
     hub.commit_snapshot(sid_re)
     m2 = compute(hub, sid_re)
     ok("金融資產＝300萬（不含房產）", m2["assets"]["金融資產"] == 3000000, str(m2["assets"]["金融資產"]))
@@ -266,20 +269,20 @@ def main() -> int:
 
     # ── 9 差異三分法 ────────────────────────────────────
     print("\n【9】新舊快照差異（三分解）")
-    sid_a = hub.create_snapshot("2026-12-01", source="diff A")
+    sid_a = hub.create_snapshot(SNAP_DATE, source="diff A")
     sid_b_base = sid_a
     for key, v in [("asset.tw_stock.total", 1000000), ("asset.cash.total", 500000),
                    ("cashflow.income.monthly_income", 39000)]:
         cat = "cashflow" if key.startswith("cashflow") else "asset"
         hub.add_record(sid_a, {"category": cat, "key": key, "value": v, "currency": "TWD",
-                               "unit": "TWD", "as_of": "2026-12-01", "source": "A"})
+                               "unit": "TWD", "as_of": SNAP_DATE, "source": "A"})
     hub.commit_snapshot(sid_a)
-    sid_b = hub.create_snapshot("2026-12-01", source="diff B", parent_snapshot_id=sid_b_base)
+    sid_b = hub.create_snapshot(SNAP_DATE, source="diff B", parent_snapshot_id=sid_b_base)
     for key, v in [("asset.tw_stock.total", 1080000), ("asset.cash.total", 560000),
                    ("cashflow.income.monthly_income", 48016)]:
         cat = "cashflow" if key.startswith("cashflow") else "asset"
         hub.add_record(sid_b, {"category": cat, "key": key, "value": v, "currency": "TWD",
-                               "unit": "TWD", "as_of": "2026-12-01", "source": "B"})
+                               "unit": "TWD", "as_of": SNAP_DATE, "source": "B"})
     hub.commit_snapshot(sid_b)
     d = diff(hub, sid_a, sid_b)
     ok("市價變動單獨歸類（+80,000）", d["market"]["total"] == 80000, str(d["market"]["total"]))

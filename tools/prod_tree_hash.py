@@ -21,7 +21,10 @@ import json
 import os
 import sys
 
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".archive", ".backup", ".pytest_cache"}
+# 2026-12-07 修復：建置產物與執行期快取不是「正式資料」，納入比對會造成 T9 假紅
+# （實測差異 846 added 中 _site 370／cache 103，removed 519 中 _tmp_site 247）。
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".archive", ".backup", ".pytest_cache",
+             "_site", "_tmp_site", "cache", ".ruff_cache"}
 MIN_FILES = 100  # 正式 repo 遠大於此；低於此視為「快照失敗」而非「全刪」
 DEFAULT_ROOT = r"C:\Users\bot\Desktop\longjiu_system"
 

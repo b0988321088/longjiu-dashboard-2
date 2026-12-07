@@ -19,6 +19,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SB = os.path.dirname(HERE)
 SCRIPT = os.path.join(SB, "tools", "live_bundle.py")
 FIX = os.environ.get("LJ_FIXTURES") or next((d for d in (os.path.join(SB, "fixtures"), os.path.join(SB, "data")) if os.path.isdir(d)), os.path.join(SB, "fixtures"))
+# 2026-12-07 修復：fixture 來源先前只取單一目錄，導致根目錄的 macro_regime_*/snapshot/radar_state
+# 找不到（FileNotFoundError → 14 案全滅）。改為逐檔在多個來源目錄搜尋，順序：LJ_FIXTURES → fixtures/ → data/ → 根目錄。
+FIX_DIRS = [d for d in [os.environ.get("LJ_FIXTURES"), os.path.join(SB, "fixtures"),
+                        os.path.join(SB, "data"), SB] if d]
+
+
+def _fixture_path(name: str) -> str:
+    """逐檔解析 fixture 位置（先看指定目錄，再依序往後找）。"""
+    for d in FIX_DIRS:
+        p = os.path.join(d, name)
+        if os.path.isfile(p):
+            return p
+    raise FileNotFoundError(f"fixture 找不到：{name}（已搜尋 {FIX_DIRS}）")
 
 RESULTS = []
 
@@ -46,7 +59,7 @@ def new_repo(tmp):
         "data/fund_holdings.json": "",
     }
     for rel in pairs:
-        src = os.path.join(FIX, os.path.basename(rel))
+        src = _fixture_path(os.path.basename(rel))
         shutil.copy(src, os.path.join(repo, rel))
     shutil.copy(SCRIPT, os.path.join(repo, "tools", "live_bundle.py"))
     return repo
@@ -72,7 +85,10 @@ def t_normal(tmp):
     assert rc == 0, f"rc={rc} {out}"
     assert b["schema_version"] == "1.0"
     assert b["bundle_generated_at"].startswith("20")
-    assert b["bundle_date"] == "2026-12-06"
+    # 2026-12-07 修復：原斷言硬編碼當天日期（2026-12-06），跨日必紅。改為驗「自洽＋等於今日」，
+    # 比原斷言更嚴（同時驗 bundle_date 必須跟隨產生時間與當日日期）。
+    assert b["bundle_date"] == b["bundle_generated_at"][:10], (b["bundle_date"], b["bundle_generated_at"])
+    assert b["bundle_date"] == __import__("datetime").date.today().isoformat(), b["bundle_date"]
     assert set(b["domains"]) == {"macro", "drawdown", "twr", "dis", "radar",
                                  "valuation", "verifier", "penetration"}, set(b["domains"])
     for k, v in b["domains"].items():

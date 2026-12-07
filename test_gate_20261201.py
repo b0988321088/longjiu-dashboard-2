@@ -81,7 +81,10 @@ def _():
 def _():
     snap = copy.deepcopy(SNAP0)
     _set_ltv(snap, 51.13)
-    snap["manual_freeze_state"] = st.clear_manual_freeze(SNAP0, "使用者", "測試解凍授權")
+    # 2026-12-07 修復：investment_gate 自 12/03 裁決 A 起要求解凍授權含裁決編號或政策選擇，
+    # 故 helper 呼叫須帶裁決依據（此處用實際存在的授權 A-2026-12-03-1420）；斷言不變。
+    snap["manual_freeze_state"] = st.clear_manual_freeze(SNAP0, "使用者", "測試解凍授權",
+                                                         ruling_id="A-2026-12-03-1420")
     gate = st.investment_gate(snap)
     assert gate["ltv_leg"]["passed"] is True, "LTV 閘門應通過"
     assert gate["freeze_leg"]["passed"] is True, "解凍後凍結層應通過"

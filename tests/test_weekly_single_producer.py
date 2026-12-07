@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-EXCLUDE = re.compile(r"(\.archive|backups|__pycache__|_bak_|\.bak|/tests/|node_modules)")
+EXCLUDE = re.compile(r"(\.archive|backups|__pycache__|_bak_|\.bak|/tests/|/tools/|node_modules)")
 _ok = _fail = 0
 FAILS = []
 
@@ -46,10 +46,20 @@ def main() -> int:
             src = p.read_text(encoding="utf-8", errors="replace")
         except Exception:
             continue
-        for m in re.finditer(r"weekly_report_\{?\w*\}?\.html", src):
-            if re.search(r"open\(|write_text|write_bytes|json\.dump|out\s*=\s*REPO\s*/", src):
-                writers.append(p.name)
+        # 2026-12-07 修復：原判定是「檔案級」——整檔任何地方出現 write 關鍵字就算寫入者，
+        # 於是「只是把檔名放進 git 認領清單」的 regenerate_report.py（第 964 行）被誤判成 producer。
+        # 改為「檔名出現的那一行 ±2 行內同時有寫入動作」才算；斷言（set == {build_weekly_report.py}）未放寬。
+        lines = src.splitlines()
+        hit = False
+        for i, ln in enumerate(lines):
+            if not re.search(r"weekly_report_\{?\w*\}?\.html", ln):
+                continue
+            window = "\n".join(lines[max(0, i - 2): i + 3])
+            if re.search(r"open\(|write_text|write_bytes|json\.dump|out\s*=\s*REPO\s*/", window):
+                hit = True
                 break
+        if hit:
+            writers.append(p.name)
     ck("② 全庫僅一個週報寫入者", set(writers) == {"build_weekly_report.py"}, f"writers={sorted(set(writers))}")
 
     # ④ legacy 已不存在（工作樹與 HEAD）

@@ -58,9 +58,19 @@ def base():
 
 
 def set_ltv(s, pct):
-    """以借款金額反推指定 LTV（借款 = 池 × pct）。"""
+    """以借款金額反推指定 LTV（借款 = 池 × pct）。
+
+    2026-12-07 修復：sot_targets 自 2026-11-18 起 LTV 取「自算 vs 銀行 App 判定」較保守者
+    （max）。本函式若只改借款，App 判定值（snapshot.ltv_stage_now，範例 51.13%）會永遠壓在上面，
+    導致 L3 以後每個情境都停在 51.13 → 測試失效。因此同步把 App 判定值設為同一目標值，
+    讓「自算＝銀行截圖」雙源一致（測試本來就假設兩者相同）。
+    """
     pool = float(s["funds_cathay"])
     s["fund_pledge_loan"] = pool * pct / 100.0
+    stage = s.get("ltv_stage_now")
+    if isinstance(stage, dict):
+        stage["LTV_pct"] = float(pct)
+        stage["判定日"] = TODAY.isoformat()
     return s
 
 
@@ -137,13 +147,22 @@ bl = st.buy_limit_state(s)
 ck("L4 52.00% → SUSPENDED", bl["state"] == "SUSPENDED", f"state={bl['state']}／{bl['suspend_reasons'][:1]}")
 
 # L5
+# 2026-12-07 修復：R2 依裁決維持「嚴格 <2%」，故跌剛好 2% 不得觸發（邊界即政策）。
+# 原案例用 0.98 期待暫停，前提已失效 → 改用 0.975（跌 2.5%，真跨門檻），並改驗 R2 命中。
+s = unfreeze(base())
+s = scale_pool(s, 0.975)
+bl = st.buy_limit_state(s)
+has_r2 = any(str(r).startswith("R2") for r in bl["suspend_reasons"])
+ck("L5 池跌 2.5% → SUSPENDED（R2 命中；2% 整點因嚴格 < 不觸發）",
+   bl["state"] == "SUSPENDED" and has_r2,
+   f"state={bl['state']}／reasons={[str(r)[:24] for r in bl['suspend_reasons']]}")
+# L5b 邊界：跌剛好 2.0% 不得觸發 R2（政策嚴格 <）
 s = unfreeze(base())
 s = scale_pool(s, 0.98)
 bl = st.buy_limit_state(s)
-has_r1 = any(str(r).startswith("R1") for r in bl["suspend_reasons"])
-ck("L5 池跌 2% → SUSPENDED（R1 先命中）",
-   bl["state"] == "SUSPENDED" and has_r1,
-   f"state={bl['state']}／LTV={round(float(s['fund_pledge_loan'])/float(s['funds_cathay'])*100,2)}%")
+ck("L5b 池跌剛好 2.0% → 不觸發 R2（嚴格小於）",
+   not any(str(r).startswith("R2") for r in bl["suspend_reasons"]),
+   f"reasons={[str(r)[:24] for r in bl['suspend_reasons']]}")
 
 # L6
 s = unfreeze(set_ltv(base(), 53.00))

@@ -991,7 +991,13 @@ def main():
     # 瘦身：etfs_all（14,867 筆）不寫入 state，只保留彙總結果，避免 radar_state 膨脹
     _tw_slim = {k: v for k, v in tw.items() if k != "etfs_all"}
     _keep2y = (state.get("data") or {}).get("tw2y")   # compute_signals 內已寫入的 2Y（此處覆蓋前先保留）
-    state["data"] = {"twse": _tw_slim, "cot": cot, "fed": fed, "twd": twd, "tnx": tnx,
+    # 2026-12-07 修復（資安回歸）：radar_state.json 是公開檔，2026-10-12 已明定「不得落地 Fed 總資產」
+    # （見上方 776 行註解），但 2026-11-19 的瘦身改寫把原始 fed dict 塞進 state["data"]["fed"]，
+    # total_assets 從巢狀路徑復活（test_public_exposure 抓到）。此處只保留日期欄位（live_bundle 的
+    # fed_date 需要 date/as_of），資產分母一律不落地；燈號本來就只靠變化率。
+    _fed_slim = ({k: fed.get(k) for k in ("date", "as_of") if fed.get(k)}
+                 if isinstance(fed, dict) else {})
+    state["data"] = {"twse": _tw_slim, "cot": cot, "fed": _fed_slim, "twd": twd, "tnx": tnx,
                      "us_sector": us_sec, "margin": mg}
     if _keep2y:
         state["data"]["tw2y"] = _keep2y
