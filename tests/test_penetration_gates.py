@@ -25,7 +25,23 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 CHECKER = BASE / "check_penetration_consistency.py"
-DATE = sys.argv[1] if len(sys.argv) > 1 else None
+
+
+def _latest_report_date() -> str | None:
+    """2026-12-08 修復：原版預設 DATE=今日，但日報／穿透報告是 07:00 產線才產出 →
+    每天 00:00–07:00 跑本測試必然「檔案不存在」假紅（與閘門邏輯無關）。
+    改為預設取「最近一份已存在的日報日期」；仍可用 sys.argv[1] 指定特定日期。
+    斷言與四案例（正常／錯分母／不平衡／缺分母）完全未放寬。"""
+    import re
+    dates = set()
+    for p in BASE.glob("daily_report_v2_*.html"):
+        m = re.search(r"daily_report_v2_(\d{4}-\d{2}-\d{2})\.html$", p.name)
+        if m:
+            dates.add(m.group(1))
+    return max(dates) if dates else None
+
+
+DATE = sys.argv[1] if len(sys.argv) > 1 else _latest_report_date()
 
 
 def _run(snap_obj):

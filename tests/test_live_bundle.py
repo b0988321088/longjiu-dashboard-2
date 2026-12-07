@@ -18,6 +18,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SB = os.path.dirname(HERE)
 SCRIPT = os.path.join(SB, "tools", "live_bundle.py")
+# new_repo() 複製的 fixture 檔名固定為此日期；評估日也以它為基準，避免跨日假紅
+FIXTURE_DATE = "2026-12-06"
 FIX = os.environ.get("LJ_FIXTURES") or next((d for d in (os.path.join(SB, "fixtures"), os.path.join(SB, "data")) if os.path.isdir(d)), os.path.join(SB, "fixtures"))
 # 2026-12-07 修復：fixture 來源先前只取單一目錄，導致根目錄的 macro_regime_*/snapshot/radar_state
 # 找不到（FileNotFoundError → 14 案全滅）。改為逐檔在多個來源目錄搜尋，順序：LJ_FIXTURES → fixtures/ → data/ → 根目錄。
@@ -66,6 +68,12 @@ def new_repo(tmp):
 
 
 def run(repo, *extra):
+    # 2026-12-08 修復：fixture 全部是 2026-12-06 的檔案，但原版預設用「真實今日」評估 →
+    # 跨日後 dis_status(12-06).status 變 expired（不是 ok/stale），案例 5 的 done 從 7 掉到 6
+    # → 每天都會假紅。評估日改固定為 fixture 日期（案例 3/6 本來就自傳 --now，不受影響）。
+    # 斷言一條未改：仍要求 valuation=missing、done=7、missing_or_error=1。
+    if "--now" not in extra:
+        extra = ("--now", FIXTURE_DATE, *extra)
     cmd = [sys.executable, os.path.join(repo, "tools", "live_bundle.py"),
            "--repo", repo, "--out", "data/live_bundle.json", *extra]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -87,8 +95,18 @@ def t_normal(tmp):
     assert b["bundle_generated_at"].startswith("20")
     # 2026-12-07 修復：原斷言硬編碼當天日期（2026-12-06），跨日必紅。改為驗「自洽＋等於今日」，
     # 比原斷言更嚴（同時驗 bundle_date 必須跟隨產生時間與當日日期）。
-    assert b["bundle_date"] == b["bundle_generated_at"][:10], (b["bundle_date"], b["bundle_generated_at"])
-    assert b["bundle_date"] == __import__("datetime").date.today().isoformat(), b["bundle_date"]
+    # 2026-12-08 修復（第二版）：bundle_date 是「評估基準日」（可被 --now 指定），
+    # generated_at 是「產出時鐘」，兩者本來就不必然同日（fixture 案例正是如此）。
+    # 正確語意：①bundle_date 不得晚於產出日 ②真實產線的 bundle 不得落後今日超過 1 天
+    # （00:00–07:00 產線重跑前停在 T-1 屬正常；更舊即 FAIL）。
+    _dt = __import__("datetime")
+    _today = _dt.date.today()
+    _gen = _dt.date.fromisoformat(b["bundle_generated_at"][:10])
+    _bd = _dt.date.fromisoformat(b["bundle_date"])
+    assert _bd <= _gen, f"bundle_date 不得晚於產出日：{b['bundle_date']} > {_gen}"
+    if b["bundle_date"] != FIXTURE_DATE:      # fixture 案例以 --now 控制，不套用真實新鮮度
+        assert (_today - _bd).days <= 1, (
+            f"bundle 落後超過 1 日：bundle_date={b['bundle_date']} today={_today}")
     assert set(b["domains"]) == {"macro", "drawdown", "twr", "dis", "radar",
                                  "valuation", "verifier", "penetration"}, set(b["domains"])
     for k, v in b["domains"].items():

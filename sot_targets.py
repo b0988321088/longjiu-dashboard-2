@@ -1544,7 +1544,16 @@ def pledge_ltv_detail(snap: dict) -> dict:
             _app_fresh = 0 <= _age <= 7
         except ValueError:
             _app_fresh = False
-    ltv = max(_ for _ in (ltv_self, (_app_ltv if _app_fresh else None)) if _ is not None)
+    # ── 2026-12-08 修復（P1，使用者裁決）：保守取值優先於新鮮度 ───────────────
+    # 病灶：原本 max 只在「App 值新鮮（≤7 天）」時才納入 → 截圖一過期，較高的
+    #       authoritative 值被丟掉，退回較低的自算值（實例：App 51.13 / 自算 50.87，
+    #       12/08 距 11/30 已 8 天 → 輸出 50.87），風控判定反而放寬 0.26pp。
+    # 修法：App 值只要 ≥ 自算一律採用（截圖＝authoritative，且取較保守者）；
+    #       新鮮度只影響「是否需要補新截圖」的揭露標記，不得影響保守取值。
+    #       自算與 App 原始值分欄保留（LTV_self_pct／LTV_app_pct／LTV_app_date）。
+    _app_use = (_app_ltv if (_app_ltv is not None and (_app_fresh or _app_ltv >= ltv_self))
+                else None)
+    ltv = max(_ for _ in (ltv_self, _app_use) if _ is not None)
     _stage, _stage_action = classify_ltv_stage(ltv, grades)
     _green_cap = ((grades.get("階段_20261116") or {}).get("綠_正常") or {}).get("上限")
     return {
@@ -1555,8 +1564,11 @@ def pledge_ltv_detail(snap: dict) -> dict:
         "LTV_app_pct": round(_app_ltv, 2) if _app_ltv is not None else None,
         "LTV_app_date": _app_date,
         "LTV_app_fresh": _app_fresh,
-        "LTV_來源": ("bank_app" if (_app_fresh and _app_ltv is not None and _app_ltv >= ltv_self)
-                     else "self_calc"),
+        # 2026-12-08 修復（P1）：過期但仍被採用的 App 值必須看得見，不得靜默
+        "LTV_app_stale": bool(_app_ltv is not None and not _app_fresh),
+        "LTV_來源": ("bank_app(stale)" if (_app_use is not None and not _app_fresh)
+                     else ("bank_app" if (_app_fresh and _app_ltv is not None and _app_ltv >= ltv_self)
+                           else "self_calc")),
         "階段": _stage,
         "階段動作": _stage_action,
         "綠上限_pct": float(_green_cap) if isinstance(_green_cap, (int, float)) else None,
