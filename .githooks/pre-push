@@ -19,6 +19,18 @@ if [ -f "$GIT_DIR_HOLD/PUSH_HOLD" ]; then
         exit 1
     fi
 fi
+# 2026-12-08 新增：無 PUSH_HOLD 期間的孤兒授權清理（incident：一次性授權未被消費）
+# 事故：LTV 修復批在無 HOLD 期間簽發 RELEASE_AUTH，推送成功後授權檔仍有效 →
+#       同一份「一次性」授權理論上可再被使用（HOLD 段在無 HOLD 時整段跳過，永不 consume）。
+# 規則：無 HOLD ＝ 開放推送期，此時的授權沒有意義 → 存在即作廢（原子搬走，之後 verify 一律拒絕）。
+# fail-closed：作廢失敗就擋推送，不得讓孤兒授權活著通過。
+if [ ! -f "$GIT_DIR_HOLD/PUSH_HOLD" ] && [ -f "$GIT_DIR_HOLD/RELEASE_AUTH" ]; then
+    echo "🧹 偵測到無 PUSH_HOLD 期間的 RELEASE_AUTH（無作用）→ 作廢並留稽核" >&2
+    if ! python release_auth.py revoke --reason "no-hold-orphan"; then
+        echo "⛔ PUSH 被拒絕：無法作廢孤兒授權（fail-closed）" >&2
+        exit 1
+    fi
+fi
 # 2026-12-07 新增：allowlist 完整性硬閘門（INC-PAGES-DEPLOY-1280322）
 # 事故：market_squeeze_2026-12-07.html 只在工作區、未入庫，但 allowlist 已列 → CI 全新 checkout
 #       build_pages_site.py fail-loud exit 1 → deploy skip → 線上停在舊版（本機組站看不出來）。

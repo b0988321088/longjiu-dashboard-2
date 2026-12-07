@@ -250,6 +250,40 @@ def consume(repo: Path, fp: dict) -> Path:
     return out
 
 
+def revoke(repo: Path, reason: str = "no-hold-orphan") -> Path | None:
+    """作廢「尚未被消費」的授權（原子搬走 → 之後 verify 一律拒絕），並留稽核。
+
+    2026-12-08 事故：`pre-push` 的 HOLD 段在**無 PUSH_HOLD** 時整段跳過，因此
+    開放推送期簽發的 `.git/RELEASE_AUTH` 永遠不會被 consume。推送雖成功，授權檔
+    仍有效 → 一次性授權可被重複使用（本次 LTV 修復批即如此）。
+    無 HOLD 期間的授權本無意義，一律作廢；作廢紀錄與「已使用」分開存放，
+    避免稽核時把作廢誤讀成使用。
+    """
+    g = _git_dir(repo)
+    p = _auth_path(repo)
+    try:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        obj = {}
+    aid = str(obj.get("id") or "unknown")
+    obj["revoked_at"] = _iso(_now())
+    obj["revoked_reason"] = reason
+    dst = g / f"RELEASE_AUTH.revoked-{aid}"
+    try:
+        p.rename(dst)                      # 原子搬走＝互斥；搬不到就是已被消費
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise
+    d = g / "RELEASE_AUTH_REVOKED"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{aid}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=2),
+                                   encoding="utf-8")
+    return dst
+
+
 def issue(head: str, commits: list[str], branch: str = "clean-main", remote: str = "origin",
           ttl_min: int = 30, note: str = "", declared_by: str = "") -> Path:
     repo = _repo()
@@ -340,6 +374,14 @@ def main(argv: list[str]) -> int:
             print("⛔ 授權已被消費（或授權檔已消失）→ 拒絕重複放行", file=sys.stderr)
             return 1
         print(f"✅ 一次性授權通過並已消費：{out.name}｜{len(fp['commits'])} 顆｜{fp['branch']}")
+        return 0
+
+    if cmd == "revoke":
+        reason = "manual"
+        if "--reason" in argv:
+            reason = argv[argv.index("--reason") + 1]
+        out = revoke(_repo(), reason)
+        print(f"已作廢：{out}" if out else "無授權可作廢")
         return 0
 
     if cmd == "status":
