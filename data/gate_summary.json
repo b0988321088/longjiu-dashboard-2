@@ -1,7 +1,7 @@
 {
  "schema": "gate_summary/v1",
  "as_of": "2026-12-08",
- "generated_at": "2026-12-08T00:20:38",
+ "generated_at": "2026-12-08T02:17:01",
  "verdict": "HOLD",
  "gates": {
   "G1": {
