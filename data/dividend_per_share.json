@@ -6,29 +6,97 @@
  "stress_note": "壓力情境＝各檔配息降回「現價 × 6%」殖利率水準（高息 ETF 常態區間），不是歷史值推估",
  "benchmark": {
   "label": "網路常見配置（6／8／8 張）",
-  "shares": {"0056": 6, "00878": 8, "00919": 8}
+  "shares": {
+   "0056": 6,
+   "00878": 8,
+   "00919": 8
+  }
  },
  "etfs": {
   "0056": {
    "name": "元大高股息",
    "annual_per_share": 4.936,
-   "quarterly": [1.07, 1.07, 1.07, 1.72],
-   "ex_months": [1, 4, 7, 10],
-   "confidence": "actual（全年已配完）"
+   "quarterly": [
+    1.07,
+    1.07,
+    1.07,
+    1.72
+   ],
+   "ex_months": [
+    1,
+    4,
+    7,
+    10
+   ],
+   "confidence": "actual（全年已配完）",
+   "events": [
+    {
+     "ex_date": "2026-10-22",
+     "pay_date": "2026-11-11",
+     "per_share": 1.72,
+     "estimated": false
+    },
+    {
+     "ex_date": "2027-01-22",
+     "pay_date": "2027-02-11",
+     "per_share": 1.07,
+     "estimated": true
+    }
+   ],
+   "events_note": "除息日／發放日為官方公告；estimated=true 表金額未公告、以最近一次推估"
   },
   "00878": {
    "name": "國泰永續高股息",
    "annual_per_share": 3.34,
-   "quarterly": [0.42, 0.66, 1.01, 1.25],
-   "ex_months": [2, 5, 8, 11],
-   "confidence": "Q4 為預估"
+   "quarterly": [
+    0.42,
+    0.66,
+    1.01,
+    1.25
+   ],
+   "ex_months": [
+    2,
+    5,
+    8,
+    11
+   ],
+   "confidence": "Q4 為預估",
+   "events": [
+    {
+     "ex_date": "2026-11-17",
+     "pay_date": "2026-12-11",
+     "per_share": 1.25,
+     "estimated": false
+    }
+   ],
+   "events_note": "除息日／發放日為官方公告；estimated=true 表金額未公告、以最近一次推估"
   },
   "00919": {
    "name": "群益台灣精選高息",
    "annual_per_share": 4.13,
-   "quarterly": [0.78, 1.0, 1.1, 1.25],
-   "ex_months": [3, 6, 9, 12],
-   "confidence": "Q4 為預估"
+   "quarterly": [
+    0.78,
+    1.0,
+    1.1,
+    1.25
+   ],
+   "ex_months": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "confidence": "Q4 為預估",
+   "events": [
+    {
+     "ex_date": "2026-12-16",
+     "pay_date": "2027-01-13",
+     "per_share": 1.25,
+     "estimated": false
+    }
+   ],
+   "events_note": "除息日／發放日為官方公告；estimated=true 表金額未公告、以最近一次推估"
   }
- }
+ },
+ "events_source": "0056 2027-01-22 除息／2027-02-11 發放（元大公告下一期日程，金額待 1/20 公布）；00878 2026-11-17 除息／2026-12-11 發放 1.25（國泰官網）；00919 2026-12-16 除息／2027-01-13 發放 1.25（群益公告，最後買進 12/15）"
 }

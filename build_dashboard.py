@@ -337,23 +337,43 @@ def build_dividend_card(snap):
     bm_month = bm_year / 12 if bm_year else 0.0
     gap = month_now - bm_month
 
-    m0 = date.today().month
-    nxt = []
+    # 配息時間軸：最近一筆已入帳 + 接下來 3 筆（2026-12-08 使用者指定：舊的已領清單不留）
+    _td = date.today()
+    _ev = []
     for code, meta in etfs.items():
         if code not in lots_by_code:
             continue
-        ms = meta.get("ex_months") or []
-        qs = meta.get("quarterly") or []
-        if not ms:
-            continue
-        future = [i for i, m in enumerate(ms) if m >= m0]
-        i = future[0] if future else 0
-        q = _n(qs[i]) if i < len(qs) else 0.0
-        nxt.append((ms[i], code, q, lots_by_code[code] * 1000 * q))
-    nxt.sort()
-    nxt_html = "".join(
-        f'<li>{c} · {m} 月除息 · 每股 {q:.2f} → 約 <b>{_m(a)}</b></li>'
-        for m, c, q, a in nxt[:3]) or "<li>—</li>"
+        for e in (meta.get("events") or []):
+            try:
+                _ex = date.fromisoformat(str(e.get("ex_date")))
+                _pay = date.fromisoformat(str(e.get("pay_date")))
+            except Exception:
+                continue
+            _ps = _n(e.get("per_share"))
+            _ev.append({"c": code, "ex": _ex, "pay": _pay,
+                        "amt": lots_by_code[code] * 1000 * _ps,
+                        "est": bool(e.get("estimated"))})
+    _paid = [x for x in _ev if x["pay"] <= _td]
+    _future = sorted([x for x in _ev if x["pay"] > _td], key=lambda x: x["pay"])
+    _show = ([max(_paid, key=lambda x: x["pay"])] if _paid else []) + _future[:3]
+
+    def _yf(d):
+        return d.strftime("%Y/%m/%d") if d.year != _td.year else d.strftime("%m/%d")
+
+    _ev_rows = ""
+    for x in _show:
+        if x["pay"] <= _td:
+            _st, _cl = "已入帳", "#6ee7b7"
+        elif x["ex"] <= _td:
+            _st, _cl = "已除息待發放", "#fcd34d"
+        else:
+            _st, _cl = "待除息", "#93c5fd"
+        _ev_rows += (
+            '<div style="display:flex;justify-content:space-between;gap:8px;'
+            'font-size:11.5px;padding:5px 0;border-bottom:1px solid #1e293b">'
+            f'<span style="color:#e2e8f0"><b>{x["c"]}</b> {_yf(x["ex"])} 除息 → {_yf(x["pay"])} 發放</span>'
+            f'<span style="color:{_cl};white-space:nowrap">{"≈" if x["est"] else ""}{_m(x["amt"])}·{_st}</span></div>')
+    nxt_html = _ev_rows or "<li>—</li>"
 
     drop_txt = "—"
     if month_now:
@@ -413,8 +433,8 @@ def build_dividend_card(snap):
         f'<td {td}><b>{_m(month_st)}</b></td></tr>'
         f'</table>{kpi}{_m_txt}'
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">'
-        '<div><div style="color:#94a3b8;font-size:10.5px;margin-bottom:3px">下一次配息</div>'
-        f'<ul style="margin:0;padding-left:16px;color:#e2e8f0;font-size:11px">{nxt_html}</ul></div>'
+        '<div><div style="color:#94a3b8;font-size:10.5px;margin-bottom:3px">配息時間軸（除息 → 發放）</div>'
+        f'<div style="color:#e2e8f0">{nxt_html}</div></div>'
         '<div><div style="color:#94a3b8;font-size:10.5px;margin-bottom:3px">口徑</div>'
         '<div style="color:#cbd5e1;font-size:11px;line-height:1.5">'
         '年配息＝張數 × 每股年配息；月均＝年 ÷ 12（各月金額不平均）。'
