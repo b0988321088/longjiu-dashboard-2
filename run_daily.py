@@ -270,6 +270,8 @@ def calibrate_sources() -> dict:
     #   防復發：過濾在渲染端做，snapshot 內舊筆數不再逐月膨脹成整頁歷史
     _etf_div = snap.get("etf_dividend_schedule", {})
     _td_dt = date.today()
+    _sh = {str(x.get("ticker")): float(x.get("shares") or 0)
+           for x in ((snap.get("securities") or {}).get("holdings") or [])}
 
     def _md(s):
         _m2 = re.match(r"(\d{1,2})/(\d{1,2})", str(s or ""))
@@ -281,29 +283,44 @@ def calibrate_sources() -> dict:
             return None
 
     _wd = ['一', '二', '三', '四', '五', '六', '日']
-    _etf_table = "<table style='width:100%;font-size:14px;border-collapse:collapse;margin-top:8px'><thead><tr style='background:#f0f0f5'><th>ETF</th><th>狀態</th><th>除息日</th><th>配息</th><th>發放日</th></tr></thead><tbody>"
+    _etf_table = "<table style='width:100%;font-size:14px;border-collapse:collapse;margin-top:8px'><thead><tr style='background:#f0f0f5'><th>ETF</th><th>狀態</th><th>除息日</th><th>配息</th><th>發放日</th><th>預估</th></tr></thead><tbody>"
     _kept = 0
+    _m_pend = 0.0
+    _m_items = []
     for status_label, status_key in [("✅ 已除息", "已除息"), ("🔜 下一梯次", "下一梯次")]:
         items = _etf_div.get(status_key, {})
         for ticker, info in items.items():
             _ex = info.get("除息日") or info.get("預計除息", "")
             _ex_dt = _md(_ex)
-            if _ex_dt:
-                if status_key == "已除息" and (_td_dt - _ex_dt).days > 50:
-                    continue
-                if status_key == "下一梯次" and _ex_dt < _td_dt:
-                    continue
+            _pay_raw = info.get("發放日", "")
+            _pay_dt0 = _md(_pay_raw)
+            # 以「發放日」判定新舊——錢是發放日入帳，11 月除息、12 月發放屬本月收入，不可砍
+            _ref = _pay_dt0 or ((_ex_dt + timedelta(days=25)) if _ex_dt else None)
+            if _ref and (_td_dt - _ref).days > 45:
+                continue
+            if status_key == "下一梯次" and _ex_dt and _ex_dt < _td_dt and not (_pay_dt0 and _pay_dt0 >= _td_dt):
+                continue
+            _lbl = status_label
+            if status_key == "已除息" and not info.get("已領") and _pay_dt0 and _pay_dt0 >= _td_dt:
+                _lbl = "🕐 待發放"
             _ex_show = f"{_ex}({_wd[_ex_dt.weekday()]})" if _ex_dt and re.fullmatch(r"\d{1,2}/\d{1,2}", str(_ex)) else _ex
             _dv_raw = info.get('配息', '')
             _dv = f"{_dv_raw}元" if isinstance(_dv_raw, (int, float)) else (str(_dv_raw) or "-")
-            _pay = info.get("發放日", "")
-            _pay_dt = _md(_pay)
-            _pay_show = f"{_pay}({_wd[_pay_dt.weekday()]})" if _pay_dt and re.fullmatch(r"\d{1,2}/\d{1,2}", str(_pay)) else _pay
-            _etf_table += f"<tr><td>{ticker}</td><td>{status_label}</td><td>{_ex_show}</td><td>{_dv}</td><td>{_pay_show}</td></tr>"
+            _code0 = str(ticker).split("(")[0]
+            _amt = (_sh.get(_code0, 0) * float(_dv_raw)) if isinstance(_dv_raw, (int, float)) else 0.0
+            if _amt and not info.get("已領") and _pay_dt0 and _pay_dt0.year == _td_dt.year and _pay_dt0.month == _td_dt.month:
+                _m_pend += _amt
+                _m_items.append(f"{_code0} {_amt:,.0f}")
+            _pay_show = f"{_pay_raw}({_wd[_pay_dt0.weekday()]})" if _pay_dt0 and re.fullmatch(r"\d{1,2}/\d{1,2}", str(_pay_raw)) else _pay_raw
+            _amt_show = f"{_amt:,.0f}" if _amt else "-"
+            _etf_table += f"<tr><td>{ticker}</td><td>{_lbl}</td><td>{_ex_show}</td><td>{_dv}</td><td>{_pay_show}</td><td>{_amt_show}</td></tr>"
             _kept += 1
+    if _m_pend:
+        _etf_table += (f"<tr style='background:#fff7e6;font-weight:600'><td colspan='5'>本月（{_td_dt.month} 月）ETF 待入帳合計　{('／'.join(_m_items))}</td>"
+                       f"<td>{_m_pend:,.0f}</td></tr>")
     if not _kept:
-        _etf_table += "<tr><td colspan='5' style='color:#888'>近 45 天無除息紀錄</td></tr>"
-    _etf_table += "</tbody></table>"
+        _etf_table += "<tr><td colspan='6' style='color:#888'>近 45 天無除息紀錄</td></tr>"
+    _etf_table += "</tbody></table><div style='font-size:11px;color:#888;margin-top:4px'>預估＝現有股數×每股配息；實際以除息當日持股為準（例：00888 除息時僅 2,000 股）</div>"
     
     # 下次除息資訊（從 relay_calendar 讀取）
     next_ex_dividend_list = ""  # 預設空值，防止 relay_calendar.md 缺檔/無匹配時 UnboundLocalError
