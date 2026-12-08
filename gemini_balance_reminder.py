@@ -9,6 +9,7 @@
 餘額/用量頁：https://aistudio.google.com/usage
 """
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -105,11 +106,14 @@ def main():
     else:
         lines.append(f"- ⚠️ 無法判定：{note}（可能是網路或服務中斷，非額度問題）")
 
-    if state != "ok":
-        print("\n".join(lines))
-    else:
+    # 2026-12-08：watchdog 語意（no_agent cron：空輸出＝不推播）。
+    #   正常 → 靜默；異常（depleted／unauthorized／no_key／error）→ 輸出。人工檢視加 --verbose。
+    if state != "ok" or os.environ.get("LJ_SHOW_OK"):
         print("\n".join(lines))
 
 
 if __name__ == "__main__":
+    import sys
+    if "--verbose" in sys.argv:       # 人工檢視用：正常也印
+        os.environ["LJ_SHOW_OK"] = "1"
     main()
