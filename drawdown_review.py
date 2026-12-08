@@ -498,6 +498,36 @@ def compute(month: str) -> dict:
         "real_by_class": _real_rows,
         "real_def": "實質市場變化＝帳面市值變化 − 帳務因素；買進/賣出視為內部移轉不調整；配息已入現金不得再加",
     }
+    # ── 對大盤歸因（2026-12-08）：把「抗跌」拆成「台股低曝險（結構）」與「台股部位相對表現（選股）」
+    #    口徑：投資部位＝attrib 非現金科目之和（排除現金淨流入），不用總資產，
+    #    因為總資產含薪資/配息/房租流入，會把抗跌幅度算大（誤差約 0.5pp）。
+    _idx_p = chg_pct(idx.get(cur_date), idx.get(base_date))
+    _inv_p = chg_pct(_inv1, _inv0) if _inv0 else None
+    _vs = {"invest_start": _inv0, "invest_end": _inv1, "invest_pct": _inv_p,
+           "index_start": idx.get(base_date), "index_end": idx.get(cur_date),
+           "index_pct": _idx_p,
+           "net_flow": _cash_chg, "assets_pct": chg_pct(a1, a0)}
+    if _inv_p is not None and _idx_p is not None:
+        # chg_pct 已回傳「百分比數值」（-4.8 代表 -4.8%），相減即為百分點，不可再乘 100
+        _vs["excess_pp"] = _inv_p - _idx_p
+        # ① 台股部位（只取「證券」＝價格與收盤同源）；權重與相對表現
+        _s0 = _num(tw["securities"]["start"]); _s1 = _num(tw["securities"]["end"])
+        _w = (_s0 / _inv0) if _inv0 else 0.0
+        _r = chg_pct(_s1, _s0)
+        if _r is not None:
+            _vs["sec_tw_start"] = _s0
+            _vs["sec_tw_weight_pct"] = _w * 100
+            _vs["sec_tw_pct"] = _r
+            _vs["sec_tw_gap_pp"] = _r - _idx_p
+            _vs["sec_tw_contrib_pp"] = (_r - _idx_p) * _w
+            _vs["low_tw_contrib_pp"] = _vs["excess_pp"] - _vs["sec_tw_contrib_pp"]
+        # ② 基金與保單內的台股：淨值日與大盤不同源（基金 T+1、月初未更新），不併入抗跌比較，
+        #    只列金額供讀者知道有多少台股曝險藏在基金/保單裡。
+        _vs["fund_tw_start"] = _num(tw["policy"]["start"]) + _num(tw["platform"]["start"])
+        _vs["fund_tw_end"] = _num(tw["policy"]["end"]) + _num(tw["platform"]["end"])
+        _vs["fund_tw_pct"] = chg_pct(_vs["fund_tw_end"], _vs["fund_tw_start"]) \
+            if _vs["fund_tw_start"] else None
+    data["vs_index"] = _vs
     return data
 
 
@@ -672,6 +702,69 @@ def _attrib_table(d) -> str:
             f'<th class="n">真實變化</th><th class="n">占跌幅</th></tr>{rows}</table>'
             f'<div class="sub" style="margin-top:6px">真實＝帳面 − 帳務因素（日幣匯率記錯、ETF 除息時點差）；'
             f'占跌幅以真實口徑計算。{_cmp}</div>')
+
+
+def _vs_index_card(d) -> str:
+    """配置 vs 大盤：把「抗跌」拆成「台股低曝險（結構）」與「台股部位相對表現（選股）」。
+
+    2026-12-08 使用者問「我的配置跟大盤比起來的差別有沒有進分析」→ 原報告只有一句
+    「少跌 Xpp」，沒回答那 Xpp 是哪個配置決策換來的。口徑一律用投資部位（排除現金淨流入），
+    否則薪資／配息／房租流入會被當成抗跌能力（實測差 0.5pp）。
+    """
+    v = d.get("vs_index") or {}
+    _ex = v.get("excess_pp")
+    if _ex is None:
+        return ""
+    _inv0 = _num(v.get("invest_start"))
+    _low = v.get("low_tw_contrib_pp")
+    _con = v.get("sec_tw_contrib_pp")
+    _ftw0 = _num(v.get("fund_tw_start"))
+    _ftw_w = (_ftw0 / _inv0 * 100) if _inv0 else 0.0
+    _w = _num(v.get("sec_tw_weight_pct"))
+    _cls = "pos" if _ex >= 0 else "neg"
+    rows = (
+        f'<tr><td>加權指數（{d["period"]["start"]} → {d["period"]["end"]}）</td>'
+        f'<td class="n">{money(_num(v.get("index_start")))} → {money(_num(v.get("index_end")))}</td>'
+        f'<td class="n {"neg" if _num(v.get("index_pct")) < 0 else "pos"}">{signed_pct(v.get("index_pct"))}</td>'
+        f'<td class="n">—</td></tr>'
+        f'<tr><td><b>我的投資部位</b></td>'
+        f'<td class="n">{money(_num(v.get("invest_start")))} → {money(_num(v.get("invest_end")))}</td>'
+        f'<td class="n {_cls}"><b>{signed_pct(v.get("invest_pct"))}</b></td>'
+        f'<td class="n {_cls}"><b>{_ex:+.2f}pp</b></td></tr>'
+    )
+    if _low is not None:
+        rows += (
+            f'<tr><td>　① 台股低曝險（結構）</td>'
+            f'<td class="n">台股證券占 {_w:.1f}%（{money(_num(v.get("sec_tw_start")))}）</td>'
+            f'<td class="n">—</td>'
+            f'<td class="n {"pos" if _low >= 0 else "neg"}">{_low:+.2f}pp</td></tr>'
+            f'<tr><td>　② 台股部位相對表現（選股）</td>'
+            f'<td class="n">台股證券 {signed_pct(v.get("sec_tw_pct"))}'
+            f'<br><span style="color:#94a3b8;font-size:11px">大盤 {signed_pct(v.get("index_pct"))}，'
+            f'差 {_num(v.get("sec_tw_gap_pp")):+.2f}pp</span></td>'
+            f'<td class="n">×{_w:.1f}% 權重</td>'
+            f'<td class="n {"pos" if (_con or 0) >= 0 else "neg"}">{_num(_con):+.2f}pp</td></tr>'
+        )
+    if _ftw0:
+        rows += (
+            f'<tr><td>　③ 基金／保單內台股</td>'
+            f'<td class="n">{money(_ftw0)}（占 {_ftw_w:.1f}%）</td>'
+            f'<td class="n">—</td>'
+            f'<td class="n">不計入<span style="color:#94a3b8;font-size:11px">（淨值日不同源）</span></td></tr>'
+        )
+    _verdict = ""
+    if _low is not None:
+        _verdict = (f'抗跌 {_ex:+.2f}pp 裡，<b>{_low:+.2f}pp 來自「台股只放 {_w:.1f}%」</b>（結構），'
+                    f'{_num(_con):+.2f}pp 來自台股部位本身跌得比大盤少（選股）。'
+                    f'抗跌幾乎全是結構，不是選股能力。')
+    return (f'<div class="card"><div class="sub"><b>配置 vs 大盤（同期對照）</b>'
+            f'｜投資部位口徑，已排除現金淨流入</div>'
+            f'<table><tr><th style="width:32%">項目</th><th class="n">金額</th>'
+            f'<th class="n">期間報酬</th><th class="n">對抗跌貢獻</th></tr>{rows}</table>'
+            f'<div class="sub" style="margin-top:6px">{_verdict}'
+            f'基金與保單內的台股因淨值日不同源（T+1、月初未更新），不併入抗跌比較。'
+            f'總資產 {signed_pct(v.get("assets_pct"))} 是含現金淨流入 '
+            f'{money(_num(v.get("net_flow")))} 的帳面數字，不是市場表現。</div></div>')
 
 
 def _legs_table(d) -> str:
@@ -855,6 +948,12 @@ def render(d: dict, embedded: bool = False) -> str:
     real = cal.get("real_change")
     real_pct = cal.get("real_pct")
     mv_alpha = (real_pct if real_pct is not None else (mv_pct or 0)) - (m["index_pct"] or 0)
+    vi = d.get("vs_index") or {}
+    # 2026-12-08：對外抗跌口徑改「投資部位」（排除現金淨流入）。
+    #   real_pct 是「帳面 − 帳務因素」但仍含現金流入（薪資/配息/房租），
+    #   拿它跟大盤比會把抗跌算大（12 月實測 5.4pp vs 真值 4.85pp）。
+    _ex_pp = vi.get("excess_pp")
+    _inv_pct = vi.get("invest_pct")
     bond_row = next((r for r in d["securities"] if r["ticker"] == "00983D"), None)
     bond_pct = bond_row["mtd_pct"] if bond_row else None
     cash_pct = next((r["pct"] for r in d["attrib"] if r["label"].startswith("現金")), None)
@@ -890,9 +989,9 @@ def render(d: dict, embedded: bool = False) -> str:
   {title_tag}📉 {d['period']['start']} → {d['period']['end']} 跌幅檢討{title_end}
   <div class="sub">資料：snapshot 快照 {d['period']['days']} 筆｜金額單位 TWD</div>
   <div class="kpi">
-    <div><div class="v {'neg' if (real_pct or 0) < 0 else ''}">{signed_money(real) if real is not None else '—'}</div><div class="l">實質市場變化<br>{signed_pct(real_pct, 2)}（帳面−帳務）</div></div>
+    <div><div class="v {'neg' if (real_pct or 0) < 0 else ''}">{signed_money(real) if real is not None else '—'}</div><div class="l">實質市場變化<br>{signed_pct(real_pct, 2)}（帳面−帳務，含現金淨流入）</div></div>
     <div><div class="v neg">{signed_money(cal.get('assets_change') or loss)}</div><div class="l">資產變動<br>{signed_pct(a['pct'])}</div></div>
-    <div><div class="v">{signed_pct(mv_alpha, 1)}</div><div class="l">相對大盤<br>（大盤 {signed_pct(m['index_pct'])}）</div></div>
+    <div><div class="v">{_ex_pp:+.2f}pp</div><div class="l">相對大盤（投資部位口徑）<br>（大盤 {signed_pct(m['index_pct'])}）</div></div>
   </div>
   <div class="kv" style="margin-top:8px"><span>投資部位</span><b>{money(cal.get('invest_start'))} → {money(cal.get('invest_end'))}</b></div>
   <div class="kv"><span>帳務修正（不計入績效）</span><b>{signed_money(cal.get('accounting_adj'))}</b></div>
@@ -926,8 +1025,8 @@ def render(d: dict, embedded: bool = False) -> str:
 <h2>一、結論先講</h2>
 <div class="card ok">
   <ul>
-    <li><b>跌幅本身不大，問題在結構。</b>大盤 {signed_pct(m['index_pct'])}，實質市場變化只 {signed_pct(real_pct, 2)}（少跌 {mv_alpha:.1f}pp；帳面資產變動 {signed_pct(a['pct'])} 另含帳務與金流）——
-        資產配置有效，因為台股只占 {pct(d['penetration'].get('台股市值型成長'))}、七成是美元資產。</li>
+    <li><b>跌幅本身不大，問題在結構。</b>大盤 {signed_pct(m['index_pct'])}，投資部位只 {signed_pct(_inv_pct, 2)}（抗跌 {_ex_pp:+.2f}pp，口徑見第二段「配置 vs 大盤」）——
+        抗跌幾乎全來自結構，因為台股只占 {pct(d['penetration'].get('台股市值型成長'))}、七成是美元資產，不是選股。</li>
     <li><b>但「台股純度」的部位全軍覆沒。</b>證券＋保單內台股＋平台台股基金合計 {wan(tw['total']['start'])} → {wan(tw['total']['end'])}，
         虧 {signed_money(tw_total_chg)}（{signed_pct(tw['total']['pct'])}），佔整體虧損的
         {(tw_total_chg / loss * 100) if loss else 0:.0f}%。跌的錢幾乎都在台股。</li>
@@ -935,7 +1034,7 @@ def render(d: dict, embedded: bool = False) -> str:
         因為月配基金實質是股債混合；真正守住的是 00983D（{signed_pct(bond_pct)}）與現金（{signed_pct(cash_pct)}）。</li>
     <li><b>真正該盯的是質押水位。</b>LTV {pct(pl.get('ltv_pct'), 2)} 已在警戒區（{pct(pl.get('green_cap'))}–{pct(pl.get('stop_line'))}），
         距 {pct(pl.get('stop_line'))} 停止線只剩 {pl.get('buffer_pp'):.2f}pp／池值可再跌 {abs(pl.get('pool_can_drop') or 0):.2f}%
-        —— 帳面 −{abs(a['pct'] or 0):.1f}% 已經吃掉大半緩衝。</li>
+        —— 投資部位 {signed_pct(_inv_pct, 2)} 已經吃掉大半緩衝。</li>
   </ul>
 </div>
 {sq_card}
@@ -947,6 +1046,7 @@ def render(d: dict, embedded: bool = False) -> str:
   {_attrib_table(d)}
   <div class="sub" style="margin-top:6px">月末閉合差 {money(d['attrib_closure_gap'])}（應為 0，非 0 表示 snapshot 科目未對齊）</div>
 </div>
+{_vs_index_card(d)}
 <div class="card">
   <div class="sub"><b>跌的兩段，性質不同</b></div>
   {_legs_table(d)}
