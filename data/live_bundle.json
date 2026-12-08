@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-08T22:38:32+08:00",
+ "bundle_generated_at": "2026-12-08T23:38:17+08:00",
  "bundle_date": "2026-12-08",
  "summary": {
   "domains_total": 8,
@@ -536,16 +536,16 @@
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-08T22:35:30.020978+08:00",
-    "last_success_at": "2026-12-08T22:35:30.020978+08:00",
+    "last_run_at": "2026-12-08T23:38:16.207395+08:00",
+    "last_success_at": "2026-12-08T23:38:16.207395+08:00",
     "last_failure_at": "2026-12-04T14:39:45.080468+08:00",
-    "duration_ms": 996,
+    "duration_ms": 866,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-08T21:45:57.842668+08:00",
+    "snapshot_mtime": "2026-12-08T23:16:09.965433+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true

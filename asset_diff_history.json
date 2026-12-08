@@ -1,39 +1,4 @@
 {
-  "2026-11-07": {
-    "date": "2026-11-07",
-    "total_assets": 26326300.0,
-    "total_liabilities": 30951762.0,
-    "net_worth": -4625462.0,
-    "securities_market": 2482960.0,
-    "insurance_current": 9241130.0,
-    "insurance_total": 9241130.0,
-    "fund_market": 12546411.0,
-    "real_estate": 34017063.0,
-    "cash": 2055799.0,
-    "bonds": 0.0,
-    "other": 0.0,
-    "insurance_detail": {
-      "【安聯保單A】現值": 4949780.0,
-      "  A-USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元) (54.2%) ": 2682532,
-      "  A-USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配) (13.9%) ": 689433,
-      "  A-USDEQ6550 PIMCO收益增長基金-M級類別(月收息強化股份) (33.0%) ": 1632577,
-      "【安聯保單B】現值": 2428152.0,
-      "  B-NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息 (11.2%) ": 271070,
-      "  B-NTDET0010 元大台灣卓越50 (38.1%) ": 925194,
-      "  B-USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元) (20.3%) ": 492360,
-      "  B-USDEQ5700 M&G入息基金A(美元避險月配)F (26.1%) ": 632652,
-      "  B-黃金投資 (USDEQ6730 貝萊德世界黃金基金A10美元(總報酬穩定配息)) (6.0%) ": 144665,
-      "安聯A+B合計": 7377932.0,
-      "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1863198.0,
-      "━保單總現値": 9241130.0
-    },
-    "fund_dividend_monthly": 25357.0,
-    "monthly_income": 227225.0,
-    "monthly_expense": 159210.0,
-    "rent_monthly": 80100.0,
-    "cathay_refinance": 0.0,
-    "restricted_cash": 900000.0
-  },
   "2026-11-08": {
     "date": "2026-11-08",
     "total_assets": 26326300.0,
@@ -62,7 +27,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1863198.0,
       "━保單總現値": 9241130.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -97,7 +62,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1891532.0,
       "━保單總現値": 9183167.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -132,7 +97,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1873523.0,
       "━保單總現値": 9258990.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -167,7 +132,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1882263.0,
       "━保單總現値": 9308318.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -202,7 +167,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1882263.0,
       "━保單總現値": 9317660.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -237,7 +202,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1893969.0,
       "━保單總現値": 9364348.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -272,7 +237,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1893969.0,
       "━保單總現値": 9364348.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -307,7 +272,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1893969.0,
       "━保單總現値": 9364348.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -342,7 +307,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1891558.0,
       "━保單總現値": 9361937.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -377,7 +342,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1891558.0,
       "━保單總現値": 9361937.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -412,7 +377,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1881254.0,
       "━保單總現値": 9121635.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -447,7 +412,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1881254.0,
       "━保單總現値": 9088623.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -482,7 +447,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1881254.0,
       "━保單總現値": 9088623.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -517,7 +482,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1881254.0,
       "━保單總現値": 9088623.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -552,7 +517,7 @@
       "━第一金M&G入息基金A(美元避險月配)F（IDXX，10/08 申請轉換已生效；10/16 截圖確認 100% IDXX）現値": 1881254.0,
       "━保單總現値": 9088623.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -587,7 +552,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1866663.0,
       "━保單總現値": 8856483.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -622,7 +587,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1840657.0,
       "━保單總現値": 8893398.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -657,7 +622,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1840657.0,
       "━保單總現値": 8977451.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -690,7 +655,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1847017.0,
       "━保單總現値": 8983707.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -723,7 +688,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1847017.0,
       "━保單總現値": 8869938.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -756,7 +721,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1847017.0,
       "━保單總現値": 8869938.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -789,7 +754,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1847017.0,
       "━保單總現値": 8869938.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -824,7 +789,7 @@
       "━第一金M&G入息基金A(美元避險月配)（ID05；原遮罩 IDXX 於 11/23 正名）現値": 1847017.0,
       "━保單總現値": 8982955.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -859,7 +824,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1838444.0,
       "━保單總現値": 9074741.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -894,7 +859,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1838444.0,
       "━保單總現値": 9079024.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -927,7 +892,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1861693.0,
       "━保單總現値": 9106437.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -960,7 +925,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1860409.0,
       "━保單總現値": 9133877.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -993,7 +958,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1860409.0,
       "━保單總現値": 9133877.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -1026,7 +991,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1860409.0,
       "━保單總現値": 9133877.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
@@ -1059,7 +1024,7 @@
       "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1860409.0,
       "━保單總現値": 9133877.0
     },
-    "fund_dividend_monthly": 25357.0,
+    "fund_dividend_monthly": 76497.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
     "rent_monthly": 80100.0,
