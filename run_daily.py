@@ -274,7 +274,14 @@ def calibrate_sources() -> dict:
            for x in ((snap.get("securities") or {}).get("holdings") or [])}
 
     def _md(s):
-        _m2 = re.match(r"(\d{1,2})/(\d{1,2})", str(s or ""))
+        _t = str(s or "").strip()
+        _m3 = re.match(r"(\d{4})/(\d{1,2})/(\d{1,2})", _t)
+        if _m3:
+            try:
+                return date(int(_m3.group(1)), int(_m3.group(2)), int(_m3.group(3)))
+            except Exception:
+                return None
+        _m2 = re.match(r"(\d{1,2})/(\d{1,2})", _t)
         if not _m2:
             return None
         try:
@@ -308,10 +315,17 @@ def calibrate_sources() -> dict:
             _dv = f"{_dv_raw}元" if isinstance(_dv_raw, (int, float)) else (str(_dv_raw) or "-")
             _code0 = str(ticker).split("(")[0]
             _amt = (_sh.get(_code0, 0) * float(_dv_raw)) if isinstance(_dv_raw, (int, float)) else 0.0
-            if _amt and not info.get("已領") and _pay_dt0 and _pay_dt0.year == _td_dt.year and _pay_dt0.month == _td_dt.month:
+            # 發放日未公告時以「除息日＋25 天」推估，落在當月仍計入本月合計（標示推估）
+            _est = _pay_dt0 or ((_ex_dt + timedelta(days=25)) if _ex_dt else None)
+            if _amt and not info.get("已領") and _est and _est.year == _td_dt.year and _est.month == _td_dt.month:
                 _m_pend += _amt
-                _m_items.append(f"{_code0} {_amt:,.0f}")
-            _pay_show = f"{_pay_raw}({_wd[_pay_dt0.weekday()]})" if _pay_dt0 and re.fullmatch(r"\d{1,2}/\d{1,2}", str(_pay_raw)) else _pay_raw
+                _m_items.append(f"{_code0} {_amt:,.0f}" + ("" if _pay_dt0 else "（推估）"))
+            if _pay_dt0:
+                _pay_show = f"{_pay_raw}({_wd[_pay_dt0.weekday()]})" if re.fullmatch(r"\d{1,2}/\d{1,2}", str(_pay_raw)) else _pay_raw
+            elif _ex_dt:
+                _pay_show = f"推估 {_est.month}/{_est.day}"
+            else:
+                _pay_show = _pay_raw
             _amt_show = f"{_amt:,.0f}" if _amt else "-"
             _etf_table += f"<tr><td>{ticker}</td><td>{_lbl}</td><td>{_ex_show}</td><td>{_dv}</td><td>{_pay_show}</td><td>{_amt_show}</td></tr>"
             _kept += 1
