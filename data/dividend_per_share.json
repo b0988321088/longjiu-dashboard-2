@@ -63,6 +63,13 @@
    "confidence": "Q4 為預估",
    "events": [
     {
+     "ex_date": "2026-08-18",
+     "pay_date": "2026-09-11",
+     "per_share": 1.01,
+     "estimated": false,
+     "estimated_pay": true
+    },
+    {
      "ex_date": "2026-11-17",
      "pay_date": "2026-12-11",
      "per_share": 1.25,
@@ -88,6 +95,13 @@
    ],
    "confidence": "Q4 為預估",
    "events": [
+    {
+     "ex_date": "2026-09-16",
+     "pay_date": "2026-10-14",
+     "per_share": 1.1,
+     "estimated": false,
+     "estimated_pay": true
+    },
     {
      "ex_date": "2026-12-16",
      "pay_date": "2027-01-13",
