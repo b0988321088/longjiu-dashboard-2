@@ -74,6 +74,33 @@ GEMINI_ENV = "LONGJIU_REVIEW_GEMINI"
 GEMINI_MODEL = "gemini-2.5-flash"
 _HERMES_ENV_PATH = Path.home() / "AppData" / "Local" / "hermes" / ".env"
 
+# 審查用量落帳（2026-12-08）：CIO 審查走 Gemini 原生 API，agent.log 只記 Hermes 端呼叫，
+#   導致成本帳上 Gemini 恆為 NT$0，而實際帳單 12/1–7 為 NT$113.61（日均 NT$16）。
+#   每次成功呼叫落一行到 logs/pipeline_llm_usage.jsonl（與產線 LLM 同一格式），
+#   讓 daily_token_account.scan_pipeline_usage 與 22:30 成本帳能算到審查花費。
+PIPELINE_USAGE_PATH = Path(__file__).resolve().parent / "logs" / "pipeline_llm_usage.jsonl"
+
+
+def _log_review_usage(model: str, usage: dict | None, ok: bool) -> None:
+    """把一次審查呼叫的 token 用量寫進 pipeline usage jsonl（絕不含 prompt 內容與憑證）。"""
+    try:
+        import datetime as _dt
+        usage = usage or {}
+        rec = {
+            "ts": _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+            "model": model,
+            "caller": "cio_review",
+            "in": int(usage.get("promptTokenCount") or 0),
+            "cached": int(usage.get("cachedContentTokenCount") or 0),
+            "out": int(usage.get("candidatesTokenCount") or 0),
+            "ok": bool(ok),
+        }
+        PIPELINE_USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with PIPELINE_USAGE_PATH.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as e:  # noqa: BLE001 落帳失敗不得阻斷審查（但需可見）
+        print(f"[review-usage] ⚠️ 落帳失敗：{type(e).__name__}: {e}")
+
 
 def _nous_credentials() -> tuple[str, str] | None:
     """回傳 (inference_base_url, agent_key)；憑證缺失／已過期／即將過期 → None。"""
@@ -206,6 +233,7 @@ def _gemini_once(base: str, key: str, model: str, prompt: str, cap: int,
         raise _LayerBlocked(f"finishReason={fr}")
     parts = (c0.get("content") or {}).get("parts") or []
     text = "".join(str(p.get("text") or "") for p in parts)
+    _log_review_usage(model, data.get("usageMetadata"), True)   # 落帳：審查 token 用量
     return text, fr
 
 
@@ -222,11 +250,16 @@ def _call_gemini(base: str, key: str, model: str, prompt: str, max_tokens: int,
     """
     last_finish = ""
     for cap in (max_tokens, max(max_tokens, 8192) * 2):
-        text, last_finish = _gemini_once(base, key, model, prompt, cap, timeout, json_mode)
+        try:
+            text, last_finish = _gemini_once(base, key, model, prompt, cap, timeout, json_mode)
+        except Exception:
+            _log_review_usage(model, None, False)   # 落帳：失敗呼叫也要可見
+            raise
         if last_finish == "MAX_TOKENS":
             continue                      # 截斷 → 放大上限重試
         if len(text.strip()) >= _MIN_CONTENT:
             return text
+    _log_review_usage(model, None, False)
     raise RuntimeError(f"空輸出或截斷（finishReason={last_finish or '?'}，cap={max_tokens}）")
 
 

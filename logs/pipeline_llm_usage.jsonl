@@ -2982,3 +2982,4 @@
 {"ts": "2026-12-08T14:17:25", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 610, "cached": 384, "out": 904, "ok": true}
 {"ts": "2026-12-08T14:17:44", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 511, "out": 172, "ok": true}
 {"ts": "2026-12-08T14:31:11", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 511, "out": 169, "ok": true}
+{"ts": "2026-12-08T14:48:09", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 7, "cached": 0, "out": 1, "ok": true}
