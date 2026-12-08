@@ -10,8 +10,9 @@
 資料來源（全部現讀，不寫死數字）
   snapshot.json        penetration、證券持股、現金分層、us30y_gate、質押池與借款
   radar_state.json     外資連日、ETF 法人買賣超、類股／美股資金流向、台幣、US30Y
-  daily_report_v2_*.html  加權指數收盤序列（含 11 月帳務因素口徑）
-  emergency_report_*.html 跌停家數等事件片段
+  Yahoo chart API（market_price.fetch_bars）  加權指數日收盤序列（單一入口）
+  daily_report_v2_*.html  指數備援來源（Yahoo 取價失敗時）
+  emergency_report_*.html 跌停家數等事件片段（近 60 日）
 
 輸出
   market_squeeze_YYYY-MM-DD.html      單頁（手機優先、inline CSS）
@@ -21,7 +22,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -85,8 +86,12 @@ def _strip(html: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h))
 
 
-def index_series(month: str) -> list[tuple[str, float]]:
-    """從日報 HTML 取加權指數收盤；同值視為沿用舊值（週末／未更新）予以剔除"""
+def _index_series_from_reports(month: str) -> list[tuple[str, float]]:
+    """備援：從日報 HTML 取加權指數；同值視為沿用舊值（週末／未更新）予以剔除。
+
+    日報內的「加權指數」是產出時刻的值（盤中或收盤，口徑不穩），
+    只在 market_price 取價失敗時使用。
+    """
     out: list[tuple[str, float]] = []
     y, mo = int(month[:4]), int(month[5:7])
     prev = f"{y}-{mo-1:02d}" if mo > 1 else f"{y-1}-12"
@@ -108,10 +113,41 @@ def index_series(month: str) -> list[tuple[str, float]]:
     return out
 
 
+def index_series(month: str | None = None) -> list[tuple[str, float]]:
+    """加權指數日收盤序列 [(YYYY-MM-DD, 收盤)]，近 6 個月（null 已濾、日期對齊）。
+
+    主路徑走 market_price.fetch_bars（單一入口）—— 不在此自解 quote.close。
+
+    2026-12-08 修掉兩個缺陷：
+      1) 原碼寫死 index_series("2026-11") → 12 月報告一直印 11 月底的 41,120，
+         當日實際收盤 38,976.81（自波段高因此被低估 12pp 以上）。
+      2) 原碼從 daily_report_v2 抽值，抽到的是產出時刻的盤中價：
+         12/07 抽 39,056.76（真收盤 38,886.28）、12/08 抽 38,832.22（真 38,976.81）。
+    """
+    try:
+        from market_price import fetch_bars
+        bars = fetch_bars("^TWII", range_="6mo")
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] ^TWII 序列取價失敗，退回日報 HTML：{e}")
+        bars = []
+    if len(bars) >= 2:
+        return [(d.isoformat(), float(v)) for d, v in bars]
+    return _index_series_from_reports(month or date.today().strftime("%Y-%m"))
+
+
 def _limit_down_count() -> tuple[int | None, str]:
     """跌停家數（僅有明確數字時才用；抓不到回 None，不猜）"""
     hits = []
-    for f in sorted(BASE.glob("emergency_report_2026-11-*.html"))[-6:]:
+    # 2026-12-08 修正：原碼寫死 emergency_report_2026-11-*.html → 12 月永遠抓不到跌停家數
+    _cut = date.today() - timedelta(days=60)
+    _files = []
+    for f in sorted(BASE.glob("emergency_report_*.html")):
+        try:
+            if date.fromisoformat(f.name[len("emergency_report_"):-len(".html")]) >= _cut:
+                _files.append(f)
+        except ValueError:
+            continue
+    for f in _files[-6:]:
         t = _strip(f.read_text(encoding="utf-8", errors="ignore"))
         for m in re.finditer(r"(\d+)\s*檔跌停", t):
             hits.append((f.name[-15:-5], int(m.group(1))))
@@ -162,13 +198,23 @@ def compute() -> dict:
     total = _num(pen.get("pct_denominator")) or _num(cur.get("total_assets"))
     active_mv, active_cost = grp(ACTIVE_ETFS), cost(ACTIVE_ETFS)
 
-    # 指數
-    series = index_series("2026-11")
+    # 指數（口徑：now＝最新收盤；mtd＝相對上月最後一交易日收盤；自波段高＝近 60 交易日高點）
+    _snap_date = str(cur.get("date") or "")[:10]
+    try:
+        _today = date.fromisoformat(_snap_date)
+    except ValueError:
+        _today = date.today()
+    _month = _today.strftime("%Y-%m")
+    series = index_series(_month)
     idx_now = series[-1][1] if series else None
-    idx_mtd = (idx_now / series[0][1] - 1) * 100 if len(series) > 1 else None
-    peak = max(series, key=lambda r: r[1]) if series else None
-    idx_from_peak = (idx_now / peak[1] - 1) * 100 if peak else None
-    biggest = min(((d, v) for d, v in series), key=lambda r: r[1]) if series else None
+    _prev_m = [v for _d0, v in series if _d0[:7] < _month]
+    idx_base = _prev_m[-1] if _prev_m else (series[0][1] if series else None)
+    idx_mtd = (idx_now / idx_base - 1) * 100 if idx_now and idx_base else None
+    _win = series[-60:] if len(series) > 60 else series
+    peak = max(_win, key=lambda r: r[1]) if _win else None
+    idx_from_peak = (idx_now / peak[1] - 1) * 100 if peak and idx_now else None
+    _in_month = [(d0, v) for d0, v in series if d0[:7] == _month]
+    biggest = min(_in_month, key=lambda r: r[1]) if _in_month else None
 
     # 市場訊號
     radar_twse = (rs.get("data") or {}).get("twse") or {}
@@ -214,9 +260,10 @@ def compute() -> dict:
     # 情境
     scen = []
     for name, tw_pct, pool_pct, note in (
-        ("A 局部打底", -6.0, -3.0, "指數 36,000–38,500 震盪，資金續換手"),
-        ("B 全面多殺多", -13.0, -10.0, "指數 34,500（−10%），ETF 折價擴大"),
-        ("C 系統性", -20.0, -15.0, "指數 32,700（−15%），信用事件"),
+        # 2026-12-08 修正：原碼寫死 36,000／34,500／32,700，指數一變就對不上；改由現值派生
+        ("A 局部打底", -6.0, -3.0, f"指數 {(idx_now or 0) * 0.94:,.0f} 附近震盪，資金續換手"),
+        ("B 全面多殺多", -13.0, -10.0, f"指數 {(idx_now or 0) * 0.87:,.0f}（−13%），ETF 折價擴大"),
+        ("C 系統性", -20.0, -15.0, f"指數 {(idx_now or 0) * 0.80:,.0f}（−20%），信用事件"),
     ):
         p = pool * (1 + pool_pct / 100)
         need = max(0.0, loan - stop / 100 * p)
@@ -496,7 +543,7 @@ def render(d: dict) -> str:
 </div>
 
 <div class="foot">
-資料源：snapshot（{d['date']} 真值）｜radar_state（外資／ETF／類股／US30Y）｜daily_report_v2（指數收盤序列 {len(idx['series'])} 筆）｜
+資料源：snapshot（{d['date']} 真值）｜radar_state（外資／ETF／類股／US30Y）｜Yahoo ^TWII 日收盤序列 {len(idx['series'])} 筆（market_price.fetch_bars）｜
 emergency_report（跌停家數）。<br>
 缺資料（不猜）：融資維持率、ETF 折溢價、當沖比、成交量、VIX 現值 —— 融資餘額已改由證交所 MI_MARGN 每日取得。<br>
 本頁為評估，不含授權動作；減碼與加碼仍受既有閘門（US30Y／LTV 階段／單筆上限）約束。
@@ -511,7 +558,7 @@ def main() -> int:
     out_json.parent.mkdir(exist_ok=True)
     out_html.write_text(render(d), encoding="utf-8", newline="\n")
     out_json.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-    print(f"✅ {out_html.name}｜{d['stage']}｜指標 {d['score']}/8｜"
+    print(f"✅ {out_html.name}｜{d['stage']}｜指標 {d['score']}/{len(d['checks'])}｜"
           f"指數 {signed_pct(d['index']['from_peak'])}｜LTV {pct(d['pledge']['ltv'])}｜"
           f"現金可補到池跌 {pct(d['pledge']['cash_limit_drop'], 1)}")
     return 0
