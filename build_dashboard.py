@@ -1988,9 +1988,16 @@ def main():
     _inc_total = 0
     if salary > 0:
         _inc_parts.append(_inc_row.format(label="台電薪水", amt=f"{_fmt(salary)} TWD")); _has_inc = True; _inc_total += salary
+    from dividend_bank import resolve as _dbr
     for _k, _v in _dr.items():
         if isinstance(_v, (int, float)) and _v > 0:
-            _inc_parts.append(_inc_row.format(label=_k, amt=f"{_fmt(_v)} TWD")); _has_inc = True; _inc_total += _v
+            # 2026-12-08：配息標示入帳行與類別（保單台新／基金國泰世華／基金台新）
+            try:
+                _bk, _gp = _dbr(_k, snap, _today_m)
+                _lab = f"{_k}（{_gp}·{_bk}）" if _bk not in ("—", "") else _k
+            except Exception:
+                _lab = _k
+            _inc_parts.append(_inc_row.format(label=_lab, amt=f"{_fmt(_v)} TWD")); _has_inc = True; _inc_total += _v
     # 當月房租已收明細（rent_received_records）
     _rent_recv = {}
     for _d, _v in (snap.get("rent_received_records", {}) or {}).items():

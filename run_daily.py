@@ -418,6 +418,71 @@ def _diff_to_buffett_bullets(tv: dict, y: dict) -> list[str]:
     return bullets
 
 
+def build_month_dividend_table(dividend_records: dict, month_prefix: str, monthly_total: float, snap: dict | None = None) -> str:
+    """本月配息逐筆明細表（資料源：snapshot.dividend_records，分組依 dividend_bank）。
+
+    - 只列當月（date key 以 month_prefix 起頭）、只認數值（bool／dict／字串略過）。
+    - 依「類別＋入帳行」分組（保單台新／基金國泰世華／基金台新），組內由高到低。
+    - 合計沿用月配息真值 monthly_total；原幣小額另外標示（dividend_fx_items）。
+    - 無資料回空字串，呼叫端不得留空區塊。
+    """
+    import html as _html
+
+    from dividend_bank import group_label as _bank_label
+    from dividend_bank import resolve as _bank_resolve
+    from dividend_bank import sort_key as _bank_sort
+
+    snap = snap or {}
+    fx = ((snap.get("dividend_fx_items") or {}).get(str(month_prefix)) or {})
+    groups: dict[tuple[str, str], list] = {}
+    for _d, _items in (dividend_records or {}).items():
+        if not str(_d).startswith(str(month_prefix)) or not isinstance(_items, dict):
+            continue
+        for _k, _v in _items.items():
+            if isinstance(_v, bool) or not isinstance(_v, (int, float)):
+                continue
+            if _v <= 0:
+                continue
+            _bank, _cat = _bank_resolve(_k, snap, str(month_prefix))
+            groups.setdefault((_cat, _bank), []).append((float(_v), str(_k), str(_d)))
+    if not groups:
+        return ""
+
+    tot = float(monthly_total or 0) or sum(v for _rows in groups.values() for v, _k, _d in _rows)
+    _gsum_map = {_g: sum(r[0] for r in _rows) for _g, _rows in groups.items()}
+    body = []
+    for _g in sorted(groups, key=lambda g: (_bank_sort(g)[0], -_gsum_map[g])):
+        _rows = sorted(groups[_g], key=lambda r: -r[0])
+        _gsum = _gsum_map[_g]
+        _gpct = (_gsum / tot * 100) if tot else 0.0
+        body.append(
+            f'<tr><td colspan="3" style="background:#f2f2f7;font-weight:700">'
+            f'{_bank_label(_g[0], _g[1])}｜小計 {_gsum:,.0f}（{_gpct:.1f}%）</td></tr>'
+        )
+        for _v, _k, _d in _rows:
+            _pct = (_v / tot * 100) if tot else 0.0
+            _fx = fx.get(_k) if isinstance(fx, dict) else None
+            _fx_txt = ""
+            if isinstance(_fx, dict) and _fx.get("ccy"):
+                _fx_txt = f'｜原幣 {_fx.get("amount")} {_fx.get("ccy")}'
+            body.append(
+                f'<tr><td>{_html.escape(_k)}'
+                f'<span style="color:#6e6e73;font-size:12px">（{_html.escape(_d)}{_fx_txt}）</span></td>'
+                f'<td class="num">{_v:,.0f}</td><td class="num">{_pct:.1f}%</td></tr>'
+            )
+    return (
+        '<div class="table-wrap" style="margin-top:10px">'
+        f'<table class="mobile-bordered"><thead><tr>'
+        f'<th>本月配息逐筆（分保單／基金 × 入帳行）</th><th>金額 TWD</th><th>佔比</th>'
+        f'</tr></thead><tbody>{"".join(body)}'
+        f'<tr><td><strong>合計</strong></td><td class="num"><strong>{tot:,.0f}</strong></td>'
+        f'<td class="num">100.0%</td></tr></tbody></table>'
+        f'<p style="font-size:11px;color:#6e6e73;margin-top:4px">'
+        f'來源：snapshot.dividend_records〔{_html.escape(str(month_prefix))}〕，金額為實際入帳；'
+        f'入帳行與類別依 dividend_bank（snapshot.dividend_item_bank／dividend_bank_rules）。</p></div>'
+    )
+
+
 def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | None = None, market_intel_text: str = "", mb_cc_rows: str = "", llm_emergency_analysis: str = "", schedule_rows_html: str = "", p0_tasks_html: str = "", cio_content_html: str = "") -> str:
     _dbs_note_ph = "{_dbs_note}"  # placeholder for dynamic DBS note
     """產出五大章節日報 HTML。"""
@@ -483,6 +548,16 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     monthly_dividend = tv.get("monthly_dividend", 0)   # 2026-10-10：移除寫死退路 107,116
     allianz_dividend = tv.get("allianz_dividend", 0)   # 2026-10-10：移除寫死退路 73,167
     firstjin_dividend = tv.get("firstjin_dividend", 0)   # 2026-10-10：移除寫死退路 22,949
+    # 本月配息逐筆表（2026-12-08 使用者定版：分保單／基金 × 入帳行）
+    #   資料源一律 snapshot.dividend_records 當月；入帳行／類別由 dividend_bank 解析。
+    try:
+        _db_snap = json.loads(Path(SNAPSHOT).read_text(encoding="utf-8"))
+    except Exception as _e:
+        print(f"[div-table] ⚠️ 讀 snapshot 失敗，逐筆表略過：{type(_e).__name__}: {_e}")
+        _db_snap = {}
+    _div_month_tbl = build_month_dividend_table(
+        tv.get("dividend_records") or {}, _REPORT_M, monthly_dividend, _db_snap
+    )
     # 房租覆蓋率（2026-09-23 INC-241b：原用 rent_monthly＝當月已收 → 月中覆蓋率被低估為 33%；
     # 常態口徑應為 80,100/162,781 = 49%）
     # 2026-10-04 P0（PEND-20261004-02）：常態房租／保守配息改 fail-closed。
@@ -1461,6 +1536,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
       </table>
       <p style="font-size:11px;color:#6e6e73;margin-top:6px">📌 口徑速記：{_sal_act_txt}｜月支出 {tv['monthly_expense']:,}（v4 定版）｜配息 {monthly_dividend:,}（實收=常態）/ {_nn(_div_expected)}（保守）｜被動保守 {_nn(_div_expected + _rent_tgt) if (_div_expected is not None and _rent_tgt is not None) else "⚠️ 缺真值"}（配息 {_nn(_div_expected)} + 房租 {_nn(_rent_tgt)}）</p>
       <p style="font-size:11px;color:#b45309;margin-top:2px">⚠️ 配息為截至今日實收，月底前依配息接力時程陸續補齊（撥回入帳後覆蓋率更高）</p>
+      {_div_month_tbl}
       <p style="font-size:11px;color:#0f766e;margin-top:2px">📊 覆蓋率雙情境：{_cov_txt}（分子皆採配息保守 {_nn(_div_expected)}；分母月支出 {tv['monthly_expense']:,}）</p>
       <p style="font-size:11px;color:#6e6e73;margin-top:4px">🕒 資料新鮮度：{_fresh_line}</p>
     </div>

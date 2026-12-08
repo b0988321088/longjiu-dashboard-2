@@ -2978,3 +2978,6 @@
 {"ts": "2026-12-08T14:04:00", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 610, "cached": 0, "out": 928, "ok": true}
 {"ts": "2026-12-08T14:07:34", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 0, "out": 179, "ok": true}
 {"ts": "2026-12-08T14:08:23", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 610, "cached": 384, "out": 881, "ok": true}
+{"ts": "2026-12-08T14:16:32", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 511, "out": 219, "ok": true}
+{"ts": "2026-12-08T14:17:25", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 610, "cached": 384, "out": 904, "ok": true}
+{"ts": "2026-12-08T14:17:44", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 511, "out": 172, "ok": true}
