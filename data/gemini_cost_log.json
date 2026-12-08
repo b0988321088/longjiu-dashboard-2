@@ -51,6 +51,15 @@
   "post_topup_usage_note": "儲值 NT$600 後餘額 599 → 12/7 之後只消耗 NT$1。2.5-flash 走免費層（NT$0），3.1-pro-preview／3.5-flash 屬付費層，預付金未生效前回 402。",
   "topup_channel": "信用卡（國泰世華 卡末四碼 2106）· 商店 GOOGLE*CLOUD T7DH3M",
   "topup_time": "2026-12-08 14:45",
-  "evidence_card": "國泰世華刷卡通知截圖 2026-12-08 14:45：約 NT$600（卡末四碼 2106／GOOGLE*CLOUD T7DH3M）"
+  "evidence_card": "國泰世華刷卡通知截圖 2026-12-08 14:45：約 NT$600（卡末四碼 2106／GOOGLE*CLOUD T7DH3M）",
+  "statement_source": "Google Cloud 付款對帳單截圖 2026-12-08（Starting balance NT$0.00）",
+  "dec_usage_twd": 121.0,
+  "dec_usage_vat_twd": 6.0,
+  "prepay_twd": 571.0,
+  "prepay_vat_twd": 29.0,
+  "manual_payment_twd": 600.0,
+  "remaining_available_twd": 726.0,
+  "statement_note": "對帳：12/1–7 帳單 113.61 + 12/8 約 7.39 = 121.00（含稅 6）→ 與我方估算 116.4 差 +2.5%。12/8 那 7.39 元推為當日上午仍走 gemini-3.1-pro-preview 的審查（15:20 才固定 2.5-flash）。剩下 726.00 與 Payments 頁 599.00 不一致，待下次截圖確認（可能含回沖或另一錢包口徑）。",
+  "honest_note": "2026-12-09 補：對帳成功（估算 vs 真值差 2.5%），但「可用額度 726」與「Credit balance 599」兩頁數字仍需一次交叉確認。"
  }
 }
