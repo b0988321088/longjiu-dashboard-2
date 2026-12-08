@@ -120,10 +120,26 @@ def _snapshots(month: str) -> list[tuple[str, dict]]:
 
 
 def _index_series(snaps: list[tuple[str, dict]]) -> tuple[dict, dict]:
-    """加權指數收盤：日報 v2 優先（收盤定稿），若與前一日同值（沿用舊值）則改用緊急應變報告"""
-    out, src = {}, {}
+    """加權指數收盤：主路徑 Yahoo ^TWII 日線（真收盤、日期對齊）；缺日才退回日報 HTML。
+
+    2026-12-08 修：原碼只從 daily_report_v2／emergency_report 抽「加權指數：X」，
+    抽到的是報表產出時刻的值（盤中價），實測 12/08 抽 38,832.22／真收盤 38,976.81
+    （12/07 抽 39,056.76／真 38,886.28）→ 月報「當時市場發生什麼」整段指數失準。
+    價格一律走 market_price.fetch_bars 單一入口；HTML 抽值僅補 Yahoo 缺的交易日。
+    """
     want = {d for d, _ in snaps}
+    out, src = {}, {}
+    try:
+        from market_price import fetch_bars
+        bars = {d.isoformat(): float(v) for d, v in fetch_bars("^TWII", range_="6mo")}
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] ^TWII 日線取價失敗，退回日報 HTML：{e}")
+        bars = {}
     for d in sorted(want):
+        if d in bars:
+            out[d], src[d] = bars[d], "Yahoo ^TWII 日線"
+    missing = want - set(out)
+    for d in sorted(missing):
         daily = BASE / f"daily_report_v2_{d}.html"
         emerg = BASE / f"emergency_report_{d}.html"
         emerg = emerg if emerg.exists() else BASE / f"emergency_taiex_report_{d}.html"
@@ -997,8 +1013,8 @@ def render(d: dict, embedded: bool = False) -> str:
     market = f"""
 <h2>六、當時市場發生什麼</h2>
 <div class="card">
-  <div class="kv"><span>加權指數（10 月末 → {d['trough']['date']}）</span><b>{money(m['index_start'])} → {money(m['index_end'])}（{signed_pct(m['index_pct'])}）</b></div>
-  <div class="kv"><span>{d['local_peak']['date']} 波段高 → {d['trough']['date']}</span><b>{money(m['index_peak'])} → {money(m['index_end'])}（{signed_pct(m['index_peak_pct'])}）</b></div>
+  <div class="kv"><span>加權指數（{d['period']['start']} → {d['period']['end']}）</span><b>{money(m['index_start'])} → {money(m['index_end'])}（{signed_pct(m['index_pct'])}）</b></div>
+  <div class="kv"><span>{d['local_peak']['date']} 波段高 → {d['period']['end']}</span><b>{money(m['index_peak'])} → {money(m['index_end'])}（{signed_pct(m['index_peak_pct'])}）</b></div>
   <ul>
     <li><b>主跌段是 AI 供應鏈估值重定價，不是基本面衰退。</b>外資連三賣、ABF 載板／CCL 自高點修正 40–50%，
         但金融股同期逆勢創高 → 屬單點去槓桿，不是系統風險（來源：11/19 緊急應變報告）。</li>
