@@ -33,10 +33,21 @@
   "date": "2026-12-07",
   "topup_reason": "12/08 CIO 審查鏈全數 402（prepayment depleted）中斷推送 → 12/07 已儲值 NT$600（Auto-reload Off）",
   "credit_balance_twd": 599,
-  "api_billing_usd_dec1_7": 113.61,
-  "api_billing_note": "Google Cloud 帳單截圖（2026-12-08）：Gemini API 計費帳戶 2026/12/01–12/07 總成本 US$113.61、節省 0；日均約 US$16.2（≈NT$510）",
+  "api_billing_note": "計費頁 2026/12/01–12/07 總成本 113.61（介面標示『美元』，依既有陷阱判定實為 NT$113.61，約 US$3.6；日均 NT$16）。對照 Payments 頁：11 月、10 月 transactions 皆 NT$0 → 前兩月零支出；12/1–7 的 NT$599.00 是『購買預付金』交易，不是用量。",
   "source": "① AI Studio → Payments：Credit balance NT$599.00、Prepay NT$600 added on Dec 7、Auto-reload Off ② AI Studio 計費帳戶：12/1–12/7 US$113.61（兩張截圖，2026-12-08 使用者提供）",
-  "note": "兩個頁面幣別不同：Payments 是台幣預付金（600→599），計費頁是美元用量（7 天 113.61）。以美元用量推估，NT$600 預付金撐不到一天；需確認是否同一計費帳戶，否則成本帳會把 Gemini 支出低估一個量級。",
-  "recorded_at": "2026-12-08"
+  "note": "修正 2026-12-08 先前判斷：不是『每天大額流量』。實際 12/1–7 用量 NT$113.61（日均 NT$16），與我方 CIO 審查＋探測呼叫規模相符；11／10 月為 0。單一專案 Default Gemini Project。",
+  "recorded_at": "2026-12-08",
+  "api_billing_dec1_7_amount": 113.61,
+  "api_billing_unit": "疑為 TWD（Gemini API Billing 介面把 TWD 標成『美元』，本 log 2026-07／08 已記錄同一陷阱）",
+  "billing_account": {
+   "id": "019B59-ECF9E4-D336E1",
+   "tier": "Paid 2",
+   "tier_cap_twd": 65973,
+   "note": "Tier Cap 是付款等級上限，不是花費",
+   "projects": 1,
+   "project": "Default Gemini Project",
+   "eligible_gcp_credits_twd": 0
+  },
+  "post_topup_usage_note": "儲值 NT$600 後餘額 599 → 12/7 之後只消耗 NT$1。2.5-flash 走免費層（NT$0），3.1-pro-preview／3.5-flash 屬付費層，預付金未生效前回 402。"
  }
 }
