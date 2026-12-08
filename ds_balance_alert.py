@@ -28,8 +28,8 @@ COST = LJ / "cost_monitor.py"
 DA = LJ / "daily_analysis.json"
 LOG = LJ / "cost_log.csv"
 
-THRESHOLD_BALANCE_CNY = float(os.environ.get("LJ_DS_BAL_THRESHOLD", 30.0))
-THRESHOLD_DAYS = float(os.environ.get("LJ_DS_DAYS_THRESHOLD", 3.0))
+THRESHOLD_BALANCE_CNY = float(os.environ.get("LJ_DS_BAL_THRESHOLD", 45.0))
+THRESHOLD_DAYS = float(os.environ.get("LJ_DS_DAYS_THRESHOLD", 5.0))
 MONTHLY_BUDGET_CNY = 400.0
 BUDGET_WARN_RATIO = 0.8
 TOPUP_CNY = 100

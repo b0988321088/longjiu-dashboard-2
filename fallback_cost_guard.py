@@ -60,6 +60,26 @@ def main() -> None:
         models[d] = {m: dta.cost_usd(m, t) for m, t in per.get(d, {}).items()
                      if not m.startswith("deepseek") and dta.cost_usd(m, t) > 0}
 
+    # 2026-12-08：併入管線端（非對話）非 DeepSeek 花費。
+    #   CIO 審查走 Gemini 原生 API，agent.log 看不到 → 舊口徑會漏掉真實的備援花費。
+    #   同一價目表（daily_token_account.PRICE）計算，避免兩套價格。
+    for d in (today.isoformat(), yesterday.isoformat()):
+        try:
+            pipe = dta.scan_pipeline_usage(d) or {}
+        except Exception:
+            pipe = {}
+        for m, c in pipe.items():
+            if not m or m == "_meta" or m.startswith("deepseek"):
+                continue
+            try:
+                usd = dta.cost_usd(m, c)
+            except Exception:
+                continue
+            if usd > 0:
+                totals[d] = totals.get(d, 0.0) + usd
+                models.setdefault(d, {})
+                models[d][m] = models[d].get(m, 0.0) + usd
+
     worst_day = max(totals, key=lambda k: totals[k])
     worst = totals[worst_day]
     if worst <= THRESHOLD:
