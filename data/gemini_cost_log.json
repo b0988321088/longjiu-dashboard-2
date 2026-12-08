@@ -27,5 +27,16 @@
    "note": "9/16 歸零後再儲 NT$1,000。若本次仍於短期內見底，代表 pii-gate/CER 治理未生效，須回頭查 pipeline 而非再儲值。"
   }
  },
- "last_probe_ok": "2026-09-18T08:29"
+ "last_probe_ok": "2026-09-18T08:29",
+ "2026-12": {
+  "topup_twd": 600,
+  "date": "2026-12-07",
+  "topup_reason": "12/08 CIO 審查鏈全數 402（prepayment depleted）中斷推送 → 12/07 已儲值 NT$600（Auto-reload Off）",
+  "credit_balance_twd": 599,
+  "api_billing_usd_dec1_7": 113.61,
+  "api_billing_note": "Google Cloud 帳單截圖（2026-12-08）：Gemini API 計費帳戶 2026/12/01–12/07 總成本 US$113.61、節省 0；日均約 US$16.2（≈NT$510）",
+  "source": "① AI Studio → Payments：Credit balance NT$599.00、Prepay NT$600 added on Dec 7、Auto-reload Off ② AI Studio 計費帳戶：12/1–12/7 US$113.61（兩張截圖，2026-12-08 使用者提供）",
+  "note": "兩個頁面幣別不同：Payments 是台幣預付金（600→599），計費頁是美元用量（7 天 113.61）。以美元用量推估，NT$600 預付金撐不到一天；需確認是否同一計費帳戶，否則成本帳會把 Gemini 支出低估一個量級。",
+  "recorded_at": "2026-12-08"
+ }
 }
