@@ -13220,6 +13220,14 @@
       "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
       "status": "completed",
       "source": "auto"
+    },
+    {
+      "date": "2026-12-08",
+      "action": "DeepSeek 錢包儲值（餘額剩約 5.9 天）",
+      "decision": "結案（使用者 2026-12-08 指示閉環）",
+      "status": "✅ 已完成：2026-09-30 核准後已多次儲值，DS 餘額維持；2026-12-08 現況 ¥51.42／日均 ¥10.4／約 4.9 天。儲值與剩餘天數現由每日 09:00 wallet＋22:30 成本帳自動追蹤，本卡不再另行追蹤。",
+      "tags": "系統,成本,儲值",
+      "source": "auto"
     }
   ],
   "pending_decisions": [
