@@ -1,8 +1,8 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-08T23:38:17+08:00",
- "bundle_date": "2026-12-08",
+ "bundle_generated_at": "2026-12-09T00:01:00+08:00",
+ "bundle_date": "2026-12-09",
  "summary": {
   "domains_total": 8,
   "ok": 8,
@@ -19,7 +19,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-08",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": "2026-12-08",
    "source_files": [
     "macro_regime_2026-12-08.json"
@@ -106,7 +106,7 @@
    "max_lag_days": 5,
    "status": "ok",
    "source_as_of": "2026-12-08",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "drawdown_2026-12.json"
@@ -176,7 +176,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-08",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": "2026-12-08",
    "source_files": [
     "twr_consistency_2026-12-08.json"
@@ -220,7 +220,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-07",
-   "lag_days": 1,
+   "lag_days": 2,
    "generated_at": "2026-12-08",
    "source_files": [
     "dis_status_2026-12-08.json"
@@ -291,7 +291,7 @@
    "max_lag_days": 3,
    "status": "ok",
    "source_as_of": "2026-12-08",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "radar_state.json"
@@ -420,7 +420,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-07",
-   "lag_days": 1,
+   "lag_days": 2,
    "generated_at": "2026-12-08",
    "source_files": [
     "fund_nav_2026-12-08.json"
@@ -529,7 +529,7 @@
    "max_lag_days": 1,
    "status": "ok",
    "source_as_of": "2026-12-08",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": "2026-12-08",
    "source_files": [
     "data/verifier_heartbeat.json"
@@ -557,7 +557,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-08",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "snapshot.json"
