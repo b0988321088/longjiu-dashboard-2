@@ -55,8 +55,11 @@ def read_cost_log():
     return rows
 
 
-def avg_daily(rows, window=3):
-    """近期平均日耗（用餘額差額，比 daily_cost 欄可靠）。"""
+def avg_daily(rows, window=7):
+    """近期平均日耗（用餘額差額，比 daily_cost 欄可靠）。
+    2026-12-08：窗口 3 → 7 天。3 日窗口遇到剛好省的三天（12/6-12/8 日均 4.8）
+    會說「還有 10.7 天」，而 22:30 成本帳用 7 日口徑說「5 天」——兩個數字打架。
+    7 日較穩定且與成本帳 A6 同源，取它為唯一口徑。"""
     if len(rows) < 2:
         return 0.0
     tail = rows[-(window + 1):]
