@@ -240,6 +240,168 @@ def relay_schedule_html(stations) -> str:
                 </div>""")
     return (chr(13) + chr(10)).join(_cards) if _cards else '                <p class="text-xs text-slate-400">接力資料待更新</p>'
 
+def build_dividend_card(snap):
+    """高息三檔月配試算＋壓力測試（2026-12-08 使用者核准新增）。
+
+    資料源（缺資料就在卡上明示，不以 0 偽裝）：
+      股數／現價 → snapshot.securities.holdings（官方收盤）
+      每股年配息 → data/dividend_per_share.json（外部公告，每季更新）
+    口徑：年配息＝張數 × 每股年配息；月均＝年 ÷ 12（各月金額不平均，不宣稱「每月實收」）
+    壓力：殖利率回到 stress_yield_pct → 每股配息＝現價 × 該殖利率
+    """
+    def _n(v):
+        try:
+            return float(v or 0)
+        except Exception:
+            return 0.0
+
+    def _m(v):
+        # 小額（單檔年配息可能只有幾千元）不可四捨五入成 0 或整數
+        if abs(v) >= 1000:
+            return f"{v:,.0f}"
+        if abs(v) >= 10:
+            return f"{v:,.1f}"
+        return f"{v:,.2f}"
+
+    def _lots(v):
+        return f"{v:,.0f}" if abs(v - round(v)) < 1e-9 else f"{v:,.3f}".rstrip("0").rstrip(".")
+
+    _head = ('<h3 style="color:#f1f5f9;font-size:14px;font-weight:800;margin:0 0 4px">'
+             '💰 高息三檔月配試算 <span style="color:#94a3b8;font-size:11px;font-weight:400">'
+             '0056／00878／00919</span></h3>')
+
+    try:
+        cfg = json.loads((BASE / "data" / "dividend_per_share.json").read_text(encoding="utf-8"))
+    except Exception as _e:
+        return (f'<div class="luxury-card p-6">{_head}'
+                f'<p style="color:#fda4af;font-size:12px;margin:0">資料缺漏：'
+                f'data/dividend_per_share.json 讀取失敗（{_e}）</p></div>')
+    etfs = cfg.get("etfs") or {}
+    if not etfs:
+        return (f'<div class="luxury-card p-6">{_head}'
+                '<p style="color:#fda4af;font-size:12px;margin:0">'
+                '資料缺漏：dividend_per_share.json 無 etfs 區塊</p></div>')
+
+    sty = _n(cfg.get("stress_yield_pct")) or 6.0
+    hold = {str(h.get("ticker") or ""): h
+            for h in ((snap.get("securities") or {}).get("holdings") or [])}
+
+    th = ('style="padding:5px 6px;color:#94a3b8;font-size:10.5px;font-weight:600;'
+          'border-bottom:1px solid #334155;text-align:right"')
+    th_l = th.replace("text-align:right", "text-align:left")
+    td = ('style="padding:5px 6px;font-size:11.5px;border-bottom:1px solid #1e293b;'
+          'text-align:right;color:#e2e8f0"')
+    td_l = td.replace("text-align:right", "text-align:left")
+
+    rows = ""
+    tot_lots = tot_mv = tot_year = tot_stress = 0.0
+    lots_by_code, miss = {}, []
+    for code, meta in etfs.items():
+        h = hold.get(code)
+        if not h:
+            miss.append(code)
+            continue
+        lots = _n(h.get("shares")) / 1000.0
+        px = _n(h.get("price"))
+        mv = _n(h.get("market_value"))
+        aps = _n(meta.get("annual_per_share"))
+        # 每股配息 × 股數：lots 是「張」，1 張＝1000 股，漏乘 1000 會少兩個量級
+        yr = lots * 1000 * aps
+        st = lots * 1000 * px * sty / 100.0
+        lots_by_code[code] = lots
+        tot_lots += lots
+        tot_mv += mv
+        tot_year += yr
+        tot_stress += st
+        rows += (
+            f'<tr><td {td_l}><b>{code}</b><br>'
+            f'<span style="color:#94a3b8;font-size:10px">{meta.get("name", "")}</span></td>'
+            f'<td {td}>{_lots(lots)}</td><td {td}>{px:,.1f}</td><td {td}>{_m(mv)}</td>'
+            f'<td {td}>{aps:.3f}</td>'
+            f'<td {td}><span style="color:#6ee7b7">{_m(yr)}</span></td>'
+            f'<td {td}><span style="color:#6ee7b7">{_m(yr / 12)}</span></td>'
+            f'<td {td}><span style="color:#fda4af">{_m(st / 12)}</span></td></tr>'
+        )
+
+    month_now = tot_year / 12 if tot_year else 0.0
+    month_st = tot_stress / 12 if tot_stress else 0.0
+
+    bm = cfg.get("benchmark") or {}
+    bm_cost = bm_year = 0.0
+    for code, lots in (bm.get("shares") or {}).items():
+        px = _n((hold.get(code) or {}).get("price"))
+        bm_cost += _n(lots) * px * 1000
+        bm_year += _n(lots) * 1000 * _n((etfs.get(code) or {}).get("annual_per_share"))
+    bm_month = bm_year / 12 if bm_year else 0.0
+    gap = month_now - bm_month
+
+    m0 = date.today().month
+    nxt = []
+    for code, meta in etfs.items():
+        if code not in lots_by_code:
+            continue
+        ms = meta.get("ex_months") or []
+        qs = meta.get("quarterly") or []
+        if not ms:
+            continue
+        future = [i for i, m in enumerate(ms) if m >= m0]
+        i = future[0] if future else 0
+        q = _n(qs[i]) if i < len(qs) else 0.0
+        nxt.append((ms[i], code, q, lots_by_code[code] * 1000 * q))
+    nxt.sort()
+    nxt_html = "".join(
+        f'<li>{c} · {m} 月除息 · 每股 {q:.2f} → 約 <b>{_m(a)}</b></li>'
+        for m, c, q, a in nxt[:3]) or "<li>—</li>"
+
+    drop_txt = "—"
+    if month_now:
+        drop_txt = f"{((month_st - month_now) / month_now * 100):+.0f}%"
+
+    kpi = (
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px">'
+        '<div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px">'
+        '<div style="color:#94a3b8;font-size:10px">目前月均（年÷12）</div>'
+        f'<div style="color:#6ee7b7;font-size:16px;font-weight:800">{_m(month_now)}</div></div>'
+        '<div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:9px">'
+        f'<div style="color:#94a3b8;font-size:10px">{bm.get("label") or "對照組"}月均</div>'
+        f'<div style="color:#e2e8f0;font-size:16px;font-weight:800">{_m(bm_month)}</div>'
+        f'<div style="color:#94a3b8;font-size:10px">差 {gap:+,.0f}</div></div>'
+        '<div style="background:#0f172a;border:1px solid #7f1d1d;border-radius:10px;padding:9px">'
+        f'<div style="color:#94a3b8;font-size:10px">壓力情境月均（殖利率 {sty:.0f}%）</div>'
+        f'<div style="color:#fda4af;font-size:16px;font-weight:800">{_m(month_st)}</div>'
+        f'<div style="color:#94a3b8;font-size:10px">{drop_txt}</div></div>'
+        '</div>'
+    )
+
+    miss_note = (f'<p style="color:#fbbf24;font-size:11px;margin:6px 0 0">'
+                 f'⚠️ 未持有／缺持股資料：{"、".join(miss)}</p>') if miss else ""
+
+    return (
+        f'<div class="luxury-card p-6" id="dividend-monthly">{_head}'
+        f'<p style="color:#94a3b8;font-size:11px;margin:0 0 8px">'
+        f'配息公告基準 {cfg.get("as_of", "—")}｜三檔除息月份互補＝月月有配息</p>'
+        '<table style="width:100%;border-collapse:collapse">'
+        f'<tr><th {th_l}>標的</th><th {th}>張數</th><th {th}>現價</th>'
+        f'<th {th}>市值</th><th {th}>每股年配</th><th {th}>年配息</th>'
+        f'<th {th}>月均</th><th {th}>壓力月均</th></tr>'
+        f'{rows}'
+        f'<tr><td {td_l}><b>合計</b></td><td {td}><b>{_lots(tot_lots)}</b></td><td {td}>—</td>'
+        f'<td {td}><b>{_m(tot_mv)}</b></td><td {td}>—</td>'
+        f'<td {td}><b>{_m(tot_year)}</b></td><td {td}><b>{_m(month_now)}</b></td>'
+        f'<td {td}><b>{_m(month_st)}</b></td></tr>'
+        f'</table>{kpi}'
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">'
+        '<div><div style="color:#94a3b8;font-size:10.5px;margin-bottom:3px">下一次配息</div>'
+        f'<ul style="margin:0;padding-left:16px;color:#e2e8f0;font-size:11px">{nxt_html}</ul></div>'
+        '<div><div style="color:#94a3b8;font-size:10.5px;margin-bottom:3px">口徑</div>'
+        '<div style="color:#cbd5e1;font-size:11px;line-height:1.5">'
+        '年配息＝張數 × 每股年配息；月均＝年 ÷ 12（各月金額不平均）。'
+        f'壓力情境＝各檔配息降回「現價 × {sty:.0f}%」，非歷史值推估。</div></div></div>'
+        f'{miss_note}'
+        f'<p style="color:#64748b;font-size:10px;margin:8px 0 0">{cfg.get("update_rule", "")}</p></div>'
+    )
+
+
 def build_perf_card(snap):
     """投資績效卡（2026-10-31 使用者裁決：四分類，只列可算項）。
 
@@ -1780,6 +1942,13 @@ def main():
     except Exception as _e:
         tpl = tpl.replace("__DEFENSE_CENTER__", "")
         print(f"[WARN] 資產防護中心渲染失敗：{type(_e).__name__}: {_e}")
+
+    # ── 高息三檔月配試算（2026-12-08 使用者核准新增）──
+    try:
+        tpl = tpl.replace("__DIVIDEND_MONTHLY_CARD__", build_dividend_card(snap))
+    except Exception as _e:
+        tpl = tpl.replace("__DIVIDEND_MONTHLY_CARD__", "")
+        print(f"[WARN] 高息月配卡渲染失敗：{type(_e).__name__}: {_e}")
 
     # ── 戰略異常中心動態化（2026-09-01：雷達/交易計畫/政策面不再硬編碼 8/29 快照）──
     try:
