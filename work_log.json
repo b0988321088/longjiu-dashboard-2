@@ -567,5 +567,23 @@
   "category": "完成",
   "item": "資產穿透2026-12-05（已產出（五桶市值見 snapshot.penetration.actual_twd））",
   "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+ },
+ {
+  "date": "2026-12-08",
+  "category": "成本治理",
+  "item": "Gemini 費用歸因與對帳閉環",
+  "detail": "使用者問「600 元能用多久」→ 一路追到真因。①儲值：12/08 14:45 信用卡 600（卡 2106／GOOGLE*CLOUD），其中 571 轉預付金＋29 營業稅；②帳單：12/1–31 用量 121（含 12/1 稅 6），12/1–7 為 113.61；③歸因：AI Studio Usage 28 天 4,429 次請求／21.2M 輸入 token，12/1–2 單日約 2,600 次＋147 次 429，且 gemini-3.6-flash RPM 2.35K/2K（紅）、TPM 僅 1.87K/3M＝空請求重試風暴；④對帳：以 commit 數回填估算 NT$116.4 vs 帳單 113.61（差 2.5%，對得上），工具 gemini_reconcile.py。結論：每天十幾塊＝每天 20-30 次 3.1-pro-preview 審查＋重試，不是他人使用。commit f7ecdb58→fc7a0e88。"
+ },
+ {
+  "date": "2026-12-08",
+  "category": "成本治理",
+  "item": "三道防線上線（落帳／硬上限／早鳥警示）",
+  "detail": "①審查落帳：review_chain 每筆 Gemini 呼叫寫 logs/pipeline_llm_usage.jsonl（{ts,model,caller,in,cached,out,ok}），修掉成本帳 Gemini 恆為 0 的盲點（0287f39d）；②每日請求硬上限 800（LJ_GEMINI_DAILY_CAP 可覆寫），達標即 _LayerBlocked 交免費層接手，防 429 風暴（650d2e5e，實測 CAP=1 正確擋下）；③熔斷口徑併入 pipeline 花費（36d6283f）、DS 警示門檻提前為 45 CNY／5 天（3→7 日口徑統一，b23456f8）。驗證：LJ_GEMINI_DAILY_CAP=1 擋下、預設值正常呼叫 200、鏡像逐位元一致。"
+ },
+ {
+  "date": "2026-12-08",
+  "category": "成本治理",
+  "item": "錢包天數顯示與判讀口徑定版",
+  "detail": "wallet_status 09:00 一行顯示：DS（餘額/日均/天數）＋Gemini（餘額/日均/天數/今日請求 N/800）。天數一律＝餘額÷近 7 日實測日耗（3 日窗口會高報 2 倍）；日耗 0 或 >365 天顯示「1 年以上」。現況：DS 51.42 CNY（日均 10.4）→ 4.9 天；Gemini NT$599（日均 0.03）→ 1 年以上。f570835f。殘留：帳單「可用額度 726」與 Payments「餘額 599」差 127，待下次截圖交叉確認。"
  }
 ]
