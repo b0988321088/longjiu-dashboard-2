@@ -20,29 +20,29 @@ td{padding:8px 6px;border-top:1px solid #334155}
 @media(max-width:640px){table{font-size:12px}th,td{padding:6px 4px}}
 </style></head><body>
 <h1>📊 龍九控股 穿透分析報告（詳細版）</h1>
-<p class='meta'>2026-12-08 ｜ 穿透分母 = 26,014,295.0 TWD（＝總資產，含指定款／在途／衛星）</p>
+<p class='meta'>2026-12-08 ｜ 穿透分母 = 25,778,673.0 TWD（＝總資產，含指定款／在途／衛星）</p>
 <div style='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px'><a href='#s-overlap' style='display:inline-block;padding:10px 16px;border-radius:10px;background:#f59e0b;color:#0b1220;font-weight:700;font-size:14px;text-decoration:none'>🔁 重疊與風險（同質商品／重複持股）</a></div>
-<div class='callout'>📏 <b>兩個分母不可互換</b>：本報告各桶佔比的分母＝<b>總資產</b>（26,014,295，已含指定款、在途及衛星資產）；<b>防禦維度</b>另以「總資產－指定用途款」為分母（25,114,295，指定用途款 900,000）。各桶金額依既定分類統計；同一份報告只允許一種五桶分母。</div>
+<div class='callout'>📏 <b>兩個分母不可互換</b>：本報告各桶佔比的分母＝<b>總資產</b>（25,778,673，已含指定款、在途及衛星資產）；<b>防禦維度</b>另以「總資產－指定用途款」為分母（24,878,673，指定用途款 900,000）。各桶金額依既定分類統計；同一份報告只允許一種五桶分母。</div>
 <div class='callout' style='border-left:3px solid #ef4444'>⚠️ <b>未分類持股（未計入任何桶）</b>：2610 華航 21,150｜合計 21,150（0.08%）<br><span style='color:#94a3b8;font-size:12px'>修法：在 build_penetration_report.py 的 cat_ticker() 補分類；未補前這些部位不計入桶佔比（穿透分母仍含）</span></div>
-<div class='callout'>🔬 <b>美股科技拆解（美股科技紅線口徑）：</b>科技股 3,571,023（13.7%，目標 ≤15%，缺口 -1.3pp）｜非科技 6,021,297（23.1%）｜合計 9,592,320（36.9%）<br><span style='color:#94a3b8;font-size:12px'>⚠️ 此為「美股桶科技紅線」口徑；另有「產業穿透」口徑（GICS 全資產科技產業佔比，見日報產業區塊），兩者不同勿混淆。科技比估計：貝萊德科技100% / 009824 100% / 半導體90% / 富達35% / 安聯AI 35% / 聯博美國成長40% / 安聯收益16% / 00646·009823 32% / 摩根·PIMCO 10% / M&G 7% / 聯博全球多元收益 2.5%</span></div>
-<div class='callout' style='border-left:3px solid #3b82f6'>🧩 <b>台股桶組成拆解（可逐項對帳）：</b>證券 1,206,970 ＋ 平台基金 1,149,015 ＋ 保單穿透 918,625 ＝ 3,274,610｜桶值 3,274,610（差額 +0，進位差）<br><span style='color:#94a3b8;font-size:12px'>口徑：平台基金＝鉅亨／自由Pay／國泰直購中歸台股者（通路「小計」彙總列不計入，避免與明細重複）；保單穿透＝保單內台股基金之權益部位（依官方成分拆解）。三者來源不同，買賣證券不會等幅改變桶值。</span></div>
-<div class='callout' style='border-left:3px solid #22c55e'>🛡️ <b>防守資產（現金＋債券）：</b>8,706,604.0（33.5%）＝ 現金 2,128,494 + 債券 6,578,110<br/>防守資產現況 33.5%；配置參考目標 40%，差距 6.5 個百分點。此目標僅供配置監測，不構成強制調整門檻或交易授權；既有 waive 裁決持續有效。<br><span style='color:#64748b;font-size:12px'>口徑（2026-12-01 使用者裁決）：防守只含現金＋債券，目標 40%；高股息（防守型配息）改列收益型，不得計入防守 —— 配息不等於抗跌。舊「配息＋債券合併 60」口徑已廢除。</span></div>
-<div class='callout' style='border-left:3px solid #8b5cf6'>🧭 <b>雙維度資產定位（2026-08-21 使用者定稿：雙維度資產定位框架）：</b><br/>🛡️ <b>防禦維度 49.9%</b>（債券＋現金/貨幣＋低波高股息防禦＋配息型基金權益＋保單內防守型高股息權益（2026-11-03 裁決 S1）＋避險衛星（2026-10-30 結案，以 0 計入）｜抗跌/LTV保護）＝ 債券 6,578,110 + 現金 1,228,494.0 + 低波 1,089,462 + 配息型基金權益 3,367,500 + 避險衛星（2026-10-30 結案，不計入；黃金部位保留於原五桶）<br/>💵 <b>收入引擎 69.5%</b>（全配息資產+不動產租金｜現金流覆蓋）＝ 全配息資產 + 房租 80,100/月<br/><span style='color:#64748b;font-size:12px'>核心：配息≠防守，兩維度分離計算、獨立風控；現金/貨幣停泊＝可動用台幣活存 <b>1,228,494</b>（＝帳戶層真值 2,128,494 − 指定用途款 900,000，由數字欄位動態生成）；避險衛星以目標值計入防禦維度（現況未建倉，目標金額由避險衛星欄位動態讀取）；配息型基金權益＝B11 依官方成分 62.58/32.65/4.77（權益部位＋內部現金，內部現金不進現金桶）；現金/貨幣停泊＝可動用台幣活存，帳戶層真值與指定用途款一律由 snapshot 數字欄位動態生成（2026-09-30 P0-1 移除手寫金額）｜【2026-10-30 裁決】避險衛星整體機制結案 → 原以『目標值 1,310,000』計入之口徑作廢，改以 0 計入；理由：黃金保單 367,192 已在五桶內計入，再加會重複計算，且已作廢的配置目標不應影響配置建議。實際部位（黃金 367,192／石油 4,958）保留不賣、仍計入總資產與穿透。分母維持既定口徑＝total_assets − 指定用途款 900,000＝26,080,153（9/29 裁決），故佔比 47.7%、較原 52.7% 降 5.0pp；若以總資產 26,980,153 為分母則為 46.11%（-6.6pp），非本系統口徑。</span></div>
-<div class='callout' style='border-left:3px solid #0ea5e9'>🎯 <b>四大市場情境門檻（2026-08-21 四大市場情境｜雙維度標準門檻（龍九強制規範））— 當前：區間震盪 ⚠️ 需調整</b><table style='width:100%;font-size:12px;margin-top:6px;border-collapse:collapse'><tr style='color:#64748b'><th style='text-align:left;padding:3px 6px'>情境</th><th class='num'>防禦最低</th><th class='num'>收入最低</th><th class='num'>LTV上限</th><th style='text-align:left;padding:3px 6px'>策略</th></tr><tr><td>多頭穩定</td><td class='num'>防禦≥40%</td><td class='num'>收入≥60%</td><td class='num'>LTV≤55%</td><td style='font-size:11px'>追求資本利得，可提高權益/小幅提高LTV/降</td></tr><tr><td>區間震盪</td><td class='num'>防禦≥50%</td><td class='num'>收入≥65%</td><td class='num'>LTV≤52%</td><td style='font-size:11px'>穩定擔保、控風險；禁擴大槓桿/禁追高股息/禁</td></tr><tr><td>股債雙殺</td><td class='num'>防禦≥55%</td><td class='num'>收入≥70%</td><td class='num'>LTV≤50%</td><td style='font-size:11px'>保守增債保現金；LTV突破50%強制還本降槓</td></tr><tr><td>熊市大跌</td><td class='num'>防禦≥60%</td><td class='num'>收入≥70%</td><td class='num'>LTV≤48%</td><td style='font-size:11px'>全防守降槓桿；暫停進場；現金防火牆全保留；只</td></tr></table><span style='color:#64748b;font-size:12px'>現況驗證（區間震盪標準）：防禦 <b>49.9%</b>（≥50% ❌）｜收入 <b>69.5%</b>（≥65% ✅）｜LTV <b>50.9%</b>（≤52% ✅）＝ dual_dimension_metric 定稿公式派生（<b>單一來源</b>；2026-09-30 P0-1 起門檻判定單一化，原 stored 舊值已停用）。避險衛星 2026-10-30 已結案：目標值 0、不再計入防禦維度；黃金實際持有 161,596 保留於原五桶，不重複計算</span></div>
-<div class='callout' style='border-left:3px solid #ef4444'>🔒 <b>現況質押借款（2026-09-05 透明化 — 既有質押非 0，情境表 LTV 為規則上限非現況）</b><table style='width:100%;font-size:12px;margin-top:6px;border-collapse:collapse'><tr style='color:#64748b'><th style='text-align:left;padding:3px 6px'>項目</th><th class='num'>借款</th><th class='num'>利率</th><th class='num'>LTV(佔擔保)</th><th>狀態</th></tr><tr><td>國泰基金質押（擔保池：富達＋聯博＋貝萊德B11）</td><td class='num'>5,900,000</td><td class='num'>2.65%</td><td class='num'>50.9%</td><td>✅ 2026-09-29 撥款入帳（表定 540 萬；實撥 590 萬＝池市值×約 5 成）</td></tr></table><span style='color:#64748b;font-size:12px'>🔍 質押：擔保池 1,200萬（富達600＋聯博100＋貝萊德B11 500）×5成 = 590萬@2.65%（2026-10-28 由 10/22 實扣 9,852 ÷ 23 天 × 365 ÷ 5,900,000 反算＝2.65%，與原口徑一致）；已撥款 → 用途：優先清償 0萬高息負債（保單質押 0萬@4.0% ＋ 券商質押 0萬@3.92%）— 月息 0 → 0，月省約 0（2026-09-12 裁示；10 月標案押標金：❌ 已取消（2026-10-12 使用者裁決））；情境表 LTV 上限：當前『區間震盪』≤52%。房貸（大義街國泰 1200萬@2.6%、洲際W 永豐 ⚠️ 缺真值）屬不動產貸款，不計入質押。</span></div>
+<div class='callout'>🔬 <b>美股科技拆解（美股科技紅線口徑）：</b>科技股 3,538,009（13.7%，目標 ≤15%，缺口 -1.3pp）｜非科技 5,970,852（23.2%）｜合計 9,508,861（36.9%）<br><span style='color:#94a3b8;font-size:12px'>⚠️ 此為「美股桶科技紅線」口徑；另有「產業穿透」口徑（GICS 全資產科技產業佔比，見日報產業區塊），兩者不同勿混淆。科技比估計：貝萊德科技100% / 009824 100% / 半導體90% / 富達35% / 安聯AI 35% / 聯博美國成長40% / 安聯收益16% / 00646·009823 32% / 摩根·PIMCO 10% / M&G 7% / 聯博全球多元收益 2.5%</span></div>
+<div class='callout' style='border-left:3px solid #3b82f6'>🧩 <b>台股桶組成拆解（可逐項對帳）：</b>證券 1,207,930 ＋ 平台基金 1,064,659 ＋ 保單穿透 848,637 ＝ 3,121,226｜桶值 3,121,226（差額 +0，進位差）<br><span style='color:#94a3b8;font-size:12px'>口徑：平台基金＝鉅亨／自由Pay／國泰直購中歸台股者（通路「小計」彙總列不計入，避免與明細重複）；保單穿透＝保單內台股基金之權益部位（依官方成分拆解）。三者來源不同，買賣證券不會等幅改變桶值。</span></div>
+<div class='callout' style='border-left:3px solid #22c55e'>🛡️ <b>防守資產（現金＋債券）：</b>8,721,813.0（33.8%）＝ 現金 2,168,831 + 債券 6,552,982<br/>防守資產現況 33.8%；配置參考目標 40%，差距 6.2 個百分點。此目標僅供配置監測，不構成強制調整門檻或交易授權；既有 waive 裁決持續有效。<br><span style='color:#64748b;font-size:12px'>口徑（2026-12-01 使用者裁決）：防守只含現金＋債券，目標 40%；高股息（防守型配息）改列收益型，不得計入防守 —— 配息不等於抗跌。舊「配息＋債券合併 60」口徑已廢除。</span></div>
+<div class='callout' style='border-left:3px solid #8b5cf6'>🧭 <b>雙維度資產定位（2026-08-21 使用者定稿：雙維度資產定位框架）：</b><br/>🛡️ <b>防禦維度 50.3%</b>（債券＋現金/貨幣＋低波高股息防禦＋配息型基金權益＋保單內防守型高股息權益（2026-11-03 裁決 S1）＋避險衛星（2026-10-30 結案，以 0 計入）｜抗跌/LTV保護）＝ 債券 6,552,982 + 現金 1,268,831.0 + 低波 1,089,462 + 配息型基金權益 3,367,500 + 避險衛星（2026-10-30 結案，不計入；黃金部位保留於原五桶）<br/>💵 <b>收入引擎 69.5%</b>（全配息資產+不動產租金｜現金流覆蓋）＝ 全配息資產 + 房租 80,100/月<br/><span style='color:#64748b;font-size:12px'>核心：配息≠防守，兩維度分離計算、獨立風控；現金/貨幣停泊＝可動用台幣活存 <b>1,268,831</b>（＝帳戶層真值 2,168,831 − 指定用途款 900,000，由數字欄位動態生成）；避險衛星以目標值計入防禦維度（現況未建倉，目標金額由避險衛星欄位動態讀取）；配息型基金權益＝B11 依官方成分 62.58/32.65/4.77（權益部位＋內部現金，內部現金不進現金桶）；現金/貨幣停泊＝可動用台幣活存，帳戶層真值與指定用途款一律由 snapshot 數字欄位動態生成（2026-09-30 P0-1 移除手寫金額）｜【2026-10-30 裁決】避險衛星整體機制結案 → 原以『目標值 1,310,000』計入之口徑作廢，改以 0 計入；理由：黃金保單 367,192 已在五桶內計入，再加會重複計算，且已作廢的配置目標不應影響配置建議。實際部位（黃金 367,192／石油 4,958）保留不賣、仍計入總資產與穿透。分母維持既定口徑＝total_assets − 指定用途款 900,000＝26,080,153（9/29 裁決），故佔比 47.7%、較原 52.7% 降 5.0pp；若以總資產 26,980,153 為分母則為 46.11%（-6.6pp），非本系統口徑。</span></div>
+<div class='callout' style='border-left:3px solid #0ea5e9'>🎯 <b>四大市場情境門檻（2026-08-21 四大市場情境｜雙維度標準門檻（龍九強制規範））— 當前：區間震盪 ✅ 現況全合格</b><table style='width:100%;font-size:12px;margin-top:6px;border-collapse:collapse'><tr style='color:#64748b'><th style='text-align:left;padding:3px 6px'>情境</th><th class='num'>防禦最低</th><th class='num'>收入最低</th><th class='num'>LTV上限</th><th style='text-align:left;padding:3px 6px'>策略</th></tr><tr><td>多頭穩定</td><td class='num'>防禦≥40%</td><td class='num'>收入≥60%</td><td class='num'>LTV≤55%</td><td style='font-size:11px'>追求資本利得，可提高權益/小幅提高LTV/降</td></tr><tr><td>區間震盪</td><td class='num'>防禦≥50%</td><td class='num'>收入≥65%</td><td class='num'>LTV≤52%</td><td style='font-size:11px'>穩定擔保、控風險；禁擴大槓桿/禁追高股息/禁</td></tr><tr><td>股債雙殺</td><td class='num'>防禦≥55%</td><td class='num'>收入≥70%</td><td class='num'>LTV≤50%</td><td style='font-size:11px'>保守增債保現金；LTV突破50%強制還本降槓</td></tr><tr><td>熊市大跌</td><td class='num'>防禦≥60%</td><td class='num'>收入≥70%</td><td class='num'>LTV≤48%</td><td style='font-size:11px'>全防守降槓桿；暫停進場；現金防火牆全保留；只</td></tr></table><span style='color:#64748b;font-size:12px'>現況驗證（區間震盪標準）：防禦 <b>50.3%</b>（≥50% ✅）｜收入 <b>69.5%</b>（≥65% ✅）｜LTV <b>51.3%</b>（≤52% ✅）＝ dual_dimension_metric 定稿公式派生（<b>單一來源</b>；2026-09-30 P0-1 起門檻判定單一化，原 stored 舊值已停用）。避險衛星 2026-10-30 已結案：目標值 0、不再計入防禦維度；黃金實際持有 161,596 保留於原五桶，不重複計算</span></div>
+<div class='callout' style='border-left:3px solid #ef4444'>🔒 <b>現況質押借款（2026-09-05 透明化 — 既有質押非 0，情境表 LTV 為規則上限非現況）</b><table style='width:100%;font-size:12px;margin-top:6px;border-collapse:collapse'><tr style='color:#64748b'><th style='text-align:left;padding:3px 6px'>項目</th><th class='num'>借款</th><th class='num'>利率</th><th class='num'>LTV(佔擔保)</th><th>狀態</th></tr><tr><td>國泰基金質押（擔保池：富達＋聯博＋貝萊德B11）</td><td class='num'>5,900,000</td><td class='num'>2.65%</td><td class='num'>51.3%</td><td>✅ 2026-09-29 撥款入帳（表定 540 萬；實撥 590 萬＝池市值×約 5 成）</td></tr></table><span style='color:#64748b;font-size:12px'>🔍 質押：擔保池 1,200萬（富達600＋聯博100＋貝萊德B11 500）×5成 = 590萬@2.65%（2026-10-28 由 10/22 實扣 9,852 ÷ 23 天 × 365 ÷ 5,900,000 反算＝2.65%，與原口徑一致）；已撥款 → 用途：優先清償 0萬高息負債（保單質押 0萬@4.0% ＋ 券商質押 0萬@3.92%）— 月息 0 → 0，月省約 0（2026-09-12 裁示；10 月標案押標金：❌ 已取消（2026-10-12 使用者裁決））；情境表 LTV 上限：當前『區間震盪』≤52%。房貸（大義街國泰 1200萬@2.6%、洲際W 永豐 ⚠️ 缺真值）屬不動產貸款，不計入質押。</span></div>
 <div class='card'><h2>🎯 配置總覽</h2>
 <table><thead><tr><th>類別</th><th class='num'>金額</th><th class='num'>佔比</th><th class='num'>目標</th><th class='num'>缺口</th><th>狀態</th></tr></thead><tbody>
-<tr><td>台股市值型<br><span style='font-size:10px;color:#94a3b8;font-weight:400'>含證券、平台基金與保單穿透部位，非證券帳戶市值；不同資產類別可能涉及穿透歸類</span></td><td class='num'>3,274,610</td><td class='num'>12.6%</td><td class='num'>12%</td><td class='num up'>+0.6pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
-<tr><td>美股市值型</td><td class='num'>9,592,320</td><td class='num'>36.9%</td><td class='num'>35%</td><td class='num up'>+1.9pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
-<tr><td>防守型配息</td><td class='num'>4,440,761</td><td class='num'>17.1%</td><td class='num'>12%</td><td class='num up'>+5.1pp</td><td><span class='tag over'>⚠️ 超標</span></td></tr>
-<tr><td>債券</td><td class='num'>6,578,110</td><td class='num'>25.3%</td><td class='num'>30%</td><td class='num down'>-4.7pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
-<tr><td>安全現金</td><td class='num'>2,128,494</td><td class='num'>8.2%</td><td class='num'>10%</td><td class='num down'>-1.8pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
+<tr><td>台股市值型<br><span style='font-size:10px;color:#94a3b8;font-weight:400'>含證券、平台基金與保單穿透部位，非證券帳戶市值；不同資產類別可能涉及穿透歸類</span></td><td class='num'>3,121,226</td><td class='num'>12.1%</td><td class='num'>12%</td><td class='num up'>+0.1pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
+<tr><td>美股市值型</td><td class='num'>9,508,861</td><td class='num'>36.9%</td><td class='num'>35%</td><td class='num up'>+1.9pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
+<tr><td>防守型配息</td><td class='num'>4,426,773</td><td class='num'>17.2%</td><td class='num'>12%</td><td class='num up'>+5.2pp</td><td><span class='tag over'>⚠️ 超標</span></td></tr>
+<tr><td>債券</td><td class='num'>6,552,982</td><td class='num'>25.4%</td><td class='num'>30%</td><td class='num down'>-4.6pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
+<tr><td>安全現金</td><td class='num'>2,168,831</td><td class='num'>8.4%</td><td class='num'>10%</td><td class='num down'>-1.6pp</td><td><span class='tag good'>✅ 正常</span></td></tr>
 </tbody></table></div>
 <div class='card'><h2>📈 配置比例 vs 目標</h2>
 <div style='font-size:13px;font-weight:600;margin-top:12px'>台股市值型</div>
 <div style='display:flex;justify-content:space-between;font-size:12px;color:#94a3b8'>
-<span>實際 12.6%</span><span>目標 12%</span></div>
-<div class='bar-wrap'><div class='bar-fill' style='width:12.6%;background:#3b82f6'></div></div>
+<span>實際 12.1%</span><span>目標 12%</span></div>
+<div class='bar-wrap'><div class='bar-fill' style='width:12.1%;background:#3b82f6'></div></div>
 <div style='font-size:11px;color:#64748b'>0050/006208/009816</div>
 <div style='font-size:13px;font-weight:600;margin-top:12px'>美股市值型</div>
 <div style='display:flex;justify-content:space-between;font-size:12px;color:#94a3b8'>
@@ -51,144 +51,144 @@ td{padding:8px 6px;border-top:1px solid #334155}
 <div style='font-size:11px;color:#64748b'>00646/009823/009824</div>
 <div style='font-size:13px;font-weight:600;margin-top:12px'>防守型配息</div>
 <div style='display:flex;justify-content:space-between;font-size:12px;color:#94a3b8'>
-<span>實際 17.1%</span><span>目標 12%</span></div>
-<div class='bar-wrap'><div class='bar-fill' style='width:17.1%;background:#22c55e'></div></div>
+<span>實際 17.2%</span><span>目標 12%</span></div>
+<div class='bar-wrap'><div class='bar-fill' style='width:17.2%;background:#22c55e'></div></div>
 <div style='font-size:11px;color:#64748b'>00878/00713/00919等</div>
 <div style='font-size:13px;font-weight:600;margin-top:12px'>債券</div>
 <div style='display:flex;justify-content:space-between;font-size:12px;color:#94a3b8'>
-<span>實際 25.3%</span><span>目標 30%</span></div>
-<div class='bar-wrap'><div class='bar-fill' style='width:25.3%;background:#f59e0b'></div></div>
+<span>實際 25.4%</span><span>目標 30%</span></div>
+<div class='bar-wrap'><div class='bar-fill' style='width:25.4%;background:#f59e0b'></div></div>
 <div style='font-size:11px;color:#64748b'>00983D</div>
 <div style='font-size:13px;font-weight:600;margin-top:12px'>安全現金</div>
 <div style='display:flex;justify-content:space-between;font-size:12px;color:#94a3b8'>
-<span>實際 8.2%</span><span>目標 10%</span></div>
-<div class='bar-wrap'><div class='bar-fill' style='width:8.2%;background:#a855f7'></div></div>
+<span>實際 8.4%</span><span>目標 10%</span></div>
+<div class='bar-wrap'><div class='bar-fill' style='width:8.4%;background:#a855f7'></div></div>
 <div style='font-size:11px;color:#64748b'>銀行活存（餘數法；與可動用口徑差額＝各桶進位尾差）</div>
 </div>
 <div class='card'><h2>📋 各類別明細</h2>
-<h3 style='color:#3b82f6'>台股市值型 — 3,274,610 TWD（12.6%）</h3>
+<h3 style='color:#3b82f6'>台股市值型 — 3,121,226 TWD（12.1%）</h3>
 <table><thead><tr><th>代碼</th><th>名稱</th><th class='num'>股數</th><th class='num'>現價</th>
 <th class='num'>市值</th><th class='num'>佔比</th><th class='num'>損益</th></tr></thead><tbody>
 <tr><td><b>006208</b></td><td>富邦台50</td>
-<td class='num'>2,000</td><td class='num'>206.30</td>
-<td class='num'>412,600</td><td class='num'>12.6%</td>
-<td class='num up'>+18,800 (+4.8%)</td></tr>
+<td class='num'>2,000</td><td class='num'>205.80</td>
+<td class='num'>411,600</td><td class='num'>13.2%</td>
+<td class='num up'>+17,800 (+4.5%)</td></tr>
 <tr><td><b>009816</b></td><td>凱基台灣TOP50</td>
-<td class='num'>18,000</td><td class='num'>13.48</td>
-<td class='num'>242,640</td><td class='num'>7.4%</td>
-<td class='num up'>+17,560 (+7.8%)</td></tr>
+<td class='num'>18,000</td><td class='num'>13.47</td>
+<td class='num'>242,460</td><td class='num'>7.8%</td>
+<td class='num up'>+17,380 (+7.7%)</td></tr>
 <tr><td><b>0050</b></td><td>元大台灣50</td>
-<td class='num'>2,000</td><td class='num'>91.65</td>
-<td class='num'>183,300</td><td class='num'>5.6%</td>
-<td class='num up'>+13,500 (+8.0%)</td></tr>
+<td class='num'>2,000</td><td class='num'>91.30</td>
+<td class='num'>182,600</td><td class='num'>5.9%</td>
+<td class='num up'>+12,800 (+7.5%)</td></tr>
 <tr><td><b>00981A</b></td><td>主動統一台股增長</td>
-<td class='num'>8,000</td><td class='num'>21.30</td>
-<td class='num'>170,400</td><td class='num'>5.2%</td>
-<td class='num down'>-40,120 (-19.1%)</td></tr>
+<td class='num'>8,000</td><td class='num'>21.42</td>
+<td class='num'>171,360</td><td class='num'>5.5%</td>
+<td class='num down'>-39,160 (-18.6%)</td></tr>
 <tr><td><b>00984A</b></td><td>主動安聯台灣高息</td>
-<td class='num'>10,000</td><td class='num'>12.02</td>
-<td class='num'>120,200</td><td class='num'>3.7%</td>
-<td class='num down'>-25,400 (-17.4%)</td></tr>
+<td class='num'>10,000</td><td class='num'>12.14</td>
+<td class='num'>121,400</td><td class='num'>3.9%</td>
+<td class='num down'>-24,200 (-16.6%)</td></tr>
 <tr><td><b>00927</b></td><td>群益半導體收益</td>
-<td class='num'>2,000</td><td class='num'>28.34</td>
-<td class='num'>56,680</td><td class='num'>1.7%</td>
-<td class='num down'>-19,110 (-25.2%)</td></tr>
+<td class='num'>2,000</td><td class='num'>28.68</td>
+<td class='num'>57,360</td><td class='num'>1.8%</td>
+<td class='num down'>-18,430 (-24.3%)</td></tr>
 </tbody></table>
-<h3 style='color:#06b6d4'>美股市值型 — 9,592,320 TWD（36.9%）</h3>
+<h3 style='color:#06b6d4'>美股市值型 — 9,508,861 TWD（36.9%）</h3>
 <table><thead><tr><th>代碼</th><th>名稱</th><th class='num'>股數</th><th class='num'>現價</th>
 <th class='num'>市值</th><th class='num'>佔比</th><th class='num'>損益</th></tr></thead><tbody>
 <tr><td><b>00646</b></td><td>元大S&P500</td>
-<td class='num'>1,000</td><td class='num'>75.65</td>
-<td class='num'>75,650</td><td class='num'>0.8%</td>
-<td class='num up'>+4,050 (+5.7%)</td></tr>
+<td class='num'>1,000</td><td class='num'>75.40</td>
+<td class='num'>75,400</td><td class='num'>0.8%</td>
+<td class='num up'>+3,800 (+5.3%)</td></tr>
 </tbody></table>
-<h3 style='color:#22c55e'>防守型配息 — 4,440,761 TWD（17.1%）</h3>
+<h3 style='color:#22c55e'>防守型配息 — 4,426,773 TWD（17.2%）</h3>
 <table><thead><tr><th>代碼</th><th>名稱</th><th class='num'>股數</th><th class='num'>現價</th>
 <th class='num'>市值</th><th class='num'>佔比</th><th class='num'>損益</th></tr></thead><tbody>
 <tr><td><b>00878</b></td><td>國泰永續高股息</td>
-<td class='num'>15,000</td><td class='num'>28.38</td>
-<td class='num'>425,700</td><td class='num'>9.6%</td>
-<td class='num up'>+18,190 (+4.5%)</td></tr>
+<td class='num'>15,000</td><td class='num'>28.50</td>
+<td class='num'>427,500</td><td class='num'>9.7%</td>
+<td class='num up'>+19,990 (+4.9%)</td></tr>
 <tr><td><b>00919</b></td><td>群益台灣精選高息</td>
-<td class='num'>7,000</td><td class='num'>27.19</td>
-<td class='num'>190,330</td><td class='num'>4.3%</td>
-<td class='num down'>-18,260 (-8.8%)</td></tr>
+<td class='num'>7,000</td><td class='num'>27.40</td>
+<td class='num'>191,800</td><td class='num'>4.3%</td>
+<td class='num down'>-16,790 (-8.1%)</td></tr>
 <tr><td><b>00888</b></td><td>永豐台灣ESG</td>
-<td class='num'>6,000</td><td class='num'>26.27</td>
-<td class='num'>157,620</td><td class='num'>3.5%</td>
-<td class='num down'>-30,300 (-16.1%)</td></tr>
+<td class='num'>6,000</td><td class='num'>26.44</td>
+<td class='num'>158,640</td><td class='num'>3.6%</td>
+<td class='num down'>-29,280 (-15.6%)</td></tr>
 <tr><td><b>00713</b></td><td>元大台灣高息低波</td>
-<td class='num'>2,000</td><td class='num'>58.90</td>
-<td class='num'>117,800</td><td class='num'>2.7%</td>
-<td class='num up'>+8,200 (+7.5%)</td></tr>
+<td class='num'>2,000</td><td class='num'>59.40</td>
+<td class='num'>118,800</td><td class='num'>2.7%</td>
+<td class='num up'>+9,200 (+8.4%)</td></tr>
 <tr><td><b>0056</b></td><td>元大高股息</td>
-<td class='num'>1,000</td><td class='num'>46.57</td>
-<td class='num'>46,570</td><td class='num'>1.0%</td>
-<td class='num up'>+9,420 (+25.4%)</td></tr>
+<td class='num'>1,000</td><td class='num'>46.50</td>
+<td class='num'>46,500</td><td class='num'>1.1%</td>
+<td class='num up'>+9,350 (+25.2%)</td></tr>
 <tr><td><b>00918</b></td><td>大華優利高填息30</td>
-<td class='num'>1,000</td><td class='num'>29.29</td>
-<td class='num'>29,290</td><td class='num'>0.7%</td>
-<td class='num up'>+740 (+2.6%)</td></tr>
+<td class='num'>1,000</td><td class='num'>29.51</td>
+<td class='num'>29,510</td><td class='num'>0.7%</td>
+<td class='num up'>+960 (+3.4%)</td></tr>
 </tbody></table>
-<h3 style='color:#f59e0b'>債券 — 6,578,110 TWD（25.3%）</h3>
+<h3 style='color:#f59e0b'>債券 — 6,552,982 TWD（25.4%）</h3>
 <table><thead><tr><th>代碼</th><th>名稱</th><th class='num'>股數</th><th class='num'>現價</th>
 <th class='num'>市值</th><th class='num'>佔比</th><th class='num'>損益</th></tr></thead><tbody>
 <tr><td><b>00983D</b></td><td>主動富邦複合收益</td>
-<td class='num'>20,000</td><td class='num'>9.87</td>
-<td class='num'>197,400</td><td class='num'>3.0%</td>
-<td class='num down'>-4,700 (-2.3%)</td></tr>
+<td class='num'>20,000</td><td class='num'>9.89</td>
+<td class='num'>197,800</td><td class='num'>3.0%</td>
+<td class='num down'>-4,300 (-2.1%)</td></tr>
 </tbody></table>
-<h3 style='color:#a855f7'>安全現金 — 2,128,494 TWD</h3>
+<h3 style='color:#a855f7'>安全現金 — 2,168,831 TWD</h3>
 <p style='font-size:13px;color:#64748b'>銀行活存 + 定存，無個別證券</p>
 </div>
 <div class='card'><h2>📦 基金穿透（鉅亨基金帳戶）</h2>
 <table><thead><tr><th>基金名稱</th><th class='num'>市值</th><th>穿透分類</th><th>成分拆分</th></tr></thead><tbody>
-<tr><td style='max-width:180px'>國泰直購_小計</td><td class='num'>11,597,258</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>國泰直購-富達全球動能多元B股C月配息美元</td><td class='num'>5,647,851</td><td>🌎 美股</td><td style='font-size:12px'>🌎 美股 4,854,893 (85.96% 含現金5.21%)<br>📈 債券 792,393 (14.03%)</td></tr>
-<tr><td style='max-width:180px'>國泰直購-貝萊德智慧數據收益成長B11-美元-強化穩定月配息</td><td class='num'>4,979,832</td><td>🌎 美股</td><td style='font-size:12px'>🛡️ 防守型 3,353,917 (67.3% 含現金)<br>📈 債券 1,625,915 (32.6%)</td></tr>
-<tr><td style='max-width:180px'>國泰直購-聯博全球多元收益AD美元月配</td><td class='num'>969,575</td><td>🌎 美股</td><td style='font-size:12px'>📈 債券 595,028 (61%)<br>🌎 美股 374,547 (39%)<br><span style='font-size:11px;color:#94a3b8'>科技 2.5%</span></td></tr>
-<tr><td style='max-width:180px'>平台小計</td><td class='num'>707,336</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>鉅亨平台合計</td><td class='num'>707,336</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>自由Pay_小計</td><td class='num'>387,510</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購_平台小計</td><td class='num'>319,826</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>自由Pay-A49038 路博邁台灣5G股票基金T累積級別(台幣)</td><td class='num'>203,977</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>自由Pay-A05143 元大台灣卓越50ETF(0050)連結基金-台幣A不配息</td><td class='num'>104,204</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-台新美日台半導體基金A-日圓</td><td class='num'>101,682</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>自由Pay-A09012 統一奔騰基金</td><td class='num'>79,329</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-路博邁台灣5G股票基金T月配級別(台幣)</td><td class='num'>72,599</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-元大台灣卓越50ETF(0050)連結基金-台幣B配息</td><td class='num'>44,987</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-台中銀台灣優息基金-B配息台幣</td><td class='num'>41,616</td><td>🛡️ 防守型</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-國泰台灣高股息基金B</td><td class='num'>6,750</td><td>🛡️ 防守型</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-安聯AI收益成長多重資產基金-B(月配)美元</td><td class='num'>5,991</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德世界能源A10美元總報酬穩定配息</td><td class='num'>5,478</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德世界健康科學A10美元總報酬穩定配息</td><td class='num'>5,192</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德世界科技A10美元總報酬穩定配息</td><td class='num'>3,675</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-安聯收益成長AMg7月收總收益美元</td><td class='num'>3,301</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德世界黃金A2美元</td><td class='num'>3,051</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德全球股票收益A6美元穩定配息</td><td class='num'>3,009</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德全球智慧數據股票入息A11美元強化穩定配息</td><td class='num'>2,970</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-M&G入息基金A(美元避險月配)F</td><td class='num'>2,970</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-摩根基金-JPM多重收益美元對沖A穩定月配</td><td class='num'>2,944</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-聯博-全球多元收益基金AD月配美元</td><td class='num'>2,899</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-聯博-美國成長基金AP總報酬月配美元</td><td class='num'>2,871</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-富達全球動能多元基金A股C月配美元</td><td class='num'>2,836</td><td>🌎 美股</td><td style='font-size:12px'>🌎 美股 2,438 (85.96% 含現金5.21%)<br>📈 債券 398 (14.03%)</td></tr>
-<tr><td style='max-width:180px'>一般申購-安聯台灣科技基金</td><td class='num'>2,582</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
-<tr><td style='max-width:180px'>一般申購-貝萊德世界黃金A10美元總報酬穩定配息</td><td class='num'>2,423</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
-<tr style='border-top:2px solid #3b82f6;font-weight:700'><td>合計</td><td class='num'>12,304,594</td>
-<td>TW 台股 14,226,944 + 🌎 美股 11,748,550 + 🛡️ 防守型 5,028,198 + 💵 現金類 0</td><td></td></tr>
+<tr><td style='max-width:180px'>國泰直購_小計</td><td class='num'>11,496,550</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>國泰直購-富達全球動能多元B股C月配息美元</td><td class='num'>5,558,183</td><td>🌎 美股</td><td style='font-size:12px'>🌎 美股 4,777,814 (85.96% 含現金5.21%)<br>📈 債券 779,813 (14.03%)</td></tr>
+<tr><td style='max-width:180px'>國泰直購-貝萊德智慧數據收益成長B11-美元-強化穩定月配息</td><td class='num'>4,978,875</td><td>🌎 美股</td><td style='font-size:12px'>🛡️ 防守型 3,353,272 (67.3% 含現金)<br>📈 債券 1,625,603 (32.6%)</td></tr>
+<tr><td style='max-width:180px'>國泰直購-聯博全球多元收益AD美元月配</td><td class='num'>959,492</td><td>🌎 美股</td><td style='font-size:12px'>📈 債券 588,840 (61%)<br>🌎 美股 370,652 (39%)<br><span style='font-size:11px;color:#94a3b8'>科技 2.5%</span></td></tr>
+<tr><td style='max-width:180px'>平台小計</td><td class='num'>659,099</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>鉅亨平台合計</td><td class='num'>659,099</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>自由Pay_小計</td><td class='num'>353,062</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購_平台小計</td><td class='num'>306,037</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>自由Pay-A49038 路博邁台灣5G股票基金T累積級別(台幣)</td><td class='num'>186,581</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-台新美日台半導體基金A-日圓</td><td class='num'>101,012</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>自由Pay-A05143 元大台灣卓越50ETF(0050)連結基金-台幣A不配息</td><td class='num'>96,022</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>自由Pay-A09012 統一奔騰基金</td><td class='num'>70,459</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-路博邁台灣5G股票基金T月配級別(台幣)</td><td class='num'>66,413</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-元大台灣卓越50ETF(0050)連結基金-台幣B配息</td><td class='num'>41,450</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-台中銀台灣優息基金-B配息台幣</td><td class='num'>39,436</td><td>🛡️ 防守型</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-國泰台灣高股息基金B</td><td class='num'>6,060</td><td>🛡️ 防守型</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-安聯AI收益成長多重資產基金-B(月配)美元</td><td class='num'>5,960</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德世界能源A10美元總報酬穩定配息</td><td class='num'>5,501</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德世界健康科學A10美元總報酬穩定配息</td><td class='num'>5,282</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德世界科技A10美元總報酬穩定配息</td><td class='num'>3,464</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-安聯收益成長AMg7月收總收益美元</td><td class='num'>3,275</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德世界黃金A2美元</td><td class='num'>3,110</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德全球智慧數據股票入息A11美元強化穩定配息</td><td class='num'>2,976</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德全球股票收益A6美元穩定配息</td><td class='num'>2,971</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-M&G入息基金A(美元避險月配)F</td><td class='num'>2,958</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-摩根基金-JPM多重收益美元對沖A穩定月配</td><td class='num'>2,929</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-聯博-全球多元收益基金AD月配美元</td><td class='num'>2,875</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-富達全球動能多元基金A股C月配美元</td><td class='num'>2,798</td><td>🌎 美股</td><td style='font-size:12px'>🌎 美股 2,405 (85.96% 含現金5.21%)<br>📈 債券 393 (14.03%)</td></tr>
+<tr><td style='max-width:180px'>一般申購-聯博-美國成長基金AP總報酬月配美元</td><td class='num'>2,784</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-貝萊德世界黃金A10美元總報酬穩定配息</td><td class='num'>2,469</td><td>🌎 美股</td><td style='font-size:12px'>整筆</td></tr>
+<tr><td style='max-width:180px'>一般申購-安聯台灣科技基金</td><td class='num'>2,314</td><td>TW 台股</td><td style='font-size:12px'>整筆</td></tr>
+<tr style='border-top:2px solid #3b82f6;font-weight:700'><td>合計</td><td class='num'>12,155,649</td>
+<td>TW 台股 13,937,086 + 🌎 美股 11,646,914 + 🛡️ 防守型 5,024,371 + 💵 現金類 0</td><td></td></tr>
 </tbody></table></div>
 <div class='card'><h2>🏦 保險穿透（含成分）</h2>
 <table><thead><tr><th>項目</th><th class='num'>金額</th><th>穿透分類</th></tr></thead><tbody>
-<tr><td><b>安聯保單A</b></td><td class='num'>4,865,307</td><td></td></tr>
-<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)</td><td class='num'>1,970,184</td><td>債券 50% / 美股 50%</td></tr>
-<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ6550 PIMCO收益增長基金-M級類別(月收息強化股份)</td><td class='num'>1,591,485</td><td>債券 50% / 美股 50%</td></tr>
-<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)</td><td class='num'>1,303,638</td><td>債券 50% / 美股 50%</td></tr>
-<tr><td><b>安聯保單B</b></td><td class='num'>2,408,161</td><td></td></tr>
-<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)</td><td class='num'>1,233,558</td><td>債券 50% / 美股 50%</td></tr>
-<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　NTDET0010 元大台灣卓越50</td><td class='num'>918,625</td><td>台股 100% → 台股市值型桶</td></tr>
-<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息</td><td class='num'>255,978</td><td>台股 100%（台幣計價，無美股）→ 防守型配息桶</td></tr>
-<tr><td><b>第一金FJ33（摩根投資基金-多重收益-JPM多重收益(美元對沖)-A股(每月派…）</b></td><td class='num'>1,860,409</td><td>債券 47% / 美股 53%</td></tr>
-<tr style='border-top:2px solid #3b82f6;font-weight:700'><td>保險合計</td><td class='num'>9,133,877.0</td><td></td></tr>
+<tr><td><b>安聯保單A</b></td><td class='num'>4,832,517</td><td></td></tr>
+<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)</td><td class='num'>1,965,799</td><td>債券 50% / 美股 50%</td></tr>
+<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ6550 PIMCO收益增長基金-M級類別(月收息強化股份)</td><td class='num'>1,574,788</td><td>債券 50% / 美股 50%</td></tr>
+<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)</td><td class='num'>1,291,930</td><td>債券 50% / 美股 50%</td></tr>
+<tr><td><b>安聯保單B</b></td><td class='num'>2,309,372</td><td></td></tr>
+<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)</td><td class='num'>1,230,812</td><td>債券 50% / 美股 50%</td></tr>
+<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　NTDET0010 元大台灣卓越50</td><td class='num'>848,637</td><td>台股 100% → 台股市值型桶</td></tr>
+<tr style='padding-left:20px;font-size:12px;color:#6e6e73'><td>　NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息</td><td class='num'>229,923</td><td>台股 100%（台幣計價，無美股）→ 防守型配息桶</td></tr>
+<tr><td><b>第一金FJ33（摩根投資基金-多重收益-JPM多重收益(美元對沖)-A股(每月派…）</b></td><td class='num'>1,858,424</td><td>債券 47% / 美股 53%</td></tr>
+<tr style='border-top:2px solid #3b82f6;font-weight:700'><td>保險合計</td><td class='num'>9,000,313.0</td><td></td></tr>
 </tbody></table>
 <p style='font-size:12px;color:#64748b;margin-top:8px'>成分債券比例：安聯收益成長 35% / M&G入息 55% / 安聯AI收益成長 50% / PIMCO收益增長 48%／摩根多重收益 45%／貝萊德世界科技 100% 美股／貝萊德世界黃金基金A10美元(總報酬穩定配息) 100% 黃金／貝萊德世界健康科學基金A10美元(總報酬穩定配息) 100% 健康科學；第一金（摩根投資基金-多重收益-JPM多重收益(美元對沖)-A股(每月派息)）債券 47%／美股 53%（依 snapshot 第一金 current_fund 穿透比率；INC-219 改為動態，原為寫死之舊基金與比率）</p>
 </div>
@@ -215,21 +215,21 @@ td{padding:8px 6px;border-top:1px solid #334155}
 防守型 = 證券防守型（第一金已拆股債，不再整筆防守）<br>
 債券 = 證券債券 + 保險債券穿透<br>
 現金 = Moneybook 銀行現金<br><br>
-<b>📌 穿透分母 = 26,014,295.0 TWD</b><br>
+<b>📌 穿透分母 = 25,778,673.0 TWD</b><br>
 （不含不動產，因不參與流動性配置）
 </div></div>
 <div class='card'><h2>🧓 再平衡策略建議</h2>
 <table><thead><tr><th>優先</th><th>動作</th><th>理由</th></tr></thead><tbody>
-<tr><td><span class='tag good'>P2</span></td><td>防守型已達標（17.1% vs 目標 12%）</td><td>維持 00878/00713/00919，不需大補</td></tr>
+<tr><td><span class='tag good'>P2</span></td><td>防守型已達標（17.2% vs 目標 12%）</td><td>維持 00878/00713/00919，不需大補</td></tr>
 </tbody></table></div>
 <div class='card'><h2>⚠️ ETF 風險評估</h2>
 <table><thead><tr><th>族群</th><th class='num'>市值</th><th class='num'>佔證券</th><th>風險標記</th></tr></thead><tbody>
-<tr><td>🔴 高股息族群</td><td class='num'>967,310</td><td class='num'>39.5%</td><td>擁擠+成分重疊（00878/0056/00919 前十大同籃）</td></tr>
-<tr><td>🟡 台股市值</td><td class='num'>1,129,140</td><td class='num'>46.1%</td><td>台積電 5.0%（間接持有 1,302,250）</td></tr>
-<tr><td>🟢 美股</td><td class='num'>75,650</td><td class='num'>3.1%</td><td>009824 100% 科技</td></tr>
-<tr><td>🟢 債券</td><td class='num'>197,400</td><td class='num'>8.1%</td><td>低風險</td></tr>
+<tr><td>🔴 高股息族群</td><td class='num'>972,750</td><td class='num'>39.6%</td><td>擁擠+成分重疊（00878/0056/00919 前十大同籃）</td></tr>
+<tr><td>🟡 台股市值</td><td class='num'>1,129,420</td><td class='num'>46.0%</td><td>台積電 4.9%（間接持有 1,250,703）</td></tr>
+<tr><td>🟢 美股</td><td class='num'>75,400</td><td class='num'>3.1%</td><td>009824 100% 科技</td></tr>
+<tr><td>🟢 債券</td><td class='num'>197,800</td><td class='num'>8.1%</td><td>低風險</td></tr>
 </tbody></table>
-<p style='font-size:12px;color:#64748b'>⚠️ 個股層穿透（動態計算，資料源＝各 ETF／基金最新前十大）：台積電 <strong>1,302,250（總資產 5.0%）</strong>、輝達 <strong>533,067（2.0%）</strong>，兩者同屬 AI 供應鏈、非分散。重複持股前三大：台積電 125萬、NVIDIA 53萬、Apple 44萬。單一持股再跌 10% 對總資產影響：台積電 -130,225、輝達 -53,307。</p>
+<p style='font-size:12px;color:#64748b'>⚠️ 個股層穿透（動態計算，資料源＝各 ETF／基金最新前十大）：台積電 <strong>1,250,703（總資產 4.9%）</strong>、輝達 <strong>527,670（2.0%）</strong>，兩者同屬 AI 供應鏈、非分散。重複持股前三大：台積電 120萬、NVIDIA 53萬、Apple 44萬。單一持股再跌 10% 對總資產影響：台積電 -125,070、輝達 -52,767。</p>
 <p style='font-size:12px;color:#64748b'>🚨 行動建議：00919/00918 停加碼（平準金+重疊度最高）；高股息族群不新增資金；00878 續持（建倉計畫內）；新資金優先現金/債券/00713 低波。</p>
 </div>
 <div class='card' id='s-overlap' style='border-left:4px solid #f59e0b'>
@@ -237,29 +237,29 @@ td{padding:8px 6px;border-top:1px solid #334155}
 <p class='meta'>判讀原則：商品名稱不同，穿透後指向同一批股票 → 群內金額<b>不可</b>視為分散。持股資料時點 2026-12-04（最舊 2026-06-30），⚠️ 時點不一致，權重僅供相對比較</p>
 <h3 style='margin:14px 0 6px;font-size:14px'>① 同質商品群（買了幾個包裝，其實同一批股票）</h3>
 <table><thead><tr><th>群組</th><th class='num'>商品數</th><th class='num'>群金額</th><th class='num'>佔總資產</th><th>群內共同持股（前 3）</th></tr></thead><tbody>
-<tr><td>台灣50／市值型群</td><td class='num'>5</td><td class='num'>1,906,356</td><td class='num'>7.3%</td><td style='font-size:12px'>台積電 110萬（5檔）、聯發科 12萬（5檔）、鴻海 6萬（5檔）</td></tr>
-<tr><td>台股高息群</td><td class='num'>6</td><td class='num'>929,890</td><td class='num'>3.6%</td><td style='font-size:12px'>中信金 6萬（4檔）、廣達 6萬（3檔）、華碩 3萬（4檔）</td></tr>
-<tr><td>台股主動／科技群</td><td class='num'>6</td><td class='num'>842,287</td><td class='num'>3.2%</td><td style='font-size:12px'>台積電 11萬（6檔）、聯發科 3萬（3檔）、聯電 3萬（2檔）</td></tr>
-<tr><td>美股成長群</td><td class='num'>4</td><td class='num'>11,681,514</td><td class='num'>44.9%</td><td style='font-size:12px'>NVIDIA 40萬（4檔）、APPLE 38萬（4檔）、MICROSOFT 30萬（4檔）</td></tr>
-<tr><td>多重收益群</td><td class='num'>3</td><td class='num'>5,067,095</td><td class='num'>19.5%</td><td style='font-size:12px'>Microsoft 6萬（3檔）、Taiwan Semiconductor 5萬（3檔）、Nvidia 5萬（3檔）</td></tr>
-<tr><td>債券與收益群</td><td class='num'>2</td><td class='num'>1,788,885</td><td class='num'>6.9%</td><td style='font-size:12px'>NVIDIA 4萬（1檔）、台積電 ADR 3萬（1檔）、APPLE 3萬（1檔）</td></tr>
+<tr><td>台灣50／市值型群</td><td class='num'>5</td><td class='num'>1,822,769</td><td class='num'>7.1%</td><td style='font-size:12px'>台積電 105萬（5檔）、聯發科 11萬（5檔）、鴻海 5萬（5檔）</td></tr>
+<tr><td>台股高息群</td><td class='num'>6</td><td class='num'>935,510</td><td class='num'>3.6%</td><td style='font-size:12px'>中信金 6萬（4檔）、廣達 6萬（3檔）、華碩 3萬（4檔）</td></tr>
+<tr><td>台股主動／科技群</td><td class='num'>6</td><td class='num'>811,825</td><td class='num'>3.1%</td><td style='font-size:12px'>台積電 11萬（6檔）、聯發科 3萬（3檔）、聯電 3萬（2檔）</td></tr>
+<tr><td>美股成長群</td><td class='num'>4</td><td class='num'>11,580,407</td><td class='num'>44.9%</td><td style='font-size:12px'>NVIDIA 40萬（4檔）、APPLE 37萬（4檔）、MICROSOFT 29萬（4檔）</td></tr>
+<tr><td>多重收益群</td><td class='num'>3</td><td class='num'>5,057,964</td><td class='num'>19.6%</td><td style='font-size:12px'>Microsoft 6萬（3檔）、Taiwan Semiconductor 5萬（3檔）、Nvidia 5萬（3檔）</td></tr>
+<tr><td>債券與收益群</td><td class='num'>2</td><td class='num'>1,772,588</td><td class='num'>6.9%</td><td style='font-size:12px'>NVIDIA 4萬（1檔）、台積電 ADR 3萬（1檔）、APPLE 3萬（1檔）</td></tr>
 </tbody></table>
 <h3 style='margin:16px 0 6px;font-size:14px'>② 個股重複持有 TOP 8（同一檔股票被幾個商品包裝）</h3>
 <table><thead><tr><th>個股</th><th class='num'>穿透金額</th><th class='num'>佔總資產</th><th class='num'>持有商品數</th><th>主要載體</th></tr></thead><tbody>
-<tr><td>台積電（2330）</td><td class='num'>1,245,531</td><td class='num'>4.79%</td><td class='num'>13</td><td style='font-size:12px'>0050 18萬、006208 41萬、00888 16萬</td></tr>
-<tr><td>NVIDIA（NVDA）</td><td class='num'>533,067</td><td class='num'>2.05%</td><td class='num'>9</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 130萬、富達全球動能多元B 565萬</td></tr>
-<tr><td>Apple（AAPL）</td><td class='num'>441,567</td><td class='num'>1.70%</td><td class='num'>6</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 130萬、富達全球動能多元B 565萬</td></tr>
-<tr><td>Microsoft（MSFT）</td><td class='num'>409,344</td><td class='num'>1.57%</td><td class='num'>9</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 130萬、富達全球動能多元B 565萬</td></tr>
-<tr><td>Alphabet - Class A Common Stock（GOOGL）</td><td class='num'>201,608</td><td class='num'>0.77%</td><td class='num'>7</td><td style='font-size:12px'>00646 8萬、富達全球動能多元B 565萬、B11智慧數據 498萬</td></tr>
-<tr><td>Amazon（AMZN）</td><td class='num'>187,108</td><td class='num'>0.72%</td><td class='num'>4</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 130萬、富達全球動能多元B 565萬</td></tr>
-<tr><td>聯發科（2454）</td><td class='num'>165,678</td><td class='num'>0.64%</td><td class='num'>10</td><td style='font-size:12px'>0050 18萬、006208 41萬、00878 43萬</td></tr>
-<tr><td>Meta（META）</td><td class='num'>119,707</td><td class='num'>0.46%</td><td class='num'>3</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 130萬、富達全球動能多元B 565萬</td></tr>
+<tr><td>台積電（2330）</td><td class='num'>1,195,449</td><td class='num'>4.64%</td><td class='num'>13</td><td style='font-size:12px'>0050 18萬、006208 41萬、00888 16萬</td></tr>
+<tr><td>NVIDIA（NVDA）</td><td class='num'>527,670</td><td class='num'>2.05%</td><td class='num'>9</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 129萬、富達全球動能多元B 556萬</td></tr>
+<tr><td>Apple（AAPL）</td><td class='num'>436,724</td><td class='num'>1.69%</td><td class='num'>6</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 129萬、富達全球動能多元B 556萬</td></tr>
+<tr><td>Microsoft（MSFT）</td><td class='num'>405,433</td><td class='num'>1.57%</td><td class='num'>9</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 129萬、富達全球動能多元B 556萬</td></tr>
+<tr><td>Alphabet - Class A Common Stock（GOOGL）</td><td class='num'>199,445</td><td class='num'>0.77%</td><td class='num'>7</td><td style='font-size:12px'>00646 8萬、富達全球動能多元B 556萬、B11智慧數據 498萬</td></tr>
+<tr><td>Amazon（AMZN）</td><td class='num'>184,912</td><td class='num'>0.72%</td><td class='num'>4</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 129萬、富達全球動能多元B 556萬</td></tr>
+<tr><td>聯發科（2454）</td><td class='num'>160,216</td><td class='num'>0.62%</td><td class='num'>10</td><td style='font-size:12px'>0050 18萬、006208 41萬、00878 43萬</td></tr>
+<tr><td>Meta（META）</td><td class='num'>117,909</td><td class='num'>0.46%</td><td class='num'>3</td><td style='font-size:12px'>00646 8萬、安聯收益成長AM 129萬、富達全球動能多元B 556萬</td></tr>
 </tbody></table>
 <h3 style='margin:16px 0 6px;font-size:14px'>③ 去重與降風險（依現值生成，非交易指令）</h3>
 <ul style='font-size:13px;line-height:1.75;padding-left:20px'>
-<li><b>最大同質群＝美股成長群</b>（4 檔、11,681,514、44.9%）→ 新資金<b>不再投入同群</b>；要減碼從群內「權重最大那一檔」下手，不是每檔各減一點（各減一點＝成本翻倍、效果相同）。</li>
-<li><b>台積電 1,302,250（5.0%）分散在 13 個商品</b>→ 想降台積電不必賣 5 檔 ETF，賣掉「重疊度最高的那一檔」效果最直接；跌 10% 對總資產影響 -130,225（-0.50pp）。</li>
-<li><b>輝達 533,067（2.0%）＋台積電同屬 AI 供應鏈</b>→ 兩檔合計 1,835,317（7.1%），不是兩個獨立風險；評估集中度時要看合計，不是分開看。</li>
+<li><b>最大同質群＝美股成長群</b>（4 檔、11,580,407、44.9%）→ 新資金<b>不再投入同群</b>；要減碼從群內「權重最大那一檔」下手，不是每檔各減一點（各減一點＝成本翻倍、效果相同）。</li>
+<li><b>台積電 1,250,703（4.9%）分散在 13 個商品</b>→ 想降台積電不必賣 5 檔 ETF，賣掉「重疊度最高的那一檔」效果最直接；跌 10% 對總資產影響 -125,070（-0.49pp）。</li>
+<li><b>輝達 527,670（2.0%）＋台積電同屬 AI 供應鏈</b>→ 兩檔合計 1,778,372（6.9%），不是兩個獨立風險；評估集中度時要看合計，不是分開看。</li>
 </ul>
 <p class='meta'>口徑：同質群定義見 <code>data/similar_products.json</code>；個股金額＝各商品市值 × 該股權重（只含已揭露前十大，未揭露部分不計 → 真實曝險只會更高）。</p>
 </div>
