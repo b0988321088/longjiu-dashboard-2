@@ -100,6 +100,57 @@ def gemini_log_balance() -> str:
     return "無記錄"
 
 
+def _gemini_balance_twd() -> float | None:
+    if not GEMINI_LOG.exists():
+        return None
+    try:
+        d = json.loads(GEMINI_LOG.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    for k in sorted([k for k in d if isinstance(k, str) and len(k) == 7], reverse=True):
+        e = d.get(k)
+        if isinstance(e, dict) and e.get("credit_balance_twd") is not None:
+            try:
+                return float(e["credit_balance_twd"])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
+def gemini_days_left(window_days: int = 7) -> tuple[float | None, float, int]:
+    """Gemini 剩餘天數＝餘額 ÷ 近 N 日實測日耗（TWD）。
+
+    2026-12-08 使用者要求「每日監控要看 Google 還能用幾天」。
+    日耗來源＝logs/pipeline_llm_usage.jsonl 的 Gemini 呼叫（CIO 審查等，非對話），
+    價目走 daily_token_account.PRICE（唯一價目來源），沒有呼叫 → 日耗 0。
+    """
+    bal = _gemini_balance_twd()
+    tot_usd = 0.0
+    calls = 0
+    try:
+        import daily_token_account as dta  # 同目錄，延遲載入避免拖慢
+        today = date.today()
+        days = {(today - __import__("datetime").timedelta(days=i)).isoformat()
+                for i in range(window_days)}
+        for d in days:
+            for m, c in (dta.scan_pipeline_usage(d) or {}).items():
+                if not m or m == "_meta" or m.startswith("deepseek"):
+                    continue
+                try:
+                    tot_usd += dta.cost_usd(m, c)
+                except Exception:  # noqa: BLE001
+                    continue
+                calls += int(c.get("calls") or 0)
+    except Exception:  # noqa: BLE001
+        pass
+    daily_twd = (tot_usd * USD_TWD) / max(window_days, 1)
+    if bal is None:
+        return None, daily_twd, calls
+    if daily_twd <= 0:
+        return None, 0.0, calls
+    return bal / daily_twd, daily_twd, calls
+
+
 def ds_daily_burn() -> tuple[float, str]:
     """DS 日耗（CNY）＝ cost_rates 單一口徑（2026-09-22 統一定案）。
 
@@ -138,7 +189,21 @@ def main():
         lines.append(f"- DeepSeek  ⚠️ {ds_val}")
 
     if gm_state == "ok":
-        lines.append(f"- Gemini    {gemini_log_balance()}（對照值）｜探測 {gm_note} ✅")
+        gm_days, gm_burn, gm_calls = gemini_days_left()
+        if gm_days is None and gm_burn <= 0:
+            gm_extra = f"｜近 7 日無計費呼叫（{gm_calls} 次全走免費層）→ 不消耗預付金 ✅"
+        elif gm_days is None:
+            gm_extra = f"｜日均 NT${gm_burn:.1f}（無餘額基準）"
+        else:
+            gm_flag = "⛔" if gm_days < 7 else ("⚠️" if gm_days < 21 else "✅")
+            if gm_days >= 365:
+                gm_span = "1 年以上"
+            elif gm_days >= 100:
+                gm_span = f"約 {gm_days:,.0f} 天"
+            else:
+                gm_span = f"約 {gm_days:,.0f} 天"
+            gm_extra = f"｜日均 NT${gm_burn:.2f}（近 7 日實測）→ {gm_span} {gm_flag}"
+        lines.append(f"- Gemini    {gemini_log_balance()}{gm_extra}")
     elif gm_state == "depleted":
         lines.append(f"- Gemini    ⛔ {gm_note} → 需儲值")
     elif gm_state == "rate_limit":
