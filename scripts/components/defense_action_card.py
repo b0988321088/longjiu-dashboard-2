@@ -146,7 +146,14 @@ def today_parts() -> dict:
     _cal = ((_load("snapshot.json") or {}).get("caliber_adjustments") or {}).get(t) or {}
     _amt = _f(_cal.get("amount")) or 0.0
     _chg_tot = chg.get("總資產")
+    # 2026-12-08：分項淨值日各自不同（台股當日收盤／基金與保單 T+1），只寫一個「估值日」
+    #   會讓人把「昨天基金沒動、今天一次跌」讀成單日巨額虧損。逐科目帶出真值日。
+    _snap = _load("snapshot.json") or {}
+    _nav_fund = str(_snap.get("funds_asof") or "")[:10] or None
+    _nav_ins = str((_snap.get("insurance_estimate") or {}).get("nav_basis_date") or "")[:10] or None
+    _nav_sec = str((_snap.get("securities") or {}).get("price_date") or "")[:10] or t
     return {"date": t, "prev": p, "total": tot,
+            "nav_sec": _nav_sec, "nav_fund": _nav_fund, "nav_ins": _nav_ins,
             "chg": _chg_tot,
             "pct": ((_chg_tot / base * 100) if (_chg_tot is not None and base) else None),
             "cal": _amt, "cal_scope": _cal.get("scope"), "cal_note": _cal.get("note"),
@@ -440,7 +447,7 @@ def render(snap: dict | None = None, theme: str = "light") -> str:
 <tr><th style="width:26%">帳面變動</th><td><b style="color:{tone};font-size:16px">{_m(tp.get("chg"), True)}</b>
 　（{_pct_signed(tp.get("pct"))}）｜總資產 {_m(tp.get("total"))}</td></tr>
 <tr><th>分項貢獻</th><td>{parts_txt}</td></tr>
-{cal_row}<tr><th>估值日</th><td>台股 {tp.get("date") or "—"} 收盤｜美股／費半 <b>前一交易日 {tp.get("prev") or "—"}</b>（T+1 反映於基金與保單淨值）</td></tr>
+{cal_row}<tr><th>估值日</th><td>台股 {tp.get("nav_sec") or tp.get("date") or "—"} 收盤｜基金 {tp.get("nav_fund") or "—"}｜保單 {tp.get("nav_ins") or "—"}｜美股／費半 <b>前一交易日 {tp.get("prev") or "—"}</b>（T+1 反映於基金與保單淨值）</td></tr>
 </table>
 <p {note}>基金淨值有 T+1 時差：今日顯示的美股部位漲跌，實際是前一交易日的價格。不同交易日的數字不得當成同一天的避險效果。</p>
 
@@ -630,7 +637,7 @@ def render_dashboard(snap: dict | None = None, theme: str = "dark") -> str:
     <p class="text-[11px] text-slate-400 mb-1">下一步</p>
     <p class="text-sm font-bold text-white">{icon} {v["code"]}｜{act}</p>
     <ul class="text-xs text-slate-300 mt-1 ml-4 list-disc">{watch_html}</ul>
-    <p class="text-[11px] text-slate-500 mt-2">估值日：台股 {tp.get("date") or "—"}｜美股／費半前一交易日 {tp.get("prev") or "—"}（T+1 時差）。
+    <p class="text-[11px] text-slate-500 mt-2">估值日：台股 {tp.get("nav_sec") or tp.get("date") or "—"}｜基金 {tp.get("nav_fund") or "—"}｜保單 {tp.get("nav_ins") or "—"}｜美股／費半前一交易日 {tp.get("prev") or "—"}（T+1 時差）。
     不同曝險維度（美股 {_pc(a["us_pct"])} 與科技 {_pc(a["tech_pct"])}）會重疊，不可相加。G1／G2／G3 HOLD 未解除，風險監控不等於交易授權。</p>
   </div>
 </div>'''

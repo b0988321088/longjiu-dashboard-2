@@ -304,9 +304,14 @@ def main() -> int:
         _fc = snap.get("funds_cathay")
         _fcm = snap.get("funds_cathay_market_value")
         _fcb = sum(float(v) for v in (snap.get("funds_cathay_breakdown") or {}).values())
+        # 2026-12-08 事故：12/08 真值批次只寫 funds_cathay_breakdown，漏寫質押池 copy
+        #   fund_breakdown_cathay（停在 12/03 的舊值）→ 質押 LTV 分母用舊值、LTV 低報 0.19pp
+        #   （方向偏樂觀）。兩者是同一契約擔保品的兩份 copy，必須逐位閉合；缺鍵 fail-closed。
+        _fcp = sum(float(v) for v in (snap.get("fund_breakdown_cathay") or {}).values())
         _funds = float(snap.get("funds") or snap.get("fund_market_value") or 0)
         for _label, _val in [("funds_cathay", _fc), ("funds_cathay_market_value", _fcm),
-                             ("sum(funds_cathay_breakdown)", _fcb)]:
+                             ("sum(funds_cathay_breakdown)", _fcb),
+                             ("sum(fund_breakdown_cathay)", _fcp or None)]:
             if _val is None:
                 errs.append(f"基金口徑：snapshot 缺 {_label}")
             elif abs(float(_val) - _ca) > 1:
