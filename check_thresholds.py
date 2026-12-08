@@ -332,6 +332,15 @@ def main() -> int:
         # sync_all 步驟 2 以 --sot-only 跳過此段，日報產出後再以 --report-only 補驗。
         if _mode != "sot":
             _rep_status = check_daily_report_row(snap, errs)
+        _mk = __import__("datetime").date.today().strftime("%Y-%m")
+        _rt = sum(v for k, v in (snap.get("dividend_records") or {}).get(_mk, {}).items()
+                  if isinstance(v, (int, float)))
+        _dma = float(snap.get("dividend_month_actual") or 0)
+        if abs(_rt - _dma) > 1:
+            errs.append(f"當月配息實收分裂：dividend_month_actual {_dma:,.0f} ≠ records {_mk} 合計 {_rt:,.0f}"
+                        f"（差 {_rt - _dma:,.0f}）→ 先跑 dividend_tracker.py 重算五欄")
+        else:
+            print(f"✅ 當月配息實收一致 {_dma:,.0f}（records {_mk}）")
     except Exception as _e:
         errs.append(f"基金口徑閉合檢查執行失敗：{_e}")
 
