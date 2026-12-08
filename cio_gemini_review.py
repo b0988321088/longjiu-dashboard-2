@@ -11,7 +11,9 @@
     2. fail-closed：verdict 非 APPROVE 或 blocking 非空 → 一律不落紀錄、exit 1。
     3. 不印出 API key；憑證只從 Hermes 的 .env 讀。
     4. 真值背景由 snapshot.json 動態取，不寫死金額與比例。
-    5. 模型備援鏈：3.1-pro-preview → 3.5-flash → 2.5-flash（實測 2.5-pro 對新用戶回 404）。
+    5. 模型備援鏈：2.5-flash → 3.1-pro-preview → 3.5-flash。
+       2026-12-08 使用者裁決：主力固定 gemini-2.5-flash（實測唯一穩定 200；
+       3.1-pro-preview／3.5-flash 常回 402 預付金用盡或無候選內容，2.5-pro 對本 key 回 404）。
 
 用法
     python cio_gemini_review.py --dry-run              # 只看審查結果，不落紀錄
@@ -38,7 +40,7 @@ ENV_CANDIDATES = (
     Path(os.path.expanduser("~/AppData/Local/hermes/.env")),
     BASE / ".env",
 )
-MODEL_CHAIN = ("gemini-3.1-pro-preview", "gemini-3.5-flash", "gemini-2.5-flash")
+MODEL_CHAIN = ("gemini-2.5-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash")
 REVIEW_OUT = BASE / "cio_review_gemini_latest.json"
 RAW_OUT = BASE / "cio_review_gemini_latest_raw.txt"
 
