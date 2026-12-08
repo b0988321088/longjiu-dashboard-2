@@ -2974,3 +2974,5 @@
 {"ts": "2026-12-08T13:01:17", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 0, "out": 177, "ok": true}
 {"ts": "2026-12-08T13:21:33", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 0, "out": 210, "ok": true}
 {"ts": "2026-12-08T13:54:54", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 511, "out": 226, "ok": true}
+{"ts": "2026-12-08T14:01:25", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 645, "cached": 511, "out": 200, "ok": true}
+{"ts": "2026-12-08T14:04:00", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 610, "cached": 0, "out": 928, "ok": true}
