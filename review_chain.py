@@ -80,6 +80,52 @@ _HERMES_ENV_PATH = Path.home() / "AppData" / "Local" / "hermes" / ".env"
 #   讓 daily_token_account.scan_pipeline_usage 與 22:30 成本帳能算到審查花費。
 PIPELINE_USAGE_PATH = Path(__file__).resolve().parent / "logs" / "pipeline_llm_usage.jsonl"
 
+# ── 每日請求硬上限（2026-12-08 使用者核准）─────────────────────────────
+# 為什麼存在：AI Studio Usage 顯示 28 天 4,429 次請求，其中 12/1–2 一天衝到約 2,600 次
+#   ＋147 次 429 速率上限 → 「撞上限→重試→再撞」的風暴把 NT$113 燒掉。
+#   每次審查都有 token 上限，但**次數沒有上限**，所以加一道硬閘：
+#   當日 Gemini 請求數（成功＋失敗都算）達上限後，付費層直接視為不可用，
+#   由備援層（免費）接手；不阻斷審查流程、也不刪任何紀錄。
+#   LJ_GEMINI_DAILY_CAP 可覆寫；設 0 = 停用此閘（不建議）。
+DAILY_CAP_ENV = "LJ_GEMINI_DAILY_CAP"
+DEFAULT_DAILY_CAP = 800
+_daily_calls_cache: dict[str, int] = {}
+
+
+def _gemini_calls_today() -> int:
+    """當日 Gemini 請求數（讀 pipeline usage jsonl；模組內快取避免每次重掃）。"""
+    import datetime as _dt
+    today = _dt.date.today().isoformat()
+    if today in _daily_calls_cache:
+        return _daily_calls_cache[today]
+    n = 0
+    try:
+        if PIPELINE_USAGE_PATH.exists():
+            with PIPELINE_USAGE_PATH.open(encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if not line.strip():
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    if str(rec.get("ts") or "")[:10] != today:
+                        continue
+                    model = str(rec.get("model") or "")
+                    if "gemini" in model.lower():
+                        n += 1
+    except Exception:  # noqa: BLE001 讀不到就當 0，不因統計失敗擋審查
+        n = 0
+    _daily_calls_cache[today] = n
+    return n
+
+
+def _daily_cap() -> int:
+    try:
+        return int(os.environ.get(DAILY_CAP_ENV) or DEFAULT_DAILY_CAP)
+    except ValueError:
+        return DEFAULT_DAILY_CAP
+
 
 def _log_review_usage(model: str, usage: dict | None, ok: bool) -> None:
     """把一次審查呼叫的 token 用量寫進 pipeline usage jsonl（絕不含 prompt 內容與憑證）。"""
@@ -98,6 +144,9 @@ def _log_review_usage(model: str, usage: dict | None, ok: bool) -> None:
         PIPELINE_USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
         with PIPELINE_USAGE_PATH.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        day = rec["ts"][:10]
+        if "gemini" in model.lower():
+            _daily_calls_cache[day] = _daily_calls_cache.get(day, 0) + 1
     except Exception as e:  # noqa: BLE001 落帳失敗不得阻斷審查（但需可見）
         print(f"[review-usage] ⚠️ 落帳失敗：{type(e).__name__}: {e}")
 
@@ -248,6 +297,12 @@ def _call_gemini(base: str, key: str, model: str, prompt: str, max_tokens: int,
     三者皆由 `review()` 統一視為「該層失敗」。URL 帶 key 屬 Gemini 原生設計；
     本函式不回傳、不記錄任何憑證。
     """
+    # 每日請求硬上限：達到即視為本層不可用（交由免費備援層接手），避免重試風暴燒錢。
+    _cap = _daily_cap()
+    if _cap > 0:
+        _used = _gemini_calls_today()
+        if _used >= _cap:
+            raise _LayerBlocked(f"每日 Gemini 請求上限已達（{_used}/{_cap}），本層暫停")
     last_finish = ""
     for cap in (max_tokens, max(max_tokens, 8192) * 2):
         try:

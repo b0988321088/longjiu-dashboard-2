@@ -151,6 +151,32 @@ def gemini_days_left(window_days: int = 7) -> tuple[float | None, float, int]:
     return bal / daily_twd, daily_twd, calls
 
 
+def gemini_calls_today() -> tuple[int, int]:
+    """今日 Gemini 請求數 / 每日硬上限（與 review_chain 同一口徑）。"""
+    used = 0
+    try:
+        path = LJ / "logs" / "pipeline_llm_usage.jsonl"
+        today = date.today().isoformat()
+        if path.exists():
+            with path.open(encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if not line.strip():
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    if str(rec.get("ts") or "")[:10] == today and "gemini" in str(rec.get("model") or "").lower():
+                        used += 1
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        cap = int(os.environ.get("LJ_GEMINI_DAILY_CAP") or 800)
+    except ValueError:
+        cap = 800
+    return used, cap
+
+
 def ds_daily_burn() -> tuple[float, str]:
     """DS 日耗（CNY）＝ cost_rates 單一口徑（2026-09-22 統一定案）。
 
@@ -203,7 +229,12 @@ def main():
             else:
                 gm_span = f"約 {gm_days:,.0f} 天"
             gm_extra = f"｜日均 NT${gm_burn:.2f}（近 7 日實測）→ {gm_span} {gm_flag}"
-        lines.append(f"- Gemini    {gemini_log_balance()}{gm_extra}")
+        try:
+            _used, _cap = gemini_calls_today()
+            _cap_note = f"｜今日請求 {_used}/{_cap}" if _cap else f"｜今日請求 {_used}"
+        except Exception:  # noqa: BLE001
+            _cap_note = ""
+        lines.append(f"- Gemini    {gemini_log_balance()}{gm_extra}{_cap_note}")
     elif gm_state == "depleted":
         lines.append(f"- Gemini    ⛔ {gm_note} → 需儲值")
     elif gm_state == "rate_limit":
