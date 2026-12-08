@@ -257,6 +257,8 @@ def build_dividend_card(snap):
 
     def _m(v):
         # 小額（單檔年配息可能只有幾千元）不可四捨五入成 0 或整數
+        if not v:
+            return "0"
         if abs(v) >= 1000:
             return f"{v:,.0f}"
         if abs(v) >= 10:
@@ -376,6 +378,26 @@ def build_dividend_card(snap):
     miss_note = (f'<p style="color:#fbbf24;font-size:11px;margin:6px 0 0">'
                  f'⚠️ 未持有／缺持股資料：{"、".join(miss)}</p>') if miss else ""
 
+    # 本月實收對照（與儀表板「每月收入與獲利總覽」同源：snapshot.dividend_records[YYYY-MM]）
+    # 目的：避免把「三檔 ETF 年化月均」誤讀成「本月配息實收」
+    _td = date.today()
+    _mrec = (snap.get("dividend_records") or {}).get(f"{_td.year:04d}-{_td.month:02d}") or {}
+    _m_ins = sum(_n(v) for k, v in _mrec.items() if ("保單" in k or "人壽" in k))
+    _m_etf = sum(_n(v) for k, v in _mrec.items() if "ETF" in k)
+    _m_fnd = sum(_n(v) for k, v in _mrec.items()
+                 if ("ETF" not in k and "保單" not in k and "人壽" not in k))
+    _m_tot = _m_ins + _m_etf + _m_fnd
+    _m_txt = ""
+    if _mrec:
+        _m_txt = (
+            '<div style="background:#0b1220;border:1px dashed #475569;border-radius:10px;'
+            'padding:8px 10px;margin:8px 0 2px">'
+            f'<div style="color:#94a3b8;font-size:10px">{_td.month} 月迄今全部配息實收（含基金與保單）</div>'
+            f'<div style="color:#f1f5f9;font-size:15px;font-weight:800">{_m(_m_tot)}</div>'
+            f'<div style="color:#94a3b8;font-size:10.5px">基金 {_m(_m_fnd)}／保單撥回 {_m(_m_ins)}／'
+            f'ETF {_m(_m_etf)}</div></div>'
+        )
+
     return (
         f'<div class="luxury-card p-6" id="dividend-monthly">{_head}'
         f'<p style="color:#94a3b8;font-size:11px;margin:0 0 8px">'
@@ -389,7 +411,7 @@ def build_dividend_card(snap):
         f'<td {td}><b>{_m(tot_mv)}</b></td><td {td}>—</td>'
         f'<td {td}><b>{_m(tot_year)}</b></td><td {td}><b>{_m(month_now)}</b></td>'
         f'<td {td}><b>{_m(month_st)}</b></td></tr>'
-        f'</table>{kpi}'
+        f'</table>{kpi}{_m_txt}'
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">'
         '<div><div style="color:#94a3b8;font-size:10.5px;margin-bottom:3px">下一次配息</div>'
         f'<ul style="margin:0;padding-left:16px;color:#e2e8f0;font-size:11px">{nxt_html}</ul></div>'
