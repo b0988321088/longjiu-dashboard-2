@@ -265,24 +265,44 @@ def calibrate_sources() -> dict:
     fund_dividend_monthly = _div_by_type["基金"]
     
     # ETF 除息時程表（HTML）
+    # 2026-12-08 使用者指定：精簡、不留過期資料
+    #   已除息 → 只留最近 45 天內；下一梯次 → 只留除息日未到（或日期待公告）
+    #   防復發：過濾在渲染端做，snapshot 內舊筆數不再逐月膨脹成整頁歷史
     _etf_div = snap.get("etf_dividend_schedule", {})
+    _td_dt = date.today()
+
+    def _md(s):
+        _m2 = re.match(r"(\d{1,2})/(\d{1,2})", str(s or ""))
+        if not _m2:
+            return None
+        try:
+            return date(_td_dt.year, int(_m2.group(1)), int(_m2.group(2)))
+        except Exception:
+            return None
+
+    _wd = ['一', '二', '三', '四', '五', '六', '日']
     _etf_table = "<table style='width:100%;font-size:14px;border-collapse:collapse;margin-top:8px'><thead><tr style='background:#f0f0f5'><th>ETF</th><th>狀態</th><th>除息日</th><th>配息</th><th>發放日</th></tr></thead><tbody>"
-    for status_label, status_key in [("✅ 已除息","已除息"), ("🔜 下一梯次","下一梯次")]:
+    _kept = 0
+    for status_label, status_key in [("✅ 已除息", "已除息"), ("🔜 下一梯次", "下一梯次")]:
         items = _etf_div.get(status_key, {})
         for ticker, info in items.items():
             _ex = info.get("除息日") or info.get("預計除息", "")
-            # 自動加星期
-            try:
-                _ex_dt = datetime.strptime(f"2026/{_ex.replace('月初','')}", "%Y/%m/%d") if '/' in _ex else None
-                _ex = f"{_ex}({['一','二','三','四','五','六','日'][_ex_dt.weekday()]})" if _ex_dt else _ex
-            except: pass
-            _dv = f"{info.get('配息','')}元" if info.get('配息') else "-"
+            _ex_dt = _md(_ex)
+            if _ex_dt:
+                if status_key == "已除息" and (_td_dt - _ex_dt).days > 50:
+                    continue
+                if status_key == "下一梯次" and _ex_dt < _td_dt:
+                    continue
+            _ex_show = f"{_ex}({_wd[_ex_dt.weekday()]})" if _ex_dt and re.fullmatch(r"\d{1,2}/\d{1,2}", str(_ex)) else _ex
+            _dv_raw = info.get('配息', '')
+            _dv = f"{_dv_raw}元" if isinstance(_dv_raw, (int, float)) else (str(_dv_raw) or "-")
             _pay = info.get("發放日", "")
-            try:
-                _pay_dt = datetime.strptime(f"2026/{_pay}", "%Y/%m/%d") if '/' in _pay else None
-                _pay = f"{_pay}({['一','二','三','四','五','六','日'][_pay_dt.weekday()]})" if _pay_dt else _pay
-            except: pass
-            _etf_table += f"<tr><td>{ticker}</td><td>{status_label}</td><td>{_ex}</td><td>{_dv}</td><td>{_pay}</td></tr>"
+            _pay_dt = _md(_pay)
+            _pay_show = f"{_pay}({_wd[_pay_dt.weekday()]})" if _pay_dt and re.fullmatch(r"\d{1,2}/\d{1,2}", str(_pay)) else _pay
+            _etf_table += f"<tr><td>{ticker}</td><td>{status_label}</td><td>{_ex_show}</td><td>{_dv}</td><td>{_pay_show}</td></tr>"
+            _kept += 1
+    if not _kept:
+        _etf_table += "<tr><td colspan='5' style='color:#888'>近 45 天無除息紀錄</td></tr>"
     _etf_table += "</tbody></table>"
     
     # 下次除息資訊（從 relay_calendar 讀取）
