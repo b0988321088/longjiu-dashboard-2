@@ -754,11 +754,11 @@ def _mio_div_split(snap, month, detail=False):
 
 
 def _mio_div_rows(snap, month):
-    """配息拆解卡片用的四桶分流（國泰人壽基金／其他基金／ETF／保單撥回）。
+    """配息拆解卡片用的四桶分流（國泰銀行基金／其他基金／ETF／保單撥回）。
 
-    基金內部再分「國泰人壽平台」與「其他（鉅亨等）」：來源由
+    基金內部再分「國泰銀行（國泰世華信託）平台」與「其他（鉅亨等）」：來源由
     snapshot.dividend_source_map 明確指定，查不到一律歸「其他基金」——
-    不靠名稱關鍵字猜（例：鉅亨的「國泰台灣高股息B」名字有國泰，但不屬國泰人壽平台）。
+    不靠名稱關鍵字猜（例：鉅亨的「國泰台灣高股息B」名字有國泰，但不屬國泰銀行平台）。
     """
     out, total, items = _mio_div_split(snap, month, detail=True)
     smap = {_mio_norm(k): v for k, v in (snap.get("dividend_source_map") or {}).items()}
@@ -767,7 +767,18 @@ def _mio_div_rows(snap, month):
             "unclassified": out.get("unclassified") or []}
     for name, cls, amt in items:
         if cls == "fund":
-            if smap.get(_mio_norm(name)) == "國泰":
+            _src = smap.get(_mio_norm(name))
+            if _src is None:
+                # 2026-12-08：名稱未列於 dividend_source_map 時，退回 dividend_bank 的入帳行判定
+                #   （國泰＝類別基金且入帳國泰世華）。原本查不到就歸「其他基金」，
+                #   一旦配息項目改名或新增（如 12 月國泰銀行兩筆），就會全部掉進其他基金。
+                try:
+                    from dividend_bank import resolve as _dbr
+                    _bk, _gp = _dbr(name, snap, month)
+                except Exception:
+                    _bk, _gp = "", ""
+                _src = "國泰" if (_gp == "基金" and _bk == "國泰世華") else ""
+            if _src == "國泰":
                 rows["cathay"] += amt
                 rows["cathay_n"] += 1
             else:
@@ -931,10 +942,11 @@ def build_monthly_overview(snap, history):
         basis_txt += f"｜實收含一次性補發 {_mio_money(_retro_amt)}（非常態、12 月起回常態 {_mio_money(_sal_norm)}）"
 
     div_lines = []
-    # 2026-11-23 使用者指示：拆解要看得出來源 → 國泰人壽基金／其他基金／ETF／保單撥回 四行
+    # 2026-11-23 使用者指示：拆解要看得出來源 → 國泰銀行基金／其他基金／ETF／保單撥回 四行
+    # 2026-12-08 更正：國泰三檔是「國泰世華銀行信託基金」，非國泰人壽保單
     _rows, _rtot = _mio_div_rows(snap, month)
     if _rows and (_rows["cathay"] or _rows["other_fund"] or _rows["etf"]):
-        div_lines.append(line(f"國泰人壽基金（{_rows['cathay_n']} 筆）", _mio_money(_rows["cathay"])))
+        div_lines.append(line(f"國泰銀行基金（{_rows['cathay_n']} 筆）", _mio_money(_rows["cathay"])))
         div_lines.append(line(f"其他基金（鉅亨等，{_rows['other_n']} 筆）", _mio_money(_rows["other_fund"])))
         div_lines.append(line(f"ETF 配息（{_rows['etf_n']} 筆）", _mio_money(_rows["etf"])))
         div_lines.append(line(f"保單撥回（{_rows['pc_n']} 筆）", _mio_money(_rows["policy_credit"]), "text-amber-300",
