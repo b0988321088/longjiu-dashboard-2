@@ -3076,3 +3076,10 @@
 {"ts": "2026-12-09T14:12:26", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1321, "cached": 1152, "out": 191, "ok": true}
 {"ts": "2026-12-09T14:12:32", "model": "deepseek-chat", "caller": "run_daily.py", "in": 644, "cached": 510, "out": 177, "ok": true}
 {"ts": "2026-12-09T14:13:23", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 568, "cached": 384, "out": 691, "ok": true}
+{"ts": "2026-12-09T14:30:51", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1268, "cached": 1024, "out": 231, "ok": true}
+{"ts": "2026-12-09T14:30:54", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1321, "cached": 1152, "out": 180, "ok": true}
+{"ts": "2026-12-09T14:30:58", "model": "deepseek-chat", "caller": "run_daily.py", "in": 644, "cached": 510, "out": 158, "ok": true}
+{"ts": "2026-12-09T14:31:41", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1268, "cached": 1024, "out": 208, "ok": true}
+{"ts": "2026-12-09T14:31:44", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1321, "cached": 1152, "out": 187, "ok": true}
+{"ts": "2026-12-09T14:31:49", "model": "deepseek-chat", "caller": "run_daily.py", "in": 644, "cached": 510, "out": 157, "ok": true}
+{"ts": "2026-12-09T14:32:41", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 568, "cached": 384, "out": 685, "ok": true}
