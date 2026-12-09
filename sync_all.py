@@ -246,6 +246,10 @@ def main():
         ("決策卡（美元）", "python build_currency_beta_card.py"),
         ("Hub 中繼頁（4 個）", "python build_hub_pages.py"),
         ("儀表板注入", "python build_dashboard.py"),
+        # 2026-12-09 血淚：Pages allowlist 只從「首頁引用」自動展開，hub 內才連到的頁
+        #   （如 structural_health_YYYYMMDD.html）不會進站 → 線上 404（repo 內有檔）。
+        #   每次產完頁面就重算 allowlist，並在 build_pages_site 步驟 fail-loud 驗證。
+        ("Pages allowlist 展開", "python scripts/gen_pages_allowlist.py"),
         # 2026-08-29 v4：雷達資料同步驗證（radar_state.json 存在 + 政策面非空 + 三處產出含雷達結論）
         #     血淚：institutional_flow.py 讀 policy_notes 用 .get("內容") 但結構是新聞dict → 政策面空白沒人發現
         ("雷達同步驗證", "python -c \"import json; r=json.load(open('radar_state.json',encoding='utf-8')); pn=r.get('policy_notes') or {}; assert any(str(_k).startswith('新聞') for _k in pn) or pn.get('原油綜合判斷'), '❌ radar_state.policy_notes 空白'; sig=r.get('signals') or {}; assert sig, '❌ radar_state.signals 空白'; print('✅ 雷達資料完整（signals', len(sig), '項 + 政策面', len(pn), '筆）')\""),
