@@ -2176,8 +2176,8 @@
   "comment": "不預言金融危機，做前置風險偵測；不恐慌殺盤，不主動擴張風險曝險，握好現金彈藥。只產生警示與操作建議，永不自動下單。",
   "indicators": {
    "buffett_index_pct": null,
-   "us30y": 5.366,
-   "us30y_date": "2026-12-07",
+   "us30y": 5.367,
+   "us30y_date": "2026-12-08",
    "ai_magnificent7_share_pct": null,
    "put_premium_cost_pct": null,
    "us_equity_actual_pct": 34,
@@ -7334,7 +7334,7 @@
   "credit_line_note": "⚠️ 無真值來源：可動用信用額度（未動用質押額度／保單借款空間）尚未建檔 → 壓力測試不得推估",
   "語義": "現金 2,168,831 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,268,831；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
   "source": "sot_targets.cash_layers（派生：cash_total／restricted_cash／cash_floor）",
-  "derived_at": "2026-12-08"
+  "derived_at": "2026-12-09"
  },
  "metrics_registry": {
   "metric_version": "2.0.0",
@@ -7361,25 +7361,25 @@
   },
   "標註規則": "凡顯示未達標（B 級／<100%）處，一律附「（度量修正 v2.0.0，非資產變動）」；月報需獨立一行「口徑變更影響」",
   "source": "sot_targets.metrics_registry",
-  "derived_at": "2026-12-08"
+  "derived_at": "2026-12-09"
  },
  "us30y_gate": {
   "status": "OK",
-  "value": 5.366,
-  "as_of": "2026-12-07",
-  "ref_date": "2026-12-08",
+  "value": 5.367,
+  "as_of": "2026-12-08",
+  "ref_date": "2026-12-09",
   "lag_days": 1,
   "lag_calendar_days": 1,
   "max_lag_days": 3,
   "red_line": 5.3,
-  "streak_days": 70,
-  "mode_a_streak_days": 70,
-  "red_line_streak_days": 7,
+  "streak_days": 71,
+  "mode_a_streak_days": 71,
+  "red_line_streak_days": 8,
   "below_red_line": false,
   "risk_warning": true,
   "mode": "advisory",
   "macro_caution": true,
-  "macro_caution_reason": "US30Y 5.366% ≥ 紅線 5.3%（模式A streak 70 日／紅線 streak 7 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
+  "macro_caution_reason": "US30Y 5.367% ≥ 紅線 5.3%（模式A streak 71 日／紅線 streak 8 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
   "redline_stage": 4,
   "unfreeze_allowed": true,
   "條件閘門通過": true,
@@ -7516,7 +7516,7 @@
     "LTV_app_date": "2026-11-30",
     "LTV_app_fresh": false,
     "LTV_app_stale": true,
-    "LTV_app_age_days": 8,
+    "LTV_app_age_days": 9,
     "LTV_app_gap_pp": 0.0,
     "維持率_自算_pct": 194.86,
     "維持率_App_pct": 195.58,
@@ -7621,12 +7621,12 @@
    },
    "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）"
   },
-  "reason": "讀值日 2026-12-07（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝✅",
+  "reason": "讀值日 2026-12-08（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝✅",
   "source": "sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）"
  },
  "redline_policy": {
   "policy": "REDLINE_LONG_DURATION_POLICY",
-  "streak_days": 70,
+  "streak_days": 71,
   "stage": 4,
   "階段區間": "60–∞ 天",
   "應做事項": "CIO 必須重新審查「原本解凍邏輯是否仍適用」",
@@ -7656,7 +7656,7 @@
    }
   ],
   "source": "sot_targets.redline_policy（使用者 2026-09-30 定案）",
-  "derived_at": "2026-12-08"
+  "derived_at": "2026-12-09"
  },
  "rent_note_20260930": "大義街 1 樓店面 10 月租金 24,000 於 2026-09-30 提前入帳 → 歸 2026-10-01（9 月租金實收維持 77,100）；現金 3,752,961 已含此筆。",
  "last_updated": "2026-12-08",
@@ -10326,11 +10326,11 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-08 16:10:12",
-  "last_date": "2026-12-08",
+  "updated_at": "2026-12-09 09:10:29",
+  "last_date": "2026-12-09",
   "usd_twd": 32.969,
-  "r1_pct": -0.21,
-  "r5_pct": 0.29,
+  "r1_pct": 0.01,
+  "r5_pct": 0.21,
   "high_60d": 33.189,
   "low_60d": 31.68,
   "usd_exposure_twd": 16343679,
@@ -12078,5 +12078,15 @@
    }
   }
  },
- "dividend_caliber_20261208": "使用者 2026-12-08 定版配息口徑：保單配息（安聯 A/B、第一金撥回）入帳台新；基金配息國泰世華銀行（富達／B11／聯博 AD）入帳國泰世華；鉅亨平台小額基金配息入帳台新。入帳行解析邏輯集中於 dividend_bank.py，日報逐筆表與儀表板配息卡共用。"
+ "dividend_caliber_20261208": "使用者 2026-12-08 定版配息口徑：保單配息（安聯 A/B、第一金撥回）入帳台新；基金配息國泰世華銀行（富達／B11／聯博 AD）入帳國泰世華；鉅亨平台小額基金配息入帳台新。入帳行解析邏輯集中於 dividend_bank.py，日報逐筆表與儀表板配息卡共用。",
+ "policy_conversion_defer_20261209": {
+  "裁決日": "2026-12-09",
+  "裁決來源": "使用者 Telegram 裁決（2026-12-09）",
+  "裁決": "⏸️ 延後：新一輪保單轉換評估，原定 2026-12-09（12/08 摩根除息後重評）→ 延至 2026-12-16",
+  "前次紀錄": "2026-12-05 使用者裁決暫緩（美股回檔風險、現階段不宜大動作），待 12/08 摩根除息完成後再評估",
+  "範圍": "僅調整評估日期；不改金額、不動部位、不恢復交易額度、不產生買進授權",
+  "不受影響": "11/26 已完成的 1,000,000 轉換（安聯A → JPM 多重收益 USDEQ5440）部位不動、不重評",
+  "下次檢視": "2026-12-16",
+  "source": "user_telegram_defer_20261209"
+ }
 }
