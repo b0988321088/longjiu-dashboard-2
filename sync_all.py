@@ -231,6 +231,20 @@ def main():
         ("再平衡報告", "python build_rebalance_report.py"),
         # 2026-08-29：再平衡儀表板（雷達+政策面+本週投資計劃）— 之前 sync_all 漏跑，導致雷達更新後儀表板舊
         ("再平衡儀表板", "python build_rebalance_dashboard.py"),
+        # 2026-12-09：這四頁原本只在早上 07:00 cron 產一次，13:00 真值更新後就停在早上數字
+        #   （使用者要求「全面檢查未同步資料」時抓到 rebalance_eval／structural_health／
+        #    performance_attribution／drawdown_review 仍顯示 25,778,673）。
+        ("再平衡評估頁", "python build_rebalance_eval_html.py"),
+        ("結構健檢", "python build_structural_health.py"),
+        ("績效歸因", "python build_monthly_attribution.py"),
+        ("本月跌幅檢討", "python drawdown_review.py"),
+        # 2026-12-09 血淚：以下四支產生器從未納入 sync_all → 首頁的「CEO 儀表板／審計儀表板／
+        #   決策卡」連結停在 12/04、Hub 中繼頁停在 12/06（使用者抓到「有未同步的頁面」）。
+        #   全部排在「儀表板注入」之前，build_dashboard 才能解析到當日檔名。
+        ("CEO 儀表板", "python build_ceo_dashboard.py"),
+        ("審計儀表板", "python build_audit_dashboard.py"),
+        ("決策卡（美元）", "python build_currency_beta_card.py"),
+        ("Hub 中繼頁（4 個）", "python build_hub_pages.py"),
         ("儀表板注入", "python build_dashboard.py"),
         # 2026-08-29 v4：雷達資料同步驗證（radar_state.json 存在 + 政策面非空 + 三處產出含雷達結論）
         #     血淚：institutional_flow.py 讀 policy_notes 用 .get("內容") 但結構是新聞dict → 政策面空白沒人發現
