@@ -3,7 +3,7 @@
 讀 data/ceo_analysis_{today}.json（CEO cron 產出）+ snapshot.json → 渲染儀表板 HTML
 若 JSON 不存在 → 從 snapshot 產生基本版（KPI+穿透），策略段落留待 cron 補
 """
-import json, datetime, os, sqlite3, re
+import json, datetime, os, sqlite3, re, glob
 from sot_targets import real_estate_value  # 2026-10-04 P0 假真值退路清除（不動產單一入口）
 
 REPO = os.path.dirname(os.path.abspath(__file__))
@@ -69,10 +69,24 @@ else:
 
 # CEO 分析 JSON（cron 產出；無則用基本）
 aj = os.path.join(REPO, "data", f"ceo_analysis_{today}.json")
+_an_date, _an_fallback = today, False
 if os.path.exists(aj):
     A = json.load(open(aj, encoding="utf-8"))
 else:
-    A = {"摘要": f"CEO 深度分析儀表板 {today}（等待 cron 產出完整分析）", "決策": [], "建議": [], "隱憂": []}
+    # 2026-12-09 血淚：分析由每週五 18:35 的 cron（b65872599f0e）產出，平日必然沒有當日檔，
+    #   舊寫法直接吐「本次分析未產出」四塊空卡（使用者：CEO 儀表板請修復）。
+    #   改為回溯最近一版分析，並在頁首標明分析基準日；數字區塊仍全部現算。
+    A, _an_fallback = None, True
+    for _p in reversed(sorted(glob.glob(os.path.join(REPO, "data", "ceo_analysis_*.json")))):
+        try:
+            A = json.load(open(_p, encoding="utf-8"))
+            _an_date = os.path.basename(_p)[len("ceo_analysis_"):-len(".json")]
+            break
+        except Exception:
+            continue
+    if A is None:
+        A = {"摘要": f"CEO 深度分析儀表板 {today}（尚無任何分析檔）", "決策": [], "建議": [], "隱憂": [], "市場": []}
+        _an_date, _an_fallback = "", False
 
 def kpi(label, val, sub, color="#3b82f6"):
     return f"""<div style="flex:1;min-width:160px;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
@@ -92,9 +106,32 @@ def card(title, emoji, body):
 <h3 style="font-size:14px;font-weight:800;margin:0 0 8px">{emoji} {title}</h3>{body}</div>"""
 
 # 決策表
+# 決策表：優先用「今天真正發生過的裁決」（dashboard_decisions，source=user），
+#   分析 JSON 的「決策」只是每週五那一版的內容，平日拿它當今日決策就是拿舊資料充數（2026-12-09 修）。
 dec_rows = ""
-for d in A.get("決策", []):
-    dec_rows += f"<tr><td style='padding:5px 10px;border-bottom:1px solid #e5e7eb'>{d.get('類型','')}</td><td style='padding:5px 10px;border-bottom:1px solid #e5e7eb'>{d.get('標的','')}</td><td style='padding:5px 10px;border-bottom:1px solid #e5e7eb;text-align:right'>{d.get('裁決','')}</td></tr>"
+_dec_src, _dec_label = [], ""
+try:
+    _dd = json.load(open(os.path.join(REPO, "dashboard_decisions.json"), encoding="utf-8"))
+    for _x in (_dd.get("decisions") or []):
+        _ts = str(_x.get("timestamp") or "")
+        if not _ts.startswith(today):
+            continue
+        if str(_x.get("source") or "") != "user":       # 只看使用者裁決，排除系統自動紀錄
+            continue
+        _task = str(_x.get("task") or "")
+        if any(_k in _task for _k in ("日報", "穿透", "產出")):   # 產出紀錄不是決策
+            continue
+        _dec_src.append(("裁決", _task, str(_x.get("status") or "")))
+    if _dec_src:
+        _dec_label = f"（{today} 使用者裁決，來源 dashboard_decisions）"
+except Exception as _dde:
+    print(f"⚠️ dashboard_decisions 讀取失敗，改用分析 JSON 決策：{type(_dde).__name__}: {_dde}")
+if not _dec_src:
+    _dec_src = [(str(d.get("類型", "")), str(d.get("標的", "")), str(d.get("裁決", ""))) for d in A.get("決策", [])]
+    if _dec_src:
+        _dec_label = f"（分析基準日 {_an_date or '—'}）"
+for _t, _o, _v in _dec_src:
+    dec_rows += f"<tr><td style='padding:5px 10px;border-bottom:1px solid #e5e7eb'>{_t}</td><td style='padding:5px 10px;border-bottom:1px solid #e5e7eb'>{_o}</td><td style='padding:5px 10px;border-bottom:1px solid #e5e7eb;text-align:right'>{_v}</td></tr>"
 
 # 預先組各區塊（避免 f-string 內嵌 f-string，3.11 相容）
 def table(header, rows_html, num_cols=3):
@@ -292,7 +329,7 @@ _pen_tgt_txt = (f"（目標 台{_tgt_pct('台股市值型')}/美{_tgt_pct('美�
                 f"/債{_tgt_pct('債券')}/現{_tgt_pct('現金')}）")
 pen_card = card(f"一、穿透分布{_pen_tgt_txt}", "🎯",
     f"""<table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="color:#6e6e73"><th style="text-align:left;padding:6px 10px">桶</th><th style="text-align:right;padding:6px 10px">金額</th><th style="text-align:right;padding:6px 10px">現況</th></tr>{pen_rows}</table>""")
-dec_card = card("五、今日決策", "⚖️",
+dec_card = card(f"五、今日決策{_dec_label}", "⚖️",
     f"""<table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="color:#6e6e73"><th style="text-align:left;padding:5px 10px">類型</th><th style="text-align:left;padding:5px 10px">標的</th><th style="text-align:right;padding:5px 10px">裁決</th></tr>{dec_rows}</table>""")
 
 # footer「下次」動態化：下一個週五 20:00
@@ -302,6 +339,17 @@ while _next.weekday() != 4:  # 4 = 週五
 if _next <= datetime.date.today():
     _next += datetime.timedelta(days=7)
 _next_txt = f"{_next.year}-{_next.month:02d}-{_next.day:02d}（五）20:00"
+# 2026-12-09：分析基準日橫幅（分析每週五產出，平日以最近一版補；數字仍為當日真值）
+_wd = "一二三四五六日"[datetime.date(*[int(x) for x in today.split("-")]).weekday()]
+if _an_fallback and _an_date:
+    _an_banner = (f"<div style=\"background:#fff7ed;border:1px solid #fdba74;border-radius:12px;"
+                  f"padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#9a3412\">"
+                  f"📌 策略段落（隱憂／市場影響／建議／決策）＝分析基準日 <b>{_an_date}</b>"
+                  f"（CEO 深度分析每週五 18:35 產出，{today} 為週{_wd}）；"
+                  f"本頁所有<b>數字</b>均為 {today} 真值。</div>")
+else:
+    _an_banner = ""
+
 html = f"""<div style="background:#f5f5f7;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;padding:20px;max-width:1000px;margin:0 auto">
 <h1 style="font-size:22px;font-weight:900;margin:0 0 2px">🏛️ 龍九控股 CEO 深度分析儀表板</h1>
 <div style="font-size:13px;color:#6e6e73;margin-bottom:16px">{today}（{'一二三四五六日'[datetime.date.today().weekday()]}）｜ 真值來源：snapshot.json + CEO 分析</div>
@@ -313,6 +361,8 @@ html = f"""<div style="background:#f5f5f7;font-family:-apple-system,'PingFang TC
 {kpi4}
 {kpi5}
 </div>
+
+{_an_banner}
 
 {chg_card}
 
