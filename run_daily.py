@@ -1221,6 +1221,19 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
             # 2026-12-03：配息承接門檻一律讀 SoT（defensive_combined_metric.門檻＝40），
             # 原本寫死 ≥60% → 12/01 政策升級後成為舊值（儀表板口徑檢查 C1 FAIL）。
             _dcm_thr = float((_snap_dd.get("defensive_combined_metric") or {}).get("門檻") or 0) or None
+            # 2026-12-09 使用者核准：風險緩衝三層（常設指令）→ 日報常駐一段，數字全動態
+            _rc = (_snap_dd.get("risk_cushion_plan") or {})
+            _rc2 = _rc.get("第2層_現金目標") or {}
+            _rc3 = _rc.get("第3層_保險絲") or {}
+            _rcfx = _rc.get("匯率條款") or {}
+            _rc_cash = float(_snap_dd.get("cash_total") or _snap_dd.get("cash") or 0)
+            _rc_goal = float(_rc2.get("目標") or 0)
+            _rc_gap = max(_rc_goal - _rc_cash, 0)
+            _rc_30y = float((_snap_dd.get("us30y_gate") or {}).get("value") or 0)
+            _rc_txt = (f'<p style="margin:6px 0">💰 <b>風險緩衝（三層常設）</b>：現金 <b>{_rc_cash:,.0f}</b>／目標 {_rc_goal:,.0f}'
+                       f'（差 {_rc_gap:,.0f}）｜新錢只進 3–6 個月短天期、配息不再進長債｜'
+                       f'保險絲：US30Y ≥{float(_rc3.get("US30Y門檻") or 0):.2f}% 連 {int(_rc3.get("連續交易日") or 0)} 日 → 提前還質押 1,000,000'
+                       f'（現 {_rc_30y:.3f}%）｜匯率 ≥{float(_rcfx.get("USD_TWD門檻") or 0):.1f} 分批換回</p>') if _rc else ""
             _dual_dim = f"""<div class="callout" style="border-left:3px solid #8b5cf6;margin-top:10px">
   <h3>🧭 雙維度資產定位（2026-08-21 定稿）</h3>
   <p style="margin:4px 0">🛡️ <b>防禦維度 {_df.get('佔比',0)}%</b>（{_df.get('公式','')}｜抗跌/LTV保護）＝ 債券 {_dc2.get('債券類',0):,} + 現金 {_dc2.get('現金/貨幣停泊',0):,} + 低波 {_dc2.get('低波高股息防禦',0):,} + 配息型基金權益 {_dc2.get('配息型基金權益',0):,} + 避險衛星（2026-10-30 結案，不計入；黃金部位保留於原五桶）</p>
@@ -1228,6 +1241,7 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
   <p style="font-size:11px;color:#94a3b8;margin:4px 0">核心：配息≠防守，兩維度分離計算、獨立風控；{_df.get('備註','')}</p>
   <p style="margin:8px 0 2px 0">🎯 <b>四大市場情境（當前：區間震盪）：</b>多頭 防禦≥40/收入≥60/LTV≤55 ｜ <b>震盪 防禦≥50/收入≥65/LTV≤52</b> ｜ 股債雙殺 防禦≥55/收入≥70/LTV≤50 ｜ 熊市 防禦≥60/收入≥70/LTV≤48</p>
   <p style="font-size:12px;margin:4px 0">📐 現況對照（震盪標準 防禦≥50／收入≥65）：防禦 {_df.get('佔比',0):.1f}% {'✅' if _df.get('佔比',0)>=50 else '⚠️ 未達'}（抗跌／LTV 保護；配息承接判準＝合併口徑 {(_dcm_pct or 0):.1f}% ≥{_dcm_thr:g}% {'✅ 已足' if _dcm_thr and (_dcm_pct or 0)>=_dcm_thr else '⚠️ 不足'}，兩者不同問題、勿混讀） ｜ 收入 {_inc.get('佔比',0):.1f}% {'✅' if _inc.get('佔比',0)>=65 else '⚠️ 未達'}｜LTV 見第八章風險紅線（動態）</p>
+  {_rc_txt}
 </div>"""
     except Exception:
         _dual_dim = ""

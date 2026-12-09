@@ -31,11 +31,26 @@ STATE = BASE / "usd_fx_state.json"
 SNAP = BASE / "snapshot.json"
 
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=3mo&interval=1d"
+YAHOO_TYX = "https://query1.finance.yahoo.com/v8/finance/chart/%5ETYX?range=1mo&interval=1d"
 
 L1_DAY_PCT = 2.0      # 單日升值門檻（%）
 L2_5D_PCT = 4.0       # 5 日累計升值門檻（%）
 L3_STRONG = 31.0      # 台幣強端關卡
-L4_WEAK = 33.0        # 台幣弱端關卡
+L4_WEAK = 33.0        # 台幣弱端關卡（停止美元加碼）
+# 2026-12-09 使用者核准：風險緩衝三層的保險絲（門檻一律讀 snapshot.risk_cushion_plan，讀不到才用這裡的預設）
+L5_30Y = 5.50         # US30Y 觸發（提前還質押）
+L5_DAYS = 3           # 連續交易日
+L5_REARM = 5.40       # 回落至此以下解除
+L6_FX_BACK = 33.5     # 台幣貶破此值 → 分批把美元換回台幣
+
+
+def _plan() -> dict:
+    try:
+        snap = json.loads(SNAP.read_text(encoding="utf-8"))
+        return snap.get("risk_cushion_plan") or {}
+    except Exception:
+        return {}
+
 
 
 def _curl(url: str) -> str:
@@ -47,9 +62,9 @@ def _curl(url: str) -> str:
         return ""
 
 
-def fetch_series() -> list[tuple[str, float]]:
+def fetch_series(url: str = YAHOO) -> list[tuple[str, float]]:
     """回傳 [(YYYY-MM-DD, close), ...] 由舊到新；失敗回 []"""
-    raw = _curl(YAHOO)
+    raw = _curl(url)
     if not raw:
         return []
     try:
@@ -81,7 +96,7 @@ def pct(a: float, b: float) -> float:
     return (a / b - 1.0) * 100.0 if b else 0.0
 
 
-def evaluate(series: list[tuple[str, float]], st: dict) -> tuple[list[str], dict]:
+def evaluate(series: list[tuple[str, float]], st: dict, series30: list[tuple[str, float]] | None = None) -> tuple[list[str], dict]:
     """回傳 (messages, new_state)。負值＝台幣升值。
 
     latch 語意（2026-11-14）：值存「觸發日」字串，不再存 bool。
@@ -136,11 +151,38 @@ def evaluate(series: list[tuple[str, float]], st: dict) -> tuple[list[str], dict
     elif last_v < L4_WEAK - 0.15 and latches.get("L4"):
         latches.pop("L4", None)
 
+    # L5 US30Y 保險絲（2026-12-09 使用者核准）：連續 N 日 ≥ 門檻 → 提前還質押
+    _p3 = (_plan().get("第3層_保險絲") or {})
+    _thr30 = float(_p3.get("US30Y門檻") or L5_30Y)
+    _days30 = int(_p3.get("連續交易日") or L5_DAYS)
+    v30 = [v for _, v in (series30 or [])]
+    d30 = series30[-1][0] if series30 else ""
+    if len(v30) >= _days30:
+        _recent = v30[-_days30:]
+        if all(x >= _thr30 for x in _recent) and _fresh("L5"):
+            msgs.append(
+                f"🔴 US30Y {v30[-1]:.3f}% 連續 {_days30} 個交易日 ≥{_thr30:.2f}%（{d30}）"
+                f" → 啟動保險絲：動用可動用現金 1,000,000 提前償還質押"
+                f"（LTV 效果 {_p3.get('LTV效果', '—')}、維持率 {_p3.get('維持率效果', '—')}）")
+            latches["L5"] = d30
+        elif v30[-1] < L5_REARM and latches.get("L5"):
+            latches.pop("L5", None)
+
+    # L6 匯率換回條款（與 L4 33.0「停止加碼」分開：33.5 才啟動分批換回）
+    _fx_back = float((_plan().get("匯率條款") or {}).get("USD_TWD門檻") or L6_FX_BACK)
+    if last_v >= _fx_back and _fresh("L6"):
+        msgs.append(f"🟠 USD/TWD {last_v:.3f} ≥{_fx_back:.1f}（{last_d}）→ 依保險絲條款分批把美元換回台幣")
+        latches["L6"] = last_d
+    elif last_v < _fx_back - 0.15 and latches.get("L6"):
+        latches.pop("L6", None)
+
     new_state = {
         "last_date": last_d,
         "last_value": round(last_v, 3),
         "r1_pct": round(r1, 2),
         "r5_pct": round(r5, 2),
+        "us30y": round(v30[-1], 3) if v30 else None,
+        "us30y_date": d30,
         "latches": latches,
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
@@ -193,7 +235,8 @@ def main(argv: list[str]) -> int:
         return 1
 
     st = load_state()
-    msgs, new_state = evaluate(series, st)
+    series30 = fetch_series(YAHOO_TYX)          # US30Y（保險絲 L5 用；抓不到不影響匯率監控）
+    msgs, new_state = evaluate(series, st, series30)
 
     # 同一天重跑不重複推播（除非 --force）
     if not force and st.get("last_date") == new_state["last_date"] and st.get("pushed"):

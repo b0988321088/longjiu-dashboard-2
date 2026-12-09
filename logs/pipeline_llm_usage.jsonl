@@ -3111,3 +3111,15 @@
 {"ts": "2026-12-09T15:17:48", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1321, "cached": 1152, "out": 198, "ok": true}
 {"ts": "2026-12-09T15:17:51", "model": "deepseek-chat", "caller": "run_daily.py", "in": 644, "cached": 510, "out": 138, "ok": true}
 {"ts": "2026-12-09T15:18:45", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 568, "cached": 384, "out": 964, "ok": true}
+{"ts": "2026-12-09T16:15:55", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 562, "cached": 256, "out": 714, "ok": true}
+{"ts": "2026-12-09T16:16:02", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 18031, "cached": 0, "out": 99, "ok": true}
+{"ts": "2026-12-09T16:16:03", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 17400, "cached": 0, "out": 136, "ok": true}
+{"ts": "2026-12-09T16:16:04", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 14785, "cached": 0, "out": 88, "ok": true}
+{"ts": "2026-12-09T16:16:05", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 7573, "cached": 0, "out": 93, "ok": true}
+{"ts": "2026-12-09T16:27:23", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1273, "cached": 256, "out": 194, "ok": true}
+{"ts": "2026-12-09T16:27:26", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1326, "cached": 256, "out": 206, "ok": true}
+{"ts": "2026-12-09T16:27:29", "model": "deepseek-chat", "caller": "run_daily.py", "in": 649, "cached": 0, "out": 209, "ok": true}
+{"ts": "2026-12-09T16:28:13", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1273, "cached": 1024, "out": 242, "ok": true}
+{"ts": "2026-12-09T16:28:14", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1326, "cached": 1152, "out": 187, "ok": true}
+{"ts": "2026-12-09T16:28:19", "model": "deepseek-chat", "caller": "run_daily.py", "in": 649, "cached": 512, "out": 229, "ok": true}
+{"ts": "2026-12-09T16:29:17", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 562, "cached": 384, "out": 878, "ok": true}
