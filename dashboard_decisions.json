@@ -13255,7 +13255,16 @@
       "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
       "status": "completed",
       "source": "auto"
-    }
+    },
+  {
+    "id": "mem-20261209142958-1433",
+    "timestamp": "2026-12-09T14:29:58.022465+08:00",
+    "agent": "Hermes",
+    "task": "解凍授權 A-2026-12-03-1420 驗收延後至 2026-12-16",
+    "summary": "2026-12-09 使用者核准：驗收期限 12/09 → 12/16，與保單轉換新一輪評估同批收斂。僅調期限，未延長 grant 效期、不恢復交易額度、不產生買進授權。真值：snapshot.us30y_gate.manual_freeze.解凍授權",
+    "status": "已核准",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
