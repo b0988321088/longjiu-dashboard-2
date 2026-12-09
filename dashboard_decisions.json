@@ -13274,15 +13274,15 @@
       "status": "已核准",
       "source": "user"
     },
-  {
-    "id": "mem-20261209191522-1435",
-    "timestamp": "2026-12-09T19:15:22.054710+08:00",
-    "agent": "Hermes",
-    "task": "核准推送 d660a0db（12/09 CIO 修復＋兩項裁決落地）",
-    "summary": "2026-12-09 使用者明示『核准推送』：授權範圍僅該 commit（tree bac1c476），CIO-Gemini APPROVE、blocking=[]、patch 覆蓋 100%。已由唯一推送出口 auto_push.py --baseline 66e3a516 推送 clean-main，local=remote=d660a0db3061，待推 0；線上 5 頁 200、舊『驗收期限 12/05』字串 0 筆、日報風險緩衝行已顯示 LTV 距停止線 1.73pp、保險絲非強制且現金安全檢查未過→不執行。本輪結束後未再 push 其他變更（23:00 前後續決策紀錄另計）。",
-    "status": "已核准",
-    "source": "user"
-  }
+    {
+      "id": "mem-20261209191522-1435",
+      "timestamp": "2026-12-09T19:15:22.054710+08:00",
+      "agent": "Hermes",
+      "task": "核准推送 d660a0db（12/09 CIO 修復＋兩項裁決落地）",
+      "summary": "2026-12-09 使用者明示『核准推送』：授權範圍僅該 commit（tree bac1c476），CIO-Gemini APPROVE、blocking=[]、patch 覆蓋 100%。已由唯一推送出口 auto_push.py --baseline 66e3a516 推送 clean-main，local=remote=d660a0db3061，待推 0；線上 5 頁 200、舊『驗收期限 12/05』字串 0 筆、日報風險緩衝行已顯示 LTV 距停止線 1.73pp、保險絲非強制且現金安全檢查未過→不執行。本輪結束後未再 push 其他變更（23:00 前後續決策紀錄另計）。",
+      "status": "已核准",
+      "source": "user"
+    }
   ],
   "pending_decisions": [
     {
@@ -13317,7 +13317,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-09T13:52:52.550172"
+    "updated_at": "2026-12-09T21:33:14+08:00"
   },
-  "last_updated": "2026-12-09T07:00:09+08:00"
+  "last_updated": "2026-12-09T21:33:14+08:00"
 }
