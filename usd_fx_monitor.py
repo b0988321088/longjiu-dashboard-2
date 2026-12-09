@@ -44,6 +44,14 @@ L5_REARM = 5.40       # 回落至此以下解除
 L6_FX_BACK = 33.5     # 台幣貶破此值 → 分批把美元換回台幣
 
 
+def _snap() -> dict:
+    """整份 snapshot（保險絲現金安全檢查需要 cash_layers／fund_pledge_loan／fund_breakdown_cathay）。"""
+    try:
+        return json.loads(SNAP.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def _plan() -> dict:
     try:
         snap = json.loads(SNAP.read_text(encoding="utf-8"))
@@ -160,10 +168,25 @@ def evaluate(series: list[tuple[str, float]], st: dict, series30: list[tuple[str
     if len(v30) >= _days30:
         _recent = v30[-_days30:]
         if all(x >= _thr30 for x in _recent) and _fresh("L5"):
-            msgs.append(
-                f"🔴 US30Y {v30[-1]:.3f}% 連續 {_days30} 個交易日 ≥{_thr30:.2f}%（{d30}）"
-                f" → 啟動保險絲：動用可動用現金 1,000,000 提前償還質押"
-                f"（LTV 效果 {_p3.get('LTV效果', '—')}、維持率 {_p3.get('維持率效果', '—')}）")
+            # 2026-12-09 使用者裁決：第②層現金安全優先於第③層提前還債。
+            #   保險絲觸發只代表「條件成立」，是否真的還款必須先過現金安全檢查；
+            #   不過就維持原債務（非強制、不得為降負債而製造流動性風險）。
+            try:
+                import sot_targets as _st
+                _fu = _st.risk_cushion_fuse_eligibility(_snap())
+            except Exception as _e:
+                _fu = {"可執行": False, "阻擋原因": [f"檢查無法計算（{type(_e).__name__}）"], "檢查": []}
+            if _fu.get("可執行"):
+                msgs.append(
+                    f"🔴 US30Y {v30[-1]:.3f}% 連續 {_days30} 個交易日 ≥{_thr30:.2f}%（{d30}）"
+                    f" → 保險絲條件成立且現金安全檢查通過：可動用 {_fu.get('可執行金額', 0):,.0f} 提前還質押"
+                    f"（仍須你下令，系統不自動執行）")
+            else:
+                _why = "／".join(_fu.get("阻擋原因") or ["未知"])
+                msgs.append(
+                    f"🔴 US30Y {v30[-1]:.3f}% 連續 {_days30} 個交易日 ≥{_thr30:.2f}%（{d30}）"
+                    f" → 保險絲條件成立，但**不執行還款**：{_why}；"
+                    f"依 12/09 裁決維持原債務、先守現金（第②層優先於第③層）")
             latches["L5"] = d30
         elif v30[-1] < L5_REARM and latches.get("L5"):
             latches.pop("L5", None)

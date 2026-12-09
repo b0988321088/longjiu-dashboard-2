@@ -1381,6 +1381,13 @@ def us30y_gate(snap: dict | None = None, state: dict | None = None,
     _base["macro_caution"] = _macro_caution
     _base["macro_caution_reason"] = _macro_reason
     _base["redline_stage"] = _stage
+    # 2026-12-09 修復（CIO 18:30 風險⑦）：buy_authorized 只表示「決策權狀態」，
+    #   過去沒有任何欄位說明它與「建議進場／下單授權／可用額度」的差別，
+    #   在凍結語意下讀到 true 就會被讀成「系統在發買進訊號」。
+    #   僅加註語意（不改計算路徑、不改布林值）。
+    _base["buy_authorized_語意"] = (
+        "決策權狀態（三道閘門全過＋限額模式 ACTIVE_LIMITED）；"
+        "true ≠ 建議進場、≠ 下單授權、≠ 可用額度；實際可買金額一律讀 buy_limit_state 上限")
     if _mode == GATE_MODE_HARD_VETO:
         # 回復路徑（v1.1 原語意）：資料有效且低於紅線才許可解凍。
         return {**_base,
@@ -1983,6 +1990,139 @@ def investment_gate(snap: dict) -> dict:
         "語意": "LTV 合格 ≠ 投資解凍 ≠ 買進授權；系統不得因 LTV 低於停止線自行產生買進授權",
         "source": "sot_targets.investment_gate（2026-12-01 修復 P0／三道分離）",
     }
+
+
+def risk_cushion_fuse_eligibility(snap: dict, want: float | None = None) -> dict:
+    """第③層保險絲（提前還質押）的執行前檢查 — 2026-12-09 使用者裁決：
+
+    「先守現金，再還債」；第②層現金安全優先於第③層提前還債；
+    不得為觸發保險絲而抽走現金造成現金安全線失守；提前還債非強制動作，
+    條件不成立就維持原債務等現金改善。核心原則：不能為降低負債風險而製造流動性風險。
+
+    三項檢查（缺一不可，任一不過即「不可執行」）：
+      ① 現金目標優先：還款後現金 ≥ 第②層目標（2,500,000）→ 否則不得抽款
+      ② 固定扣款安全：還款後可動用現金 ≥ 現金底線（cash_layers.emergency_cash）
+      ③ 質押續約安全：還款後維持率 ≥ 續約安全線（維持率 130%＝LTV 76.9%，取較嚴）
+    「可執行金額」＝min(申請金額, 可動用現金 − 底線, 現金 − 目標) 且不得為負。
+    """
+    rc = (snap or {}).get("risk_cushion_plan") or {}
+    l3 = rc.get("第3層_保險絲") or {}
+    l2 = rc.get("第2層_現金目標") or {}
+    _want = float(want if want is not None else (l3.get("清償金額") or 1_000_000))
+    cash = float((snap or {}).get("cash_total") or 0)
+    cl = (snap or {}).get("cash_layers") or {}
+    unrestricted = cl.get("unrestricted_cash")
+    floor = (cl.get("emergency_cash") or {}).get("金額")
+    goal = float(l2.get("目標") or 0)
+    checks = []
+    # ① 現金目標
+    _after_cash = cash - _want
+    if goal:
+        ok1 = _after_cash >= goal
+        checks.append({"名稱": "① 現金目標優先（還後現金 ≥ 目標）", "通過": ok1,
+                       "現值": round(_after_cash), "門檻": goal,
+                       "說明": (f"還款後現金 {_after_cash:,.0f} ≥ 目標 {goal:,.0f}" if ok1
+                                else f"還款後現金 {_after_cash:,.0f} < 目標 {goal:,.0f}"
+                                     f"（缺 {goal - _after_cash:,.0f}）→ 第②層優先，不得抽款")})
+    # ② 固定扣款／底線
+    if isinstance(unrestricted, (int, float)) and isinstance(floor, (int, float)):
+        _after_un = float(unrestricted) - _want
+        ok2 = _after_un >= float(floor)
+        checks.append({"名稱": "② 固定扣款安全（還後可動用 ≥ 現金底線）", "通過": ok2,
+                       "現值": round(_after_un), "門檻": float(floor),
+                       "說明": (f"還款後可動用 {_after_un:,.0f} ≥ 底線 {float(floor):,.0f}" if ok2
+                                else f"還款後可動用 {_after_un:,.0f} < 底線 {float(floor):,.0f}"
+                                     f"→ 房貸／保費／信用卡固定扣款有斷點風險")})
+    else:
+        checks.append({"名稱": "② 固定扣款安全（還後可動用 ≥ 現金底線）", "通過": False,
+                       "現值": unrestricted, "門檻": floor,
+                       "說明": "缺 cash_layers 可動用現金或現金底線 → fail-closed"})
+    # ③ 質押續約安全
+    try:
+        ltv = pledge_ltv_detail(snap)
+        loan = float(ltv["借款"]) - _want
+        pool = float(ltv["擔保品市值"])
+        maint = pool / loan * 100.0 if loan > 0 else float("inf")
+        ok3 = maint >= 130.0
+        checks.append({"名稱": "③ 質押續約安全（還後維持率 ≥ 130%）", "通過": ok3,
+                       "現值": round(maint, 2), "門檻": 130.0,
+                       "說明": f"還款後借款 {loan:,.0f}／池 {pool:,.0f} → 維持率 {maint:.2f}%"})
+    except Exception as e:
+        checks.append({"名稱": "③ 質押續約安全（還後維持率 ≥ 130%）", "通過": False,
+                       "現值": None, "門檻": 130.0,
+                       "說明": f"無法計算（{type(e).__name__}）→ fail-closed"})
+    _caps = [_want]
+    if isinstance(unrestricted, (int, float)) and isinstance(floor, (int, float)):
+        _caps.append(float(unrestricted) - float(floor))
+    if goal:
+        _caps.append(cash - goal)
+    exec_amt = max(0.0, min(_caps))
+    blocked = [c["名稱"] for c in checks if not c["通過"]]
+    return {"優先序": "第②層現金安全優先於第③層提前還債（2026-12-09 裁決）",
+            "非強制": True,
+            "申請金額": _want,
+            "可執行": (not blocked) and exec_amt >= _want,
+            "可執行金額": exec_amt,
+            "檢查": checks,
+            "阻擋原因": blocked,
+            "未執行時處理": "維持原債務、不動用現金；待現金條件改善後重評（不得視為待辦強制項）",
+            "source": "sot_targets.risk_cushion_fuse_eligibility（2026-12-09 使用者裁決）"}
+
+
+def risk_cushion_now(snap: dict) -> dict:
+    """風險緩衝三層的「現況」派生（2026-12-09 CIO 18:30 審查修復）。
+
+    病根：snapshot.risk_cushion_plan.背景 以散文寫死當時數字（LTV 距停止線 3.27pp、
+          紅線連 7 日、現金 2,215,375）。文字不參與運算，也沒有任何閘門會發現它過期：
+          us30y_gate 的 streak 已 8、LTV 已 51.27%（距停止線 1.73pp），散文仍停在舊值，
+          CIO 因此據以誤判緩衝被高估 1.4pp。
+    修法：散文段不得載具體數字；現況一律由本函式重算，由 update_data
+          （_sync_risk_cushion）每日寫回 snapshot.risk_cushion_plan.現況，
+          check_gate_integrity A⑥ 驗「現況」與 us30y_gate／pledge_ltv 同源。
+    """
+    out: dict = {"source": "sot_targets.risk_cushion_now"}
+    try:
+        g = us30y_gate(snap)
+        out["US30Y_pct"] = g.get("value")
+        out["US30Y_as_of"] = g.get("as_of")
+        out["US30Y_行動線_pct"] = g.get("red_line")
+        out["US30Y_紅線連續交易日"] = g.get("red_line_streak_days")
+        _fuse = ((snap.get("risk_cushion_plan") or {}).get("第3層_保險絲") or {}).get("US30Y門檻")
+        if isinstance(_fuse, (int, float)) and isinstance(g.get("value"), (int, float)):
+            out["保險絲門檻_pct"] = float(_fuse)
+            out["距保險絲_pp"] = round(float(_fuse) - float(g.get("value")), 3)
+    except Exception as e:                      # 缺真值 → 明示錯誤，不得靜默給舊值
+        out["US30Y_錯誤"] = f"{type(e).__name__}: {e}"
+    try:
+        ltv = pledge_ltv_detail(snap)
+        _l = float(ltv["LTV_pct"])
+        _stop = float(ltv["政策停止線_pct"])
+        out.update({"LTV_pct": round(_l, 2), "LTV_停止線_pct": _stop,
+                    "距停止線_pp": round(_stop - _l, 2),
+                    "LTV_階段": ltv.get("階段"), "LTV_取值來源": ltv.get("LTV_來源"),
+                    "LTV_App_pct": ltv.get("LTV_app_pct"),
+                    "LTV_App_date": ltv.get("LTV_app_date")})
+    except Exception as e:
+        out["LTV_錯誤"] = f"{type(e).__name__}: {e}"
+    try:
+        p2 = (snap.get("risk_cushion_plan") or {}).get("第2層_現金目標") or {}
+        _cash = snap.get("cash_total")
+        _goal = p2.get("目標")
+        if isinstance(_cash, (int, float)) and isinstance(_goal, (int, float)):
+            out.update({"現金": _cash, "現金目標": _goal,
+                        "現金缺口": max(float(_goal) - float(_cash), 0.0),
+                        "現金達標": bool(_cash >= _goal)})
+    except Exception as e:
+        out["現金_錯誤"] = f"{type(e).__name__}: {e}"
+    try:
+        fu = risk_cushion_fuse_eligibility(snap)
+        out["優先序"] = fu.get("優先序")
+        out["保險絲_可執行"] = fu.get("可執行")
+        out["保險絲_可執行金額"] = fu.get("可執行金額")
+        out["保險絲_阻擋原因"] = fu.get("阻擋原因")
+    except Exception as e:
+        out["保險絲_錯誤"] = f"{type(e).__name__}: {e}"
+    return out
 
 
 # 紅線長期化階梯（使用者 2026-09-30 定案）：目的不是逼投資，

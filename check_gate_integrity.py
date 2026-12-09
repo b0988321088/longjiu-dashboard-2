@@ -91,6 +91,109 @@ def check_a(snap: dict) -> None:
             fail(f"A ⑤ LTV {_v}% < 停止線 {_stop}% 卻未通過 LTV 閘門（階段標籤不應否決）")
     except (TypeError, ValueError):
         fail("A ⑤ LTV 閘門缺 LTV/停止線 數值 → 無法驗證")
+    # ⑥ 驗收期限單一來源（2026-12-09 CIO 18:30 質疑②修復）
+    #    病根：裁決只寫進 us30y_gate.manual_freeze（派生欄），真值 manual_freeze_state 沒改，
+    #          下次 update_data 就把派生欄蓋回舊期限 → 同一欄位兩份真值、下游讀到「今天到期」。
+    #    本檢查強制：三處（真值／investment_gate.freeze_leg／snapshot.us30y_gate）必須一致。
+    auth = (st.manual_freeze_state(snap).get("解凍授權") or {})
+    if auth:
+        _truth_due = auth.get("驗收期限")
+        _ug_mf = ((ug.get("manual_freeze") or {}).get("解凍授權") or {})
+        _fl_mf = ((gate.get("freeze_leg") or {}).get("解凍授權") or {})
+        for _lbl, _val in (("us30y_gate.manual_freeze", _ug_mf.get("驗收期限")),
+                           ("investment_gate.freeze_leg", _fl_mf.get("驗收期限"))):
+            if _val != _truth_due:
+                fail(f"A ⑥ 驗收期限雙寫不一致：真值 manual_freeze_state={_truth_due} vs {_lbl}={_val}"
+                     f"（裁決只寫派生欄＝下次重算即被蓋回）")
+        _n_truth = len(auth.get("調整紀錄") or [])
+        for _lbl, _n in (("us30y_gate", len(_ug_mf.get("調整紀錄") or [])),
+                         ("freeze_leg", len(_fl_mf.get("調整紀錄") or []))):
+            if _n != _n_truth:
+                warn(f"A ⑥ 調整紀錄筆數不一致：真值 {_n_truth} 筆 vs {_lbl} {_n} 筆"
+                     f"（派生層需重跑 update_data）")
+        if not auth.get("grant_效期狀態"):
+            warn("A ⑥ 解凍授權未載 grant_效期狀態（效期制度待裁決 → 應明示，不得留空）")
+    # ⑦ 風險緩衝現況同源（2026-12-09 修復）：散文段不得載數字，現況必須與閘門同源
+    try:
+        import re as _re
+        _rc = snap.get("risk_cushion_plan") or {}
+        if _rc:
+            _bg = str(_rc.get("背景") or "")
+            if _re.search(r"\d+(\.\d+)?pp", _bg) or "連 7 日" in _bg or "連 6 日" in _bg:
+                fail(f"A ⑦ 風險緩衝背景仍在散文裡寫死舊數字：{_bg[:60]}…"
+                     f"（數字一律放「現況」，由 risk_cushion_now 重算）")
+            _now = _rc.get("現況") or {}
+            if not _now:
+                warn("A ⑦ 風險緩衝缺「現況」派生塊（重跑 update_data 後補齊）")
+            else:
+                _ltv_leg = gate.get("ltv_leg") or {}
+                _pairs = [
+                    ("US30Y_pct", _now.get("US30Y_pct"), ug.get("value")),
+                    ("US30Y_紅線連續交易日", _now.get("US30Y_紅線連續交易日"), ug.get("red_line_streak_days")),
+                    ("LTV_pct", _now.get("LTV_pct"), _ltv_leg.get("LTV")),
+                    ("現金", _now.get("現金"), snap.get("cash_total")),
+                ]
+                for _k, _a, _b in _pairs:
+                    if _a is None or _b is None:
+                        continue
+                    try:
+                        if float(_a) != float(_b):
+                            fail(f"A ⑦ 風險緩衝現況.{_k}={_a} 與真值 {_b} 不一致（現況未重算）")
+                    except (TypeError, ValueError):
+                        fail(f"A ⑦ 風險緩衝現況.{_k} 非數值（{_a!r}）→ 無法驗證")
+                # 日期面：as_of 必須與閘門同源（字串比對，不轉 float）
+                _as_now, _as_gate = _now.get("US30Y_as_of"), ug.get("as_of")
+                if _as_now is not None and _as_gate is not None and str(_as_now) != str(_as_gate):
+                    fail(f"A ⑦ 風險緩衝現況.US30Y_as_of={_as_now} 與閘門 {_as_gate} 不同源")
+    except Exception as e:
+        fail(f"A ⑦ 風險緩衝現況無法驗證：{type(e).__name__}: {e} → fail-closed")
+    # ⑧ 風險緩衝裁決不變式（2026-12-09 使用者裁決）
+    #    ① 第②層現金安全優先於第③層提前還債，且保險絲非強制、須過現金安全檢查
+    #    ② 12/16 為最終驗收期限、不得順延，逾期降級 HOLD
+    try:
+        _rc2 = snap.get("risk_cushion_plan") or {}
+        if _rc2:
+            _ord = (_rc2.get("優先序裁決") or {})
+            if "第②層" not in str(_ord.get("優先序") or ""):
+                fail("A ⑧ 缺 2026-12-09 優先序裁決（第②層現金安全優先於第③層提前還債）")
+            _l2 = _rc2.get("第2層_現金目標") or {}
+            if "檢核日" not in str(_l2.get("期限性質") or ""):
+                fail("A ⑧ 第②層現金目標未標示為檢核日（不得再當達標承諾）")
+            if str(_l2.get("達標目標") or "") != "2027-03":
+                fail(f"A ⑧ 第②層達標目標應為 2027-03（現 {_l2.get('達標目標')}）")
+            _l3 = _rc2.get("第3層_保險絲") or {}
+            if not isinstance(_l3.get("清償金額"), (int, float)):
+                fail("A ⑧ 第③層保險絲缺清償金額 → 無法計算可執行上限")
+            if "非強制" not in str(_l3.get("性質") or ""):
+                fail("A ⑧ 第③層保險絲未標示非強制（提前還債不得視為強制動作）")
+            # 保險絲可執行性必須與唯一判準一致；有阻擋原因卻標可執行＝FAIL
+            _fu = st.risk_cushion_fuse_eligibility(snap)
+            _now2 = _rc2.get("現況") or {}
+            if _now2.get("保險絲_可執行") is not None and bool(_now2.get("保險絲_可執行")) != bool(_fu.get("可執行")):
+                fail(f"A ⑧ 現況.保險絲_可執行({_now2.get('保險絲_可執行')}) 與檢查結果({_fu.get('可執行')}) 不一致")
+            if _fu.get("阻擋原因") and bool(_fu.get("可執行")):
+                fail("A ⑧ 保險絲有阻擋原因卻標示可執行 → 現金安全檢查被繞過")
+            if float(_fu.get("可執行金額") or 0) > float(_fu.get("申請金額") or 0):
+                fail("A ⑧ 保險絲可執行金額超過申請金額")
+    except Exception as e:
+        fail(f"A ⑧ 風險緩衝裁決不變式無法驗證：{type(e).__name__}: {e} → fail-closed")
+    # ⑨ 最終驗收期限不得順延（12/09 裁決）
+    try:
+        _a = (st.manual_freeze_state(snap).get("解凍授權") or {})
+        if _a:
+            if "不得再次順延" not in str(_a.get("驗收期限性質") or ""):
+                fail("A ⑨ 解凍授權未標示驗收期限為最終、不得順延")
+            if not isinstance(_a.get("逾期處置"), dict) or "HOLD" not in json.dumps(_a.get("逾期處置"), ensure_ascii=False):
+                fail("A ⑨ 缺逾期處置規則（12/16 未完成應自動降級 HOLD 並關閉本輪修復案）")
+            # ⑩ 到期自動降級（12/09 裁決）：期限已過且無驗收完成紀錄 → fail-closed，
+            #    效果等於 HOLD（本輪修復案關閉）；不得以改期限方式繞過（A ⑥ 會抓雙寫）。
+            import datetime as _dt
+            _due = str(_a.get("驗收期限") or "")
+            if _due and _dt.date.today().isoformat() > _due and not _a.get("驗收完成"):
+                fail(f"A ⑩ 驗收期限 {_due} 已過且查無驗收完成紀錄 → 依 12/09 裁決自動降級 HOLD、"
+                     f"關閉本輪修復案（不得順延；重啟須新案、新範圍、獨立授權）")
+    except Exception as e:
+        fail(f"A ⑨ 驗收期限不變式無法驗證：{type(e).__name__}: {e} → fail-closed")
 
 
 def check_b(snap: dict) -> None:

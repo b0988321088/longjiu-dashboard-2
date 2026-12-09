@@ -1230,10 +1230,23 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
             _rc_goal = float(_rc2.get("目標") or 0)
             _rc_gap = max(_rc_goal - _rc_cash, 0)
             _rc_30y = float((_snap_dd.get("us30y_gate") or {}).get("value") or 0)
+            # 2026-12-09 裁決：第②層現金安全優先於第③層提前還債；保險絲非強制，
+            #   須通過現金安全檢查才可執行 → 日報一律顯示「現在能不能執行」，不得只寫「提前還質押」。
+            _rc_now = _rc.get("現況") or {}
+            _fu_ok = _rc_now.get("保險絲_可執行")
+            _fu_txt = ("現金安全檢查通過，可動用 "
+                       f"{float(_rc_now.get('保險絲_可執行金額') or 0):,.0f}（仍須你下令）"
+                       if _fu_ok else
+                       "現金安全檢查未過 → <b>不執行</b>，維持原債務（先守現金）")
+            _rc_pp = _rc_now.get("距停止線_pp")
+            _rc_ltv = _rc_now.get("LTV_pct")
+            _rc_ltv_txt = (f'｜LTV {_rc_ltv:.2f}%（距 53% 停止線 {_rc_pp:.2f}pp）'
+                           if isinstance(_rc_ltv, (int, float)) and isinstance(_rc_pp, (int, float)) else "")
             _rc_txt = (f'<p style="margin:6px 0">💰 <b>風險緩衝（三層常設）</b>：現金 <b>{_rc_cash:,.0f}</b>／目標 {_rc_goal:,.0f}'
-                       f'（差 {_rc_gap:,.0f}）｜新錢只進 3–6 個月短天期、配息不再進長債｜'
-                       f'保險絲：US30Y ≥{float(_rc3.get("US30Y門檻") or 0):.2f}% 連 {int(_rc3.get("連續交易日") or 0)} 日 → 提前還質押 1,000,000'
-                       f'（現 {_rc_30y:.3f}%）｜匯率 ≥{float(_rcfx.get("USD_TWD門檻") or 0):.1f} 分批換回</p>') if _rc else ""
+                       f'（差 {_rc_gap:,.0f}；12/31 僅檢核日、達標暫定 2027-03）｜新錢只進 3–6 個月短天期、配息不再進長債'
+                       f'{_rc_ltv_txt}｜'
+                       f'保險絲（非強制）：US30Y ≥{float(_rc3.get("US30Y門檻") or 0):.2f}% 連 {int(_rc3.get("連續交易日") or 0)} 日'
+                       f'（現 {_rc_30y:.3f}%）→ {_fu_txt}｜匯率 ≥{float(_rcfx.get("USD_TWD門檻") or 0):.1f} 分批換回</p>') if _rc else ""
             _dual_dim = f"""<div class="callout" style="border-left:3px solid #8b5cf6;margin-top:10px">
   <h3>🧭 雙維度資產定位（2026-08-21 定稿）</h3>
   <p style="margin:4px 0">🛡️ <b>防禦維度 {_df.get('佔比',0)}%</b>（{_df.get('公式','')}｜抗跌/LTV保護）＝ 債券 {_dc2.get('債券類',0):,} + 現金 {_dc2.get('現金/貨幣停泊',0):,} + 低波 {_dc2.get('低波高股息防禦',0):,} + 配息型基金權益 {_dc2.get('配息型基金權益',0):,} + 避險衛星（2026-10-30 結案，不計入；黃金部位保留於原五桶）</p>

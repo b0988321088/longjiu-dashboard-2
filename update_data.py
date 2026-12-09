@@ -18,7 +18,8 @@ from pathlib import Path
 try:
     from sot_targets import (bucket_targets, defensive_caliber, build_defensive_metric,
                              build_dual_dimension_metric, sync_scenario_verification,
-                             cash_layers, metrics_registry, us30y_gate, redline_policy)  # INC-201／INC-242b v3／P0-1／2026-09-30 真值分層
+                             cash_layers, metrics_registry, us30y_gate, redline_policy,
+                             risk_cushion_now)  # INC-201／INC-242b v3／P0-1／2026-09-30 真值分層；2026-12-09 風險緩衝現況
 except Exception:  # 極端情況下（模組缺失）不得讓管線崩潰
     def bucket_targets(_snap):
         return {}
@@ -45,6 +46,9 @@ except Exception:  # 極端情況下（模組缺失）不得讓管線崩潰
         return {}
 
     def redline_policy(_streak=None, _today=None):
+        return {}
+
+    def risk_cushion_now(_snap):
         return {}
 
 BASE = Path(__file__).resolve().parent
@@ -159,6 +163,29 @@ def _sync_insurance_breakdown(snap: dict, write: bool = True) -> dict:
     return changed
 
 
+def _sync_risk_cushion(snap: dict, write: bool = True) -> dict:
+    """風險緩衝三層「現況」派生寫回（2026-12-09 CIO 18:30 審查修復）。
+
+    與四真值塊同層：散文段不得載數字，現況一律重算後寫回
+    snapshot.risk_cushion_plan.現況（單一 writer；讀方只讀現況）。
+    """
+    rc = snap.get("risk_cushion_plan")
+    if not isinstance(rc, dict) or not rc:
+        return {}
+    try:
+        now = risk_cushion_now(snap)
+    except Exception as e:
+        print(f"   ⚠️ 風險緩衝現況派生失敗（{type(e).__name__}: {e}）→ 下游不得沿用舊現況")
+        return {}
+    before = dict(rc.get("現況") or {})
+    # 只比對真值面（source 固定，不比時間戳）
+    chg = {"現況": (before, now)} if before != now else {}
+    rc["現況"] = now
+    if write and chg:
+        _write_snap(snap)
+    return chg
+
+
 def sync_truth_blocks(snap: dict, write: bool = True) -> dict:
     """公開入口（2026-10-14 US30Y 同源工單／使用者裁決）。
 
@@ -210,6 +237,14 @@ def main():
         snap = json.loads(SNAP.read_text(encoding="utf-8"))
         _chg = _sync_truth_blocks(snap, write=True)
         _ib_chg = _sync_insurance_breakdown(snap, write=True)
+        _rc_chg = _sync_risk_cushion(snap, write=True)
+        if _rc_chg:
+            _now = (snap.get("risk_cushion_plan") or {}).get("現況") or {}
+            print("🔁 風險緩衝現況自癒寫回：" +
+                  f"US30Y {_now.get('US30Y_pct')}%@{_now.get('US30Y_as_of')}"
+                  f"（紅線連 {_now.get('US30Y_紅線連續交易日')} 日、距保險絲 {_now.get('距保險絲_pp')}pp）"
+                  f"｜LTV {_now.get('LTV_pct')}%（距停止線 {_now.get('距停止線_pp')}pp）"
+                  f"｜現金 {(_now.get('現金') or 0):,.0f}（差 {(_now.get('現金缺口') or 0):,.0f}）")
         if _ib_chg:
             print("🔁 insurance_breakdown 自癒寫回：" + "、".join(f"{k} {v[0]}→{v[1]}" for k, v in _ib_chg.items()))
         if _chg:
@@ -575,6 +610,7 @@ def main():
     # 寫檔仍由下方唯一的 _write_snap 負責（含 last_updated 真值日戳記）。
     _sync_truth_blocks(snap, write=False)
     _ib_chg = _sync_insurance_breakdown(snap, write=False)
+    _sync_risk_cushion(snap, write=False)
     if _ib_chg:
         print("🔁 insurance_breakdown 對齊真值鍵：" + "、".join(f"{k} {v[0]}→{v[1]}" for k, v in _ib_chg.items()))
     _print_truth_blocks(snap)
