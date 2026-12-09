@@ -3371,6 +3371,15 @@ def main():
         pass
     OUT_DAILY.write_text(public_mask.scrub(daily_html), encoding="utf-8")  # 2026-10-12 資安處置：公開面遮蔽
     print(f"[RUN_DAILY] 日報產出：{OUT_DAILY}")
+
+    # ── 2026-12-10 修復：每日逐檔部位價值序列（供月度歸因拆解，append-only、同日覆蓋）──
+    # 失敗不得影響日報（記錄屬加值資料），但必須在輸出留痕，不可靜默。
+    try:
+        import position_history as _ph
+        _rec = _ph.record(SNAPSHOT if "SNAPSHOT" in globals() else None)
+        print(f"[RUN_DAILY] 部位序列已記錄：{_rec.get('date')}（基金 {len(_rec.get('funds') or {})} 檔）")
+    except Exception as _ph_exc:  # noqa: BLE001
+        print(f"[WARN] position_history 記錄失敗（不影響日報）: {_ph_exc}")
     # 靜態儀表板：統一由 build_dashboard.py 產出（2026-08-27 根治：run_daily 舊邏輯只取代數值、漏連結佔位符 → 儀表板連結失效）
     try:
         import subprocess as _sp

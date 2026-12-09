@@ -59,6 +59,10 @@
   "tw_equity_pct": 12.1
  },
  "residual_pct_of_book": 66.1,
+ "cross_check": {
+  "available": false,
+  "reason": "data/position_history.jsonl 尚無本月期初／期末兩個端點"
+ },
  "method_note": "市場兩欄為【估算歸因】：指數報酬 × 資產權重，非實際持倉報酬。實際持倉報酬需逐檔淨值／成交紀錄；此估算不得當成個別部位的績效結論。",
  "warning": "殘差占帳面差 66.1%：在殘差拆開之前，不得把帳面差直接定義為投資虧損，亦不得據此決定減碼哪一類資產。"
 }

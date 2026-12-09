@@ -30,10 +30,13 @@ def cleanup_db():
         new_size = db_path.stat().st_size
         saved = old_size - new_size
         
-        # 清理超過 30 天的舊記錄
-        db.execute("DELETE FROM assets WHERE date < date('now', '-30 days')")
-        db.execute("DELETE FROM liabilities WHERE date < date('now', '-30 days')")
-        db.execute("DELETE FROM income WHERE date < date('now', '-30 days')")
+        # 清理超過 400 天的舊記錄
+        # 2026-12-10 修復：原 30 天保留期會讓「月度歸因」在次月就缺起點
+        #   （10 月歸因因此無法產出：9/30 基準列已被刪）。改保留 400 天（跨 13 個月），
+        #   足以覆蓋 12 個月的月度歸因與年度比較；資料量極小（每日 3 列）。
+        db.execute("DELETE FROM assets WHERE date < date('now', '-400 days')")
+        db.execute("DELETE FROM liabilities WHERE date < date('now', '-400 days')")
+        db.execute("DELETE FROM income WHERE date < date('now', '-400 days')")
         
         db.commit()
         db.close()

@@ -173,6 +173,33 @@ def compute(month: str) -> dict:
     add("無法歸因（基金／保單淨值＋估值時點＋配息再投入）", residual,
         "殘差＝帳面差 −（現金流＋匯率＋台股市場＋美股市場）。主因為平台基金與保單內的"
         "投資型帳戶沒有逐日淨值序列，其市場變動無法與美股段分離；不得攤回前四欄假裝已解釋。")
+    # ── 2026-12-10 修復：用逐檔部位序列做「估算 vs 實際」交叉核對（不改帳面閉合式）──
+    # 有 ≥2 個端點才能算；沒有就明說資料不足，不假裝有。市場欄仍是估算，這裡只顯示差距。
+    cross = {"available": False, "reason": "data/position_history.jsonl 尚無本月期初／期末兩個端點"}
+    try:
+        import position_history as _ph
+        _a, _b = _ph.month_ends(month)
+        if _a and _b:
+            def _delta(key):
+                A, B = _a.get(key) or {}, _b.get(key) or {}
+                common = set(A) & set(B)
+                return round(sum(B[k] - A[k] for k in common)), len(common)
+            d_f, n_f = _delta("funds")
+            d_c, n_c = _delta("cathay")
+            d_a, n_a = _delta("policy_a")
+            d_b, n_b = _delta("policy_b")
+            actual = d_f + d_c + d_a + d_b
+            est = sum(v for v in (tw_effect, us_effect) if v is not None)
+            cross = {"available": True, "start": _a.get("date"), "end": _b.get("date"),
+                     "funds_delta": d_f, "cathay_delta": d_c, "policy_a_delta": d_a,
+                     "policy_b_delta": d_b, "actual_position_delta": actual,
+                     "estimated_market_total": est, "estimate_gap": actual - est,
+                     "matched_items": n_f + n_c + n_a + n_b,
+                     "note": ("逐檔價值變動含淨值、匯率與申購贖回，尚未拆申贖；"
+                              "估算差距>20% 代表指數×權重法在此組合失真，應改以逐檔為準。")}
+    except Exception as _xc:  # noqa: BLE001
+        cross = {"available": False, "reason": f"交叉核對失敗：{_xc}"}
+
     return {
         "ok": True, "month": month, "period": f"{prev.get('as_of')} → {cur.get('as_of')}",
         "start_assets": start_assets, "end_assets": end_assets, "book_change": book,
@@ -189,11 +216,23 @@ def compute(month: str) -> dict:
                      "usd_exposure_pct": usd_pct, "us_equity_pct": us_pct,
                      "tw_equity_pct": tw_pct},
         "residual_pct_of_book": round(residual / book * 100, 1) if book else None,
+        "cross_check": cross,
         "method_note": ("市場兩欄為【估算歸因】：指數報酬 × 資產權重，非實際持倉報酬。"
                         "實際持倉報酬需逐檔淨值／成交紀錄；此估算不得當成個別部位的績效結論。"),
         "warning": ("殘差占帳面差 %.1f%%：在殘差拆開之前，不得把帳面差直接定義為投資虧損，"
                     "亦不得據此決定減碼哪一類資產。" % (abs(residual / book * 100) if book else 0)),
     }
+
+
+def _cross_card(d: dict) -> str:
+    c = d.get("cross_check") or {}
+    if not c.get("available"):
+        return (f"逐檔交叉核對：<b>資料不足</b>（{c.get('reason', '—')}）"
+                f"→ 市場欄仍為估算，殘差不可拆；2026-12 起 position_history 每日累積後才可核對。")
+    return (f"逐檔交叉核對（{c['start']} → {c['end']}）：基金 {c['funds_delta']:,}｜國泰 {c['cathay_delta']:,}"
+            f"｜保單A {c['policy_a_delta']:,}｜保單B {c['policy_b_delta']:,}"
+            f"｜<b>實際部位差額 {c['actual_position_delta']:,}</b>｜估算市場合計 {c['estimated_market_total']:,}"
+            f"｜<b>差距 {c['estimate_gap']:,}</b>。{c['note']}")
 
 
 def render(d: dict) -> str:
@@ -214,6 +253,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #1e293b;font-size:13px;vertical-
 <div class="card">期間 {d['period']}｜期初 {d['start_assets']:,} → 期末 {d['end_assets']:,}｜
 <b>帳面差 {d['book_change']:,}（{d['book_change_pct']}%）</b>｜閉合差 {d['closure']}（{'✅ 平衡' if d['closure_ok'] else '❌ 不平衡'}）</div>
 <div class="card warn">方法限制：市場兩欄為<b>估算歸因</b>（指數報酬 × 資產權重），非實際持倉報酬；實際持倉報酬需逐檔淨值與成交紀錄。殘差欄即為目前無法用上述方法解釋的部分。</div>
+<div class="card">{_cross_card(d)}</div>
 <table><thead><tr><th>因素</th><th class="num">金額</th><th class="num">占帳面差</th><th>說明</th></tr></thead><tbody>{rows}</tbody></table>
 <div class="card warn">{d['warning']}</div>
 <div class="dim" style="font-size:12px">證據：{json.dumps(d['evidence'], ensure_ascii=False)}｜由 attribution_monthly.py 產出，唯讀 snapshot，不改任何金額。</div>
