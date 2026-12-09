@@ -220,3 +220,4 @@ weekly_report_2026-10-15.html
 weekly_report_2026-11-01.html
 weekly_report_2026-12-09.html
 work_log.json
+attribution_2026-11.html
