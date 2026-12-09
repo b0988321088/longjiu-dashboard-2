@@ -304,6 +304,96 @@ def render(m: dict, lv: str, snap: dict) -> str:
     return "\n".join(L)
 
 
+def pool_light(m: dict, snap: dict) -> dict:
+    """質押池每日燈號（2026-12-09 使用者核准的第 1 項）。
+
+    純監控：只描述「現在的池值、LTV、還差幾 pp、乾粉能撐多少跌幅、要不要調資金」，
+    不產生任何賣出／還本／加碼指令。燈號 ≠ 賣出授權。
+
+    可承受池跌幅 d 的解：LTV 觸停止線時 loan /(pool×(1−d)) = stop/100
+      → d = 1 − loan / (stop/100 × pool)
+    乾粉 = 可動用現金 − 生活底線（與 snapshot.cash_layers 同口徑，不重複扣指定用途款）。
+    需資金調度：可承受跌幅 < 5%（池再跌 5% 內就要補款）且乾粉 < 觸線後回目標所需還本。
+    """
+    pool = _num(m.get("pool")) or 0.0
+    loan = _num(m.get("loan")) or 0.0
+    stop = _num(m.get("ltv_stop"), 53.0)
+    target = _num(m.get("ltv_target"), 50.0)
+    ltv = _num(m.get("ltv"))
+    usable = _usable_cash(snap)
+    dry = (usable - UNFREEZE_CASH_FLOOR) if isinstance(usable, (int, float)) else None
+    out = {"as_of": date.today().isoformat(), "pool": round(pool, 0), "loan": round(loan, 0),
+           "ltv_pct": round(ltv, 2) if ltv is not None else None,
+           "stop_line_pct": stop, "pp_to_stop": (round(stop - ltv, 2) if ltv is not None else None),
+           "usable_cash": round(usable, 0) if isinstance(usable, (int, float)) else None,
+           "dry_powder": round(dry, 0) if dry is not None else None,
+           "nav_date": m.get("cathay_nav_date"),
+           "maint_pct": round(_num(m.get("ratio")) or 0, 2) if m.get("ratio") else None}
+    drop = None
+    if pool > 0 and loan > 0 and stop:
+        drop = (1.0 - loan / (stop / 100.0 * pool)) * 100.0
+        out["pool_can_drop_pct"] = round(drop, 2)
+        pool_at = loan / (stop / 100.0)
+        out["pool_at_stop"] = round(pool_at, 0)
+        out["pay_at_stop"] = round(max(0.0, loan - target / 100.0 * pool_at), 0)
+        out["add_collateral_at_stop"] = round(max(0.0, loan / (target / 100.0) - pool_at), 0)
+        # 乾粉用盡的池跌幅：需還款(d) = 乾粉 → loan − stop/100×pool×(1−d) = 乾粉
+        if isinstance(dry, (int, float)) and dry >= 0:
+            _numerator = loan - dry
+            if _numerator > 0:
+                out["dry_exhaust_drop_pct"] = round((1.0 - _numerator / (stop / 100.0 * pool)) * 100.0, 2)
+    need_dispatch = False
+    if drop is not None:
+        need_dispatch = (drop < 5.0) and (dry is not None and dry < (out.get("pay_at_stop") or 0))
+        if drop <= 0:
+            need_dispatch = True
+    out["need_dispatch"] = bool(need_dispatch)
+    # ── 2026-12-10 使用者裁決：質押補繳要用「自由調度資金」，不是名目乾粉 ──
+    # 自由調度 = 可動用 − 生活底線 − 房貸扣款行水位保留（國泰 78,000／永豐 197,205）。
+    # 政策唯一來源：data/cash_policy_20261210.json（禁寫死 275,205）。
+    policy = _load(BASE / "data" / "cash_policy_20261210.json", {}) or {}
+    wl = _num((policy.get("waterline_reserve") or {}).get("total"))
+    floor = _num(((policy.get("layers") or {}).get("生活安全底線") or {}).get("amount"), UNFREEZE_CASH_FLOOR)
+    out["cash_floor"] = floor
+    out["waterline_reserve"] = wl
+    dispatch = None
+    if isinstance(usable, (int, float)) and wl is not None:
+        dispatch = usable - float(floor or 0) - wl
+        out["dispatchable_cash"] = round(dispatch, 0)
+        out["policy_source"] = "data/cash_policy_20261210.json"
+        if pool > 0 and loan > 0 and stop and dispatch > 0:
+            out["dispatch_exhaust_drop_pct"] = round(
+                (1.0 - (loan - dispatch) / (stop / 100.0 * pool)) * 100.0, 2)
+        elif dispatch is not None and dispatch <= 0:
+            out["dispatch_exhaust_drop_pct"] = 0.0
+    # 需資金調度以「自由調度」判定（名目乾粉會低估風險）
+    if dispatch is not None and out.get("pool_can_drop_pct") is not None:
+        out["need_dispatch"] = bool(
+            out["pool_can_drop_pct"] <= 0
+            or (out["pool_can_drop_pct"] < 5.0 and dispatch < (out.get("pay_at_stop") or 0)))
+    out["abnormal"] = bool((ltv is not None and ltv >= 52.0) or (drop is not None and drop < 2.0))
+    out["note"] = ("pool_can_drop_pct 為動態估值（池值、乾粉、停止線三者算出來的），不是永久安全保證；"
+                   "池值估值日落後時，可承受跌幅會高估。")
+    return out
+
+
+def render_pool_light(pl: dict) -> str:
+    if not pl or pl.get("ltv_pct") is None:
+        return ""
+    L = ["【質押池每日燈號】",
+         f"· 池市值 {pl['pool']:,.0f}｜借款 {pl['loan']:,.0f}｜LTV {pl['ltv_pct']:.2f}%（維持率 {pl['maint_pct']:.2f}%）",
+         f"· 距 {pl['stop_line_pct']:.0f}% 停止線 {pl['pp_to_stop']:+.2f}pp"
+         + (f"｜池可再跌 {pl['pool_can_drop_pct']:.2f}%（觸線池值 {pl['pool_at_stop']:,.0f}）" if 'pool_can_drop_pct' in pl else ""),
+         (f"· 自由調度 **{pl['dispatchable_cash']:,.0f}**（可動用 {pl['usable_cash']:,.0f} − 生活底線 {pl.get('cash_floor',0):,.0f} − 房貸水位保留 {pl.get('waterline_reserve',0):,.0f}）"
+          + (f"｜可支撐池跌 {pl['dispatch_exhaust_drop_pct']:.2f}%" if pl.get('dispatch_exhaust_drop_pct') is not None else "")
+          + (f"（名目乾粉 {pl['dry_powder']:,.0f} / {pl['dry_exhaust_drop_pct']:.2f}% 僅供對照，非耐震度）" if pl.get('dry_exhaust_drop_pct') is not None else "")
+          if pl.get("dispatchable_cash") is not None else "· 自由調度不可計算（缺可動用現金或水位政策檔）"),
+         ("· 需資金調度：是（池跌 5% 內即需補款且乾粉不足）" if pl.get("need_dispatch")
+          else "· 需資金調度：否"),
+         "· 此為監控燈號，不等於賣出授權；觸線處置仍須你下令。"]
+    return "\n".join(L)
+
+
 def main() -> int:
     always = "--always" in sys.argv
     as_json = "--json" in sys.argv
@@ -319,6 +409,16 @@ def main() -> int:
         return 0
     lv = level_of(m)
     today = date.today().isoformat()
+    # ── 2026-12-09（使用者核准第 1 項）：質押池每日燈號 ──
+    # 每日一律寫 data/pledge_pool_daily.json（機器可讀、供日報引用）；
+    # Telegram 只在「異常」時才推（LTV ≥52% 或 池可承受跌幅 <2%），正常靜默。
+    pl = pool_light(m, snap)
+    try:
+        (BASE / "data").mkdir(exist_ok=True)
+        (BASE / "data" / "pledge_pool_daily.json").write_text(
+            json.dumps(pl, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    except Exception:
+        pass
     st = _load(STATE, {}) or {}
 
     # ── 續約倒數（2026-11-10 新增）：與維持率燈號各自獨立觸發 ──
@@ -355,10 +455,16 @@ def main() -> int:
         if ltv_txt:
             st["ltv_alert_date"] = today
 
+    pool_txt = None
+    if pl.get("abnormal") and st.get("pool_alert_date") != today:
+        pool_txt = render_pool_light(pl)
+        st["pool_alert_date"] = today
+
     if as_json:
         print(json.dumps({**{k: v for k, v in m.items()}, "level": lv,
                           "renewal": ren, "renewal_milestone": ms,
                           "ltv_stage": _stage, "ltv_stage_due": bool(ltv_txt),
+                          "pool_light": pl,
                           "unfreeze_triggered": bool(ltv_txt and _stage == "綠_正常")},
                          ensure_ascii=False, default=str))
         return 0
@@ -369,7 +475,7 @@ def main() -> int:
     same = st.get("last_alert_date") == today and st.get("last_level") == lv
     maint_due = bool(always) or (lv != "green" and (worse or not same))
 
-    if not maint_due and not ren_txt and not ltv_txt:
+    if not maint_due and not ren_txt and not ltv_txt and not pool_txt:
         if lv == "green":
             _save_state(today, lv, st.get("last_alert_date"), st)
         return 0
@@ -379,6 +485,8 @@ def main() -> int:
         parts.append(render(m, lv, snap))
     if ltv_txt:
         parts.append(ltv_txt)
+    if pool_txt:
+        parts.append(pool_txt)
     if ren_txt:
         parts.append(ren_txt)
     print("\n\n".join(parts))

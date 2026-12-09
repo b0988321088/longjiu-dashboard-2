@@ -1247,6 +1247,51 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
                        f'{_rc_ltv_txt}｜'
                        f'保險絲（非強制）：US30Y ≥{float(_rc3.get("US30Y門檻") or 0):.2f}% 連 {int(_rc3.get("連續交易日") or 0)} 日'
                        f'（現 {_rc_30y:.3f}%）→ {_fu_txt}｜匯率 ≥{float(_rcfx.get("USD_TWD門檻") or 0):.1f} 分批換回</p>') if _rc else ""
+            # ── 2026-12-09 使用者核准第 2 項：質押壓力測試「一句結論」（純監控、不產生賣出指令）──
+            # 數字全部讀 data/pledge_pool_daily.json（pledge_maintenance_alert 每日寫，單一 writer）；
+            # 抓不到就不顯示，禁寫死 13% 之類的常數。
+            _pool_txt = ""
+            try:
+                _pld = json.loads((Path(__file__).resolve().parent / "data" / "pledge_pool_daily.json").read_text(encoding="utf-8"))
+                _dry = _pld.get("dispatchable_cash", _pld.get("dry_powder")); _dex = _pld.get("dispatch_exhaust_drop_pct", _pld.get("dry_exhaust_drop_pct"))
+                _nominal = _pld.get("dry_powder"); _nominal_d = _pld.get("dry_exhaust_drop_pct")
+                _pcd = _pld.get("pool_can_drop_pct"); _pltv = _pld.get("ltv_pct")
+                if isinstance(_dry, (int, float)) and isinstance(_dex, (int, float)):
+                    _pool_txt = (
+                        f'<p style="margin:6px 0">🌊 <b>質押池壓力（每日）</b>：池 {float(_pld.get("pool") or 0):,.0f}'
+                        f'｜LTV {float(_pltv or 0):.2f}%｜距 53% 僅 {float(_pld.get("pp_to_stop") or 0):.2f}pp'
+                        f'（池再跌 {float(_pcd or 0):.2f}% 即觸線）<br>'
+                        f'<b>自由調度 {_dry:,.0f}</b>（已扣生活底線 700,000 與房貸水位保留）可支撐池跌 <b>{_dex:.2f}%</b>；'
+                        f'再往下即超出現有可調度現金承受能力，必須賣出資產或另調資金，'
+                        f'<b>不得假設可以持續攤平</b>。'
+                        + (f'<br>名目乾粉 {_nominal:,.0f}／{_nominal_d:.2f}% 僅供對照，不是耐震度。' if isinstance(_nominal, (int, float)) and isinstance(_nominal_d, (int, float)) else '')
+                        + f'<span style="font-size:11px;color:#94a3b8">（依 2026-12-10 裁決：700,000 為永久生活底線，不列入質押補繳乾粉）</span></p>')
+            except Exception:
+                _pool_txt = ""
+            # ── 2026-12-09 使用者核准第 5 項：不攤平清單（只提示、不阻擋、不自動賣出）──
+            _watch_txt = ""
+            try:
+                _wl = json.loads((Path(__file__).resolve().parent / "data" / "watchlist_advisory.json").read_text(encoding="utf-8"))
+                _codes = {str(i.get("ticker")): i for i in (_wl.get("items") or [])}
+                _h = {str(x.get("ticker")): x for x in (_snap_dd.get("holdings") or [])}
+                _rows, _c, _v = [], 0.0, 0.0
+                for _tk in _codes:
+                    if _tk not in _h:
+                        continue
+                    _x = _h[_tk]
+                    _c += float(_x.get("cost") or 0); _v += float(_x.get("value") or _x.get("market_value") or 0)
+                    _pp = _x.get("pnl_pct")
+                    _rows.append(f'{_tk} {_x.get("name") or ""} {float(_pp or 0):+.1f}%')
+                if _rows:
+                    _pnl_pct = (_v / _c - 1.0) * 100.0 if _c else 0.0
+                    _watch_txt = (
+                        f'<p style="margin:6px 0">🚫 <b>不攤平清單（僅提示，不阻擋下單）</b>：'
+                        + "｜".join(_rows)
+                        + f'　合計成本 {_c:,.0f}／現值 {_v:,.0f}（<b>{_pnl_pct:+.1f}%</b>）<br>'
+                        f'<span style="font-size:11px;color:#94a3b8">買進前請重新評估持有理由與風險；'
+                        f'系統不自動賣出，也不因虧損自動認定必須停損（減碼仍須你下令）。</span></p>')
+            except Exception:
+                _watch_txt = ""
             _dual_dim = f"""<div class="callout" style="border-left:3px solid #8b5cf6;margin-top:10px">
   <h3>🧭 雙維度資產定位（2026-08-21 定稿）</h3>
   <p style="margin:4px 0">🛡️ <b>防禦維度 {_df.get('佔比',0)}%</b>（{_df.get('公式','')}｜抗跌/LTV保護）＝ 債券 {_dc2.get('債券類',0):,} + 現金 {_dc2.get('現金/貨幣停泊',0):,} + 低波 {_dc2.get('低波高股息防禦',0):,} + 配息型基金權益 {_dc2.get('配息型基金權益',0):,} + 避險衛星（2026-10-30 結案，不計入；黃金部位保留於原五桶）</p>
@@ -1255,6 +1300,8 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
   <p style="margin:8px 0 2px 0">🎯 <b>四大市場情境（當前：區間震盪）：</b>多頭 防禦≥40/收入≥60/LTV≤55 ｜ <b>震盪 防禦≥50/收入≥65/LTV≤52</b> ｜ 股債雙殺 防禦≥55/收入≥70/LTV≤50 ｜ 熊市 防禦≥60/收入≥70/LTV≤48</p>
   <p style="font-size:12px;margin:4px 0">📐 現況對照（震盪標準 防禦≥50／收入≥65）：防禦 {_df.get('佔比',0):.1f}% {'✅' if _df.get('佔比',0)>=50 else '⚠️ 未達'}（抗跌／LTV 保護；配息承接判準＝合併口徑 {(_dcm_pct or 0):.1f}% ≥{_dcm_thr:g}% {'✅ 已足' if _dcm_thr and (_dcm_pct or 0)>=_dcm_thr else '⚠️ 不足'}，兩者不同問題、勿混讀） ｜ 收入 {_inc.get('佔比',0):.1f}% {'✅' if _inc.get('佔比',0)>=65 else '⚠️ 未達'}｜LTV 見第八章風險紅線（動態）</p>
   {_rc_txt}
+  {_pool_txt}
+  {_watch_txt}
 </div>"""
     except Exception:
         _dual_dim = ""

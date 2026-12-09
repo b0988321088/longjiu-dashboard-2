@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<title>2026-11 月度四欄歸因</title>
+<style>body{background:#0b1220;color:#e2e8f0;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;padding:28px;line-height:1.7}
+h1{font-size:20px}table{width:100%;border-collapse:collapse;margin:14px 0}
+th,td{padding:8px 10px;border-bottom:1px solid #1e293b;font-size:13px;vertical-align:top}
+.num{text-align:right;font-variant-numeric:tabular-nums}th{color:#93a4bd;font-weight:600;text-align:left}
+.dim{color:#93a4bd}.card{background:#111c31;border:1px solid #1e293b;border-radius:12px;padding:16px;margin:14px 0}
+.warn{border-color:#7c2d12;background:#1b120d;color:#fdba74}</style></head><body>
+<h1>2026-11 帳面差額四欄歸因</h1>
+<div class="card">期間 2026-10-31 → 2026-11-30｜期初 26,912,986.0 → 期末 25,739,419.0｜
+<b>帳面差 -1,173,567.0（-4.36%）</b>｜閉合差 0（✅ 平衡）</div>
+<div class="card warn">方法限制：市場兩欄為<b>估算歸因</b>（指數報酬 × 資產權重），非實際持倉報酬；實際持倉報酬需逐檔淨值與成交紀錄。殘差欄即為目前無法用上述方法解釋的部分。</div>
+<table><thead><tr><th>因素</th><th class="num">金額</th><th class="num">占帳面差</th><th>說明</th></tr></thead><tbody><tr><td>現金流</td><td class='num'>129,696.0</td><td class='num'>-11.1%</td><td class='dim'>實際淨現金流（monthly_tracker 2026-11 net_cash_actual）；流入使資產增加</td></tr><tr><td>匯率</td><td class='num'>191,654</td><td class='num'>-16.3%</td><td class='dim'>USD/TWD 32.61→32.977（+1.12%）× 期初美元曝險 63.3%</td></tr><tr><td>市場（台股可驗證段）</td><td class='num'>-294,755</td><td class='num'>25.1%</td><td class='dim'>【估算】台股市值部位 3,256,471 × 加權指數 -9.05%——指數報酬×資產權重，非實際持倉報酬</td></tr><tr><td>市場（美股段）</td><td class='num'>-423,890</td><td class='num'>36.1%</td><td class='dim'>【估算】美股及全球股票部位 36.8%（期初 26,912,986.0） × S&P 500 -4.28%——非實際持倉報酬；費半同期 -81.05% 僅參考（不重複計入）</td></tr><tr><td>無法歸因（基金／保單淨值＋估值時點＋配息再投入）</td><td class='num'>-776,272</td><td class='num'>66.1%</td><td class='dim'>殘差＝帳面差 −（現金流＋匯率＋台股市場＋美股市場）。主因為平台基金與保單內的投資型帳戶沒有逐日淨值序列，其市場變動無法與美股段分離；不得攤回前四欄假裝已解釋。</td></tr></tbody></table>
+<div class="card warn">殘差占帳面差 66.1%：在殘差拆開之前，不得把帳面差直接定義為投資虧損，亦不得據此決定減碼哪一類資產。</div>
+<div class="dim" style="font-size:12px">證據：{"monthly_tracker": "data/monthly_tracker.json#2026-11", "drawdown": "data/drawdown_2026-11.json", "fx": "日報 30 筆（2026-11-01→2026-11-30）", "spx": "日報 19 筆（2026-11-01→2026-11-30）", "sox": "日報 30 筆（2026-11-01→2026-11-30）", "usd_exposure_pct": 63.3, "us_equity_pct": 36.8, "tw_equity_pct": 12.1}｜由 attribution_monthly.py 產出，唯讀 snapshot，不改任何金額。</div>
+</body></html>
