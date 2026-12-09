@@ -258,6 +258,9 @@ def main():
         ("本月績效（MTD）", "python build_mtd_report.py"),
         ("月報", "python build_performance_monthly.py"),
         ("週報", "python build_weekly_report.py"),
+        # 2026-12-09 血淚：月度追蹤不在此清單 → 使用者直接看到「龍九控股 · 月度追蹤 12 月未更新」
+        #   （頁面停在 12/03 的真值）。同一份 snapshot／asset_diff_history，排在月報之後。
+        ("月度追蹤（近 6 個月）", "python monthly_tracker.py"),
         # 2026-11-01 P0：把 FI 驗證器納入主流程（fail-closed）——衍生值與頁面漂移
         #     在產報當下就被擋下，而不是等到 22:40 收工檢查才發現（每天多一輪人工）。
         ("FI 驗證器（fail-closed）", "python tools/verify_ficriteria.py"),

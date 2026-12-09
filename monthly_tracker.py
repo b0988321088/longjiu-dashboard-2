@@ -231,7 +231,19 @@ def build():
         if r["mb"] and r["mb"]["expense"] is not None:
             r["expense_actual"] = r["mb"]["expense"]
             r["net_cash_actual"] = (r["income_total"] or 0) - r["expense_actual"]
-            r["budget_diff"] = r["expense_actual"] - r["expense"] if r["expense"] else None
+            # 2026-12-09：進行中月份不得用「全月常態」當基準比預算差異（9 天 vs 31 天會假性大幅節省）
+            base_for_diff, diff_label = r["expense"], None
+            if r.get("partial") and r.get("as_of"):
+                try:
+                    _y, _m, _d = (int(x) for x in r["as_of"].split("-"))
+                    _dim = __import__("calendar").monthrange(_y, _m)[1]
+                    base_for_diff = round(r["expense"] * _d / _dim)
+                    diff_label = f"常態 {_fmt(r['expense'])} × {_d}/{_dim} 天"
+                except Exception:
+                    base_for_diff, diff_label = r["expense"], None
+            r["budget_diff"] = (r["expense_actual"] - base_for_diff) if base_for_diff else None
+            r["budget_base"] = base_for_diff
+            r["budget_base_note"] = diff_label
             r["passive_left"] = (r["passive"] or 0) - r["expense_actual"]
             cum += r["net_cash_actual"]
             r["cum_cash"] = cum
@@ -293,7 +305,7 @@ def render_html(rows, exp):
             _nr = (r.get("mb") or {}).get("non_recurring") or 0
             act = (f'實際支出 <b>{_fmt(r["expense_actual"])}</b>'
                    f'（MB 明細；含非經常性 {_fmt(_nr)}）｜實際淨現金流 <b>{_fmt(r["net_cash_actual"])}</b><br>'
-                   f'預算差異 <b>{_fmt(r["budget_diff"])}</b>（對常態 {_fmt(r["expense"])}）'
+                   f'預算差異 <b>{_fmt(r["budget_diff"])}</b>（對{"常態 " + _fmt(r["budget_base"]) + "；" + r["budget_base_note"] if r.get("budget_base_note") else "常態 " + _fmt(r["expense"])}）'
                    f'｜被動結餘 <b>{_fmt(r["passive_left"])}</b>'
                    f'｜累積現金流 <b>{_fmt(r["cum_cash"])}</b>')
         else:
