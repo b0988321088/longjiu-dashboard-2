@@ -3287,3 +3287,17 @@
 {"ts": "2026-12-10T16:17:39", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1325, "cached": 1152, "out": 174, "ok": true}
 {"ts": "2026-12-10T16:17:43", "model": "deepseek-chat", "caller": "run_daily.py", "in": 648, "cached": 512, "out": 145, "ok": true}
 {"ts": "2026-12-10T16:18:50", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 489, "cached": 128, "out": 661, "ok": true}
+{"ts": "2026-12-10T16:21:48", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 14270, "cached": 0, "out": 116, "ok": true}
+{"ts": "2026-12-10T16:21:50", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 15764, "cached": 0, "out": 145, "ok": true}
+{"ts": "2026-12-10T16:21:51", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 9176, "cached": 0, "out": 117, "ok": true}
+{"ts": "2026-12-10T16:21:52", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 20247, "cached": 0, "out": 137, "ok": true}
+{"ts": "2026-12-10T16:21:53", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 17349, "cached": 0, "out": 139, "ok": true}
+{"ts": "2026-12-10T16:21:57", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 17349, "cached": 14253, "out": 144, "ok": true}
+{"ts": "2026-12-10T16:21:58", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 14635, "cached": 0, "out": 146, "ok": true}
+{"ts": "2026-12-10T16:21:59", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 17429, "cached": 0, "out": 71, "ok": true}
+{"ts": "2026-12-10T16:22:00", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 5493, "cached": 0, "out": 112, "ok": true}
+{"ts": "2026-12-10T16:22:01", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 15220, "cached": 0, "out": 85, "ok": true}
+{"ts": "2026-12-10T16:22:02", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 18228, "cached": 0, "out": 128, "ok": true}
+{"ts": "2026-12-10T16:22:04", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 19938, "cached": 0, "out": 128, "ok": true}
+{"ts": "2026-12-10T16:22:05", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 16501, "cached": 0, "out": 132, "ok": true}
+{"ts": "2026-12-10T19:56:16", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 635, "cached": 0, "out": 188, "ok": true}

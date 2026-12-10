@@ -953,6 +953,113 @@ def refresh_bond_sensitivity(state, cfg=None):
             "行動線觸發": above, "text": text, "source": "FRED DFEDTARU/DGS10/DGS30"}
 
 
+def refresh_fed_liquidity(fed, cfg=None):
+    """Fed 流動性三態（2026-12-10 新增；修「基準建立中」永久缺值）。
+
+    病根：2026-10-12 資安處置把 total_assets 從 radar_state.json 剝離後，
+    compute_signals 仍以 state['fed']['total_assets'] 當比較基準 → 基準永遠建不起來，
+    Fed 燈號結構性停在「基準建立中」（不是抓不到資料，是沒有地方放基準）。
+
+    解法：基準存 repo 外的本機檔（~/.lj_local/fed_liquidity_baseline.json），
+    radar_state 只落「變化率＋三態」，不落絕對水位 → 同時滿足 2026-10-12 公開面規則。
+
+    序列（FRED CSV，免金鑰）：
+      WALCL     Fed 資產負債表（週）— 主判準
+      RRPONTSYD 隔夜逆回購（日）— 水位下降＝資金回到市場（偏寬鬆）
+      WTREGEN   TGA 財政部帳戶（週）— 上升＝從市場抽水（偏緊縮）
+    任一序列抓不到 → 該項略過；WALCL 抓不到 → color=⚪ 且明示「無資料」，不猜、不內插。
+    """
+    out_path = Path.home() / ".lj_local" / "fed_liquidity_baseline.json"
+
+    def _chg(series, n):
+        """最後一筆對 n 筆前（週頻 n=4≈4 週、日頻 n=20≈4 週）的變化率；不足回 None。"""
+        if not series or len(series) <= n:
+            return None, None
+        (d_old, v_old), (d_last, v_last) = series[-1 - n], series[-1]
+        if not v_old:
+            return None, None
+        return (v_last - v_old) / v_old, (d_last, d_old)
+
+    try:
+        walcl = fetch_fred_series("WALCL")
+    except Exception:
+        walcl = []
+    if not walcl and isinstance(fed, dict) and fed.get("total_assets"):
+        # FRED 掛掉時退回 H.4.1 當日值（只有一筆，無法算變化 → 由下方 w4=None 走無資料）
+        walcl = [(fed.get("date") or date.today().isoformat(), float(fed["total_assets"]))]
+    try:
+        rrp = fetch_fred_series("RRPONTSYD", start="2025-06-01")
+    except Exception:
+        rrp = []
+    try:
+        tga = fetch_fred_series("WTREGEN", start="2025-06-01")
+    except Exception:
+        tga = []
+
+    w4, w_dates = _chg(walcl, 4)
+    r4, _ = _chg(rrp, 20)
+    t4, _ = _chg(tga, 4)
+    src = "FRED WALCL/RRPONTSYD/WTREGEN（絕對水位不落地公開檔）"
+
+    if w4 is None:
+        return {"as_of": None, "regime": "無資料", "color": "⚪",
+                "note": "Fed 資產負債表序列不足 → 無資料，不猜",
+                "text": "Fed 流動性：無資料（WALCL 取得失敗或不足 5 筆，不以 0 代替）",
+                "walcl_4w_pct": None, "rrp_4w_pct": None, "tga_4w_pct": None,
+                "source": src}
+
+    score, parts = 0, []
+    if w4 >= 0.003:
+        score += 1
+        parts.append(f"擴表 {w4*100:+.2f}%")
+    elif w4 <= -0.003:
+        score -= 1
+        parts.append(f"縮表 {w4*100:+.2f}%")
+    else:
+        parts.append(f"資產負債表 {w4*100:+.2f}%")
+    if r4 is not None:
+        if r4 <= -0.10:
+            score += 1
+            parts.append(f"RRP 釋放 {r4*100:+.0f}%")
+        elif r4 >= 0.10:
+            score -= 1
+            parts.append(f"RRP 吸收 {r4*100:+.0f}%")
+        else:
+            parts.append(f"RRP {r4*100:+.0f}%")
+    if t4 is not None:
+        if t4 >= 0.05:
+            score -= 1
+            parts.append(f"TGA 抽水 {t4*100:+.0f}%")
+        elif t4 <= -0.05:
+            score += 1
+            parts.append(f"TGA 放水 {t4*100:+.0f}%")
+        else:
+            parts.append(f"TGA {t4*100:+.0f}%")
+
+    if score >= 1:
+        regime, color = "寬鬆", "🟢"
+    elif score <= -1:
+        regime, color = "緊縮", "🔴"
+    else:
+        regime, color = "中性", "🟡"
+    note = f"4 週：{'／'.join(parts)} → {regime}"
+
+    # 基準存 repo 外（僅內部用；公開面只放變化率）
+    try:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        save_json(out_path, {"date": walcl[-1][0], "walcl": walcl[-1][1],
+                             "updated": datetime.now().isoformat()})
+    except Exception as _e:
+        print(f"  ⚠️ Fed 流動性基準檔寫入失敗（僅影響下次基準）：{_e}")
+
+    return {"as_of": (w_dates[0] if w_dates else None), "regime": regime, "color": color,
+            "note": note, "text": f"Fed 流動性：{note}（週頻，{w_dates[0] if w_dates else '—'}）",
+            "walcl_4w_pct": round(w4 * 100, 3),
+            "rrp_4w_pct": (round(r4 * 100, 2) if r4 is not None else None),
+            "tga_4w_pct": (round(t4 * 100, 2) if t4 is not None else None),
+            "source": src}
+
+
 def main():
     global _BUDGET_DEADLINE
     _BUDGET_DEADLINE = time.time() + 420   # 7 分鐘總預算 < radar_push 的 900s 上限
@@ -986,6 +1093,17 @@ def main():
         print(f"  ⚠️ 債券升息敏感度自動更新失敗：{_bs_err}")
 
     sig = compute_signals(tw, cot, fed, twd, tnx, cfg, state)
+    # 2026-12-10：Fed 流動性三態（修「基準建立中」結構性缺值）。必須在 state["signals"]=sig 之前覆蓋。
+    try:
+        _fl = refresh_fed_liquidity(fed, cfg)
+        state["fed_liquidity"] = _fl
+        if _fl.get("color"):
+            sig["Fed流動性"] = {"color": _fl["color"], "note": _fl["note"]}
+        print(f"  🏦 {_fl.get('text')}")
+    except Exception as _fl_err:
+        state.pop("fed_liquidity", None)
+        sig["Fed流動性"] = {"color": "⚪", "note": f"流動性計算失敗（{_fl_err.__class__.__name__}）→ 無資料"}
+        print(f"  ⚠️ Fed 流動性計算失敗：{_fl_err}")
     sector_flow = compute_sector_flow(tw, us_sec, state)  # Phase 2：產業資金流向
     state["last_run"] = datetime.now().isoformat()
     # 瘦身：etfs_all（14,867 筆）不寫入 state，只保留彙總結果，避免 radar_state 膨脹

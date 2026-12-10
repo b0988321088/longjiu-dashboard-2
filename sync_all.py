@@ -198,6 +198,10 @@ def main():
         ("緊急應變穿透對齊", f"python refresh_emergency_pen.py {today}"),
         ("四源同步", "python four_source_sync.py"),
         ("同義欄位複驗", "python asset_sync.py"),
+        # 2026-12-10：cash_runway 原為 11/16 一次性人工值、無產生器 → 現金一變就過期
+        #   （12/10 顯示可動用 1,194,919／7.5 個月，真值 1,324,388／8.3 個月）。
+        #   改為派生：unrestricted_cash ÷ monthly_expense，在一致性檢查前寫回（idempotent）。
+        ("現金跑道派生", "python derive_cash_runway.py --write"),
         ("一致性檢查", f"python check_penetration_consistency.py {today}"),
         # 2026-11-18 使用者核准：四頁期末總資產必須相等（fail-closed）
         #   血淚：MTD 頁停在 11/17 口徑 26,434,546，儀表板 25,970,345，差 464,201，
