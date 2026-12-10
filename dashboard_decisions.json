@@ -13319,14 +13319,23 @@
       "status": "completed",
       "source": "user"
     },
+    {
+      "id": "mem-20261210162730-1440",
+      "timestamp": "2026-12-10T16:27:30.601542+08:00",
+      "agent": "Hermes",
+      "task": "11月投資績效口徑修復（月份統計期初基準）",
+      "summary": "月份統計期初改用月底真值：11月 -577,777→-1,059,291（補11/01–11/08漏計-481,514）、10月 0→+192,923；新增 data/monthend_truth.json＋monthend_truth.py 讀取層、performance_core 期初優先序改寫（db精確日→月底真值→校正檔）、tools/verify_monthend_basis.py 排入 sync_all fail-closed（47/47 PASS）；commit d7e0505a、CIO-Gemini 12段APPROVE、線上五檔md5一致；月度追蹤頁加註金融淨值≠投資損益",
+      "status": "已完成",
+      "source": "auto"
+    },
   {
-    "id": "mem-20261210162730-1440",
-    "timestamp": "2026-12-10T16:27:30.601542+08:00",
+    "id": "mem-20261210190435-1441",
+    "timestamp": "2026-12-10T19:04:35.549581+08:00",
     "agent": "Hermes",
-    "task": "11月投資績效口徑修復（月份統計期初基準）",
-    "summary": "月份統計期初改用月底真值：11月 -577,777→-1,059,291（補11/01–11/08漏計-481,514）、10月 0→+192,923；新增 data/monthend_truth.json＋monthend_truth.py 讀取層、performance_core 期初優先序改寫（db精確日→月底真值→校正檔）、tools/verify_monthend_basis.py 排入 sync_all fail-closed（47/47 PASS）；commit d7e0505a、CIO-Gemini 12段APPROVE、線上五檔md5一致；月度追蹤頁加註金融淨值≠投資損益",
-    "status": "已完成",
-    "source": "auto"
+    "task": "質押不還本政策＋Fed流動性三態上線（12/10 核准）",
+    "summary": "使用者核准兩項：①質押政策改『只繳息、不提前還本』（理由：目前資金不好借，願付息保有現金）。成本實測：不還 T1 168,589 一年多付 4,468；配套四條件—不再新增質押借款、還款準備金改由池內配息累積不動生活現金、分級動作（<53% 只繳息／53–60.6% 停止新增＋每日盯池不動本金／60.6% 解鎖子彈上限 624,388／62.5% 才部分還本）、續約 T-180（2027-04-02）開始備替代來源（到期 2027-09-29 只繳息每年續約，續約失敗＝一次還 590 萬）。②Fed 流動性三態上線：修『基準建立中』結構性缺值（10/12 資安剝離 total_assets 後基準無處可存），基準改存 repo 外 ~/.lj_local，公開檔只落變化率；FRED WALCL/RRPONTSYD/WTREGEN 4 週變化判寬鬆/中性/緊縮，實測 -0.15%／RRP +12%／TGA +0.6%＝緊縮。測試 tools/test_fed_liquidity.py 8/8 PASS（含序列不足→無資料、公開檔不得含絕對水位）。另核准 cash_runway 派生值改由單一寫入者產生（原為 11/16 手工值 1,194,919／7.5 個月，實際 1,324,388／8.3 個月）。全部本機驗證，未 push。",
+    "status": "completed",
+    "source": "user"
   }
   ],
   "pending_decisions": [
