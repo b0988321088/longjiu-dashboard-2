@@ -349,9 +349,29 @@ def defensive_combined_phrase(snapshot: dict) -> str:
         return ("防守（現金＋債券）真值讀取失敗（snapshot 缺漏）：不得宣稱防守已足或不足，"
                 "本項須人工確認後再判斷")
     _gap = round(DCM_FREEZE_THRESHOLD - _pct, 1)
-    return (f"防守（現金＋債券）{_pct:.1f}%"
-            f"｜配置參考目標 {DCM_FREEZE_THRESHOLD}%（差距 {_gap}pp；僅供配置監測，非強制門檻、非交易授權）"
-            "→ 不追大額")
+    _phrase = (f"防守（現金＋債券）{_pct:.1f}%"
+               f"｜配置參考目標 {DCM_FREEZE_THRESHOLD}%（差距 {_gap}pp；僅供配置監測，非強制門檻、非交易授權）")
+    # 2026-12-11（使用者裁決 3056）：34.0% 的分子含「指定用途款 900,000」，
+    #   不是可動用的流動性緩衝。若不把壓力口徑餵給模型，LLM 會寫出
+    #   「防守 34% 尚可」這類誤導敘述（帳上有、實際上不能動）。
+    try:
+        _snap = snapshot or {}
+        _dc = _snap.get("defensive_combined_metric") or {}
+        _bond = float((_dc.get("組成") or {}).get("債券") or 0)
+        _ct = float(_snap.get("cash_total") or 0)
+        _un = float(((_snap.get("cash_layers") or {}).get("unrestricted_cash")) or 0)
+        _ly = ((_snap.get("risk_policy_20261116") or {}).get("現金分層") or {})
+        _fl = float(_ly.get("生活生存底線") or 700000)
+        _ta = float(_snap.get("total_assets") or 0)
+        if _bond > 0 and _un > 0 and _ta > 0:
+            _pw = _ly.get("真正乾粉")
+            _pw = float(_pw) if isinstance(_pw, (int, float)) else max(0.0, _un - _fl)
+            _phrase += (f"（壓力口徑 扣指定款 {_ct - _un:,.0f}：{_bond + _un:,.0f} ÷ 總資產 = "
+                        f"{(_bond + _un) / _ta * 100:.2f}%｜其中乾粉 {_pw:,.0f} → 扣生活底線 {_fl:,.0f} 後 "
+                        f"{(_bond + _pw) / _ta * 100:.2f}%；引用防守比例時不得只取 34.0% 就宣稱充足）")
+    except Exception as _e:  # noqa: BLE001
+        print(f"⚠️ 壓力口徑不可得（{type(_e).__name__}）→ prompt 只帶原口徑（fail-visible）", file=sys.stderr)
+    return _phrase + "→ 不追大額"
 
 
 def defensive_combined_note(snapshot: dict, single_pct: float) -> str:
