@@ -3301,3 +3301,5 @@
 {"ts": "2026-12-10T16:22:04", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 19938, "cached": 0, "out": 128, "ok": true}
 {"ts": "2026-12-10T16:22:05", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 16501, "cached": 0, "out": 132, "ok": true}
 {"ts": "2026-12-10T19:56:16", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 635, "cached": 0, "out": 188, "ok": true}
+{"ts": "2026-12-10T21:33:23", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 635, "cached": 384, "out": 200, "ok": true}
+{"ts": "2026-12-10T21:35:12", "model": "deepseek-chat", "caller": "regenerate_report.py", "in": 635, "cached": 384, "out": 190, "ok": true}
