@@ -26,6 +26,7 @@ except Exception:
 from pathlib import Path
 from performance_core import classify_dividend as _core_classify_dividend  # INC-282 A 案：唯一計算層
 import performance_core as _perf_core  # noqa: E402  ← INC-282 A 案：投資績效唯一計算層
+import monthend_truth as _monthend_truth  # 2026-12-10：db 缺月初估值時的月底真值基準
 
 BASE = Path(__file__).resolve().parent
 ADJ_FILE = BASE / "investment_performance_adjust.json"
@@ -359,13 +360,29 @@ def main():
             db_start_note = f"（db 自 {end_row[0]} 起，無月初基準）"
 
     # ── 唯一計算層（INC-282 A 案 Task 1）：配息分類／市值變化／利息一律走 performance_core ──
-    core = _perf_core.monthly_performance(mk, snap=snap, adjust_all=adj, db=db, reliable=mv_reliable)
+    core = _perf_core.monthly_performance(mk, snap=snap, adjust_all=adj, db=db, reliable=mv_reliable,
+                                          monthend=_monthend_truth.load())
     _core_by = {x["c"]: x for x in core["rows"]}
     interest_total = core["interest"]
     db.close()
 
+    # 2026-12-10：基準說明一律以計算層實際採用的期初/期末為準（db 缺月初列時改用月底真值）。
+    #   否則會出現「數字用月底真值、文字卻寫以 11-09 為基準」的自相矛盾。
+    _mv0_src = core.get("mv0_source") or ""
+    _mv1_src = core.get("mv1_source") or ""
+    _mv0_asof = core.get("mv0_asof") or ""
+    _mv1_asof = core.get("mv1_asof") or ""
+    if _mv0_src.startswith("月底真值"):
+        db_start_note = f"{_mv0_asof}（月底真值：db 無上月末 {prev_end.isoformat()} 估值）"
+    elif _mv0_src.startswith("db"):
+        db_start_note = _mv0_asof or (start_row[0] if start_row else "")
+        if _mv0_asof and _mv0_asof != prev_end.isoformat():
+            db_start_note += f"（上月末 {prev_end.isoformat()} 無紀錄，以窗內最早日為基準）"
+    _end_note = f"{_mv1_asof}（月底真值）" if _mv1_src.startswith("月底真值") else (
+        _mv1_asof or (end_row[0] if end_row else "校正檔"))
+
     print(f"\n📊 投資績效月報 {y:04d}-{m:02d}（細分版：股票/基金/保單）")
-    print(f"基準：{db_start_note or '校正檔'} → {end_row[0] if end_row else '校正檔'}")
+    print(f"基準：{db_start_note or '校正檔'} → {_end_note}")
     print("=" * 58)
 
     grand = 0

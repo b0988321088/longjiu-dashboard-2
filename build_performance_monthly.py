@@ -25,6 +25,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 
 import performance_core as pc  # noqa: E402
+import monthend_truth  # noqa: E402  # 2026-12-10：月底真值補 db 期初缺口
 
 OUT_HTML = BASE / "performance_monthly.html"
 SNAP = BASE / "snapshot.json"
@@ -368,7 +369,7 @@ def build(today: dt.date | None = None, out_path: Path | str | None = None) -> s
         if cur not in months_keys:
             months_keys.append(cur)
         h = pc.monthly_history(months_keys, snap=snap, adjust_all=adjust, db=db,
-                               today=eff_today, asof=asof)
+                                       today=eff_today, asof=asof, monthend=monthend_truth.load())
     finally:
         db.close()
 

@@ -122,6 +122,7 @@ def assess(snap: dict, db=None, today=None) -> dict:
             db = None
     try:
         import performance_core as pc
+        import monthend_truth
         adjust = json.loads((BASE / "investment_performance_adjust.json").read_text(encoding="utf-8"))
         # 2026-12-02（使用者：日報 +0.01% 與績效頁 +0.115% 兩套估值日）：
         #   與 build_performance_monthly.py 同一步驟解析「估值日」（pc.latest_asof），
@@ -145,7 +146,7 @@ def assess(snap: dict, db=None, today=None) -> dict:
         if ym not in mks:
             mks.append(ym)
         hist = pc.monthly_history(mks, snap=snap, adjust_all=adjust, db=db,
-                                  today=today, asof=_asof)
+                                          today=today, asof=_asof, monthend=monthend_truth.load())
         row = next((r for r in hist.get("months", []) if r.get("month") == ym), None)
         if row is None:
             raise LookupError(f"{ym} 不在月度績效序列中")
@@ -260,6 +261,7 @@ def _main() -> int:
     snap = json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
     if "--backtest" in sys.argv:
         import performance_core as pc
+        import monthend_truth
         adjust = json.loads((BASE / "investment_performance_adjust.json").read_text(encoding="utf-8"))
         db = sqlite3.connect(str(BASE / "dragon_assets.db"))
         try:
@@ -268,7 +270,8 @@ def _main() -> int:
             cur = today.strftime("%Y-%m")
             if cur not in mks:
                 mks.append(cur)
-            h = pc.monthly_history(mks, snap=snap, adjust_all=adjust, db=db, today=today)
+            h = pc.monthly_history(mks, snap=snap, adjust_all=adjust, db=db, today=today,
+                                       monthend=monthend_truth.load())
         finally:
             db.close()
         print(f"歷史回測（口徑：performance_core.monthly_history；樣本 {len(h['months'])} 個月）")

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "purpose": "月底四桶真值（月報期末），供 dragon_assets.db 缺該日估值時作為投資績效期初/期末基準。db 為 32 天滾動窗，月初查上月底常落空，原本靜默退回窗內最早一筆（例：11 月期初取 11-09），導致整月市場變化少算。",
+  "policy": "只作 fallback：db 有該日精確列時一律用 db；本檔值須與 monthly_report_*.html 期末逐桶一致，且四桶和＝流動資產合計。",
+  "source_format": "monthly_report_YYYY-MM.html「現金／證券市值／保單現值／基金市值」期末欄",
+  "months": {
+    "2026-07-31": {"cash": 2936923.0, "securities": 2719420.0, "insurance": 9574757.0, "funds": 690285.0, "total": 15921385.0, "source": "monthly_report_2026-07.html", "note": "7 月口徑為純流動資產，與 8 月起（含保單/基金完整口徑）不可直接比較"},
+    "2026-08-31": {"cash": 753388.0, "securities": 2874590.0, "insurance": 9718338.0, "funds": 12780120.0, "total": 26126436.0, "source": "monthly_report_2026-08.html"},
+    "2026-09-30": {"cash": 3752961.0, "securities": 2993630.0, "insurance": 9424456.0, "funds": 12654144.0, "total": 28825191.0, "source": "monthly_report_2026-09.html"},
+    "2026-10-31": {"cash": 2020447.0, "securities": 2742580.0, "insurance": 9403595.0, "funds": 12746364.0, "total": 26912986.0, "source": "monthly_report_2026-10.html", "note": "11 月月報期初與本篇三類完全相同（2,742,580／9,403,595／12,746,364），現金差 28,000 屬月初入帳時點"},
+    "2026-11-30": {"cash": 2043337.0, "securities": 2564480.0, "insurance": 8982955.0, "funds": 12148647.0, "total": 25739419.0, "source": "monthly_report_2026-11.html", "note": "與 db 2026-11-30 逐位元一致（交叉驗證通過）"}
+  }
+}

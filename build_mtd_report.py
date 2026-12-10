@@ -30,6 +30,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 import build_investment_performance as bip  # noqa: E402
 import performance_core as perf_core  # noqa: E402  ← INC-282 A 案：投資績效唯一計算層
+import monthend_truth  # noqa: E402  ← 2026-12-10：月底真值（db 缺月初估值時的期初/期末基準）
 import notion_weekly_trend_wrapper as nwtw  # noqa: E402  ← 事件鏈判準唯一來源（不在此重算）
 
 CLASS_KEYS = ["股票", "基金", "保單"]
@@ -112,6 +113,11 @@ def month_series(snap, adj_all, today, current, db=None):
     # 否則 monthly_performance 在 payload 內拿不到 db 推導 → 市值變化變 0，
     # 月份統計會把 11 月 -105.9 萬顯示成 +15.8 萬。
     _hist = {}
+    # 2026-12-10：月底真值（月報期末四桶）— db 32 天滾動窗缺月初列時用來補期初/期末
+    try:
+        _monthend = monthend_truth.load()
+    except Exception:  # noqa: BLE001 — 缺檔時退回純 db 口徑（並由 mv0_source 標示）
+        _monthend = {}
     try:
         # 用磁碟版 snapshot + 獨立連線，避免呼叫端傳入的 snap/db 已被改寫或關閉
         # （實測：payload 內的 db 會讓 monthly_history 推導不到市值變化）。
@@ -120,7 +126,8 @@ def month_series(snap, adj_all, today, current, db=None):
         _db_disk = _sq.connect(str(BASE / "dragon_assets.db"))
         try:
             _mks = sorted(k for k in adj_all if len(k) == 7 and k[4] == "-")
-            _h = perf_core.monthly_history(_mks, snap=_snap_disk, adjust_all=adj_all, db=_db_disk)
+            _h = perf_core.monthly_history(_mks, snap=_snap_disk, adjust_all=adj_all, db=_db_disk,
+                                           monthend=_monthend)
             _hist = {m["month"]: m for m in (_h.get("months") or [])}
         finally:
             _db_disk.close()
@@ -148,7 +155,8 @@ def month_series(snap, adj_all, today, current, db=None):
             if _h_m is not None:
                 r = _h_m
             else:
-                r = perf_core.monthly_performance(mk, snap=snap, adjust_all=adj_all, db=db)
+                r = perf_core.monthly_performance(mk, snap=snap, adjust_all=adj_all, db=db,
+                                                  monthend=_monthend)
             # upd 固定 0.0：本序列歷來不顯示估值更新（Task 2 逐位元不變；是否改為顯示真值屬 Task 3 決策點）
             rows = [{"c": x["c"], "gross": x["gross"], "invest": x["invest"], "upd": 0.0,
                      "mkt": x["mkt"], "div": x["div"], "fee": x["fee"], "pnl": x["pnl"]} for x in r["rows"]]
@@ -159,7 +167,13 @@ def month_series(snap, adj_all, today, current, db=None):
         out.append({"month": mk, "label": f"{y}/{m:02d}", "start": mstart.isoformat(), "end": end.isoformat(),
                     "days": days, "reliable": reliable, "is_current": is_cur, "basis": basis, "rows": rows,
                     "grand": grand, "interest": interest, "net": net, "div": sum(r["div"] for r in rows),
-                    "net_per_day": (net / days) if days else None})
+                    "net_per_day": (net / days) if days else None,
+                    # 期初/期末基準來源（2026-12-10）：db 缺該日列時改用月底真值，缺口天數須可見
+                    "mv0_source": (r.get("mv0_source") if isinstance(r, dict) else "") or "",
+                    "mv0_asof": (r.get("mv0_asof") if isinstance(r, dict) else None),
+                    "mv1_asof": (r.get("mv1_asof") if isinstance(r, dict) else None),
+                    "mv0_gap_days": (r.get("mv0_gap_days") if isinstance(r, dict) else 0) or 0,
+                    "mv1_gap_days": (r.get("mv1_gap_days") if isinstance(r, dict) else 0) or 0})
     return out
 
 
@@ -739,15 +753,24 @@ function render(d){
     h.push('<section class="card"><h2>◆ 月份統計<em>同口徑並列：閉月讀校正檔、當月即時計算</em></h2>');
     h.push('<div class="tscroll"><table class="t"><thead><tr><th>月份</th><th>天數</th><th>股票</th><th>基金</th><th>保單</th><th>三類合計</th><th>配息</th><th>利息</th><th>投資績效</th><th>日均</th></tr></thead><tbody>');
     (d.months||[]).forEach(function(m){
+      var _src='';
+      if(m.mv0_source==='月底真值'){ _src='｜基準：月底真值'+(m.mv0_asof?' '+esc(m.mv0_asof):''); }
+      else if(m.mv0_source){ _src='｜基準：'+(m.mv0_asof?esc(m.mv0_asof):'db'); }
+      var _gap='';
+      if(m.mv0_gap_days>0){ _gap+='｜⚠️ 期初缺 '+m.mv0_gap_days+' 天'; }
+      if(m.mv1_gap_days>0){ _gap+='｜⚠️ 期末缺 '+m.mv1_gap_days+' 天'; }
       h.push('<tr><td>'+esc(m.label)+(m.is_current?' <span class="chip2 up">本月至今</span>':'')+
-             '<br><span class="period-tag">'+esc(m.start)+'~'+esc(m.end)+(m.reliable?'':'｜⚠️ 市值不可靠')+'</span></td><td>'+esc(m.days)+'</td>');
+             '<br><span class="period-tag">'+esc(m.start)+'~'+esc(m.end)+(m.reliable?'':'｜⚠️ 市值不可靠')+_src+_gap+'</span></td><td>'+esc(m.days)+'</td>');
       (m.rows||[]).forEach(function(r){ h.push('<td class="'+cls(r.pnl)+'">'+sgn(r.pnl)+'</td>'); });
       h.push('<td class="'+cls(m.grand)+'"><b>'+sgn(m.grand)+'</b></td><td class="up">'+sgn(m.div)+'</td>'+
              '<td class="down">'+(m.interest==null?'—':sgn(-m.interest))+'</td><td class="'+cls(m.net)+'"><b>'+sgn(m.net)+'</b></td>'+
              '<td class="'+cls(m.net_per_day)+'">'+sgn(m.net_per_day)+'</td></tr>');
     });
     h.push('</tbody></table></div><div class="note">口徑：三類損益＝帳面市值變化 − 新增投入 − 估值更新 ＋ 配息 − 手續費；投資績效＝三類損益 − 利息。'+
-           '月份長度不同（未收月天數較少）→ 比較請看<b>日均</b>。7 月市值不可靠（db 逐日自 8/24 起、ETF 建倉時點未知）→ 該月只計配息與利息。</div></section>');
+           '月份長度不同（未收月天數較少）→ 比較請看<b>日均</b>。7 月市值不可靠（db 逐日自 8/24 起、ETF 建倉時點未知）→ 該月只計配息與利息。</div>'+
+           '<div class="note">期初/期末基準：db 為 32 天滾動窗，月初查無上月底估值時改用<b>月底真值</b>（月報期末四桶，見 <code>data/monthend_truth.json</code>）；'+
+           '若仍只能用非精確日會標示缺口天數。<b>此表是投資績效（只含股票／基金／保單），與「資產變化」的金融淨值不同義</b>：'+
+           '後者含現金桶、負債還本與帳務因素。</div></section>');
   }
 
   // 國泰轉貸專區（2026-09-22 由月報搬入）

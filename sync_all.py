@@ -282,6 +282,10 @@ def main():
         # 2026-11-01 P0：把 FI 驗證器納入主流程（fail-closed）——衍生值與頁面漂移
         #     在產報當下就被擋下，而不是等到 22:40 收工檢查才發現（每天多一輪人工）。
         ("FI 驗證器（fail-closed）", "python tools/verify_ficriteria.py"),
+        # 2026-12-10 事故：db 32 天滾動窗缺月初列 → 11 月期初被當成 11-09，帳面漏計 -481,514
+        #   （月份統計顯示 -577,777，實際 -1,059,291）。修法＝月底真值 fallback；
+        #   此步 fail-closed，確保「期初基準」不會再靜默偏移，且月份統計與績效頁同值。
+        ("月底基準口徑（fail-closed）", "python tools/verify_monthend_basis.py --quiet"),
         # 2026-12-02 使用者裁決（TWR Consistency Advisory Mode）：
         #   日報「本月累積報酬率」與績效頁 TWR 的估值日／數值一致性＝顧問式檢查，
         #   排在最後一步、WARN 只回報不阻斷（不得因一般頁面時點差異中斷產線）；

@@ -71,6 +71,7 @@ def _daily_card_pct(html: str) -> float | None:
 def _canonical() -> dict:
     """唯一真值：與 build_performance_monthly.py 完全同一步驟。"""
     import performance_core as pc
+    import monthend_truth
 
     snap = json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
     adjust = json.loads((BASE / "investment_performance_adjust.json").read_text(encoding="utf-8"))
@@ -83,7 +84,7 @@ def _canonical() -> dict:
         if ym not in mks:
             mks.append(ym)
         hist = pc.monthly_history(mks, snap=snap, adjust_all=adjust, db=db,
-                                  today=today, asof=asof)
+                                  today=today, asof=asof, monthend=monthend_truth.load())
         row = next((r for r in hist.get("months", []) if r.get("month") == ym), None)
         twr = ((row or {}).get("twr") or {})
         return {

@@ -334,6 +334,7 @@ def render_html(rows, exp):
 <title>龍九控股 · 月度追蹤</title><style>{css}</style></head><body>
 <h1>📅 龍九控股 · 月度追蹤</h1>
 <div class="sub">每月變化與現金流｜資產負債以月底快照為準｜資料源 snapshot.json ＋ asset_diff_history.json</div>
+<div class="sub" style="color:#f5c26b">口徑：<b>金融淨值＝金融資產−總負債（帳面）</b>，含現金桶、負債還本與帳務因素（如日幣匯率記錯、除息時點）；<b>與「本月績效／月份統計」的投資損益不同義</b>（後者只算股票／基金／保單的市場變化＋配息−費用）。兩者不應相加相減，逐月對帳見本月績效頁。</div>
 {warn}
 {''.join(cards)}
 <div class="sub" style="margin-top:16px">唯一寫入者 monthly_tracker.py｜產生於 {__import__('datetime').date.today().isoformat()}</div>

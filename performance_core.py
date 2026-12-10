@@ -252,9 +252,44 @@ def _db_asset_on(db, day: str):
         "ORDER BY date ASC LIMIT 1").fetchone()
 
 
+def _db_asset_meta(db, day: str):
+    """回 (row, row_day, exact)。
+
+    exact=True 表示 db 真的有該日（或更早的最近一日，且該日就是查詢日）列。
+    db 為 32 天滾動窗，月初查上月底常落空 → `_db_asset_on` 會靜默退回窗內最早一筆
+    （2026-12-10 事故：11 月期初被當成 11-09，11/01–11/08 的 -481,514 整段漏計）。
+    本函式把「實際基準日」與「是否精確」交還呼叫端，讓缺口可以被標記或用月底真值補上。
+    """
+    r = db.execute(
+        "SELECT date, securities, funds, insurance FROM assets "
+        "WHERE date <= ? ORDER BY date DESC LIMIT 1", (day,)).fetchone()
+    if r is not None:
+        return r, r[0], (r[0] == day)
+    r = db.execute(
+        "SELECT date, securities, funds, insurance FROM assets "
+        "ORDER BY date ASC LIMIT 1").fetchone()
+    if r is None:
+        return None, None, False
+    return r, r[0], False
+
+
+def _truth_row(truth: dict | None, day: str):
+    """月底真值取列 → (row_like, day) 或 (None, None)。row_like 對齊 _db_asset_meta 的索引。"""
+    if not truth:
+        return None, None
+    t = truth.get(day)
+    if not isinstance(t, dict):
+        return None, None
+    try:
+        return (day, float(t["securities"]), float(t["funds"]), float(t["insurance"])), day
+    except (KeyError, TypeError, ValueError):
+        return None, None
+
+
 def monthly_performance(ym: str, *, snap: dict, adjust_all: dict, db=None,
                         reliable: bool | None = None, flows: dict | None = None,
-                        asof: str | None = None, flow_gaps: dict | None = None) -> dict:
+                        asof: str | None = None, flow_gaps: dict | None = None,
+                        monthend: dict | None = None) -> dict:
     """唯一計算層：回傳某月投資績效（已結束月份口徑）。
 
     flows：``{類: [{'date','金額','來源'}]}``，正數＝流入該類、負數＝流出該類；
@@ -288,25 +323,66 @@ def monthly_performance(ym: str, *, snap: dict, adjust_all: dict, db=None,
     auto_div = dividend_totals(snap, ym)
 
     # db 起訖帳面（推導市值變化用；無 db 或無月初基準 → None）
+    # 2026-12-10 修：db 為 32 天滾動窗，月初查上月底會落空並靜默退回窗內最早一筆
+    #   → 11 月期初被當成 11-09，漏計 11/01–11/08（帳面 -481,514）。
+    #   改為：db 精確日優先 → 月底真值（monthend）補 → 校正檔月初市值 → 最後才用 db 落後值（並標缺漏）。
     mv0 = mv1 = None
-    mv0_src = ""
+    mv0_src = mv1_src = ""
+    mv0_asof = mv1_asof = None
+    mv0_gap = mv1_gap = 0
     if db is not None and rel:
         _, month_end, prev_end = month_bounds(ym)
+        end_day = (asof or month_end.isoformat())
+        start_day = prev_end.isoformat()
         try:
-            end_row = _db_asset_on(db, (asof or month_end.isoformat()))
-            start_row = _db_asset_on(db, prev_end.isoformat())
+            end_row, end_asof, end_exact = _db_asset_meta(db, end_day)
+            start_row, start_asof, start_exact = _db_asset_meta(db, start_day)
         except Exception:  # noqa: BLE001 — db 不可用時不阻擋，只是無法推導
             end_row = start_row = None
-        if end_row:
+            end_asof = start_asof = None
+            end_exact = start_exact = False
+
+        # ── 期末 ──
+        if end_row is not None and end_exact:
             mv1 = {"股票": _num(end_row[1]), "基金": _num(end_row[2]), "保單": _num(end_row[3])}
-            if start_row:
+            mv1_src, mv1_asof = "db", end_asof
+        else:
+            t_row, t_day = _truth_row(monthend, end_day)
+            if t_row is not None:
+                mv1 = {"股票": _num(t_row[1]), "基金": _num(t_row[2]), "保單": _num(t_row[3])}
+                mv1_src, mv1_asof = "月底真值", t_day
+            elif end_row is not None:
+                mv1 = {"股票": _num(end_row[1]), "基金": _num(end_row[2]), "保單": _num(end_row[3])}
+                mv1_src, mv1_asof = "db(非精確日)", end_asof
+                try:
+                    mv1_gap = max(0, (dt.date.fromisoformat(end_day)
+                                      - dt.date.fromisoformat(str(end_asof))).days)
+                except (TypeError, ValueError):
+                    mv1_gap = 0
+
+        # ── 期初 ──
+        if start_row is not None and start_exact:
+            mv0 = {"股票": _num(start_row[1]), "基金": _num(start_row[2]), "保單": _num(start_row[3])}
+            mv0_src, mv0_asof = "db", start_asof
+        else:
+            t_row, t_day = _truth_row(monthend, start_day)
+            if t_row is not None:
+                mv0 = {"股票": _num(t_row[1]), "基金": _num(t_row[2]), "保單": _num(t_row[3])}
+                mv0_src, mv0_asof = "月底真值", t_day
+            elif start_row is not None and not all(_num(adj_mv0.get(c)) for c in CLASS_KEYS):
                 mv0 = {"股票": _num(start_row[1]), "基金": _num(start_row[2]), "保單": _num(start_row[3])}
-                mv0_src = "db"
+                mv0_src, mv0_asof = "db(非精確日)", start_asof
+                try:
+                    mv0_gap = max(0, (dt.date.fromisoformat(start_day)
+                                      - dt.date.fromisoformat(str(start_asof))).days)
+                except (TypeError, ValueError):
+                    mv0_gap = 0
 
     if mv0 is None and rel and all(_num(adj_mv0.get(c)) for c in CLASS_KEYS):
-        # db 缺月初列時的唯一備援：校正檔逐類月初市值（須可逐項勾稽，見 adjust 來源註記）
+        # 次級備援：校正檔逐類月初市值（須可逐項勾稽，見 adjust 來源註記）
         mv0 = {c: _num(adj_mv0.get(c)) for c in CLASS_KEYS}
         mv0_src = adj_mv0.get("來源") or "校正檔月初市值"
+        mv0_asof = mv0_asof or prev_end.isoformat() if db is not None else None
 
     cal = caliber_by_class(snap, ym)   # 僅揭露：不併入 mkt／pnl（2026-11-17 裁示）
     rows, missing = [], []
@@ -403,7 +479,10 @@ def monthly_performance(ym: str, *, snap: dict, adjust_all: dict, db=None,
             by_class = {c: daily_twr(daily, {c: all_flow[c]}, c=c) for c in CLASS_KEYS}
             reasons = [f"{c}：{r}（資金流未完整登錄）" for c, r in (flow_gaps or {}).items() if r]
             if daily[0]["date"] > mstart.isoformat():
-                reasons.append(f"TWR 僅涵蓋 {daily[0]['date']} 起（db 缺月初估值）")
+                _append = f"TWR 僅涵蓋 {daily[0]['date']} 起（db 缺月初估值）"
+                if mv0_src == "月底真值":
+                    _append += "；月損益已改用月底真值補期初"
+                reasons.append(_append)
             twr = {"overall": ov, "by_class": by_class,
                    "reliable": bool(ov["reliable"] and not reasons),
                    "reason": "；".join(reasons) if reasons else ov.get("reason", ""),
@@ -427,6 +506,11 @@ def monthly_performance(ym: str, *, snap: dict, adjust_all: dict, db=None,
         "rate_total": rate_total,
         "mv0_total": mv0_total or None,
         "mv0_source": mv0_src,
+        "mv0_asof": mv0_asof,
+        "mv1_asof": mv1_asof,
+        "mv1_source": mv1_src,
+        "mv0_gap_days": mv0_gap,
+        "mv1_gap_days": mv1_gap,
         "twr": twr,
         "flow_count": sum(len(r["flow_detail"]) for r in rows),
         "project": _num(a.get("專案收入", 0)),
@@ -509,7 +593,8 @@ def estimate_interest(adjust_all: dict, exclude: str) -> tuple[float, str]:
 
 def monthly_history(months, *, snap: dict, adjust_all: dict, db=None,
                     today: dt.date | None = None, flows_all: dict | None = None,
-                    asof: str | None = None, flow_gaps_all: dict | None = None) -> dict:
+                    asof: str | None = None, flow_gaps_all: dict | None = None,
+                    monthend: dict | None = None) -> dict:
     """歷史月度績效（報表與閘門共用的唯一入口）。
 
     - `role`  報告角色（legacy／reference／capital_baseline／post_baseline）
@@ -525,7 +610,8 @@ def monthly_history(months, *, snap: dict, adjust_all: dict, db=None,
         res = monthly_performance(ym, snap=snap, adjust_all=adjust_all, db=db,
                                   flows=(flows_all or {}).get(ym),
                                   asof=(asof if ym == today.strftime("%Y-%m") else None),
-                                  flow_gaps=(flow_gaps_all or {}).get(ym))
+                                  flow_gaps=(flow_gaps_all or {}).get(ym),
+                                  monthend=monthend)
         meta = adjust_all.get(ym) or {}
         role = month_role(res, meta, baseline_month=baseline, today=today)
         usable = month_usability(res, today=today)
@@ -566,6 +652,11 @@ def monthly_history(months, *, snap: dict, adjust_all: dict, db=None,
             "net_per_day": (res["net"] / days) if days else 0.0,
             "mv_total0": mv_total0,
             "mv0_source": res.get("mv0_source", ""),
+            "mv0_asof": res.get("mv0_asof"),
+            "mv1_asof": res.get("mv1_asof"),
+            "mv1_source": res.get("mv1_source", ""),
+            "mv0_gap_days": res.get("mv0_gap_days", 0),
+            "mv1_gap_days": res.get("mv1_gap_days", 0),
             "rate": res.get("rate_price"),
             "rate_price": res.get("rate_price"),
             "rate_total": res.get("rate_total"),
