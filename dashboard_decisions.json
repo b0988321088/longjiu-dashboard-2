@@ -13283,15 +13283,15 @@
       "status": "已核准",
       "source": "user"
     },
-  {
-    "id": "mem-20261210014240-1436",
-    "timestamp": "2026-12-10T01:42:40.721377+08:00",
-    "agent": "Hermes",
-    "task": "發布 58b09f2b｜a9da83e1（12/09 四項改善＋700k 資金架構）",
-    "summary": "2026-12-10 使用者明示「推」：授權 push，並拒絕把 700k 政策寫入 snapshot（本輪維持唯讀）。已推 clean-main：58b09f2b（質押池每日燈號／10-11月四欄歸因／壓力測試結論入日報／不攤平清單）、a9da83e1（attribution 頁納入 Pages allowlist 修 404）。CIO-Gemini 兩顆皆 APPROVE（tree 5e7e378f／3b8d9e1b，blocking 空）。線上驗證：daily_report 200 含 8.84% 與不攤平清單；attribution_2026-11.html 200 含估算歸因與殘差 776,272。",
-    "status": "✅ 已完成",
-    "source": "user"
-  }
+    {
+      "id": "mem-20261210014240-1436",
+      "timestamp": "2026-12-10T01:42:40.721377+08:00",
+      "agent": "Hermes",
+      "task": "發布 58b09f2b｜a9da83e1（12/09 四項改善＋700k 資金架構）",
+      "summary": "2026-12-10 使用者明示「推」：授權 push，並拒絕把 700k 政策寫入 snapshot（本輪維持唯讀）。已推 clean-main：58b09f2b（質押池每日燈號／10-11月四欄歸因／壓力測試結論入日報／不攤平清單）、a9da83e1（attribution 頁納入 Pages allowlist 修 404）。CIO-Gemini 兩顆皆 APPROVE（tree 5e7e378f／3b8d9e1b，blocking 空）。線上驗證：daily_report 200 含 8.84% 與不攤平清單；attribution_2026-11.html 200 含估算歸因與殘差 776,272。",
+      "status": "✅ 已完成",
+      "source": "user"
+    }
   ],
   "pending_decisions": [
     {
@@ -13321,12 +13321,12 @@
     {
       "date": "2026-12-09",
       "action": "解凍授權 A-2026-12-03-1420 驗收（延後至 2026-12-16）",
-      "status": "待處理",
+      "status": "已確認",
       "tags": "解凍授權,驗收,決策鏈"
     }
   ],
   "meta": {
-    "updated_at": "2026-12-09T21:33:14+08:00"
+    "updated_at": "2026-12-10T08:35:04+08:00"
   },
-  "last_updated": "2026-12-09T21:33:14+08:00"
+  "last_updated": "2026-12-10T08:35:04+08:00"
 }
