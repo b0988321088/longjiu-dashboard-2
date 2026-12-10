@@ -13318,7 +13318,16 @@
       "summary": "總資產 25,819,258（+22,108）；證券 2,455,110（12/10 收盤）、國泰 11,541,133（12/09，含單位數）、鉅亨 656,449、安聯A+B 7,098,724、第一金 1,843,454、MB現金 2,224,388；LTV 51.13%、維持率 195.61%；commit 24760a57",
       "status": "completed",
       "source": "user"
-    }
+    },
+  {
+    "id": "mem-20261210162730-1440",
+    "timestamp": "2026-12-10T16:27:30.601542+08:00",
+    "agent": "Hermes",
+    "task": "11月投資績效口徑修復（月份統計期初基準）",
+    "summary": "月份統計期初改用月底真值：11月 -577,777→-1,059,291（補11/01–11/08漏計-481,514）、10月 0→+192,923；新增 data/monthend_truth.json＋monthend_truth.py 讀取層、performance_core 期初優先序改寫（db精確日→月底真值→校正檔）、tools/verify_monthend_basis.py 排入 sync_all fail-closed（47/47 PASS）；commit d7e0505a、CIO-Gemini 12段APPROVE、線上五檔md5一致；月度追蹤頁加註金融淨值≠投資損益",
+    "status": "已完成",
+    "source": "auto"
+  }
   ],
   "pending_decisions": [
     {
