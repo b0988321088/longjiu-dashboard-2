@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10 21:35",
+ "generated_at": "2026-12-10 22:20",
  "days": 14,
  "ledger_rows": 93,
  "backfilled": [],
@@ -140,7 +140,7 @@
    "gemini_twd": 0,
    "free_twd": 0,
    "total_twd": 26,
-   "calls": 556,
+   "calls": 558,
    "cer": 0,
    "q429": 0
   }
@@ -208,7 +208,7 @@
   }
  },
  "wallets": {
-  "ds_balance_cny": 229.64,
+  "ds_balance_cny": 229.59,
   "ds_balance_twd": 1086,
   "ds_source": "API",
   "ds_daily_twd": 38,
@@ -371,7 +371,7 @@
   "gem_twd": 3.0,
   "free_twd": 0.0,
   "free_calls": 560,
-  "calls": 61276,
+  "calls": 61278,
   "cer": 159,
   "pending": false,
   "total_twd": 2979.0
