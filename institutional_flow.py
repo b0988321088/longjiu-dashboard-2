@@ -1157,7 +1157,7 @@ def main():
         import rotation_engine as _rot_eng
         _snap_rot = load_json(BASE / "snapshot.json", {})
         _rot_rec = _rot_eng.build_recommendation(_snap_rot.get("industry_penetration", {}), sector_flow)
-        _rot_rec["交易計畫"] = _rot_eng.build_trade_plan(_rot_rec, _snap_rot)
+        _rot_rec["交易計畫"] = _rot_eng.build_trade_plan(_rot_rec, _snap_rot, state)
         _snap_rot["rotation_recommendation"] = _rot_rec
         save_json(BASE / "snapshot.json", _snap_rot)
         print(f"  ✅ 產業輪動建議已重算（依據雷達 {str(sector_flow.get('generated_at'))[:19]}）：{_rot_rec['總結']}")

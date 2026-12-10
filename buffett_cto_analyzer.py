@@ -517,9 +517,15 @@ def _industry_context() -> str:
                 f"現金(台幣) {float(_cash_live):.1f}%" if isinstance(_cash_live, (int, float)) else None,
                 f"科技 {float(_tech_live):.1f}%" if isinstance(_tech_live, (int, float)) else None,
             ) if x)
+        # 2026-12-10：把雷達台股凍結狀態寫進 prompt，避免內文又寫「本週乾粉優先 核心消費」
+        #            卻與交易計畫（金額 0）互相矛盾
+        _tw = ((json.loads((BASE / "radar_state.json").read_text(encoding="utf-8")).get("signals") or {}).get("台股") or {})
+        _tw_txt = f"｜台股狀態：{_tw.get('color','')}{_tw.get('note','')}"
+        if str(_tw.get("color", "")).startswith("🔴") or "凍結" in str(_tw.get("note", "")):
+            _tw_txt += "（台股加碼凍結中：任何台股標的不得列入買進建議，只可寫「凍結、不買」）"
         ctx = (f"GICS產業：{top4}｜資金流向：{sf.get('台股總結','—')}；{sf.get('美股總結','—')}｜"
                f"輪動建議：{rot or '—'}｜底層風險因子：美股相關>60%、美元信用債~20%"
-               + (f"、{_risk_extra}" if _risk_extra else ""))
+               + (f"、{_risk_extra}" if _risk_extra else "") + _tw_txt)
     except Exception:
         ctx = ""
     return ctx
@@ -910,12 +916,13 @@ def main(**kwargs):
         try:
             import json as _json
             _snap = _json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
-            _sf = {}
+            _radar = {}
             if (BASE / "radar_state.json").exists():
-                _sf = _json.loads((BASE / "radar_state.json").read_text(encoding="utf-8")).get("sector_flow", {})
+                _radar = _json.loads((BASE / "radar_state.json").read_text(encoding="utf-8"))
+            _sf = _radar.get("sector_flow", {})
             from rotation_engine import build_recommendation, build_trade_plan
             _rec = build_recommendation(_snap.get("industry_penetration", {}), _sf)
-            _plan = build_trade_plan(_rec, _snap)
+            _plan = build_trade_plan(_rec, _snap, _radar)  # 2026-12-10：帶雷達狀態，台股凍結即不配置金額
             msg += "\n\n🎯 本週交易計畫："
             for p in _plan:
                 msg += f"\n  {p['產業']}: {p['金額']:,}（{p['節奏']}）"

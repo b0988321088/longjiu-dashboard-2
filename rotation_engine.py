@@ -7,6 +7,7 @@
 輸出：snapshot.rotation_recommendation（儀表板/日報/週六再平衡讀）
 """
 import json
+import re
 from datetime import date, datetime
 from pathlib import Path
 from sot_targets import (sot_monthly_expense, sot_monthly_income,  # INC-270 月支出／月收入單一入口
@@ -204,7 +205,34 @@ def build_recommendation(industry_pen: dict, sector_flow: dict) -> dict:
     }
 
 
-def build_trade_plan(rec: dict, snap: dict) -> list:
+def _is_tw_listed(tickers) -> bool:
+    """標的字串是否指向台股掛牌標的（4–6 位數代碼，可帶 1 碼英文字尾，如 0050／00878／006208／00933B）。"""
+    s = "".join(str(t) for t in (tickers or []))
+    return re.search(r"(?<![0-9A-Za-z])\d{4,6}[A-Z]?(?![0-9A-Za-z])", s) is not None
+
+
+def _tw_freeze(radar: dict | None) -> tuple[bool, str]:
+    """雷達台股凍結判定（2026-12-10）。回傳（是否凍結, 原因文字）。
+
+    病根：investment_gate 只有 LTV／人工凍結／限額三條腿，沒有「雷達台股凍結」這條，
+          導致 12/10 外資賣超 83 億、雷達 🔴 凍結台股加碼的同一天，交易計畫仍產出
+          「0050 加碼 20,000」。本函式補第四條腿，只擋台股標的、不動其他市場。
+    讀不到雷達狀態時 fail-closed（視為凍結），寧可少買不可違反凍結。
+    """
+    if not isinstance(radar, dict) or not radar:
+        try:
+            radar = json.loads((BASE / "radar_state.json").read_text(encoding="utf-8"))
+        except Exception:
+            return True, "雷達狀態不可讀 → 台股標的按凍結處理（fail-closed）"
+    sig = (radar.get("signals") or {}).get("台股") or {}
+    note = str(sig.get("note") or "")
+    color = str(sig.get("color") or "")
+    if color.startswith("🔴") or "凍結" in note:
+        return True, (note or "雷達台股 🔴")
+    return False, ""
+
+
+def build_trade_plan(rec: dict, snap: dict, radar: dict | None = None) -> list:
     """明確交易計畫（2026-08-22：使用者要求「講清楚買什麼」）
     乾粉 = 現金 − 70萬底線 + 月盈餘（保守取一半）；依建議優先序分配金額 + 分批節奏"""
     # 2026-09-29 CIO major：乾粉（交易計畫金額來源）不得含指定用途款（質押撥款待清償）
@@ -324,7 +352,12 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
         except Exception:
             _deploy_cap = 0
             _single_cap = 0
-        alloc = int(_deploy_cap / len(buys) / 1000) * 1000
+        # 2026-12-10 第四條腿：雷達台股凍結（🔴／含「凍結」字樣）→ 台股標的一律不配置金額
+        _tw_frozen, _tw_note = _tw_freeze(radar)
+        _blocked = [r for r in buys if _is_tw_listed(r.get("標的"))] if _tw_frozen else []
+        if _blocked:
+            buys = [r for r in buys if r not in _blocked]
+        alloc = int(_deploy_cap / len(buys) / 1000) * 1000 if buys else 0
         if _deploy_cap <= 0:
             # 限額耗盡（月額度／批數／單筆上限）→ 不得產生任何買入計畫
             buys = []
@@ -332,10 +365,12 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
                             f"{float(_limit_leg.get('月額度') or 0):,.0f}；"
                             f"剩餘批數 {int(_limit_leg.get('批數可下') or 0)}；"
                             f"單筆可下 {float(_limit_leg.get('單筆可下') or 0):,.0f}〕→ 本期不新增")
-        _per_text = f"{min(50000, int(_single_cap)):,}" if _single_cap > 0 else "5 萬"
+        # 2026-12-10：批次數改由「金額 ÷ 單筆上限」實算（原寫死 50000 分母 → 20,000 顯示「分 1 批（單筆≤10,000）」自相矛盾）
+        _per_cap = min(50000, int(_single_cap)) if _single_cap > 0 else 50000
+        _per_text = f"{_per_cap:,}"
         for r in buys:
             amt = alloc
-            batch = max(-(-amt // 50000), 1)
+            batch = max(-(-amt // _per_cap), 1)
             plan.append({
                 "產業": r.get("產業", ""),
                 "標的": "、".join(r.get("標的") or []) or "—",
@@ -344,6 +379,15 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
                 "理由": r.get("理由", ""),
             })
             used += amt
+        for r in _blocked:
+            plan.append({
+                "產業": r.get("產業", ""),
+                "標的": "、".join(r.get("標的") or []) or "—",
+                "金額": 0,
+                "節奏": (f"暫緩（凍結中）：{_tw_note} → 台股標的本期不配置金額；"
+                         "解凍條件＝外資轉買超（連 3 日）或雷達台股轉 🟢"),
+                "理由": (r.get("理由", "") + "｜產業缺口成立，但台股加碼凍結優先於缺口"),
+            })
 
     # ③ 現金保留：乾粉餘額（動態）；節奏讀防守合併口徑裁示
     _dcm = snap.get("defensive_combined_metric", {}) or {}
@@ -376,6 +420,11 @@ def build_trade_plan(rec: dict, snap: dict) -> list:
             "節奏": f"可動用現金 ≤ 底線 {_cf_v:,} → 停止新增買入、優先補足現金",
             "理由": "底線制：乾粉為 0 時不配置新倉（指定用途款不得當乾粉）",
         })
+    # 2026-12-10：總結句會與交易計畫矛盾（「優先 核心消費」卻金額 0）→ 凍結時明確標示
+    if _tw_frozen and _blocked:
+        _base = str(rec.get("總結") or "").rstrip("。")
+        rec["總結"] = f"{_base}（⚠️ 台股加碼凍結中，本週實際部署 0 元）"
+
     return plan
 
 
@@ -388,7 +437,7 @@ def main():
         GICS_TARGETS["不動產"]["目標"] = 0.0
         GICS_TARGETS["不動產"]["note"] = f"實體不動產 {re_val/1e4:.0f}萬 已超配（含不動產總資產 {re_val/(snap.get('total_assets',0)+re_val)*100:.0f}%）— REITs 不建議加碼"
     rec = build_recommendation(snap.get("industry_penetration", {}), radar.get("sector_flow", {}))
-    rec["交易計畫"] = build_trade_plan(rec, snap)
+    rec["交易計畫"] = build_trade_plan(rec, snap, radar)
     snap["rotation_recommendation"] = rec
     (BASE / "snapshot.json").write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"✅ rotation_recommendation 已寫入 snapshot（{TODAY}）")
