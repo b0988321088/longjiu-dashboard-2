@@ -153,6 +153,30 @@ def live_plan_row(_r, snap):
                 r"(配置參考目標\s*40%\s*[，,]\s*差距\s*)\d+(?:\.\d+)?pp",
                 lambda _m: f"{_m.group(1)}{max(0.0, 40 - _def_pct):.1f}pp", _t)
             _accepted_nums.append(f"{_def_amt:,.0f}")
+            # ⑦-2 壓力口徑（2026-12-11 使用者裁決 3056）：分子＝債券＋可動用現金，分母＝總資產
+            #     病根：34.0% 用「總現金」把指定用途款 900,000 也算成防禦資產，
+            #     決策時會誤讀成流動性緩衝。故在原句後補壓力口徑（不覆蓋原數字、不動 gate）。
+            try:
+                _cash_total = float(snap.get("cash_total") or 0)
+                _unrest = float(((snap.get("cash_layers") or {}).get("unrestricted_cash")) or 0)
+                # 單一來源：risk_policy_20261116.現金分層（生活生存底線／真正乾粉），不再自行相減
+                _layer = (((snap.get("risk_policy_20261116") or {}).get("現金分層")) or {})
+                _floor = float(_layer.get("生活生存底線") or 700000)
+                _pw_src = _layer.get("真正乾粉")
+                _bond = _def_amt - _cash_total
+                if _bond > 0 and _unrest > 0 and "壓力口徑" not in _t:
+                    _st_amt = _bond + _unrest
+                    _st_pct = _st_amt / _lta * 100
+                    _pw = float(_pw_src) if isinstance(_pw_src, (int, float)) else max(0.0, _unrest - _floor)
+                    _ex_pct = (_bond + _pw) / _lta * 100
+                    _t = _t.replace(
+                        f"現金＋債券 {_def_amt:,.0f} ÷ 總資產 {_lta:,.0f} = {_def_pct:.1f}%",
+                        (f"現金＋債券 {_def_amt:,.0f} ÷ 總資產 {_lta:,.0f} = {_def_pct:.1f}%"
+                         f"（壓力口徑 扣指定款 {_cash_total - _unrest:,.0f}：{_st_amt:,.0f} ÷ 總資產 = {_st_pct:.2f}%"
+                         f"｜其中乾粉 {_pw:,.0f} → 扣生活底線 {_floor:,.0f} 後 {_ex_pct:.2f}%）"), 1)
+                    _accepted_nums.append(f"{_st_amt:,.0f}")
+            except Exception as _e:  # noqa: BLE001
+                print(f"⚠️ 壓力口徑不可得（{type(_e).__name__}: {_e}）→ 只顯示 34.0% 原口徑（fail-visible）")
     _unfixed = [m for m in re.findall(
         r"[\d,]{7,}\s*÷\s*總資產\s*[\d,]{7,}\s*=\s*\d+(?:\.\d+)?%", _t)
         if not any(m.startswith(_a) for _a in _accepted_nums)]

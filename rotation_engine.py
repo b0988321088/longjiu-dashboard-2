@@ -396,6 +396,24 @@ def build_trade_plan(rec: dict, snap: dict, radar: dict | None = None) -> list:
     _dcm_note = (f"防守（現金＋債券）{_dcm.get('佔比', 0):.1f}%"
                  f"｜配置參考目標 {_dcm_thr}%（僅供監測，非門檻、非交易授權）"
                  if _dcm else "現金底線制")
+    # 2026-12-11（使用者裁決 3056）：原 34.0% 用「總現金」把指定用途款算成防禦資產，
+    #   決策時會誤讀成流動性緩衝 → 同一句補壓力口徑（不覆蓋原數字、不動 gate）。
+    if _dcm and "壓力口徑" not in _dcm_note:
+        try:
+            _ct = float(snap.get("cash_total") or 0)
+            _un = float(((snap.get("cash_layers") or {}).get("unrestricted_cash")) or 0)
+            _ly = (((snap.get("risk_policy_20261116") or {}).get("現金分層")) or {})
+            _fl = float(_ly.get("生活生存底線") or 700000)
+            _bd = float(_dcm.get("組成", {}).get("債券") or 0)
+            _ta = float(snap.get("total_assets") or 0)
+            if _bd > 0 and _un > 0 and _ta > 0:
+                _pw = _ly.get("真正乾粉")
+                _pw = float(_pw) if isinstance(_pw, (int, float)) else max(0.0, _un - _fl)
+                _dcm_note += (f"（壓力口徑 扣指定款 {_ct - _un:,.0f}：{_bd + _un:,.0f} ÷ 總資產 = "
+                              f"{(_bd + _un) / _ta * 100:.2f}%｜其中乾粉 {_pw:,.0f} → 扣生活底線 {_fl:,.0f} 後 "
+                              f"{(_bd + _pw) / _ta * 100:.2f}%）")
+        except Exception as _e:  # noqa: BLE001
+            print(f"⚠️ 壓力口徑不可得（{type(_e).__name__}）→ 只留 34.0% 原口徑")
     # 2026-09-29 CIO info：可動用 ≤ 底線（乾粉 0）時不得輸出「守住底線」的進場計畫
     _keep = (int(_dry_now / 1000) * 1000 if _ltv_warn
              else max(int((_dry_now - used) / 1000) * 1000, 0))
