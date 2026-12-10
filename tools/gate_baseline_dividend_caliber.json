@@ -1,25 +1,32 @@
 {
-  "as_of": "2026-11-09",
-  "expires_at": "2026-12-09",
-  "created_by": "hermes-agent（PEND-20261009 Phase 03 隔離實作）",
-  "updated_by": "使用者 2026-11-09 裁示（Telegram）：「沿用禮拜五的收盤就好了」→ 估值日沿用 2026-11-06 收盤，基準快照續期",
-  "reason": "2026-11-09 續期：原快照 2026-10-09 建立、30 天效期於 11-08 到期。續期前複核 check_dividend_caliber.py = 93/93 PASS（1 SKIP），原 fail_set 4 條已知 FAIL 已全部修復，故 fail_set 清空＝現行無任何已知可接受 FAIL；日後任一項復發即為 new_fail 直接阻擋。",
-  "approval_ref": "使用者 2026-11-09 Telegram 裁示：沿用 11-06 收盤 + 續期（本次修復需求：07:00 日報未上線）",
-  "released_20261005": [
-    "Pending schema 五欄齊備（26 筆一次遷移）",
-    "status 正規化為四態（原字串保留 status_raw）"
-  ],
-  "fail_set": [],
-  "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "history": [
-    {
-      "version": "2026-10-09_initial",
-      "path": "tools/gate_baseline_history/2026-10-09_initial.json"
-    },
-    {
-      "version": "2026-11-09_renewal",
-      "path": "tools/gate_baseline_history/2026-11-09_renewal.json"
-    }
-  ],
-  "executed_by": "hermes-agent（執行者；非產生 FAIL 的閘門流程）"
+ "as_of": "2026-12-10",
+ "expires_at": "2027-01-09",
+ "created_by": "hermes-agent（PEND-20261009 Phase 03 隔離實作）",
+ "updated_by": "使用者 2026-12-10 Telegram：「修復」07:00 產線失敗 → 基準快照續期",
+ "reason": "2026-12-10 續期：原快照 2026-11-09 建立、30 天效期於 12-09 到期，導致 07:00 regenerate_report 月度比較閘門 F3 FAIL、整批不推送。續期前複核 check_dividend_caliber.py = 93/93 PASS（1 SKIP），現行無任何 FAIL，故 fail_set 維持空集合；日後任一項復發即為 new_fail 直接阻擋。",
+ "approval_ref": "使用者 2026-12-10 Telegram：「修復」（07:00 晨間產線 rc=1）",
+ "released_20261005": [
+  "Pending schema 五欄齊備（26 筆一次遷移）",
+  "status 正規化為四態（原字串保留 status_raw）"
+ ],
+ "fail_set": [],
+ "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "history": [
+  {
+   "version": "2026-10-09_initial",
+   "path": "tools/gate_baseline_history/2026-10-09_initial.json"
+  },
+  {
+   "version": "2026-11-09_renewal",
+   "path": "tools/gate_baseline_history/2026-11-09_renewal.json"
+  },
+  {
+   "at": "2026-12-10T08:40:00",
+   "action": "renew",
+   "expires_at": "2027-01-09",
+   "by": "hermes-agent",
+   "note": "F3 過期續期（30 天）"
+  }
+ ],
+ "executed_by": "hermes-agent（執行者；非產生 FAIL 的閘門流程）"
 }

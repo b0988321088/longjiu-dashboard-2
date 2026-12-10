@@ -1,16 +1,14 @@
 {
-  "generated_at": "2026-07-30 15:23",
+  "generated_at": "2026-12-10 13:56",
   "changes": {
-    "fund_market_value": {
-      "label": "基金市值",
-      "old": 718353,
-      "new": 699855,
-      "diff": -18498
+    "real_liquid_assets": {
+      "label": "現金",
+      "old": 2215375,
+      "new": 2224388,
+      "diff": 9013
     }
   },
   "errors": [],
   "warnings": [],
-  "applied": true,
-  "applied_at": "2026-09-23 13:05",
-  "note": "2026-09-23 INC-242b v2 CIO 複審 M1：此計畫為 2026-07-30 過期內容（基金市值 699,855，超出現行 RANGES 11,000,000~14,000,000）。v2 的廣播修正會把它灌進 funds_total 全部五鍵 → 已註銷（applied=true），避免任何人執行 --apply 時誤用。"
+  "applied": false
 }

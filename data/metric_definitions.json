@@ -1,13 +1,13 @@
 {
  "version": 1,
- "generated_at": "2026-12-10T00:57:56+08:00",
+ "generated_at": "2026-12-10T14:03:51+08:00",
  "month": "2026-12",
  "warning": "investment_return / assets_change / unrealized_pnl_cumulative 為三種不同口徑，不得相加、不得互換；cumulative 系列為持有期間累計，禁止當作本月損益。",
  "metrics": {
   "investment_return": {
    "label": "本月實質市場變化（帳面−帳務因素）",
-   "value": 57731.0,
-   "pct": 0.2242902219354679,
+   "value": 79839.0,
+   "pct": 0.3101818265594884,
    "period": "月初最後交易日 → 最新估值日",
    "formula": "總資產帳面變化 − 帳務因素（買進/賣出＝現金↔投資內部移轉，不調整；配息已入現金，不重複加）",
    "excludes": [
@@ -17,7 +17,7 @@
   },
   "assets_change": {
    "label": "本月資產變動",
-   "value": 57731.0,
+   "value": 79839.0,
    "includes": [
     "投資報酬",
     "帳務修正",
@@ -28,16 +28,16 @@
   },
   "unrealized_pnl_cumulative": {
    "label": "累計未實現損益（非本月）",
-   "securities": -65990,
-   "insurance": -1014773,
+   "securities": -39600,
+   "insurance": -1057822,
    "note": "持有期間累計數字，不得列為本月虧損、不得與月度指標相加",
    "source": "snapshot.securities.unrealized_pnl / insurance_total − cost"
   },
   "insurance_cumulative_real": {
    "label": "保單累計真實績效（含息）",
-   "value": 1010282,
+   "value": 1028760,
    "cost": 10000000,
-   "cum_dividend": 2025055,
+   "cum_dividend": 2086582,
    "note": "累計口徑（帳面＋累計配息），非本月變動"
   }
  }

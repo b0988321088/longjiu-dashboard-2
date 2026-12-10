@@ -13291,6 +13291,24 @@
       "summary": "2026-12-10 使用者明示「推」：授權 push，並拒絕把 700k 政策寫入 snapshot（本輪維持唯讀）。已推 clean-main：58b09f2b（質押池每日燈號／10-11月四欄歸因／壓力測試結論入日報／不攤平清單）、a9da83e1（attribution 頁納入 Pages allowlist 修 404）。CIO-Gemini 兩顆皆 APPROVE（tree 5e7e378f／3b8d9e1b，blocking 空）。線上驗證：daily_report 200 含 8.84% 與不攤平清單；attribution_2026-11.html 200 含估算歸因與殘差 776,272。",
       "status": "✅ 已完成",
       "source": "user"
+    },
+    {
+      "id": "mem-20261210135112-1437",
+      "timestamp": "2026-12-10T13:51:12.983936",
+      "agent": "Hermes",
+      "task": "日報2026-12-10",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261210135113-1438",
+      "timestamp": "2026-12-10T13:51:13.046961",
+      "agent": "Hermes",
+      "task": "資產穿透2026-12-10",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
     }
   ],
   "pending_decisions": [
@@ -13326,7 +13344,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-10T08:39:48+08:00"
+    "updated_at": "2026-12-10T13:51:13.048848"
   },
   "last_updated": "2026-12-10T08:39:48+08:00"
 }

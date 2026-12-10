@@ -1,0 +1,78 @@
+{
+ "report_base_date": "2026-12-10",
+ "generated_at": "2026-12-10T14:02:38+08:00",
+ "status": "BLOCKED",
+ "layers": {
+  "L1_market": "PASS",
+  "L2_financial": "BLOCKED",
+  "L3_narrative": "PASS"
+ },
+ "reasons": [
+  "基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-09', '鉅亨（一般申購＋自由Pay）': '2026-12-09', '安聯保單內基金（App）': '2026-12-09', '證券': '2026-12-08', '第一金（FJXX 摩根多重收益）': '2026-12-07'}）→ 標示最後有效日期",
+  "第一金保單：估值日落後（2026-12-07）→ 標示最後有效日期",
+  "現金：估值日落後（2026-12-09）→ 標示最後有效日期"
+ ],
+ "market_conclusion_allowed": false,
+ "items": [
+  {
+   "key": "tw_securities",
+   "label": "台股",
+   "source": "securities.price_date",
+   "value": "2026-12-10",
+   "status": "PASS",
+   "tier": "core",
+   "publish_blocking": false,
+   "display": "台股：2026-12-10"
+  },
+  {
+   "key": "funds",
+   "label": "基金",
+   "source": "fund_nav_dates",
+   "value": {
+    "國泰直購（富達/聯博/B11）": "2026-12-09",
+    "鉅亨（一般申購＋自由Pay）": "2026-12-09",
+    "安聯保單內基金（App）": "2026-12-09",
+    "證券": "2026-12-08",
+    "第一金（FJXX 摩根多重收益）": "2026-12-07"
+   },
+   "status": "DEGRADED",
+   "tier": "core",
+   "publish_blocking": false,
+   "display": "基金：國泰直購 2026-12-09／鉅亨 2026-12-09／安聯保單內基金 2026-12-09／證券 2026-12-08／第一金 2026-12-07"
+  },
+  {
+   "key": "policy_firstjin",
+   "label": "第一金保單",
+   "source": "firstjin_detail.last_update",
+   "value": "2026-12-07",
+   "status": "DEGRADED",
+   "tier": "noncore",
+   "publish_blocking": false,
+   "display": "第一金保單：2026-12-07（落後）"
+  },
+  {
+   "key": "policy_allianz",
+   "label": "安聯保單",
+   "source": "policy_valuation_dates",
+   "value": {
+    "allianz": "2026-12-07",
+    "time": "2026-12-07",
+    "note": null
+   },
+   "status": "BLOCKED",
+   "tier": "noncore",
+   "publish_blocking": false,
+   "display": "安聯保單：allianz 2026-12-07／time 2026-12-07／note UNKNOWN"
+  },
+  {
+   "key": "cash",
+   "label": "現金",
+   "source": "cash_source.date",
+   "value": "2026-12-09",
+   "status": "DEGRADED",
+   "tier": "core",
+   "publish_blocking": false,
+   "display": "現金：2026-12-09（落後）"
+  }
+ ]
+}
