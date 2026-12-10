@@ -1,6 +1,6 @@
 {
  "report_base_date": "2026-12-10",
- "generated_at": "2026-12-10T14:02:38+08:00",
+ "generated_at": "2026-12-10T15:08:39+08:00",
  "status": "BLOCKED",
  "layers": {
   "L1_market": "PASS",
@@ -55,14 +55,14 @@
    "label": "安聯保單",
    "source": "policy_valuation_dates",
    "value": {
-    "allianz": "2026-12-07",
-    "time": "2026-12-07",
+    "allianz": "2026-12-09",
+    "time": "2026-12-09",
     "note": null
    },
    "status": "BLOCKED",
    "tier": "noncore",
    "publish_blocking": false,
-   "display": "安聯保單：allianz 2026-12-07／time 2026-12-07／note UNKNOWN"
+   "display": "安聯保單：allianz 2026-12-09／time 2026-12-09／note UNKNOWN"
   },
   {
    "key": "cash",
