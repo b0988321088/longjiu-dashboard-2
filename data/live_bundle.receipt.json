@@ -1,13 +1,13 @@
 {
  "schema_version": "1.0",
  "path": "data\\.live_bundle.candidate.json",
- "sha256": "c6ca666928f4bcf0d8c75e426caf5afd68a3535fa9ffa24d3185bd2b1c258ea0",
- "bytes": 18996,
- "written_at": "2026-12-09T22:38:45+08:00",
+ "sha256": "50b5a0937611be56cc8a5e60c1f59c0533db19b95f9a6165d1b6bedcf6b3cffd",
+ "bytes": 19233,
+ "written_at": "2026-12-10T15:04:52+08:00",
  "summary": {
   "domains_total": 8,
-  "ok": 8,
-  "stale": 0,
+  "ok": 7,
+  "stale": 1,
   "expired": 0,
   "missing_or_error": 0,
   "last_good_used": 0,
