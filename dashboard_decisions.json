@@ -13336,7 +13336,16 @@
       "summary": "使用者核准兩項：①質押政策改『只繳息、不提前還本』（理由：目前資金不好借，願付息保有現金）。成本實測：不還 T1 168,589 一年多付 4,468；配套四條件—不再新增質押借款、還款準備金改由池內配息累積不動生活現金、分級動作（<53% 只繳息／53–60.6% 停止新增＋每日盯池不動本金／60.6% 解鎖子彈上限 624,388／62.5% 才部分還本）、續約 T-180（2027-04-02）開始備替代來源（到期 2027-09-29 只繳息每年續約，續約失敗＝一次還 590 萬）。②Fed 流動性三態上線：修『基準建立中』結構性缺值（10/12 資安剝離 total_assets 後基準無處可存），基準改存 repo 外 ~/.lj_local，公開檔只落變化率；FRED WALCL/RRPONTSYD/WTREGEN 4 週變化判寬鬆/中性/緊縮，實測 -0.15%／RRP +12%／TGA +0.6%＝緊縮。測試 tools/test_fed_liquidity.py 8/8 PASS（含序列不足→無資料、公開檔不得含絕對水位）。另核准 cash_runway 派生值改由單一寫入者產生（原為 11/16 手工值 1,194,919／7.5 個月，實際 1,324,388／8.3 個月）。全部本機驗證，未 push。",
       "status": "completed",
       "source": "user"
-    }
+    },
+  {
+    "id": "mem-20261211084702-1442",
+    "timestamp": "2026-12-11T08:47:02.418747+08:00",
+    "agent": "Hermes",
+    "task": "12/11 07:00 晨間產線 FAIL 修復閉環（gate 與 builder 同源）",
+    "summary": "真因：12/10 monthend 真值層上線只改 builder，兩處驗證器未同步——①verify_performance_monthly 重算未傳 monthend，與 builder 不同口徑（A段6個月不符、11月 -577,777 vs -1,059,291、頁面正確值被誤判為 core 未產生）②verify_performance_core_task12 封版契約沙盒未帶 monthend_truth.py＋data/monthend_truth.json，舊/新版 builder 皆 rc=1→F1 FAIL。修：e7d3ee21（CIO-Gemini APPROVE tree 432850d78614）。驗收：閘門 PASS(FAIL 0)、A/B 沙盒 5/5 逐位元一致、regenerate --deploy 推 39acfdae 線上 18/18 200、morning_deploy.py 以 cron 同一入口實跑 rc=0 推 7eba4865、本地=遠端、dirty 10 僅觀測/log 檔。明早 07:00 為排程實跑驗證點。",
+    "status": "✅ 已閉環",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
