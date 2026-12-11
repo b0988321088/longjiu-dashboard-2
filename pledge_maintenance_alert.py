@@ -42,6 +42,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -70,11 +71,15 @@ def _num(v, default=None):
         return default
 
 
-def _load(p: Path, default=None):
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
-        return default
+def _load(p: Path, default=None, retries: int = 3, wait: float = 0.25):
+    """讀 JSON；失敗重試（2026-12-11：同分鐘可能有其他 cron 正在寫 snapshot，非原子寫入會讀到半截）。"""
+    for i in range(max(1, retries)):
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            if i + 1 < retries:
+                time.sleep(wait)
+    return default
 
 
 def compute(snap: dict) -> dict:

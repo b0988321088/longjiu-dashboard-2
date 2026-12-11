@@ -50,7 +50,9 @@ def load_snapshot():
     return json.load(open(SNAPSHOT_FILE, encoding='utf-8'))
 
 def save_snapshot(snap):
-    json.dump(snap, open(SNAPSHOT_FILE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)  # INC-184：snapshot canonical=1
+    # 2026-12-11：原子寫入（atomic_io：tmp → os.replace＋Windows 分享違規重試）
+    from atomic_io import write_json
+    write_json(SNAPSHOT_FILE, snap, indent=1)  # INC-184：snapshot canonical=1
 
 def load_pending():
     if os.path.exists(PENDING_FILE):

@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -247,7 +248,10 @@ def update_snapshot(new_state: dict, series: list[tuple[str, float]]) -> None:
         "性質": "advisory 只回報；真正能降風險者＝不再增加美元／台幣配息導流（2026-11-14 裁決）",
         "source": "usd_fx_monitor.py（Yahoo TWD=X）",
     }
-    SNAP.write_text(json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    # 2026-12-11：原子寫入（atomic_io）。原本 write_text 直接截斷檔案，09:10 與盤前 digest
+    # 同分鐘執行時，讀方會看到半寫入 JSON → "讀不到 snapshot.json" rc=1。
+    from atomic_io import write_json as _atomic_write_json
+    _atomic_write_json(SNAP, snap, indent=1)
 
 
 def main(argv: list[str]) -> int:
