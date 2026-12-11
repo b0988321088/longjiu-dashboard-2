@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11 08:42",
+ "generated_at": "2026-12-11 09:27",
  "days": 14,
  "ledger_rows": 94,
  "backfilled": [],
@@ -136,17 +136,17 @@
   },
   {
    "date": "2026-12-11",
-   "ds_twd": 4,
+   "ds_twd": 6,
    "gemini_twd": 0,
    "free_twd": 0,
-   "total_twd": 4,
-   "calls": 131,
+   "total_twd": 6,
+   "calls": 176,
    "cer": 0,
    "q429": 0
   }
  ],
  "today": {
-  "total_twd": 4,
+  "total_twd": 6,
   "cer": 0,
   "q429": 0
  },
@@ -208,12 +208,12 @@
   }
  },
  "wallets": {
-  "ds_balance_cny": 228.62,
-  "ds_balance_twd": 1081,
+  "ds_balance_cny": 227.95,
+  "ds_balance_twd": 1078,
   "ds_source": "API",
   "ds_daily_twd": 36,
   "ds_daily_src": "餘額真值（最近 7 個日曆日，7 個樣本）",
-  "ds_days_left": 29.7,
+  "ds_days_left": 29.6,
   "gemini_balance_twd": 600,
   "gemini_daily_twd": 0,
   "gemini_days_left": null,
@@ -272,6 +272,14 @@
    "unit": "TWD",
    "twd": 600.0,
    "evidence": "data/gemini_cost_log.json"
+  },
+  {
+   "date": "2026-12-11",
+   "wallet": "DeepSeek",
+   "amount": 193.68,
+   "unit": "CNY",
+   "twd": 916,
+   "evidence": "cost_log.csv 餘額跳升（連續日）"
   }
  ],
  "topups_unresolved": [],
@@ -367,14 +375,14 @@
   "baseline_date": "2026-09-22",
   "start_date": "2026-09-23",
   "days": 80,
-  "ds_twd": 2980.0,
+  "ds_twd": 2982.0,
   "gem_twd": 3.0,
   "free_twd": 0.0,
   "free_calls": 560,
-  "calls": 61416,
+  "calls": 61461,
   "cer": 159,
   "pending": false,
-  "total_twd": 2983.0
+  "total_twd": 2985.0
  },
  "page": {
   "top_n": 3,
