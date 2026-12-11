@@ -335,6 +335,10 @@ def build_trade_plan(rec: dict, snap: dict, radar: dict | None = None) -> list:
                        f"；乾粉 {_dry_now:,.0f} 全留現金（LTV 合格≠投資解凍≠買進授權）")
     used = 0
     _keep_reason = ""
+    # 2026-12-11 修：_tw_frozen／_tw_note／_blocked 原本只在 `if buys:` 內賦值，
+    #   buys 為空（無建議標的或 LTV 警戒）時，下方總結句會取用到未定義變數 →
+    #   「交易計畫讀取失敗：cannot access local variable '_tw_frozen'」。改為先給預設值。
+    _tw_frozen, _tw_note, _blocked = False, "", []
     if buys:
         # 2026-11-19 修：當期可部署金額只能用「已到手的乾粉」(_dry_now)，
         # 月盈餘的一半是規劃值、不得先當成可執行金額（舊寫法用 dry → 559,000 > 實際 525,855，

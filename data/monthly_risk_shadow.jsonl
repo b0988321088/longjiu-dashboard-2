@@ -34,4 +34,4 @@
 {"ym": "2026-12", "ret_pct": -0.77, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": -9743.0, "asof": "2026-12-08", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-08", "gap": "再跌 0.23pp 觸 🟡 檢查損失來源"}
 {"ym": "2026-12", "ret_pct": -0.69, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": 9234.0, "asof": "2026-12-09", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-09", "gap": "再跌 0.31pp 觸 🟡 檢查損失來源"}
 {"ym": "2026-12", "ret_pct": -0.64, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": 22329.0, "asof": "2026-12-10", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-10", "gap": "再跌 0.36pp 觸 🟡 檢查損失來源"}
-{"ym": "2026-12", "ret_pct": -0.64, "quality": "ok", "level": "green", "label": "綠燈｜正常", "net_twd": 22329.0, "asof": "2026-12-11", "shadow": true, "stance": "HOLD｜維持不動", "date": "2026-12-11", "gap": "再跌 0.36pp 觸 🟡 檢查損失來源"}
+{"ym": "2026-12", "ret_pct": -1.37, "quality": "ok", "level": "watch", "label": "黃燈｜檢查損失來源", "net_twd": -150906.0, "asof": "2026-12-11", "shadow": true, "stance": "觀察｜暫緩加碼，追蹤損失來源", "date": "2026-12-11", "gap": "再跌 0.63pp 觸 🟠 全面風險審查"}
