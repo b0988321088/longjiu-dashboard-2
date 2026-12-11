@@ -143,10 +143,19 @@ SB.mkdir(parents=True)
 #   build_mtd_report.py 的依賴模組必須與 CODEFILES 一起進沙盒，否則沙盒 ModuleNotFoundError
 #   → 「A/B 新版可執行」rc≠0、連帶 F1 封版契約 FAIL（實踩：新增 import notion_weekly_trend_wrapper）。
 #   新增任何模組層級依賴都要同步本清單（build_mtd_report 現依賴：bip／performance_core＋下列模組）。
-_MODULE_DEPS = ("notion_weekly_trend_wrapper.py",)
+# 2026-12-11：12/10 起 build_mtd_report／build_investment_performance 新增
+#   import monthend_truth（月底真值層），沙盒未帶模組＋資料檔 → 舊/新兩版都 rc=1
+#   → F1 封版契約 FAIL 擋掉 07:00 整條產線。模組層新增依賴一律同步本清單。
+_MODULE_DEPS = ("notion_weekly_trend_wrapper.py", "monthend_truth.py")
 for f in ("snapshot.json", "dragon_assets.db", "investment_performance_adjust.json",
           "dividend_caliber.py", "sot_targets.py") + _MODULE_DEPS:
     shutil.copy2(REPO / f, SB / f)
+_sb_data = SB / "data"
+_sb_data.mkdir(exist_ok=True)
+for _f in ("monthend_truth.json",):
+    _src = REPO / "data" / _f
+    if _src.exists():
+        shutil.copy2(_src, _sb_data / _f)
 
 _par = {}
 for f in CODEFILES:

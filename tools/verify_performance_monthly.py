@@ -26,6 +26,7 @@ sys.path.insert(0, str(BASE))
 
 import build_performance_monthly as bpm  # noqa: E402
 import performance_core as pc  # noqa: E402
+import monthend_truth  # noqa: E402  # 2026-12-11：與 builder 同源（月底真值層）
 
 PAGE = BASE / "performance_monthly.html"
 NUM_RE = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+")
@@ -66,8 +67,12 @@ def main() -> int:
         # → core 重算多一個月 → post_months 不同 → 假 FAIL 擋住整條產線。
         if eff_today.strftime("%Y-%m") not in months:
             months.append(eff_today.strftime("%Y-%m"))
+        # 2026-12-11 P0：builder 自 12/10 起傳 monthend=monthend_truth.load()（期初改用月底真值），
+        #   驗證器未同步 → 重算少一層 → 與頁面逐欄位不符（11 月 -577,777 vs -1,059,291）、
+        #   並把頁面正確值誤判為「core 未產生的金額」，07:00 整條產線 false FAIL。
+        #   驗證器必須與 builder 同參數，否則驗的是兩份不同口徑。
         fresh = pc.monthly_history(months, snap=snap, adjust_all=adjust, db=db,
-                                   today=eff_today, asof=asof)
+                                   today=eff_today, asof=asof, monthend=monthend_truth.load())
     finally:
         db.close()
     fresh["balance"] = {k: snap.get(k) for k in
