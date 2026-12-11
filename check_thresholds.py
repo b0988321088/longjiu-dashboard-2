@@ -259,6 +259,38 @@ def main() -> int:
         if SOT_KEY not in p.read_text(encoding="utf-8", errors="replace"):
             errs.append(f"{f} 未引用 {SOT_KEY}（可能仍在用硬編碼門檻）")
 
+    # ②d 質押池值單一來源（2026-12-11 P1，CIO 週五審查第 6 條）
+    #    病灶：cathay_pledge_0911.擔保池.合計 是手寫的第二份池值，逐檔真值由每日同步更新
+    #    → 12/09 手寫 11,541,133（LTV 51.12）與 12/10 逐檔 11,420,385（LTV 51.66）並存，
+    #    審計頁情境驗證讀到較低那份 → 距 52% 說成 0.87pp（真值 0.34pp），煞車判讀被放寬。
+    #    本檢查：①擔保池.合計 必須等於逐檔加總（>1% 即 FAIL）②情境現況驗證.LTV 必須等於
+    #    pledge_ltv_detail 派生值（>0.1pp 即 FAIL）。
+    try:
+        _br = snap.get("funds_cathay_breakdown") or snap.get("fund_breakdown_cathay") or {}
+        _pool_stored = ((snap.get("cathay_pledge_0911") or {}).get("擔保池") or {}).get("合計")
+        if isinstance(_br, dict) and _br:
+            _pool_sum = sum(float(v) for v in _br.values()
+                            if isinstance(v, (int, float)) and not isinstance(v, bool))
+            if not isinstance(_pool_stored, (int, float)) or isinstance(_pool_stored, bool):
+                errs.append("質押擔保池.合計 缺漏或非數值 → 無法驗證池值單一來源（fail-closed）")
+            elif _pool_sum > 0 and abs(float(_pool_stored) - _pool_sum) / _pool_sum > 0.01:
+                errs.append(f"質押擔保池.合計 {float(_pool_stored):,.0f} ≠ 逐檔加總 {_pool_sum:,.0f}"
+                            f"（第二份手寫池值未同步 → LTV 會出現兩個答案；"
+                            f"請跑 python sync_dual_dimension.py）")
+            else:
+                print(f"✅ 質押擔保池單一來源：合計 = 逐檔加總 {_pool_sum:,.0f}")
+        from sot_targets import pledge_ltv_detail as _pltv_chk   # noqa: E402
+        _sv = (snap.get("market_scenario_standards") or {}).get("現況驗證") or {}
+        _sv_ltv = _sv.get("LTV")
+        _pl_ltv = float(_pltv_chk(snap)["LTV_pct"])
+        if _sv_ltv is None:
+            errs.append("market_scenario_standards.現況驗證.LTV 缺漏（情境門檻無法判定）")
+        elif abs(float(_sv_ltv) - _pl_ltv) > 0.1:
+            errs.append(f"情境現況驗證.LTV {_sv_ltv}% ≠ 質押派生 {_pl_ltv:.2f}%"
+                        f"（非單一來源；請跑 python sync_dual_dimension.py）")
+    except Exception as _e:
+        errs.append(f"質押池值／LTV 單一來源檢查失敗：{type(_e).__name__}: {_e} → fail-closed")
+
     # ③ 六桶＋衛星(非黃金)＋在途＋待確認應收 = 總資產（穿透完整性；單一實作在 sot_targets）
     #    2026-12-01 政策升級：黃金升為第六桶、現金採總現金口徑（含 900,000 指定用途款）
     #    → 舊式「五桶＋衛星(含黃金)＋指定用途款」會重複計 1,030,632。口徑切換（含舊快取退路）

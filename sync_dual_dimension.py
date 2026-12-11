@@ -23,7 +23,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
-from sot_targets import build_dual_dimension_metric, sync_scenario_verification  # noqa: E402
+from sot_targets import (build_dual_dimension_metric, sync_scenario_verification,  # noqa: E402
+                        sync_pledge_pool_block)
 
 SNAP = BASE / "snapshot.json"
 
@@ -32,8 +33,11 @@ def run(check_only: bool = False) -> int:
     snap = json.loads(SNAP.read_text(encoding="utf-8"))
     before_ddm = (snap.get("dual_dimension_metric") or {}).get("防禦維度") or {}
     before_sv = (snap.get("market_scenario_standards") or {}).get("現況驗證") or {}
+    before_pool = dict((snap.get("cathay_pledge_0911") or {}).get("擔保池") or {})
 
     snap["dual_dimension_metric"] = build_dual_dimension_metric(snap)
+    # 2026-12-11 P1：擔保池（第二份手寫池值）改為逐檔派生，否則 LTV 會有兩個答案
+    snap = sync_pledge_pool_block(snap)
     snap["market_scenario_standards"] = sync_scenario_verification(snap)
 
     # P0-1（2026-09-30）：巢狀同義欄位 — passive_income.monthly_expense / coverage_pct
@@ -68,8 +72,10 @@ def run(check_only: bool = False) -> int:
 
     changed = ((before_ddm.get("佔比") != after_ddm.get("佔比"))
                or (before_sv.get("防禦") != after_sv.get("防禦"))
+               or (before_sv.get("LTV") != after_sv.get("LTV"))
                or (before_sv.get("結論") != after_sv.get("結論"))
                or (before_sv.get("source") is None)
+               or (before_pool != ((snap.get("cathay_pledge_0911") or {}).get("擔保池") or {}))
                or _changed_pi)
 
     print(f"  雙維度防禦 {after_ddm.get('佔比')}%"

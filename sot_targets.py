@@ -225,15 +225,17 @@ def sync_scenario_verification(snap: dict, today: str | None = None) -> dict:
         except (TypeError, ValueError):
             return None
 
-    # LTV 現況：基金質押借款 ÷ 擔保池市值
-    # 2026-10-04 P0（CIO 六審）：原 `or 0.0` → 缺 fund_pledge_loan 時 _loan=0、_ltv=0.0、
-    # `LTV合格=True` → 每日穿透報表情境 callout 印「LTV 0.0%（≤52% ✅）」（與同份報告該列
-    # 「⚠️ 缺真值」自相矛盾），且本函式輸出會被呼叫端寫回 snapshot.market_scenario_standards
-    # ＝假真值入庫。缺鍵一律 None；None 不得被判定為合格。
-    _loan = _num(snap.get("fund_pledge_loan"))
-    _pool = _num(((snap.get("cathay_pledge_0911") or {}).get("擔保池") or {}).get("合計"))
-    _ltv = (round(_loan / _pool * 100, 1)
-            if (_loan is not None and _pool) else None)
+    # LTV 現況：2026-12-11 修復（P1，CIO 週五審查第 6 條）
+    # 病灶：原本自己組「借款 ÷ 擔保池.合計」，而 擔保池.合計 是 apply_* 腳本手寫的
+    #       第二份池值（停 12/09 的 11,541,133），與逐檔真值 fund_breakdown_cathay
+    #       （12/10 的 11,420,385）並存 → 同一份 snapshot 兩個 LTV（51.1% vs 51.66%），
+    #       審計頁「情境驗證」因此用 51.1% 判 ≤52%，把距離說成 0.87pp（真值 0.34pp）。
+    # 修法：一律走 pledge_ltv_detail()（借款 ÷ 逐檔淨值，且與銀行截圖取較保守值），
+    #       不再自行取第二份池值；缺真值時 fail-closed 成 None（不得變成 0/合格）。
+    try:
+        _ltv = round(float(pledge_ltv_detail(snap)["LTV_pct"]), 2)
+    except (KeyError, TypeError, ValueError):
+        _ltv = None
 
     _dmin, _imin, _lmax = _sc.get("防禦最低"), _sc.get("收入最低"), _sc.get("LTV上限")
     _d_ok = (_def is not None and _dmin is not None and _def >= _dmin)
@@ -251,6 +253,90 @@ def sync_scenario_verification(snap: dict, today: str | None = None) -> dict:
         "derived_at": today or dt.date.today().isoformat(),
     }
     return ms
+
+
+def sync_pledge_pool_block(snap: dict) -> dict:
+    """cathay_pledge_0911.擔保池 ← funds_cathay_breakdown 單向派生（2026-12-11 P1 修復）。
+
+    病灶：擔保池.合計 是 apply_* 腳本手寫的第二份池值，逐檔真值（funds_cathay_breakdown /
+    fund_breakdown_cathay）由每日同步更新 → 兩份並存時 LTV 就出現兩個答案
+    （12/09 手寫 11,541,133＝51.12% vs 逐檔 11,420,385＝51.66%）。
+    修法：三檔金額與合計一律由逐檔派生，資料日取 fund_nav_dates.國泰直購；
+    基金名對不上（新增/改名）時不猜、原樣保留並回報 mismatch，由 check_thresholds 擋。
+    """
+    br = snap.get("funds_cathay_breakdown") or snap.get("fund_breakdown_cathay")
+    if not isinstance(br, dict) or not br:
+        return snap
+    funds = {k: float(v) for k, v in br.items()
+             if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    if not funds:
+        return snap
+    cp = dict(snap.get("cathay_pledge_0911") or {})
+    if not cp:
+        return snap
+    old = dict(cp.get("擔保池") or {})
+    _old_names = {k for k in old if k not in ("合計", "資料日", "note_20261201", "source")}
+    new = {}
+    for k, v in funds.items():
+        new[k] = int(round(v)) if abs(v - round(v)) < 0.5 else round(v, 2)
+    new["合計"] = int(round(sum(funds.values())))
+    tr = dict(cp.get("擔保池_來源追溯") or {})
+    prov = tr.get("_provenance") or {}
+    _nav = str(prov.get("淨值日") or "")
+    if not _nav:
+        for _k, _v in (snap.get("fund_nav_dates") or {}).items():
+            if "國泰" in str(_k):
+                _nav = str(_v or "")
+                break
+    if _nav:
+        new["資料日"] = f"{_nav}（逐檔淨值日；funds_cathay_breakdown 派生）"
+    # 派生說明／異常旗標放 擔保池 之外：擔保池 必須維持「純數值＋合計＋資料日」，
+    # 否則既有消費者（test_limited_mode.scale_pool 等）逐鍵 float() 會炸。
+    _meta = {"source": ("sot_targets.sync_pledge_pool_block（派生自 funds_cathay_breakdown；"
+                        "2026-12-11 起禁手寫池值）")}
+    if set(funds) != _old_names:
+        # 名稱對不上：保留舊鍵避免下游 KeyError，但標記以使閘門擋下
+        for k in _old_names - set(funds):
+            new[k] = old[k]
+        new["合計"] = int(round(sum(v for k, v in new.items()
+                                   if k not in ("合計", "資料日", "source")
+                                   and isinstance(v, (int, float)))))
+        _meta["mismatch"] = f"逐檔名稱與舊擔保池不一致：{sorted(_old_names ^ set(funds))}"
+    cp["擔保池"] = new
+    cp["擔保池_派生"] = _meta
+
+    # ── 擔保池_來源追溯：第三份池值，同一支派生（R4 買進閘門讀這裡）──
+    # 病灶：12/11 截圖（淨值日 12/10）只更新逐檔，來源追溯仍停 11,541,133
+    # → pledge_data_health 判「Σ成分 ≠ 池」→ 買進授權 SUSPENDED（其實是資料不同步）。
+    tr = dict(cp.get("擔保池_來源追溯") or {})
+    prov = tr.get("_provenance") or {}
+    if tr and prov.get("截圖日") and prov.get("淨值日"):
+        _src = str(prov.get("來源") or "國泰 App「基金」庫存頁")
+        _shot, _nav_day = str(prov["截圖日"]), str(prov["淨值日"])
+        _tr_names = [k for k, v in tr.items()
+                     if isinstance(v, dict) and not str(k).startswith("_")]
+        for _tn in _tr_names:
+            _cand = [f for f in funds
+                     if f[:4] in _tn or _tn[:4] in f]
+            if len(_cand) != 1:
+                _meta.setdefault("mismatch", "")
+                continue
+            _rec = dict(tr[_tn])
+            _rec["金額"] = new[_cand[0]]
+            _rec["來源"] = f"{_src} {_shot} 截圖（淨值日 {_nav_day}）"
+            _rec["更新日"] = _shot
+            _rec["淨值日"] = _nav_day
+            tr[_tn] = _rec
+        _tot = sum(float(tr[k].get("金額") or 0) for k in _tr_names)
+        tr["_合計"] = {"金額": int(round(_tot)), "來源": "Σ逐項",
+                      "更新日": _shot,
+                      "檢核": "Σ逐項 必須等於 擔保池.合計 與 funds_cathay"}
+        cp["擔保池_來源追溯"] = tr
+        cp["擔保池"] = new
+
+    out = dict(snap)
+    out["cathay_pledge_0911"] = cp
+    return out
 
 
 def build_dual_dimension_metric(snap: dict, today: str | None = None) -> dict:
