@@ -127,7 +127,7 @@ def _maint_ltv_suffix() -> str:
         except Exception:
             pass
         _room = (_maint / _call - 1) * 100 if _call else 0
-        return (f"｜維持率 {_maint:.1f}%／LTV {_ltv:.2f}%"
+        return (f"｜維持率 {_maint:.2f}%／LTV {_ltv:.2f}%"
                 f"（追繳 {_call:.0f}%，池再跌 {_room:.0f}% 才觸發）")
     except Exception:
         return ""

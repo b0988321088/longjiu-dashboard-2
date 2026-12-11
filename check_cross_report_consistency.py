@@ -162,7 +162,8 @@ def main() -> int:
     for fn, f in files.items():
         body = body_of(fn, f.read_text(encoding="utf-8", errors="ignore"))
         true_v = str(TRUTH.get("defensive_ratio"))
-        for m in re.finditer(re.escape(DEFENSE_STALE), body):
+        # 2026-12-11：53.8 曾誤命中質押維持率「153.8%」→ 必須要求前面 12 字內出現「防禦」才算
+        for m in re.finditer(r"防禦[^0-9<>]{0,12}" + re.escape(DEFENSE_STALE), body):
             ctx = body[max(0, m.start() - 45):m.end() + 45].replace("\n", " ")
             if is_narrative(ctx):
                 warns.append(f"[敘述提及，非阻擋] {fn}：防禦舊值 {DEFENSE_STALE} … {ctx.strip()[:80]}")
