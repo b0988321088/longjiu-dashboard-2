@@ -17,7 +17,8 @@ cron／Notion 引用全部保留。
 鐵則
 ----
 1. **歷史資料不得偽裝成最新**：每張卡都印「資料基準日」（由檔名推導）＋狀態徽章
-   （正常／歷史／故障／停用）＋更新方式。狀態是本檔 `ITEMS` 的顯式宣告，不靠猜。
+   （正常／延遲／歷史／故障／停用）＋更新方式。狀態是本檔 `ITEMS` 的顯式宣告，不靠猜；
+   有宣告 `expect_days` 者改用最新檔基準日動態判定（超過即「延遲」），避免宣告漂移。
 2. **連結必須指向實際存在的檔案**：解析後逐一驗證，缺檔直接 fail-loud（exit 1），
    不產生指向 index.html 的假連結（那會讓 404 變成靜默錯誤）。
 3. PNG 也要驗證（使用者 2026-12-03 明示：不能只驗 Hub 本身 200）。
@@ -48,6 +49,12 @@ ST_OK = ("正常", "#22c55e", "rgba(34,197,94,.12)")
 ST_HIST = ("歷史資料", "#94a3b8", "rgba(148,163,184,.12)")
 ST_BROKEN = ("故障", "#ef4444", "rgba(239,68,68,.14)")
 ST_OFF = ("停用", "#f59e0b", "rgba(245,158,11,.12)")
+ST_LATE = ("延遲", "#f87171", "rgba(248,113,113,.14)")
+
+# 週／月報的實際排程（2026-12-11 校正：原宣告「已停更」與 cron 事實不符）
+#   週報      每週日 19:00  cron 6a9babc90954（dynamic_weekly_review_*）
+#   營運週報  每日 07:00/22:00 sync_all.py → build_weekly_report.py（weekly_report_*）
+#   月報      每月 1 日 18:30 cron 0697548d3103 → monthly_report.py + dynamic_monthly_review_*
 
 # ── Hub 定義：每項＝(標題, 佔位符或固定檔名, 狀態, 更新方式, 說明, 是否權威)─────
 HUBS = [
@@ -98,20 +105,20 @@ HUBS = [
         "placeholder": "__HUB_REPORTS__",
         "emoji": "📅",
         "title": "週報與月報",
-        "subtitle": "主要入口＝彙整月報；其餘週／月報已停更，僅供歷史對照",
+        "subtitle": "週報＝每週日 19:00；月報＝每月 1 日 18:30；徽章依最新檔基準日自動判定（非人工宣告）",
         "items": [
-            ("monthly_report_", "📄 彙整月報", ST_HIST,
-             "無排程（monthly_report.py 需手動執行）",
-             "★ 主要入口。整月資產、現金流、配息、支出的彙整版。目前為歷史資料。", True),
-            ("weekly_report_", "📋 週報", ST_HIST,
-             "僅手動（build_weekly_report.py，掛在 sync_all.py 整合；無 cron）",
-             "每週營運摘要。已停更，內容為當時快照，勿當本週狀況。", False),
-            ("dynamic_weekly_review_", "🔍 動態檢核週報", ST_HIST,
-             "無作用中的產生器（僅被 guard／dashboard 引用）",
-             "動態規則檢核的週報。已停更。", False),
-            ("dynamic_monthly_review_", "📜 戰略月報", ST_HIST,
-             "無排程（build_dynamic_monthly_review.py 需手動執行）",
-             "月度戰略檢討（配置偏移、行動清單）。已停更。", False),
+            ("monthly_report_", "📄 彙整月報", ST_OK,
+             "每月 1 日 18:30 cron（0697548d3103 → monthly_report.py）",
+             "★ 整月資產、現金流、配息、支出的彙整版。基準日顯示檔名日期，當月 1 日產出上月。", True, 45),
+            ("weekly_report_", "📋 營運週報", ST_OK,
+             "每日 07:00／22:00 sync_all.py → build_weekly_report.py（檔名帶產出日）",
+             "每週營運摘要（12 章節），隨每日管線重產，非固定週更。", False, 10),
+            ("dynamic_weekly_review_", "🔍 動態檢核週報", ST_OK,
+             "每週日 19:00 cron（6a9babc90954，radar_evidence.py＋管線）",
+             "動態規則檢核週報：配置權重／防守口徑逐字沿用 rebalance_eval，附行動清單。", False, 10),
+            ("dynamic_monthly_review_", "📜 戰略月報", ST_OK,
+             "每月 1 日 18:30 cron（0697548d3103）",
+             "月度戰略檢討：配置偏移、策略複盤、雙情境與行動清單。", False, 45),
         ],
     },
     {
@@ -179,15 +186,29 @@ def _badge(st: tuple) -> str:
 
 def render(hub: dict) -> str:
     cards = []
-    for target, title, st, how, desc, is_auth in hub["items"]:
+    for item in hub["items"]:
+        target, title, st, how, desc, is_auth = item[:6]
+        expect_days = item[6] if len(item) > 6 else None
         name, bdate = _latest(target)
+        # 有宣告預期週期者 → 以最新檔基準日動態判定，避免「已停更」宣告漂移成錯誤資訊
+        if expect_days is not None:
+            try:
+                _bd = datetime.date.fromisoformat(bdate[:10])
+                _age = (datetime.date.today() - _bd).days
+                if _age > expect_days:
+                    st = ST_LATE
+                    how = f"{how}｜最新檔已 {_age} 天未更新（預期 ≤{expect_days} 天）"
+                else:
+                    st = ST_OK
+            except ValueError:
+                pass
         auth = ('<span style="font-size:10px;font-weight:700;color:#fbbf24;'
                 'background:rgba(251,191,36,.12);border:1px solid #fbbf2455;'
                 'border-radius:9999px;padding:1px 8px;white-space:nowrap">★ 權威入口</span>'
                 if is_auth else "")
         warn = ('<div style="margin-top:6px;font-size:11px;color:#f87171">'
                 '⚠️ 此頁不是最新資料，請以徽章與基準日判斷。</div>'
-                if st in (ST_HIST, ST_BROKEN, ST_OFF) else "")
+                if st in (ST_HIST, ST_BROKEN, ST_OFF, ST_LATE) else "")
         cards.append(f"""      <div class="card" style="background:rgba(15,23,42,.75);border:1px solid #334155;border-radius:12px;padding:14px">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="font-weight:700;font-size:14px;color:#e2e8f0">{html.escape(title)}</span>
