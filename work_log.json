@@ -644,5 +644,23 @@
   "date": "2026-12-11",
   "category": "完成",
   "item": "周檢 P1 閉環：質押池值單一來源（LTV 雙真值）。病灶＝同一 snapshot 三份池值並存（逐檔 11,420,385 vs 擔保池.合計／來源追溯 11,541,133），LTV 51.13 與 51.66 雙答案，審計頁距 52% 誤報 0.87pp（真值 0.34pp），R4 判 Σ成分≠池 → 買進授權假 SUSPENDED。修法：sot_targets.sync_pledge_pool_block（擔保池＋來源追溯派生自 funds_cathay_breakdown，provenance 單點）、情境驗證改走 pledge_ltv_detail、check_thresholds 新增②d 單一來源閘門。驗收：check_thresholds rc=0、gate PASS 0/0、test_limited_mode 24/24、update_data 自癒 10 欄位；已推 79297d60／eed9c744（CIO-Gemini APPROVE），線上 51.66% 已驗。"
+ },
+ {
+  "date": "2026-12-11",
+  "category": "完成",
+  "item": "12/11 07:00 晨間產線 FAIL 修復閉環（gate 與 builder 同源）（真因：12/10 monthend 真值層上線只改 builder，兩處驗證器未同步——①verify_performance_monthly 重算未傳 monthend，與 builder 不同口徑（A段6個月不符、11月 -577,777 vs -1,059,29",
+  "detail": "真因：12/10 monthend 真值層上線只改 builder，兩處驗證器未同步——①verify_performance_monthly 重算未傳 monthend，與 builder 不同口徑（A段6個月不符、11月 -577,77"
+ },
+ {
+  "date": "2026-12-11",
+  "category": "完成",
+  "item": "日報2026-12-11（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
+  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+ },
+ {
+  "date": "2026-12-11",
+  "category": "完成",
+  "item": "資產穿透2026-12-11（已產出（五桶市值見 snapshot.penetration.actual_twd））",
+  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
  }
 ]
