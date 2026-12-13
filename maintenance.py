@@ -68,6 +68,9 @@ def run(target, extra=(), shell_script=False, timeout=900):
 DEFAULT_MODE = 'light'
 MODES = {'light': [('session_poison_sweep.py', (), False)], 'deep': [('weekly_system_cleanup.py', (), False), ('gmail_cleanup.py', (), False), ('notion_cleanup.py', (), False)], 'db': [('weekly_db_maintenance.sh', (), True)], 'nightly': [('run_nightly_wrapper.py', (), False)]}
 
+# 外部整合步驟：失敗只降級為警告（本機清理成功即算完成），但訊息照印、不靜默。
+EXTERNAL_INTEGRATIONS = {'gmail_cleanup.py', 'notion_cleanup.py'}
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -86,6 +89,15 @@ def main():
     failed = [t for t, extra, sh in steps if run(t, extra, sh) != 0]
     if failed:
         print(f"⚠️ 批次內失敗 {len(failed)}/{len(steps)} 項：{', '.join(failed)}")
+        # 2026-12-14：外部整合（Gmail／Notion）失敗 ≠ 本機清理失敗。
+        #   實踩：Notion workspace 付款失敗 → API 回 403 restricted_resource
+        #   → notion_cleanup rc≠0 → 整個 deep 班每週一 03:00 判失敗（本機清理其實全成功）。
+        #   核心清理步驟仍 fail-loud（rc=1）；只有「全部失敗項都屬外部整合」時降級為警告，
+        #   訊息照印、不靜默，人工仍需處理外部服務。
+        if all(t in EXTERNAL_INTEGRATIONS for t in failed):
+            print("⚠️ 上述皆為外部整合失敗（本機清理全部成功）→ 本班判定完成，"
+                  "外部服務請人工處理（例：Notion 付款／授權）")
+            return 0
         return 1
     return 0
 
