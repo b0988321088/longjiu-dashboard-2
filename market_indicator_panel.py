@@ -25,6 +25,16 @@ def _score_light(v: float | None) -> str:
     return "🟢"
 
 
+def _fmt(v, spec: str) -> str:
+    """None 安全格式化（2026-12-13：USD/TWD 抓取失敗時 build_weekly_report 直接 TypeError 崩潰）"""
+    if v is None:
+        return "—"
+    try:
+        return format(v, spec)
+    except (TypeError, ValueError):
+        return "—"
+
+
 def build_panel(snap: dict | None = None) -> str:
     """產出市場指標燈號面板 HTML（DAA v3）"""
     s = snap or json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
@@ -111,8 +121,8 @@ def build_panel(snap: dict | None = None) -> str:
         f"地緣風險 {reg['地緣風險']['score']} {_score_light(reg['地緣風險']['score'])}<br/>"
     )
     rows.append(
-        f"<strong>③ 輔助觀察：</strong>USD/TWD {aux['USD/TWD']:.2f} ｜ XAU {aux['XAU黃金']:.0f} "
-        f"(20日{aux['黃金20日%']:+.1f}%) ｜ WTI {aux['WTI原油']:.1f} (20日{aux['WTI20日%']:+.1f}%) ｜ "
+        f"<strong>③ 輔助觀察：</strong>USD/TWD {_fmt(aux['USD/TWD'], '.2f')} ｜ XAU {_fmt(aux['XAU黃金'], '.0f')} "
+        f"(20日{_fmt(aux['黃金20日%'], '+.1f')}%) ｜ WTI {_fmt(aux['WTI原油'], '.1f')} (20日{_fmt(aux['WTI20日%'], '+.1f')}%) ｜ "
         f"GPR {'—' if aux['GPR地緣指數'] is None else aux['GPR地緣指數']} ｜ 席勒PE {aux['席勒PE']} ｜ "
         f"科技穿透 {_tech_txt} ｜ 美元曝險 {_usd_txt}<br/>"
     )

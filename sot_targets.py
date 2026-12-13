@@ -499,7 +499,9 @@ def refresh_rebalance_live_numbers(text: str, snap: dict) -> str:
         _hits += 1
         return f"{m.group(1)}{sep}{p:.1f}%"
 
-    text = re.sub(r"(台股|美股|防守型配息|防守|債券|現金)([^0-9%｜|]{0,8})(\d+(?:\.\d+)?)%",
+    # 2026-12-13 P1 修：分隔字元不得跨「＋」——否則「防守合併（現金＋債券）34.2%」會被
+    #   誤判成「現金 34.2%」，覆寫成現金桶 8.7%（防守合併口徑被吃掉，連帶 calibre 閘門誤判）。
+    text = re.sub(r"(台股|美股|防守型配息|防守|債券|現金)([^0-9%｜|＋+（）()]{0,8})(\d+(?:\.\d+)?)%",
                   lambda m: _sub_pct(m), text)
 
     def _sub_pp(m):
