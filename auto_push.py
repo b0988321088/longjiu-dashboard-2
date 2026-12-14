@@ -227,6 +227,23 @@ def commit_has_code(base: Path, commit: str) -> list[str]:
         return paths or ["<publish_gate unavailable>"]
 
 
+# 2026-12-14：網路類推送失敗 ≠ 治理失敗。斷線時 push 必然失敗，若一律回 rc=4，
+#   多條產線會同時發失敗通知（12/12 實例：一次 IPv4 斷線炸 7 支 cron）。
+#   判定為網路問題 → rc=0 ＋ 明確警告 ＋ NET-PENDING 記錄，commit 留在本機待補推；
+#   閘門拒絕(3)／環境問題(6)／遠端 sha 真的不符(5) 仍 fail-loud。
+#   哨兵：22:45 closeout_check 的「遠端同步」檢查仍會抓未推 commit，不會完全靜默。
+_NET_MARKS = (
+    "could not resolve", "connection timed out", "operation timed out",
+    "network is unreachable", "failed to connect", "connection refused",
+    "ssh: connect", "connection closed", "timed out", "timeout",
+)
+
+
+def is_network_failure(text: str) -> bool:
+    t = (text or "").lower()
+    return any(m in t for m in _NET_MARKS)
+
+
 def log(base: Path, line: str) -> None:
     try:
         with open(git_dir(base) / "AUTO_PUSH.log", "a", encoding="utf-8") as fh:
@@ -572,6 +589,11 @@ def main() -> int:
             time.sleep([2, 5, 10][min(attempt, 2)])
         if not ok:
             err = ((last.stderr or "") + (last.stdout or "")).strip()[-300:]
+            if is_network_failure(err):
+                print(f"⚠️ push {ref} 失敗：判定為網路不通（非授權、非閘門問題）"
+                      f"→ commit 留在本機，待線路恢復補推\n   {err}", file=sys.stderr)
+                log(base, f"NET-PENDING\t{a.script}\t{ref}\t{head[:12]}\t{err[:120].replace(chr(10), ' ')}")
+                return 0
             print(f"❌ push {ref} 重試 3 次仍失敗 → 本次未推送\n   {err}", file=sys.stderr)
             log(base, f"PUSH-FAIL\t{a.script}\t{ref}\t{head[:12]}\t{err[:160].replace(chr(10), ' ')}")
             return 4
@@ -588,6 +610,11 @@ def main() -> int:
                 problems.append(f"{branch}：遠端 {rsha[:12]} ≠ 被推的 source {head[:12]}")
         if problems:
             msg = "；".join(problems)
+            if all("讀不到遠端 sha" in p for p in problems):
+                print(f"⚠️ 推送後讀不到遠端 sha（判定網路不通；push 本身已回 0）"
+                      f"→ 待線路恢復再驗證\n   {msg}", file=sys.stderr)
+                log(base, f"NET-PENDING\t{a.script}\t{msg[:120]}")
+                return 0
             print(f"❌ 推送後驗證不符（線上是舊的）→ {msg}", file=sys.stderr)
             log(base, f"VERIFY-FAIL\t{a.script}\t{msg}")
             return 5
