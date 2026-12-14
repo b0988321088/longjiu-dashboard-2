@@ -459,6 +459,10 @@ INTENTIONAL_PAUSED = {
     "e6a21b491dca": "11/25 併入 digest：台電標案改由 digest_premarket 統一輸出",
     "16e2aafde7ab": "11/25 併入 digest：中部設計監造改由 digest_premarket 統一輸出",
     "723a94385e22": "11/25 併入 digest：林業署設計監造改由 digest_premarket 統一輸出",
+    # 2026-12-14：Notion workspace 欠費 → API 全面 403 restricted_resource（payment failed），
+    # 裁決停用 Notion 通道，決策改以本機 dashboard_decisions 為唯一讀取面；繳費後再評估恢復。
+    "d37cfd775b4c": "12/14 裁決：Notion 欠費 403 停用（決策改本機閉環）",
+    "f0433325ece1": "12/14 裁決：Notion 欠費 403 停用（決策改本機閉環）",
 }
 for j in jobs:
     if not isinstance(j, dict):
