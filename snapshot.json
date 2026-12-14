@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T15:35:18.384474",
+ "generated_at": "2026-12-14T21:36:58.837621",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-14",
  "total_assets": 25508357,
@@ -786,7 +786,7 @@
     "保單穿透": 797643
    }
   },
-  "alert": "債券 不足4.6pp；債券及安全現金 不足5.8pp；防守合併口徑 34.3% 不足 5.7pp（<40 承接解凍）"
+  "alert": "債券 不足4.6pp；債券及安全現金 不足5.8pp；防守合併口徑 34.2% 不足 5.8pp（<40 承接解凍）"
  },
  "penetration_canonical": {
   "_status": "DEPRECATED 2026-11-06｜updated_at 2026-07-18，無寫入者且現行 .py/.html 讀取者為 0（孤兒資料）。數字已失效：台股 7.2%（現 10.1）／美股 46.1%（現 37.4）／現金/安全網含 2026-07-16 舊高利活存 2,200,410（現行現金 2,076,929）。現行值一律讀 penetration.actual_pct／actual_twd（2026-11-06 派生）。保留原始內容僅供歷史追溯，禁止引用於任何分析、報表或配置判斷。",
@@ -6480,14 +6480,14 @@
   "asof": "2026-12-14",
   "current": {
    "growth_assets": {
-    "tw_growth": 3075113.0,
-    "us_growth": 9426417.0,
+    "tw_growth": 3042572.0,
+    "us_growth": 9404727.0,
     "re_value": 34017063.0,
     "mortgage": 24967065.0,
     "re_net": 9049998.0,
     "fin_debt": 0.0,
-    "total": 21551528.0,
-    "net_after_fin_debt": 21551528.0
+    "total": 21497297.0,
+    "net_after_fin_debt": 21497297.0
    },
    "coast": {
     "fi_target_swr": 47763000.0,
@@ -6495,21 +6495,21 @@
     "years_to_target": 0.13,
     "target_date": "2027-02-01",
     "real_return_pct": 5.0,
-    "fin_only_capital": 12501530.0,
+    "fin_only_capital": 12447299.0,
     "coast_threshold_swr": 47461011.32795762,
-    "coast_fi_ratio_swr_pct": 45.4,
-    "coast_fi_ratio_fin_only_swr_pct": 26.3,
-    "coast_gap_fin_only_swr": 34959481.32795762,
-    "fv_no_contrib_swr": 21688657.764813296,
-    "gap_fv_swr": 26074342.235186704,
-    "monthly_needed_swr": 13010066.811735524,
+    "coast_fi_ratio_swr_pct": 45.3,
+    "coast_fi_ratio_fin_only_swr_pct": 26.2,
+    "coast_gap_fin_only_swr": 35013712.32795762,
+    "fv_no_contrib_swr": 21634081.69952254,
+    "gap_fv_swr": 26128918.30047746,
+    "monthly_needed_swr": 13037298.1125043,
     "coast_threshold_yield": 37968809.0623661,
-    "coast_fi_ratio_yield_pct": 56.8,
-    "coast_fi_ratio_fin_only_yield_pct": 32.9,
-    "coast_gap_fin_only_yield": 25467279.0623661,
-    "fv_no_contrib_yield": 21688657.764813296,
-    "gap_fv_yield": 16521742.235186704,
-    "monthly_needed_yield": 8243696.749365478
+    "coast_fi_ratio_yield_pct": 56.6,
+    "coast_fi_ratio_fin_only_yield_pct": 32.8,
+    "coast_gap_fin_only_yield": 25521510.0623661,
+    "fv_no_contrib_yield": 21634081.69952254,
+    "gap_fv_yield": 16576318.30047746,
+    "monthly_needed_yield": 8270928.050134255
    },
    "light_work": {
     "rows": [
@@ -6517,25 +6517,25 @@
       "月收": 0.0,
       "所需年現金流": 1910520,
       "所需本金": 38210400,
-      "缺口": 25708870,
-      "達成_pct": 32.7
+      "缺口": 25763101,
+      "達成_pct": 32.6
      },
      {
       "月收": 20000.0,
       "所需年現金流": 1670520,
       "所需本金": 33410400,
-      "缺口": 20908870,
-      "達成_pct": 37.4
+      "缺口": 20963101,
+      "達成_pct": 37.3
      },
      {
       "月收": 30000.0,
       "所需年現金流": 1550520,
       "所需本金": 31010400,
-      "缺口": 18508870,
-      "達成_pct": 40.3
+      "缺口": 18563101,
+      "達成_pct": 40.1
      }
     ],
-    "fin_capital": 12501530.0,
+    "fin_capital": 12447299.0,
     "yield_pct": 5.0,
     "expense": 159210.0
    },
@@ -6572,16 +6572,16 @@
     "runway_days_net_reserve": 1255
    },
    "stress": {
-    "pool": 11420385.0,
+    "pool": 11363212.0,
     "loan": 5900000.0,
     "disbursed": true,
-    "ltv_now_pct": 51.7,
-    "maintenance_now_pct": 193.6,
-    "pool_minus30": 7994269.499999999,
-    "ltv_minus30_pct": 73.8,
-    "maintenance_minus30_pct": 135.5,
+    "ltv_now_pct": 51.9,
+    "maintenance_now_pct": 192.6,
+    "pool_minus30": 7954248.399999999,
+    "ltv_minus30_pct": 74.2,
+    "maintenance_minus30_pct": 134.8,
     "call_line_pct": 70.0,
-    "drop_to_call_pct": 26.2
+    "drop_to_call_pct": 25.8
    },
    "credit": {
     "locked": true,
@@ -6614,9 +6614,9 @@
    },
    "light": "🔴 紅燈",
    "blockers": [
-    "Coast FI 本金滑行（純金融）26.3% < 100%（含房產 45.4%）",
+    "Coast FI 本金滑行（純金融）26.2% < 100%（含房產 45.3%）",
     "現金流覆蓋 PCCR 118.5% < 120%",
-    "跌30% 維持率 135.5% < 180%"
+    "跌30% 維持率 134.8% < 180%"
    ]
   },
   "history": {
@@ -7202,13 +7202,13 @@
    },
    "2026-12-14": {
     "light": "🔴 紅燈",
-    "coast_fin_only_pct": 26.3,
-    "coast_with_re_pct": 45.4,
+    "coast_fin_only_pct": 26.2,
+    "coast_with_re_pct": 45.3,
     "pccr_pct": 118.5,
     "runway_days": 1255,
-    "maintenance_pct": 135.5,
+    "maintenance_pct": 134.8,
     "credit_locked": true,
-    "light_work_cap_2w": 20908870
+    "light_work_cap_2w": 20963101
    }
   }
  },
@@ -10812,8 +10812,8 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-13",
-  "nav_basis_date": null,
+  "as_of": "2026-12-14",
+  "nav_basis_date": "2026-12-14",
   "estimated_incl_truth_twd": 9121635,
   "truth_twd": 9121635.0,
   "diff_twd": 0.0,
