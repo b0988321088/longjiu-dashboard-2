@@ -2183,8 +2183,8 @@
   "comment": "不預言金融危機，做前置風險偵測；不恐慌殺盤，不主動擴張風險曝險，握好現金彈藥。只產生警示與操作建議，永不自動下單。",
   "indicators": {
    "buffett_index_pct": null,
-   "us30y": 5.303,
-   "us30y_date": "2026-12-10",
+   "us30y": 5.267,
+   "us30y_date": "2026-12-11",
    "ai_magnificent7_share_pct": null,
    "put_premium_cost_pct": null,
    "us_equity_actual_pct": 34,
@@ -7325,7 +7325,7 @@
   "credit_line_note": "⚠️ 無真值來源：可動用信用額度（未動用質押額度／保單借款空間）尚未建檔 → 壓力測試不得推估",
   "語義": "現金 2,243,138 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,343,138；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
   "source": "sot_targets.cash_layers（派生：cash_total／restricted_cash／cash_floor）",
-  "derived_at": "2026-12-11"
+  "derived_at": "2026-12-14"
  },
  "metrics_registry": {
   "metric_version": "2.0.0",
@@ -7352,25 +7352,25 @@
   },
   "標註規則": "凡顯示未達標（B 級／<100%）處，一律附「（度量修正 v2.0.0，非資產變動）」；月報需獨立一行「口徑變更影響」",
   "source": "sot_targets.metrics_registry",
-  "derived_at": "2026-12-11"
+  "derived_at": "2026-12-14"
  },
  "us30y_gate": {
   "status": "OK",
-  "value": 5.303,
-  "as_of": "2026-12-10",
-  "ref_date": "2026-12-11",
+  "value": 5.267,
+  "as_of": "2026-12-11",
+  "ref_date": "2026-12-14",
   "lag_days": 1,
-  "lag_calendar_days": 1,
+  "lag_calendar_days": 3,
   "max_lag_days": 3,
   "red_line": 5.3,
-  "streak_days": 73,
-  "mode_a_streak_days": 73,
-  "red_line_streak_days": 10,
-  "below_red_line": false,
-  "risk_warning": true,
+  "streak_days": 74,
+  "mode_a_streak_days": 74,
+  "red_line_streak_days": 0,
+  "below_red_line": true,
+  "risk_warning": false,
   "mode": "advisory",
-  "macro_caution": true,
-  "macro_caution_reason": "US30Y 5.303% ≥ 紅線 5.3%（模式A streak 73 日／紅線 streak 10 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
+  "macro_caution": false,
+  "macro_caution_reason": "",
   "redline_stage": 4,
   "buy_authorized_語意": "決策權狀態（三道閘門全過＋限額模式 ACTIVE_LIMITED）；true ≠ 建議進場、≠ 下單授權、≠ 可用額度；實際可買金額一律讀 buy_limit_state 上限",
   "unfreeze_allowed": true,
@@ -7542,7 +7542,7 @@
     "LTV_app_date": "2026-11-30",
     "LTV_app_fresh": false,
     "LTV_app_stale": true,
-    "LTV_app_age_days": 11,
+    "LTV_app_age_days": 14,
     "LTV_app_gap_pp": 0.0,
     "維持率_自算_pct": 193.57,
     "維持率_App_pct": 195.58,
@@ -7647,12 +7647,12 @@
    },
    "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）"
   },
-  "reason": "讀值日 2026-12-10（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝✅",
+  "reason": "讀值日 2026-12-11（落後 1 個交易日／日曆 3 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（未觸發），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝✅",
   "source": "sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）"
  },
  "redline_policy": {
   "policy": "REDLINE_LONG_DURATION_POLICY",
-  "streak_days": 73,
+  "streak_days": 74,
   "stage": 4,
   "階段區間": "60–∞ 天",
   "應做事項": "CIO 必須重新審查「原本解凍邏輯是否仍適用」",
@@ -7682,7 +7682,7 @@
    }
   ],
   "source": "sot_targets.redline_policy（使用者 2026-09-30 定案）",
-  "derived_at": "2026-12-11"
+  "derived_at": "2026-12-14"
  },
  "rent_note_20260930": "大義街 1 樓店面 10 月租金 24,000 於 2026-09-30 提前入帳 → 歸 2026-10-01（9 月租金實收維持 77,100）；現金 3,752,961 已含此筆。",
  "last_updated": "2026-12-11",
@@ -10368,11 +10368,11 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-11 16:10:43",
-  "last_date": "2026-12-11",
-  "usd_twd": 33.036,
-  "r1_pct": 0.11,
-  "r5_pct": 0.36,
+  "updated_at": "2026-12-14 09:10:06",
+  "last_date": "2026-12-14",
+  "usd_twd": 33.034,
+  "r1_pct": -0.01,
+  "r5_pct": -0.02,
   "high_60d": 33.189,
   "low_60d": 31.68,
   "usd_exposure_twd": 16228261,

@@ -1,33 +1,33 @@
 {
- "date": "2026-12-13",
- "generated_at": "2026-12-13T07:02:06",
+ "date": "2026-12-14",
+ "generated_at": "2026-12-14T07:01:58",
  "mode": "advisory",
  "result": "PASS",
  "exit_code": 0,
  "reason": "",
  "canonical": {
   "ym": "2026-12",
-  "asof": "2026-12-13",
+  "asof": "2026-12-14",
   "twr": -0.013670184126472251,
   "twr_pct": -1.367018,
   "twr_reliable": true,
-  "days": 13,
-  "snap_date": "2026-12-13"
+  "days": 14,
+  "snap_date": "2026-12-14"
  },
  "values": {
   "source": {
    "ret_pct": -1.37,
    "ym": "2026-12",
-   "asof": "2026-12-13",
+   "asof": "2026-12-14",
    "quality": "ok"
   },
   "perf_page": {
    "file": "performance_monthly.html",
    "twr_pct": -1.367018,
-   "asof": "2026-12-13"
+   "asof": "2026-12-14"
   },
   "daily_page": {
-   "file": "daily_report_v2_2026-12-13.html",
+   "file": "daily_report_v2_2026-12-14.html",
    "ret_pct": -1.37
   }
  },
@@ -36,12 +36,12 @@
   {
    "id": "A_SOURCE",
    "status": "PASS",
-   "detail": "2026-12 TWR -1.37%（asof 2026-12-13、13 個估值日）"
+   "detail": "2026-12 TWR -1.37%（asof 2026-12-14、14 個估值日）"
   },
   {
    "id": "B_PERF_PAGE",
    "status": "PASS",
-   "detail": "-1.3670%（asof 2026-12-13）"
+   "detail": "-1.3670%（asof 2026-12-14）"
   },
   {
    "id": "C_DAILY_PAGE",
