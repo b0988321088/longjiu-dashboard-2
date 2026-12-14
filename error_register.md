@@ -2112,3 +2112,27 @@ TypeError: unsupported operand type(s) for +: 'int' and 'dict'
 - 首次發生: 2026-12-11 14:34:42
 - 錯誤: 同義欄位不一致（asset_sync.py 抓到）
 - 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 85a33a8b (four_source_sync)
+- 首次發生: 2026-12-14 15:21:24
+- 錯誤: 同義欄位不一致（asset_sync.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT fcc3ecc2 (four_source_sync)
+- 首次發生: 2026-12-14 15:21:56
+- 錯誤: 同義欄位不一致（asset_sync.py 抓到）；日報產出失敗: [RUN_DAILY] 日期：2026-12-14
+[CALIBRATE] 三源校準失敗：{'allianz_value': False}
+
+- 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 5be383de (four_source_sync)
+- 首次發生: 2026-12-14 15:26:27
+- 錯誤: 日報產出失敗: [RUN_DAILY] 日期：2026-12-14
+[CALIBRATE] 三源校準失敗：{'allianz_value': False}
+；穿透三報表不一致（check_penetration_consistency.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)
+
+## INCIDENT 116d8ccc (four_source_sync)
+- 首次發生: 2026-12-14 15:30:26
+- 錯誤: 穿透三報表不一致（check_penetration_consistency.py 抓到）
+- 狀態: ⏳ 待處理 (總計 1 次)

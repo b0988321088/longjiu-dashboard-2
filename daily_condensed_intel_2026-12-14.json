@@ -9,7 +9,7 @@
   },
   {
     "title": "市場動態：台股加權",
-    "description": "台股加權 今日 36,977.47 (+0.44%)，市場情緒持平。",
+    "description": "台股加權 今日 37,028.17 (+0.58%)，市場情緒持平。",
     "holdings_impact": [],
     "sentiment": "neutral",
     "signal_level": "✅ 參考",
@@ -17,7 +17,7 @@
   },
   {
     "title": "市場動態：台積電",
-    "description": "台積電 今日 2,040.00 (+1.49%)，市場情緒看漲。",
+    "description": "台積電 今日 2,050.00 (+1.99%)，市場情緒看漲。",
     "holdings_impact": [
       "0050"
     ],
