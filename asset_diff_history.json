@@ -1205,6 +1205,7 @@
     "fund_market": 12029572.0,
     "real_estate": 34017063.0,
     "cash": 2243138.0,
+    "bonds": 0.0,
     "other": 0.0,
     "insurance_detail": {
       "【安聯保單A】現值": 4773255.0,
@@ -1222,12 +1223,44 @@
     "fund_dividend_monthly": 151251.0,
     "monthly_income": 227225.0,
     "monthly_expense": 159210.0,
+    "rent_monthly": 80100.0,
+    "cathay_refinance": 0.0,
+    "restricted_cash": 900000.0
+  },
+  "2026-12-15": {
+    "date": "2026-12-15",
+    "total_assets": 25332490.0,
+    "total_liabilities": 30895277.0,
+    "net_worth": -5562787.0,
+    "securities_market": 2333490.0,
+    "insurance_current": 8823561.0,
+    "insurance_total": 8823561.0,
+    "fund_market": 11957777.0,
+    "real_estate": 34017063.0,
+    "cash": 2217662.0,
+    "other": 0.0,
+    "insurance_detail": {
+      "【安聯保單A】現值": 4754307.0,
+      "  A-USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元) (27.0%) ": 1283520,
+      "  A-USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配) (40.4%) ": 1922012,
+      "  A-USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份) (32.6%) ": 1548775,
+      "【安聯保單B】現值": 2224503.0,
+      "  B-NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息 (9.7%) ": 215181,
+      "  B-NTDET0010 元大台灣卓越50 (36.2%) ": 805926,
+      "  B-USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配) (54.1%) ": 1203396,
+      "安聯A+B合計": 6978810.0,
+      "━第一金摩根多重收益(美元對沖)A股(每月派息)（FJ33）現値": 1844751.0,
+      "━保單總現値": 8823561.0
+    },
+    "fund_dividend_monthly": 151251.0,
+    "monthly_income": 227225.0,
+    "monthly_expense": 159210.0,
     "rent_monthly": 24000.0,
     "cathay_refinance": 0.0,
     "restricted_cash": 900000.0,
     "bonds": 0.0,
-    "unrealized_pnl": -134946,
+    "unrealized_pnl": -186696,
     "realized_pnl": 23460,
-    "net_worth_incl_re": 28632773.0
+    "net_worth_incl_re": 28454276.0
   }
 }

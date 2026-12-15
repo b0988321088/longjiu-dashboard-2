@@ -1,17 +1,17 @@
 {
   "mode": "A",
-  "streak": 74,
-  "last_rate": 5.267,
-  "last_date": "2026-12-11",
-  "checked_at": "2026-12-14",
+  "streak": 75,
+  "last_rate": 5.242,
+  "last_date": "2026-12-14",
+  "checked_at": "2026-12-15",
   "mode_label": "模式A｜警戒（顯示用；行動門檻 ≥5.30 連續5日）",
   "red_line": false,
   "data_source": "FRED+Yahoo",
-  "mode_a_streak": 74,
+  "mode_a_streak": 75,
   "red_line_streak": 0,
   "policy": "B 案生效：5.20% 純顯示；行動門檻 ≥5.30% 連續 5 交易日",
   "red_consecutive_days": 5,
   "data_lag_weekdays": 1,
   "data_stale": false,
-  "as_of": "2026-12-11"
+  "as_of": "2026-12-14"
 }
