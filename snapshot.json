@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T16:29:55.889096",
+ "generated_at": "2026-12-15T21:38:56.452170",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-15",
  "total_assets": 25332490,
@@ -10862,8 +10862,8 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-14",
-  "nav_basis_date": "2026-12-14",
+  "as_of": "2026-12-15",
+  "nav_basis_date": "2026-12-15",
   "estimated_incl_truth_twd": 9121635,
   "truth_twd": 9121635.0,
   "diff_twd": 0.0,
