@@ -220,7 +220,16 @@ def settle_own(entry, skip_push=False):
         # 2026-11-11（CIO 18:30 質疑①）：入庫 ≠ 發布。過去本工具唯一的收尾方式是「1 顆待推
         # 就自動 push」，於是「沒有 push 授權」等於「不准記錄」——當天的人工裁示就整批缺席，
         # CIO Part A 只能看到殼。--no-push 讓「記錄」與「上線」脫鉤。
-        return f"✅ 入庫已提交 {head}（--no-push：未推送，待獨立發布授權）"
+        # 2026-12-15 事故：--no-push 留下的未推 commit 會觸發 auto_push 的未推佇列斷言
+        # （origin..baseline 必須 0 顆），把之後每一條自動推送一起擋死（21:45 巡檢 rc=1、
+        # 22:00 晚報 rc=3、22:38 收尾靜默失敗）。規則：用 --no-push 就必須同一回合取得
+        # 使用者 ✅ 授權後釋放，不可放過夜；否則改用預設（佇列空時會自動推自己那一顆）。
+        _q = (_git("rev-list", "--count", "origin/clean-main..HEAD").stdout or "").strip()
+        return (f"✅ 入庫已提交 {head}（--no-push：未推送，待獨立發布授權）\n"
+                f"⚠️ 未推佇列現有 {_q or '?'} 顆 → 不即刻取得 ✅ 授權，今晚 21:45 巡檢／22:00 晚報"
+                f"／22:38 收尾全部會被未推佇列斷言擋下（rc=1/3）；\n"
+                f"   釋放：python auto_push.py --script append_dashboard_decisions.py "
+                f"--baseline <remote sha>")
 
     ahead = _git("rev-list", "--count", "origin/clean-main..HEAD")
     n = (ahead.stdout or "").strip()
