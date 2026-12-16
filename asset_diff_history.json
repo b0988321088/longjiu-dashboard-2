@@ -1262,15 +1262,15 @@
   },
   "2026-12-16": {
     "date": "2026-12-16",
-    "total_assets": 25245136.0,
+    "total_assets": 25244444.0,
     "total_liabilities": 30895277.0,
-    "net_worth": -5650141.0,
+    "net_worth": -5650833.0,
     "securities_market": 2359350.0,
     "insurance_current": 8783370.0,
     "insurance_total": 8783370.0,
     "fund_market": 11884754.0,
     "real_estate": 34017063.0,
-    "cash": 2217662.0,
+    "cash": 2216970.0,
     "other": 0.0,
     "insurance_detail": {
       "【安聯保單A】現值": 4731841.0,
@@ -1294,6 +1294,6 @@
     "bonds": 0.0,
     "unrealized_pnl": -160836,
     "realized_pnl": 23460,
-    "net_worth_incl_re": 28366922.0
+    "net_worth_incl_re": 28366230.0
   }
 }

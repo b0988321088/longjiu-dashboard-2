@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16 14:04",
+ "generated_at": "2026-12-16 15:49",
  "month": "2026-12",
  "period": {
   "start": "2026-12-01",
@@ -10,16 +10,16 @@
  },
  "total_assets": {
   "start": 25739419.0,
-  "end": 25245136.0,
-  "chg": -494283.0
+  "end": 25244444.0,
+  "chg": -494975.0
  },
  "equity": {
   "liab_start": 30912744.0,
   "liab_end": 30895277.0,
   "liab_chg": -17467.0,
   "net_worth_start": -5173325.0,
-  "net_worth_end": -5650141.0,
-  "net_worth_chg": -476816.0,
+  "net_worth_end": -5650833.0,
+  "net_worth_chg": -477508.0,
   "alignment": {
    "applied": false,
    "baseline_raw": "2026-11-30",
@@ -140,14 +140,14 @@
  "cash": {
   "c": "現金（非投資）",
   "mv0": 2043337.0,
-  "mv1": 2217662.0,
-  "gross": 174325.0,
-  "mkt": 174325.0,
+  "mv1": 2216970.0,
+  "gross": 173633.0,
+  "mkt": 173633.0,
   "div": 0.0,
   "fee": 0.0,
-  "pnl": 174325.0,
-  "rate": 0.08531387627200017,
-  "rate_ann": 1.023766515264002,
+  "pnl": 173633.0,
+  "rate": 0.0849752145632365,
+  "rate_ann": 1.019702574758838,
   "caliber": 0.0,
   "invest": 0.0,
   "upd_sum": 0.0,
@@ -633,7 +633,7 @@
  "perf": {
   "gross": -517357.0,
   "net": -517357.0,
-  "real": -494283.0,
+  "real": -494975.0,
   "real_note": "實質市場變化＝Σ(帳面−帳務因素)；caliber 逐筆見 data/caliber_adjustments.json（只揭露、不計入損益）"
  },
  "updates": [],
