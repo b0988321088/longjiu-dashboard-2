@@ -399,6 +399,36 @@ def render_pool_light(pl: dict) -> str:
     return "\n".join(L)
 
 
+def repay_trigger_block(pl: dict, rule: dict) -> str | None:
+    """2026-12-16 使用者核准的「事前授權還本」：LTV ≥ 觸發線 → 推播還本提醒。
+
+    規則來源（禁寫死）：data/pledge_repay_rule_20261216.json（status=active 才生效）。
+    系統唯讀：只提醒，不會也不能自己搬錢；還本由使用者在國泰世華執行後回報。
+    與 2026-12-10「只繳息不還本」的關係：使用者 2026-12-16 明示例外，僅限本條觸發。
+    """
+    if not isinstance(rule, dict) or str(rule.get("status") or "") != "active":
+        return None
+    trig = _num(rule.get("ltv_trigger_pct"))
+    repay = _num(rule.get("repay_twd"))
+    ltv = _num((pl or {}).get("ltv_pct"))
+    if trig is None or repay is None or ltv is None:
+        return None
+    if ltv < trig:
+        return None
+    loan = _num((pl or {}).get("loan")) or 0.0
+    pool = _num((pl or {}).get("pool")) or 0.0
+    new_loan = loan - repay
+    if loan <= 0 or pool <= 0 or new_loan <= 0:
+        return None
+    L = ["⚡ 質押還本觸發｜事前授權（2026-12-16）",
+         f"· LTV {ltv:.2f}% ≥ 觸發線 {trig:.2f}% → 還本 {repay:,.0f}",
+         f"· 還後：借款 {new_loan:,.0f}｜LTV {new_loan / pool * 100:.2f}%"
+         f"（維持率 {pool / new_loan * 100:.1f}%）",
+         f"· 資金來源：{rule.get('source_funds') or '自由調度資金'}",
+         "· 系統唯讀：僅提醒；實際還本你在國泰世華執行 → 完成後告知以更新 snapshot"]
+    return "\n".join(L)
+
+
 def main() -> int:
     always = "--always" in sys.argv
     as_json = "--json" in sys.argv
@@ -465,11 +495,21 @@ def main() -> int:
         pool_txt = render_pool_light(pl)
         st["pool_alert_date"] = today
 
+    # ── 2026-12-16（使用者核准）：事前授權還本觸發（LTV ≥ 觸發線 → 推播一次／日）──
+    _repay_rule = _load(BASE / "data" / "pledge_repay_rule_20261216.json", {}) or {}
+    _rt = repay_trigger_block(pl, _repay_rule)
+    repay_txt = None
+    if _rt and st.get("repay_trigger_date") != today:
+        repay_txt = _rt
+        st["repay_trigger_date"] = today
+
     if as_json:
         print(json.dumps({**{k: v for k, v in m.items()}, "level": lv,
                           "renewal": ren, "renewal_milestone": ms,
                           "ltv_stage": _stage, "ltv_stage_due": bool(ltv_txt),
                           "pool_light": pl,
+                          "repay_triggered": bool(_rt),
+                          "repay_trigger_text": _rt,
                           "unfreeze_triggered": bool(ltv_txt and _stage == "綠_正常")},
                          ensure_ascii=False, default=str))
         return 0
@@ -480,7 +520,7 @@ def main() -> int:
     same = st.get("last_alert_date") == today and st.get("last_level") == lv
     maint_due = bool(always) or (lv != "green" and (worse or not same))
 
-    if not maint_due and not ren_txt and not ltv_txt and not pool_txt:
+    if not maint_due and not ren_txt and not ltv_txt and not pool_txt and not repay_txt:
         if lv == "green":
             _save_state(today, lv, st.get("last_alert_date"), st)
         return 0
@@ -488,6 +528,8 @@ def main() -> int:
     parts = []
     if maint_due:
         parts.append(render(m, lv, snap))
+    if repay_txt:
+        parts.append(repay_txt)
     if ltv_txt:
         parts.append(ltv_txt)
     if pool_txt:

@@ -1,0 +1,15 @@
+{
+ "created_at": "2026-12-16",
+ "authorized_by": "使用者 2026-12-16 Telegram ✅ 核准（動作防守三項第 2 項）",
+ "status": "active",
+ "ltv_trigger_pct": 52.8,
+ "repay_twd": 300000,
+ "source_funds": "自由調度資金（可動用現金 − 生活底線 700,000 − 房貸扣款行水位保留 275,205）",
+ "expected_after": {
+  "loan": 5600000,
+  "ltv_pct_if_pool_unchanged": 49.76
+ },
+ "note": "系統 100% 唯讀：本規則只觸發推播提醒，實際還本由使用者於國泰世華執行；執行後回報以更新 snapshot（fund_pledge_loan）",
+ "supersedes_note": "2026-12-10 裁決『只繳息不還本』→ 使用者 2026-12-16 明示例外：僅限本條觸發時還本 300,000，其餘維持只繳息",
+ "why": "LTV 52.43%、距 53% 停止線 0.57pp；75% 部位為後收基金（CDSC 2029/8、2029/9）不可賣，唯一緩衝是現金與提前還本"
+}
