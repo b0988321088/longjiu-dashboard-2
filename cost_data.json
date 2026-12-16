@@ -1,10 +1,8 @@
 {
- "generated_at": "2026-12-17 07:35",
+ "generated_at": "2026-12-17 07:40",
  "days": 14,
  "ledger_rows": 100,
- "backfilled": [
-  "2026-12-17"
- ],
+ "backfilled": [],
  "series": [
   {
    "date": "2026-12-04",
@@ -142,7 +140,7 @@
    "gemini_twd": 0,
    "free_twd": 0,
    "total_twd": 0,
-   "calls": 1,
+   "calls": 19,
    "cer": 0,
    "q429": 0
   }
@@ -210,8 +208,8 @@
   }
  },
  "wallets": {
-  "ds_balance_cny": 205.84,
-  "ds_balance_twd": 974,
+  "ds_balance_cny": 205.79,
+  "ds_balance_twd": 973,
   "ds_source": "API",
   "ds_daily_twd": 20,
   "ds_daily_src": "餘額真值（最近 7 個日曆日，6 個樣本）",
@@ -381,7 +379,7 @@
   "gem_twd": 3.0,
   "free_twd": 0.0,
   "free_calls": 560,
-  "calls": 63398,
+  "calls": 63416,
   "cer": 159,
   "pending": false,
   "total_twd": 3076.0
