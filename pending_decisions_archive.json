@@ -2552,5 +2552,21 @@
   "due_date": null,
   "cleanup_date": "2026-11-10",
   "cleanup_reason": "使用者 2026-11-10 裁示：除兩張資安卡外全部清掉"
+ },
+ {
+  "date": "2026-12-16",
+  "id": "pend-20261216-cathay-repay-days",
+  "title": "向國泰確認質押部分清償作業日數（觸發後別卡在作業時間）",
+  "status": "✅ 自動閉環(2026-12-16)：剩餘未清償 0（policy_repay_log 累計已足）｜原狀態：待處理",
+  "status_raw": "待處理（2026-12-16 立）",
+  "needs_due_date": false,
+  "due_date": "2026-12-18",
+  "due_date_source": "既有文字（2026-12-16 CIO 18:30 需動作第4項：向國泰確認部分清償作業日數｜12/18；使用者回覆『修復』核准）",
+  "last_confirmed": "2026-12-16",
+  "owner": "使用者",
+  "external_owner": null,
+  "tags": "質押,還本,作業日數,動作防守",
+  "detail": "目的：52.8% 觸發後要在幾天內完成還本 300,000（國泰世華部分清償流程、需否臨櫃、撥款日計息）。查到後回報，寫入 pledge_repay_rule 的 lead_time_days。",
+  "cleanup_reason": "pending_reconcile 自動閉環：剩餘未清償 0（policy_repay_log 累計已足）"
  }
 ]
