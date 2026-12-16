@@ -154,14 +154,46 @@ def sync_snapshot_gate() -> None:
         sys.path.insert(0, str(BASE))
         import update_data as _ud
         snap = json.loads((BASE / "snapshot.json").read_text(encoding="utf-8"))
-        changed = _ud.sync_truth_blocks(snap, write=True)
-        if changed:
-            print("🔁 snapshot 真值層同步：" + "、".join(changed.keys()))
+        _ud.sync_truth_blocks(snap, write=True)   # 靜默：routine 同步不再逐日佔推播版面
         _g = snap.get("us30y_gate") or {}
-        if _g.get("status") != "OK" or not _g.get("unfreeze_allowed"):
-            print(f"⚠️ US30Y 閘門：status={_g.get('status')}｜value={_g.get('value')}%"
-                  f"@{_g.get('as_of')}｜解凍{'許可' if _g.get('unfreeze_allowed') else '不許可'}"
-                  f"（{_g.get('reason')}）")
+        # 2026-12-16 降噪（使用者要求；monitor-noise-governance 鐵則：僅狀態切換才推）：
+        # 舊版只要 unfreeze_allowed=False 就天天印 ⚠️（LTV 警戒 SUSPENDED 持續中→日日重複）。
+        # 改為簽章比對：狀態簽章（status／unfreeze_allowed／buy_authorized／未過的 leg）改變才推，
+        # 靜止不重推；恢復時推一次 ✅ 並清除簽章。
+        _ig = _g.get("investment_gate") if isinstance(_g.get("investment_gate"), dict) else {}
+        _legs = []
+        for _n, _lg in (("ltv", _ig.get("ltv_leg")), ("freeze", _ig.get("freeze_leg")),
+                        ("cash", _ig.get("cash_leg")), ("valve", _ig.get("valve_leg"))):
+            if isinstance(_lg, dict) and _lg.get("passed") is False:
+                _legs.append(_n)
+        _ll = _ig.get("limit_leg") if isinstance(_ig.get("limit_leg"), dict) else {}
+        if _ll.get("passed") is False:
+            _legs.append("limit:" + str(_ll.get("state") or "?"))
+        # 限額狀態（SUSPENDED 等）不在 investment_gate 的 leg 內，只在 不可買原因 字串裡 →
+        # 取「狀態名＋規則代號（R1/R2）」當簽章，不帶池值等逐日漂移的數字（否則每天都算變更）。
+        _nm = _ig.get("不可買原因") or []
+        _why = ""
+        if isinstance(_nm, list) and _nm:
+            import re as _re
+            _f0 = str(_nm[0])
+            _sname = _f0.split("：", 1)[0].strip()[:40]
+            _codes = ",".join(sorted(set(_re.findall(r"\bR\d+\b", " ".join(map(str, _nm))))))
+            _why = _sname + ("(" + _codes + ")" if _codes else "")
+        _sig = "|".join([str(_g.get("status")), str(bool(_g.get("unfreeze_allowed"))),
+                         str(bool(_g.get("buy_authorized"))), ",".join(_legs), _why])
+        _bad = (_g.get("status") != "OK") or (not _g.get("unfreeze_allowed"))
+        _st = load_state()
+        if _bad:
+            if _sig != _st.get("gate_alert_sig"):
+                print(f"⚠️ US30Y 閘門：status={_g.get('status')}｜value={_g.get('value')}%"
+                      f"@{_g.get('as_of')}｜解凍{'許可' if _g.get('unfreeze_allowed') else '不許可'}"
+                      f"（{_g.get('reason')}）")
+                _st["gate_alert_sig"] = _sig
+                save_state(_st)
+        elif _st.get("gate_alert_sig"):
+            print(f"✅ US30Y 閘門恢復：status={_g.get('status')}｜解凍許可（{_g.get('reason')}）")
+            _st.pop("gate_alert_sig", None)
+            save_state(_st)
     except Exception as e:
         print(f"⚠️ snapshot 真值層同步失敗（{type(e).__name__}: {e}）→ "
               "snapshot.us30y_gate 可能落後 state；下次 update_data 執行時自癒",
