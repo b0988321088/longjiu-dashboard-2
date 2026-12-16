@@ -160,6 +160,12 @@ def main() -> int:
     try:
         pages = fetch_pages()
     except Exception as e:
+        _s = str(e)
+        # 2026-12-16：Notion 欠費 → 403 restricted_resource（12/14 已決議停用）。
+        # 服務下線不是本機故障 → 跳過清理（rc=0），否則週深清每週誤報失敗。
+        if "403" in _s or "restricted_resource" in _s:
+            print(f"⏭️ Notion 停用中（403／欠費）→ 跳過清理：{_s[:120]}")
+            return 0
         print(f"⚠️ Notion 查詢失敗：{type(e).__name__}: {e}")
         return 1
     r = plan(pages, args.days)
