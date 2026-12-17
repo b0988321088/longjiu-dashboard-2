@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 import html as htmlmod
 import json
 import re
@@ -75,6 +76,14 @@ def fetch_day(d: dt.date) -> list[tuple[str, str, str, str]]:
     return out
 
 
+def _safe_fetch_day(d: dt.date) -> tuple[dt.date, list, str | None]:
+    """fetch_day 的並行版包裝：回 (日期, rows, 錯誤類別或 None)。"""
+    try:
+        return (d, fetch_day(d), None)
+    except Exception as e:
+        return (d, [], type(e).__name__)
+
+
 CENTRAL_ORG = ("台中", "臺中", "彰化", "南投", "苗栗")
 OTHER_ORG = ("台北", "臺北", "新北", "基隆", "桃園", "新竹", "嘉義", "台南", "臺南",
              "高雄", "屏東", "宜蘭", "花蓮", "台東", "臺東", "澎湖", "金門", "連江")
@@ -117,9 +126,24 @@ WINDOW_DAYS = 7           # 2026-11-03：改列「近 7 日內」符合條件的
 BUDGET_LOOKUP_CAP = 20    # 2026-11-03 使用者同意：每輪最多查 20 筆金額（原 8 筆）
 
 
+_HTTP_CACHE: dict[str, str] = {}
+
+
 def _http(url: str) -> str:
+    """acebidx 單頁抓取；同一次執行內以 URL 快取（多關鍵字／多列常打同一頁）。"""
+    if url in _HTTP_CACHE:
+        return _HTTP_CACHE[url]
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
+    txt = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
+    _HTTP_CACHE[url] = txt
+    return txt
+
+
+def _safe_http(url: str) -> str | None:
+    try:
+        return _http(url)
+    except Exception:
+        return None
 
 
 def lookup_budget(name: str, org: str = "") -> int | None:
@@ -187,13 +211,20 @@ ACE_LABOR_KW = ("勤務類勞務性工作", "業務類勞務性工作", "事務�
 
 
 def ace_rows(kw: str, max_pages: int = 6) -> dict[str, str]:
-    """acebidx by-keyword 逐頁抓取（每頁 50 筆，分頁走路徑 /2 /3 …）。"""
+    """acebidx by-keyword 逐頁抓取（每頁 50 筆，分頁走路徑 /2 /3 …）。
+
+    2026-12-17 修（盤前 digest 台電標案逾時 180s）：acebidx 單頁實測 5~7 秒，原為
+    序列抓 11 關鍵字 × 最多 6 頁＝66 次 → 最壞 7 分鐘，遠超 digest 給的 180s。
+    改為同一關鍵字各頁並行（牆鐘≈1 頁），語意不變：仍從第 1 頁起依序看，
+    遇「該頁沒有新 id」即停。
+    """
+    urls = [ACE_BASE + urllib.parse.quote(kw) + ("" if pg == 1 else f"/{pg}")
+            for pg in range(1, max_pages + 1)]
+    with ThreadPoolExecutor(max_workers=max_pages) as ex:
+        pages = list(ex.map(_safe_http, urls))
     out: dict[str, str] = {}
-    for pg in range(1, max_pages + 1):
-        u = ACE_BASE + urllib.parse.quote(kw) + ("" if pg == 1 else f"/{pg}")
-        try:
-            raw = _http(u)
-        except Exception:
+    for raw in pages:
+        if raw is None:
             break
         new = 0
         for href, body in ACE_ROW_RE.findall(raw):
@@ -270,11 +301,15 @@ def main() -> int:
     env_n = 0
     over_general: list[tuple[int | None, str, str, str]] = []
 
-    for d in [today - dt.timedelta(days=i) for i in range(WINDOW_DAYS)]:
-        try:
-            rows = fetch_day(d)
-        except Exception as e:
-            errors.append(f"{d.isoformat()} {type(e).__name__}")
+    # ① 工安環保查證（taiwanbuying 7 日視窗）
+    # 2026-12-17：抓日、acebidx 查價都改並行（原本逐日逐列序列，慢源時整支破 180s 逾時）。
+    days7 = [today - dt.timedelta(days=i) for i in range(WINDOW_DAYS)]
+    with ThreadPoolExecutor(max_workers=WINDOW_DAYS) as _ex:
+        _day_rows = list(_ex.map(_safe_fetch_day, days7))
+    _cands0: list[tuple[str, str, str, str, str, str, str]] = []
+    for d, rows, err in _day_rows:
+        if err:
+            errors.append(f"{d.isoformat()} {err}")
             continue
         scanned += len(rows)
         for org, name, day, recno in rows:
@@ -288,23 +323,26 @@ def main() -> int:
             if reg != "中部" and "台灣電力" not in org:
                 continue                       # 工安環保查證：台電可跨全台，其他機關只收中部
             key = hashlib.md5(f"{org}|{name}".encode("utf-8")).hexdigest()[:16]
-            is_new = key not in seen
-            b_ace, dl_s = ace_lookup(name, org)
-            try:
-                import design_supervision_watch as _dd2
-                dl = _dd2.parse_deadline(dl_s)
-            except Exception:
-                dl = None
-            if dl and dl < dt.datetime.now(TZ):
-                continue                       # 等標期已過 → 不列
-            if b_ace and b_ace > MAX_BUDGET:
-                if (b_ace, name, org, dl_s) not in over_general:
-                    over_general.append((b_ace, name, org, dl_s))
-                continue                       # 超過上限 → 僅揭露
-            if is_new:
-                seen[key] = stamp
-            day_show = dl.strftime("%m/%d %H:%M") if dl else day
-            fresh.append((cat, reg, org, name, day_show, b_ace, is_new))
+            _cands0.append((org, name, day, recno, cat, reg, key))
+    with ThreadPoolExecutor(max_workers=6) as _ex:
+        _lk = list(_ex.map(lambda c: ace_lookup(c[1], c[0]), _cands0))
+    try:
+        import design_supervision_watch as _dd2
+    except Exception:
+        _dd2 = None
+    for (org, name, day, recno, cat, reg, key), (b_ace, dl_s) in zip(_cands0, _lk):
+        is_new = key not in seen
+        dl = _dd2.parse_deadline(dl_s) if _dd2 is not None else None
+        if dl and dl < dt.datetime.now(TZ):
+            continue                           # 等標期已過 → 不列
+        if b_ace and b_ace > MAX_BUDGET:
+            if (b_ace, name, org, dl_s) not in over_general:
+                over_general.append((b_ace, name, org, dl_s))
+            continue                           # 超過上限 → 僅揭露
+        if is_new:
+            seen[key] = stamp
+        day_show = dl.strftime("%m/%d %H:%M") if dl else day
+        fresh.append((cat, reg, org, name, day_show, b_ace, is_new))
 
     # ② 勞務／勤務：改掃 acebidx（有等標期與預算），能撈到 taiwanbuying 7 日視窗外的案
     ace_scanned = 0
@@ -316,8 +354,12 @@ def main() -> int:
         _dd = None
     if _dd is not None:
         now_dt = dt.datetime.now(TZ)
-        for kw in ACE_LABOR_KW:
-            for tid, txt in ace_rows(kw).items():
+        # 2026-12-17：關鍵字 11 條與詳情頁全部改並行（原序列最壞 66+ 次請求＝7 分鐘）。
+        with ThreadPoolExecutor(max_workers=6) as _ex:
+            _kw_rows = list(_ex.map(ace_rows, ACE_LABOR_KW))
+        _cands2: list[tuple[str, str, str, str]] = []   # (tid, name2, dls_name_key, txt)
+        for _rows in _kw_rows:
+            for tid, txt in _rows.items():
                 if not (any(k in txt for k in LABOR_KW) and any(k in txt for k in LABOR_REQ)):
                     continue
                 if any(k in txt for k in ENV_EXCLUDE) or any(k in txt for k in NOT_FIT):
@@ -325,28 +367,31 @@ def main() -> int:
                 reg = region_of(txt, txt)
                 if reg != "中部" and "台灣電力" not in txt:
                     continue
-                ace_scanned += 1
-                d2 = _ace_detail(tid)
-                b = d2.get("budget")
-                dl = _dd.parse_deadline(d2.get("deadline", ""))
-                if dl and dl < now_dt:
-                    continue                   # 已過等標期 → 不列
                 name2 = re.sub(r"^\s*\d+\s+", "", txt)
                 name2 = re.sub(r"\s*\d+月\d+日\s*公告\s*$", "", name2).strip()
-                dls = dl.strftime("%m/%d %H:%M") if dl else "截止日未載"
                 sig = re.sub(r"\s+", "", name2)
                 if sig in seen_names:
                     continue                   # 同案被多個關鍵字抓到 → 只留一筆
                 seen_names.add(sig)
-                if b and b > MAX_BUDGET:
-                    if (b, name2, dls) not in over_labor:
-                        over_labor.append((b, name2, dls))
-                    continue                   # 超過 1,000 萬 → 不列入，但下方揭露
-                key = hashlib.md5(name2.encode("utf-8")).hexdigest()[:16]
-                is_new = key not in seen
-                if is_new:
-                    seen[key] = stamp
-                fresh.append(("👷 勞務／勤務", reg, "", name2, dls, b, is_new))
+                _cands2.append((tid, name2, reg, txt))
+        with ThreadPoolExecutor(max_workers=6) as _ex:
+            _dets2 = list(_ex.map(lambda c: _ace_detail(c[0]), _cands2))
+        for (tid, name2, reg, txt), d2 in zip(_cands2, _dets2):
+            ace_scanned += 1
+            b = d2.get("budget")
+            dl = _dd.parse_deadline(d2.get("deadline", ""))
+            if dl and dl < now_dt:
+                continue                       # 已過等標期 → 不列
+            dls = dl.strftime("%m/%d %H:%M") if dl else "截止日未載"
+            if b and b > MAX_BUDGET:
+                if (b, name2, dls) not in over_labor:
+                    over_labor.append((b, name2, dls))
+                continue                       # 超過 1,000 萬 → 不列入，但下方揭露
+            key = hashlib.md5(name2.encode("utf-8")).hexdigest()[:16]
+            is_new = key not in seen
+            if is_new:
+                seen[key] = stamp
+            fresh.append(("👷 勞務／勤務", reg, "", name2, dls, b, is_new))
 
     save_seen(seen)
 

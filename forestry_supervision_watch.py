@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 import html as htmlmod
 import json
 import re
@@ -46,45 +47,71 @@ ROW_RE = re.compile(r'href="(/zh-TW/docs/tender/id/[^"]+)"[^>]*>(.{0,600}?)</a>'
 BUDGET_WAN = re.compile(r"預算金額：([0-9.]+)萬")
 
 
+_HTTP_CACHE: dict[str, str] = {}
+
+
 def _get(url: str, timeout: int = 40) -> str:
+    """acebidx 抓取；同一次執行內以 URL 快取。"""
+    if url in _HTTP_CACHE:
+        return _HTTP_CACHE[url]
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", errors="ignore")
+        txt = r.read().decode("utf-8", errors="ignore")
+    _HTTP_CACHE[url] = txt
+    return txt
+
+
+def _fetch_chain(url: str, tag: str) -> list[tuple[str, str, str]]:
+    """單一來源（分署／關鍵字）逐頁翻到「該頁無新 id」為止，回 [(tid, 案名, tag)]。"""
+    out: list[tuple[str, str, str]] = []
+    seen_local: set[str] = set()
+    for pg in range(1, 7):
+        u = url if pg == 1 else f"{url}/{pg}"
+        try:
+            raw = _get(u)
+        except Exception:
+            break
+        new = 0
+        for m in ROW_RE.finditer(raw):
+            full = m.group(1)
+            tid = full.rstrip("/").split("/")[-1]
+            body = re.sub(r"<[^>]+>", " ", m.group(2))
+            body = re.sub(r"\s+", " ", htmlmod.unescape(body)).strip()
+            body = re.sub(r"^\d+\s+", "", body)
+            if not body or tid in seen_local:
+                continue
+            seen_local.add(tid)
+            new += 1
+            if not any(g in body for g in ("林業及自然保育署", "林業試驗所", "林務局")):
+                continue
+            out.append((tid, body, tag))
+        if new == 0:
+            break
+    return out
 
 
 def fetch_rows() -> list[tuple[str, str, str]]:
-    """[(tender_id, 案名文字, 來源)]，來源＝by-org/分署 或 by-keyword。"""
-    out: list[tuple[str, str, str]] = []
-    seen = set()
+    """[(tender_id, 案名文字, 來源)]，來源＝by-org/分署 或 by-keyword。
+
+    2026-12-17 修（盤前 digest 林業署逾時 120s）：acebidx 單頁實測 5~7 秒，
+    原為 12 條來源逐條序列翻頁（最多 72 次請求＝最壞 8 分鐘）→ 改成各來源並行，
+    牆鐘≈單一來源（≤6 頁），並保留原本的跨來源 tid 去重順序。
+    """
     urls: list[tuple[str, str]] = []
     for o in ORGS:
         urls.append((ORG_URL + urllib.parse.quote("農業部林業及自然保育署" + o), o))
     for k in KEYWORDS:
         urls.append((KW_URL + urllib.parse.quote(k), f"kw:{k}"))
-    for url, tag in urls:
-        # 2026-11-03 修：acebidx 每頁 50 筆、分頁走路徑 /2 /3 …，先前只讀第 1 頁會漏案
-        for pg in range(1, 7):
-            u = url if pg == 1 else f"{url}/{pg}"
-            try:
-                raw = _get(u)
-            except Exception:
-                break
-            new = 0
-            for m in ROW_RE.finditer(raw):
-                full = m.group(1)
-                tid = full.rstrip("/").split("/")[-1]
-                body = re.sub(r"<[^>]+>", " ", m.group(2))
-                body = re.sub(r"\s+", " ", htmlmod.unescape(body)).strip()
-                body = re.sub(r"^\d+\s+", "", body)
-                if not body or tid in seen:
-                    continue
-                seen.add(tid)
-                new += 1
-                if not any(g in body for g in ("林業及自然保育署", "林業試驗所", "林務局")):
-                    continue
-                out.append((tid, body, tag))
-            if new == 0:
-                break
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        chains = list(ex.map(lambda ut: _fetch_chain(ut[0], ut[1]), urls))
+    out: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    for chain in chains:
+        for tid, body, tag in chain:
+            if tid in seen:
+                continue
+            seen.add(tid)
+            out.append((tid, body, tag))
     return out
 
 
@@ -157,14 +184,21 @@ def main() -> int:
         print(f"⚠️ 列表抓取失敗：{type(e).__name__}", file=sys.stderr)
         return 1
 
-    for tid, text, tag in rows:
-        if not in_scope(text):
-            continue
+    # 2026-12-17：詳情頁改並行（原序列，候選多時破 120s）。
+    _cands = [(tid, text, tag) for tid, text, tag in rows if in_scope(text)]
+
+    def _fd(t: str) -> dict | None:
+        try:
+            return fetch_detail(t)
+        except Exception:
+            return None
+
+    with ThreadPoolExecutor(max_workers=6) as _ex:
+        _dets = list(_ex.map(_fd, [c[0] for c in _cands]))
+    for (tid, text, tag), d in zip(_cands, _dets):
         key = hashlib.md5(tid.encode()).hexdigest()[:16]
         is_new = key not in seen
-        try:
-            d = fetch_detail(tid)
-        except Exception:
+        if d is None:
             errors += 1
             continue
         b = d.get("budget")

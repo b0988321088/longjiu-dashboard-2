@@ -25,9 +25,9 @@ SCRIPTS = Path(os.environ.get("LOCALAPPDATA", r"C:\Users\bot\AppData\Local")) / 
 # (腳本, 顯示標題, 逾時秒)
 TARGETS = [
     ("alerts_morning.py", "健康度／紅線", 90),
-    ("taipower_tender_watch.py", "台電標案", 180),
+    ("taipower_tender_watch.py", "台電標案", 300),
     ("design_supervision_watch.py", "中部設計監造小額案", 240),
-    ("forestry_supervision_watch.py", "林業署設計監造", 120),
+    ("forestry_supervision_watch.py", "林業署設計監造", 240),
     ("pledge_maintenance_alert.py", "質押維持率", 90),
     ("policy_switch_watch.py", "保單轉換時機", 90),
 ]
