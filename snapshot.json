@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T07:40:29.843822",
+ "generated_at": "2026-12-17T21:38:32.538642",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-17",
  "total_assets": 25244444,
@@ -2211,8 +2211,8 @@
   "comment": "不預言金融危機，做前置風險偵測；不恐慌殺盤，不主動擴張風險曝險，握好現金彈藥。只產生警示與操作建議，永不自動下單。",
   "indicators": {
    "buffett_index_pct": null,
-   "us30y": 5.243,
-   "us30y_date": "2026-12-15",
+   "us30y": 5.298,
+   "us30y_date": "2026-12-16",
    "ai_magnificent7_share_pct": null,
    "put_premium_cost_pct": null,
    "us_equity_actual_pct": 34,
@@ -7465,7 +7465,7 @@
   "credit_line_note": "⚠️ 無真值來源：可動用信用額度（未動用質押額度／保單借款空間）尚未建檔 → 壓力測試不得推估",
   "語義": "現金 2,216,970 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,316,970；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
   "source": "sot_targets.cash_layers（派生：cash_total／restricted_cash／cash_floor）",
-  "derived_at": "2026-12-16"
+  "derived_at": "2026-12-17"
  },
  "metrics_registry": {
   "metric_version": "2.0.0",
@@ -7492,19 +7492,19 @@
   },
   "標註規則": "凡顯示未達標（B 級／<100%）處，一律附「（度量修正 v2.0.0，非資產變動）」；月報需獨立一行「口徑變更影響」",
   "source": "sot_targets.metrics_registry",
-  "derived_at": "2026-12-16"
+  "derived_at": "2026-12-17"
  },
  "us30y_gate": {
   "status": "OK",
-  "value": 5.243,
-  "as_of": "2026-12-15",
-  "ref_date": "2026-12-16",
+  "value": 5.298,
+  "as_of": "2026-12-16",
+  "ref_date": "2026-12-17",
   "lag_days": 1,
   "lag_calendar_days": 1,
   "max_lag_days": 3,
   "red_line": 5.3,
-  "streak_days": 76,
-  "mode_a_streak_days": 76,
+  "streak_days": 77,
+  "mode_a_streak_days": 77,
   "red_line_streak_days": 0,
   "below_red_line": true,
   "risk_warning": false,
@@ -7696,7 +7696,7 @@
     "LTV_app_date": "2026-11-30",
     "LTV_app_fresh": false,
     "LTV_app_stale": true,
-    "LTV_app_age_days": 16,
+    "LTV_app_age_days": 17,
     "LTV_app_gap_pp": 0.0,
     "維持率_自算_pct": 190.73,
     "維持率_App_pct": 195.58,
@@ -7801,12 +7801,12 @@
    },
    "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）"
   },
-  "reason": "讀值日 2026-12-15（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（未觸發），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 限額狀態 SUSPENDED：R1 LTV 52.43% ≥ 回凍線 52.00%；R2 池 11,253,249 < 基準 11,597,258×0.98",
+  "reason": "讀值日 2026-12-16（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（未觸發），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 限額狀態 SUSPENDED：R1 LTV 52.43% ≥ 回凍線 52.00%；R2 池 11,253,249 < 基準 11,597,258×0.98",
   "source": "sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）"
  },
  "redline_policy": {
   "policy": "REDLINE_LONG_DURATION_POLICY",
-  "streak_days": 76,
+  "streak_days": 77,
   "stage": 4,
   "階段區間": "60–∞ 天",
   "應做事項": "CIO 必須重新審查「原本解凍邏輯是否仍適用」",
@@ -7836,7 +7836,7 @@
    }
   ],
   "source": "sot_targets.redline_policy（使用者 2026-09-30 定案）",
-  "derived_at": "2026-12-16"
+  "derived_at": "2026-12-17"
  },
  "rent_note_20260930": "大義街 1 樓店面 10 月租金 24,000 於 2026-09-30 提前入帳 → 歸 2026-10-01（9 月租金實收維持 77,100）；現金 3,752,961 已含此筆。",
  "last_updated": "2026-12-16",
@@ -10503,11 +10503,11 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-16 16:10:28",
-  "last_date": "2026-12-16",
-  "usd_twd": 33.084,
-  "r1_pct": 0.09,
-  "r5_pct": 0.37,
+  "updated_at": "2026-12-17 16:10:25",
+  "last_date": "2026-12-17",
+  "usd_twd": 33.096,
+  "r1_pct": -0.02,
+  "r5_pct": 0.29,
   "high_60d": 33.189,
   "low_60d": 31.751,
   "usd_exposure_twd": 16004977,
@@ -10917,14 +10917,14 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-16",
-  "nav_basis_date": "2026-12-16",
-  "estimated_incl_truth_twd": 9121635,
+  "as_of": "2026-12-17",
+  "nav_basis_date": "2026-12-17",
+  "estimated_incl_truth_twd": 9115747,
   "truth_twd": 9121635.0,
-  "diff_twd": 0.0,
-  "diff_pct": 0.0,
-  "coverage_pct": 0.0,
-  "uncovered_truth_twd": 9121635,
+  "diff_twd": -5888.0,
+  "diff_pct": -0.06,
+  "coverage_pct": 9.5,
+  "uncovered_truth_twd": 8250881,
   "accounts": {
    "allianz_a": {
     "estimated_twd": 0.0,
@@ -10933,10 +10933,10 @@
     "coverage_pct": 0.0
    },
    "allianz_b": {
-    "estimated_twd": 0.0,
+    "estimated_twd": 864866.0,
     "truth_twd": 2365548.0,
-    "diff_pct": -100.0,
-    "coverage_pct": 0.0
+    "diff_pct": -63.44,
+    "coverage_pct": 36.8
    },
    "firstjin": {
     "estimated_twd": 0.0,
