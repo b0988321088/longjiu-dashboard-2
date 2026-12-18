@@ -1,0 +1,27 @@
+{
+ "version": "2026-12-18",
+ "authorized_by": "使用者 2026-12-18 Telegram ✅ 核准（選項 2：修復類 commit 經 CIO APPROVE 且不含投資參數/真值/金額 → 自動推送）",
+ "policy": "auto_push 步驟 3-0b 未推佇列斷言：origin/<branch>..baseline 的每一顆 commit 若①有 CIO APPROVED 紀錄（tree 綁定）②變更檔案不含 protected_patterns，則視為修復類自動放行並寫 log FIX-AUTO-RELEASE；否則照舊拒推 rc=3。",
+ "protected_patterns": [
+  "snapshot.json",
+  "dragon_assets.db",
+  "data/sot_targets*.json",
+  "data/sot_*.json",
+  "data/thresholds*",
+  "data/cash_policy*.json",
+  "data/pledge_repay_rule*.json",
+  "data/pledge_pool_daily.json",
+  "data/pledge_exposure*",
+  "data/daily_analysis.json",
+  "data/macro_regime_*.json",
+  "data/policy_switch_watch.json",
+  "data/cash_tonnage*.json",
+  "sot_targets.py",
+  "buy_limit*.py",
+  "pledge_maintenance_alert.py",
+  "thresholds*.py",
+  "macro_regime.py",
+  "run_daily.py"
+ ],
+ "note": "只約束『未推佇列自動放行』這條路，不改其他閘門（CIO RECORD 覆蓋、refspec、非FF、allowlist 皆照舊）。"
+}

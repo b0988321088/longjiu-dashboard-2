@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import fnmatch
+import json
 import os
 import re
 import subprocess
@@ -239,6 +240,43 @@ _NET_MARKS = (
 )
 
 
+def fix_class_commits_ok(base: Path, commits: list[str]) -> tuple[bool, str]:
+    """2026-12-18 使用者核准（選項 2）：未推佇列是否全部屬「修復類」可自動放行。
+
+    條件（全部成立才算）：①每顆 commit 都有 CIO APPROVED 紀錄（tree 綁定；CIO 只在
+    APPROVE／blocking=0 時落紀錄）②變更檔案不含 governance/fix_auto_release.json 的
+    protected_patterns（投資參數／真值／金額門檻檔）。任一不成立即 fail-closed（照舊拒推）。
+    """
+    if not commits:
+        return False, "空佇列（不適用）"
+    try:
+        cfg = json.loads((base / "governance" / "fix_auto_release.json").read_text(encoding="utf-8"))
+        pats = list(cfg.get("protected_patterns") or [])
+    except Exception as e:  # noqa: BLE001 — 規則檔不可用 → fail-closed
+        return False, f"規則檔不可用：{str(e)[:60]}"
+    if not pats:
+        return False, "protected_patterns 為空 → fail-closed"
+    import fnmatch
+    try:
+        from auto_record import changed_paths as _changed_paths  # 路徑解析單一入口
+    except Exception as e:  # noqa: BLE001
+        return False, f"changed_paths 不可用：{str(e)[:60]}"
+    for c in commits:
+        if not tree_approved(base, c):
+            return False, f"{c[:8]} 無 CIO APPROVED 紀錄"
+        try:
+            files = _changed_paths(base, c)
+        except Exception as e:  # noqa: BLE001
+            return False, f"{c[:8]} 無法解析變更檔：{str(e)[:60]}"
+        for f in files:
+            fn = str(f).replace("\\", "/")
+            base_name = fn.rsplit("/", 1)[-1]
+            for pat in pats:
+                if fnmatch.fnmatch(fn, pat) or fnmatch.fnmatch(base_name, pat):
+                    return False, f"{c[:8]} 含保護檔：{fn}"
+    return True, f"{len(commits)} 顆全屬修復類"
+
+
 def is_network_failure(text: str) -> bool:
     t = (text or "").lower()
     return any(m in t for m in _NET_MARKS)
@@ -386,19 +424,28 @@ def main() -> int:
             except Exception:  # noqa: BLE001
                 _rel_ok = False
             if not _rel_ok:
-                _lst = run(["git", "log", "--oneline", "-12",
-                            f"origin/{_primary0}..{_head0}"], base).stdout.strip()
-                print(f"⛔ 未推佇列在本輪呼叫前已有 {_pre_n} 顆 commit → 拒絕推送", file=sys.stderr)
-                print("   原因：push 會把它們一起帶上線（未授權發布）。清單：", file=sys.stderr)
-                print("   " + (_lst or "（讀取失敗）").replace("\n", "\n   "), file=sys.stderr)
-                print("   處置：取得發布授權（release_auth）或由使用者裁決後人工推送；"
-                      "若本輪是自己先 commit 再呼叫（佇列裡只有自己的 commit），改傳 --baseline <本輪 commit 前的 HEAD>。",
-                      file=sys.stderr)
-                log(base, f"UNPUSHED-FOREIGN\t{a.script}\t{_pre_n}")
-                if a.dry_run:
-                    print("[dry-run] 依上方判定：實跑時會以 rc=3 拒推")
+                # 2026-12-18 使用者核准（選項 2）：未推佇列全屬修復類 → 自動放行
+                # （每顆有 CIO APPROVED 紀錄且不含投資參數/真值/金額保護檔；見 fix_class_commits_ok）
+                _q = run(["git", "rev-list", f"origin/{_primary0}..{_head0}"], base).stdout.split()
+                _fc_ok, _fc_why = fix_class_commits_ok(base, _q)
+                if _fc_ok:
+                    print(f"✅ 未推佇列 {len(_q)} 顆全屬修復類（{_fc_why}）→ 依 2026-12-18 政策自動放行")
+                    log(base, f"FIX-AUTO-RELEASE\t{a.script}\t{len(_q)}\t{_head0[:12]}")
                 else:
-                    return 3
+                    _lst = run(["git", "log", "--oneline", "-12",
+                                f"origin/{_primary0}..{_head0}"], base).stdout.strip()
+                    print(f"⛔ 未推佇列在本輪呼叫前已有 {_pre_n} 顆 commit → 拒絕推送", file=sys.stderr)
+                    print("   原因：push 會把它們一起帶上線（未授權發布）。清單：", file=sys.stderr)
+                    print("   " + (_lst or "（讀取失敗）").replace("\n", "\n   "), file=sys.stderr)
+                    print(f"   （修復類放行未通過：{_fc_why}）", file=sys.stderr)
+                    print("   處置：取得發布授權（release_auth）或由使用者裁決後人工推送；"
+                          "若本輪是自己先 commit 再呼叫（佇列裡只有自己的 commit），改傳 --baseline <本輪 commit 前的 HEAD>。",
+                          file=sys.stderr)
+                    log(base, f"UNPUSHED-FOREIGN\t{a.script}\t{_pre_n}")
+                    if a.dry_run:
+                        print("[dry-run] 依上方判定：實跑時會以 rc=3 拒推")
+                    else:
+                        return 3
 
     # 3-0a) refspec 治理（2026-10-07 INC-236 延伸 Phase A）：驗「實際被推送的 source ref →
     #       destination ref」，不再用 HEAD 代表 source；違反即拒推（rc=7），不進行任何推送。
