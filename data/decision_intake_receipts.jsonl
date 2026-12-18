@@ -298,3 +298,4 @@
 {"ts": "2026-12-18T11:19:03.339453+08:00", "id": "mem-20261218111903-1455", "task": "修復類 commit 經 CIO APPROVE 可自動推送（政策變更）", "source": "user", "ok": true, "note": "✅ 已入庫 id=mem-20261218111903-1455｜修復類 commit 經 CIO APPROVE 可自動推送（政策變更）（decisions 1455 → 1456；備份 dashboard_decisions.json.bak-append-20261218111903）"}
 {"ts": "2026-12-18T14:29:55.798155", "id": "mem-20261218142955-1456", "task": "日報2026-12-18", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261218142955-1456（memory_helper）"}
 {"ts": "2026-12-18T14:29:55.879160", "id": "mem-20261218142955-1457", "task": "資產穿透2026-12-18", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261218142955-1457（memory_helper）"}
+{"ts": "2026-12-18T18:42:17.257128+08:00", "id": "mem-20261218184217-1458", "task": "保單B 995,141 條件式轉債維持不轉", "source": "user", "ok": true, "note": "✅ 已入庫 id=mem-20261218184217-1458｜保單B 995,141 條件式轉債維持不轉（decisions 1458 → 1459；備份 dashboard_decisions.json.bak-append-20261218184217）"}
