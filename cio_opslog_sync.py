@@ -61,9 +61,37 @@ headers = {
     "Content-Type": "application/json",
     "Notion-Version": "2022-06-28",
 }
+
+
+def _append_local(reason: str) -> None:
+    """Notion 停用（403 欠費）時的正式落點：data/ops_logs.jsonl（本機閉環真值）。"""
+    from datetime import datetime
+    rec = {
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "date": datetime.now().strftime("%Y-%m-%d"),
+        "name": name,
+        "source": _args.source,
+        "status": _args.status,
+        "category": _args.category,
+        "summary": summary,
+        "link": _args.link,
+        "store": "local",
+        "note": reason,
+    }
+    p = BASE / "data" / "ops_logs.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(f"📝 Notion 停用（{reason}）→ 已寫入本機 data/ops_logs.jsonl（本機閉環）")
+    sys.exit(0)
+
+
 url = "https://api.notion.com/v1/pages"
 r = requests.post(url, headers=headers, json={"parent": {"database_id": DB_ID}, "properties": props}, timeout=15)
 print(f"HTTP {r.status_code}")
+if r.status_code == 403 and "restricted_resource" in r.text:
+    # Notion 工作區欠費停用（12/14 起）→ 依裁決走本機閉環，不再當成缺陷每週重報
+    _append_local("403 restricted_resource（工作區欠費停用）")
 if r.status_code != 200:
     print(r.text[:500])
     sys.exit(1)
