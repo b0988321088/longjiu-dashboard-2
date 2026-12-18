@@ -291,6 +291,13 @@
     "importance": "high"
   },
   {
+    "date": "2027-01-01",
+    "item": "📥 Moneybook 明細 ZIP 放入 moneybook_new/（月度追蹤 job d809f2b117c0 需檔）",
+    "status": "⏳ 待執行",
+    "note": "2026-12-01 09:00 月度追蹤 rc=1：找不到 Moneybook_明細_*.csv；每月 1 日 09:00 前放檔才不會失敗",
+    "source": "2026-12-18 使用者核准（closure sweep R4）"
+  },
+  {
     "date": "2027-01-05",
     "item": "📌 被動收入常態定版（12 月完整月）",
     "status": "⏳ 待執行",
