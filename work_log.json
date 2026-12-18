@@ -514,5 +514,23 @@
   "category": "完成",
   "item": "動作防守③：保單B 台股部位 995,141 轉債券基金（掛修復條件）（2026-12-16 使用者核准並指示：現在不轉（低點轉太虧），等 60 日低點回升 ≥3% 或 ma20 轉正才執行。標的＝安聯B 元大台灣卓越50 786,931＋元大台灣高股息龍頭 208,210 → 轉 PIMCO收益增長／JPM多重收益（保單內轉換、不觸 CDSC）。）",
   "detail": "2026-12-16 使用者核准並指示：現在不轉（低點轉太虧），等 60 日低點回升 ≥3% 或 ma20 轉正才執行。標的＝安聯B 元大台灣卓越50 786,931＋元大台灣高股息龍頭 208,210 → 轉 PIMCO收益增長／JPM多"
+ },
+ {
+  "date": "2026-12-18",
+  "category": "完成",
+  "item": "修復類 commit 經 CIO APPROVE 可自動推送（政策變更）（使用者 2026-12-18 ✅ 核准選項2：auto_push 3-0b 未推佇列斷言，若佇列每顆 commit 皆有 CIO APPROVED 紀錄且變更檔不含 protected_patterns（投資參數/真值/金額門檻檔，見 governance/fix_auto_relea",
+  "detail": "使用者 2026-12-18 ✅ 核准選項2：auto_push 3-0b 未推佇列斷言，若佇列每顆 commit 皆有 CIO APPROVED 紀錄且變更檔不含 protected_patterns（投資參數/真值/金額門檻檔，見 go"
+ },
+ {
+  "date": "2026-12-18",
+  "category": "完成",
+  "item": "日報2026-12-18（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
+  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+ },
+ {
+  "date": "2026-12-18",
+  "category": "完成",
+  "item": "資產穿透2026-12-18（已產出（五桶市值見 snapshot.penetration.actual_twd））",
+  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
  }
 ]

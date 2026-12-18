@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T15:11:38.473592",
+ "generated_at": "2026-12-18T21:36:58.171267",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-18",
  "total_assets": 25493730.0,
@@ -10899,12 +10899,12 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-17",
-  "nav_basis_date": "2026-12-17",
-  "estimated_incl_truth_twd": 9115747,
+  "as_of": "2026-12-18",
+  "nav_basis_date": "2026-12-18",
+  "estimated_incl_truth_twd": 9121928,
   "truth_twd": 9121635.0,
-  "diff_twd": -5888.0,
-  "diff_pct": -0.06,
+  "diff_twd": 293.0,
+  "diff_pct": 0.0,
   "coverage_pct": 9.5,
   "uncovered_truth_twd": 8250881,
   "accounts": {
@@ -10915,9 +10915,9 @@
     "coverage_pct": 0.0
    },
    "allianz_b": {
-    "estimated_twd": 864866.0,
+    "estimated_twd": 871047.0,
     "truth_twd": 2365548.0,
-    "diff_pct": -63.44,
+    "diff_pct": -63.18,
     "coverage_pct": 36.8
    },
    "firstjin": {
