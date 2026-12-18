@@ -1,0 +1,28 @@
+[
+  {
+    "title": "市場動態：費半",
+    "description": "費半 今日 10,180.03 (+8.65%)，市場情緒看漲。",
+    "holdings_impact": [],
+    "sentiment": "positive",
+    "signal_level": "🔴 重要 (正面)",
+    "raw_source": "Yahoo Finance - 費半"
+  },
+  {
+    "title": "市場動態：台股加權",
+    "description": "台股加權 今日 38,437.38 (+0.44%)，市場情緒持平。",
+    "holdings_impact": [],
+    "sentiment": "neutral",
+    "signal_level": "✅ 參考",
+    "raw_source": "Yahoo Finance - 台股加權"
+  },
+  {
+    "title": "市場動態：台積電",
+    "description": "台積電 今日 2,125.00 (+1.67%)，市場情緒看漲。",
+    "holdings_impact": [
+      "0050"
+    ],
+    "sentiment": "positive",
+    "signal_level": "✅ 參考",
+    "raw_source": "Yahoo Finance - 台積電"
+  }
+]
