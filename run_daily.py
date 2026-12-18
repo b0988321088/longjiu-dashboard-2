@@ -1165,8 +1165,35 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
     try:
         _ue = load_json(BASE / "snapshot.json").get("usd_hike_evaluation", {})
         if _ue:
-            _imp = "".join(f"<li>{x}</li>" for x in _ue.get("影響", []))
-            _resp = "".join(f"<li>{x}</li>" for x in _ue.get("因應", []))
+            _snap_now = load_json(BASE / "snapshot.json")
+            # 2026-12-18：影響清單的百分比改讀 snapshot 派生值（原 8/21 靜態字串會一直印「美元曝險 64.1%／債券 22.5%」）
+            _live_usd = _snap_now.get("usd_exposure_pct")
+            _live_bond = ((_snap_now.get("penetration") or {}).get("actual_pct") or {}).get("債券")
+
+            def _imp_refresh(txt):
+                t = str(txt)
+                if _live_usd is not None:
+                    t = re.sub(r"美元曝險\s*[\d.]+%", f"美元曝險 {float(_live_usd):.1f}%", t)
+                    t = re.sub(r"超 50% 紅線\s*[\d.]+pp",
+                               f"超 50% 紅線 {max(float(_live_usd) - 50, 0):.1f}pp", t)
+                if _live_bond is not None:
+                    t = re.sub(r"^債券\s*[\d.]+%", f"債券 {float(_live_bond):.1f}%", t)
+                return t
+
+            _imp = "".join(f"<li>{_imp_refresh(x)}</li>" for x in _ue.get("影響", []))
+            # 2026-12-18：引擎行 US30Y 改讀 us30y_gate 即時值（原 8/21 靜態 5.24%）
+            _engine_txt = str(_ue.get("引擎", ""))
+            _live_30y = (_snap_now.get("us30y_gate") or {}).get("value")
+            if _live_30y is not None:
+                _engine_txt = re.sub(r"US30Y\s*[\d.]+%", f"US30Y {float(_live_30y):.2f}%", _engine_txt)
+            _resp_items = []
+            for _x in _ue.get("因應", []):
+                _t = str(_x)
+                # 2026-12-18：避險衛星 2026-10-30 已結案，建倉步驟不得再以「因應」呈現（隱含建議）
+                if "避險衛星建倉" in _t and "作廢" not in _t:
+                    _t = "⛔ 已作廢（2026-10-30 裁決：避險衛星機制結案，不再建倉）：" + _t
+                _resp_items.append(_t)
+            _resp = "".join(f"<li>{x}</li>" for x in _resp_items)
             _hed = dict(_ue.get("避險現況", {}) or {})
             # INC-201：避險現況改為即時派生（stored 是 8/21 靜態值，長期印出「合併口徑 69.5%／現金 800,272」）
             try:
@@ -1183,9 +1210,10 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
                     _hed["防守"] = (f"合併口徑 {_dx['佔比']}%"
                                     f"（{'≥' + str(_dx['門檻']) + '% 已足、承接凍結' if _dx.get('已足') else '未達 ' + str(_dx['門檻']) + '% 凍結門檻'}）")
                 if _hs.get("黃金現況") is not None:
-                    _hed["黃金"] = _refresh_num(_hed.get("黃金", ""), _hs.get("黃金現況", 0))
+                    # 2026-12-18：目標 105萬 已於 2026-10-30 避險衛星結案作廢 → 只顯示部位現值
+                    _hed["黃金"] = _refresh_num(_hed.get("黃金", ""), _hs.get("黃金現況", 0)).split(" / ")[0] + "（部位保留不賣；目標已於 2026-10-30 結案作廢）"
                 if _hs.get("石油現況") is not None:
-                    _hed["石油"] = _refresh_num(_hed.get("石油", ""), _hs.get("石油現況", 0))
+                    _hed["石油"] = _refresh_num(_hed.get("石油", ""), _hs.get("石油現況", 0)).split(" / ")[0] + "（部位保留不賣；目標已於 2026-10-30 結案作廢）"
                 if _snap_now.get("cash_total"):
                     # 2026-09-29：舊鍵「現金」（8/21 靜態 800,272）一律覆寫並標口徑，不再並存兩個現金值
                     from sot_targets import available_cash as _ac_fn2
@@ -1196,8 +1224,8 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
                 pass
             _hed_txt = "｜".join(f"{k}：{v}" for k, v in _hed.items())
             _usd_eval = f"""<div class="callout" style="border-left:3px solid #d97706;margin-top:10px">
-  <h3>💵 美元升息影響評估（{_ue.get('generated_at','')} DAA v3）</h3>
-  <p style="font-size:12px;color:#6e6e73;margin-bottom:6px">{_ue.get('引擎','')}</p>
+  <h3>💵 美元升息影響評估（{_ue.get('generated_at','')} DAA v3；金額/占比即時校準）</h3>
+  <p style="font-size:12px;color:#6e6e73;margin-bottom:6px">{_engine_txt}</p>
   <p style="margin:4px 0"><b>影響：</b></p><ul style="margin:2px 0 8px 18px;padding:0">{_imp}</ul>
   <p style="margin:4px 0"><b>避險現況：</b>{_hed_txt}</p>
   <p style="margin:8px 0 2px 0"><b>因應三步驟：</b></p><ul style="margin:2px 0 6px 18px;padding:0">{_resp}</ul>
