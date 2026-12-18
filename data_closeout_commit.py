@@ -150,7 +150,21 @@ def collect() -> tuple[list[str], list[str], list[str]]:
         p for p in untracked
         if p in linked and p not in published and is_data_file(p)
     )
-    return sorted(set(tracked_pick) | set(missing_reports)), tracked_pick, missing_reports
+    # 2026-12-18 修（連續兩天補檔：12/16 market_squeeze_2026-12-16.html、12/17 market_squeeze_2026-12-17.html
+    # ＋ emergency_taiex_report_2026-12-17.html）：allowlist 有條目、版控沒有 → 次日 07:00 push 被
+    # 「allowlist 有條目未入庫」閘門整站拒推。成因＝檔名日期是 T-1、被 T 的日報表連結 →
+    # today_deliverable_links(date_str=T-1) 掃不到。收尾時改以 allowlist 為第二判準補收。
+    allow: set[str] = set()
+    try:
+        allow = {
+            ln.strip() for ln in (REPO / "scripts" / "pages_allowlist.txt").read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.lstrip().startswith("#")
+        }
+    except OSError:
+        pass
+    allow_missing = sorted(p for p in untracked if p in allow and is_data_file(p))
+    gap = sorted(set(missing_reports) | set(allow_missing))
+    return sorted(set(tracked_pick) | set(gap)), tracked_pick, gap
 
 
 def _heartbeat_stale() -> bool:
@@ -304,7 +318,7 @@ def main() -> int:
         for p in tracked_pick:
             print(f"  M {p}")
         for p in missing_reports:
-            print(f"  A {p}  ← 被今日報表連結但未入庫")
+            print(f"  A {p}  ← 今日連結／allowlist 有但未入庫")
         return 0
 
     add = git("add", "-f", "--", *files, timeout=120)
