@@ -219,7 +219,17 @@ def push_daily_snapshot(tv: dict) -> str:
         return """
 
 if __name__ == "__main__":
-    r = sync_notion_to_local()
+    try:
+        r = sync_notion_to_local()
+    except requests.exceptions.RequestException as e:
+        _s = str(e)
+        # 2026-12-20：Notion 欠費停用（12/14 決議）→ API 回 403 restricted_resource。
+        # 服務下線不是本機故障 → 跳過橋接（rc=0），比照 notion_cleanup.py 的 403 容錯；
+        # 否則 intel_sync_wrapper 週一～五每小時誤報失敗（12/18 整天 8 連敗）。
+        if "403" in _s or "restricted_resource" in _s:
+            print(f"⏭️ Notion 停用中（403／欠費）→ 跳過橋接：{_s[:120]}")
+            raise SystemExit(0)
+        raise
     print("📡 Notion 橋接報告")
     print(f"找到頁面：{r['pages_found']}")
     print(f"匯入決策：{r['decisions_imported']}")
