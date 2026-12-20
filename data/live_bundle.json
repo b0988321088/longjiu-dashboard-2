@@ -1,12 +1,12 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-19T22:38:05+08:00",
- "bundle_date": "2026-12-19",
+ "bundle_generated_at": "2026-12-20T22:38:37+08:00",
+ "bundle_date": "2026-12-20",
  "summary": {
   "domains_total": 8,
-  "ok": 7,
-  "stale": 0,
+  "ok": 6,
+  "stale": 1,
   "expired": 1,
   "missing_or_error": 0,
   "last_good_used": 0,
@@ -18,11 +18,11 @@
    "label": "宏觀燈號",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-19",
+   "source_as_of": "2026-12-20",
    "lag_days": 0,
-   "generated_at": "2026-12-19",
+   "generated_at": "2026-12-20",
    "source_files": [
-    "macro_regime_2026-12-19.json"
+    "macro_regime_2026-12-20.json"
    ],
    "payload": {
     "燈號": "🔴 紅燈",
@@ -32,10 +32,10 @@
      "說明": "巴菲特/CPI 待外部數據源（None 不觸發、不阻斷）"
     },
     "輔助因子": {
-     "USD/TWD": 33.085371,
-     "XAU黃金": 3675.100098,
-     "黃金20日%": -1.785184,
-     "WTI原油": 81.050003,
+     "USD/TWD": 33.11588,
+     "XAU黃金": 3677.899902,
+     "黃金20日%": -0.206216,
+     "WTI原油": 81.25,
      "10Y/2Y": "4.98/4.29"
     },
     "輔助因子_已停用": [
@@ -44,7 +44,7 @@
     "情境評分TOP3": [
      {
       "名稱": "美元信用壓力",
-      "分數": 38.9
+      "分數": 41.7
      },
      {
       "名稱": "確定收益輪動",
@@ -97,7 +97,7 @@
       "說明": "引擎已鎖偏移上限"
      }
     ],
-    "風險敘述": "美債：US30Y 5.37%（10Y 4.98% 持平/回落）— 長天期殖利率回穩，連動債券價格壓力。 黃金 20日 -1.8%（現價 3675）— 區間。 WTI 20日 -2.7%（現價 81.1）— 地緣/供給衝擊觀察。"
+    "風險敘述": "美債：US30Y 5.37%（10Y 4.98% 持平/回落）— 長天期殖利率回穩，連動債券價格壓力。 黃金 20日 -0.2%（現價 3678）— 區間。 WTI 20日 -2.4%（現價 81.2）— 地緣/供給衝擊觀察。"
    },
    "payload_origin": "source"
   },
@@ -106,7 +106,7 @@
    "max_lag_days": 5,
    "status": "ok",
    "source_as_of": "2026-12-18",
-   "lag_days": 1,
+   "lag_days": 2,
    "generated_at": null,
    "source_files": [
     "drawdown_2026-12.json"
@@ -177,36 +177,36 @@
    "label": "TWR 一致性",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-19",
+   "source_as_of": "2026-12-20",
    "lag_days": 0,
-   "generated_at": "2026-12-19",
+   "generated_at": "2026-12-20",
    "source_files": [
-    "twr_consistency_2026-12-19.json"
+    "twr_consistency_2026-12-20.json"
    ],
    "payload": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "mode": "advisory",
     "result": "PASS",
     "exit_code": 0,
     "canonical": {
      "ym": "2026-12",
-     "asof": "2026-12-19",
+     "asof": "2026-12-20",
      "twr_pct": -1.826098,
      "twr_reliable": true,
-     "days": 19,
-     "snap_date": "2026-12-19"
+     "days": 20,
+     "snap_date": "2026-12-20"
     },
     "diff_pp": 0.0,
     "checks": [
      {
       "id": "A_SOURCE",
       "status": "PASS",
-      "detail": "2026-12 TWR -1.83%（asof 2026-12-19、19 個估值日）"
+      "detail": "2026-12 TWR -1.83%（asof 2026-12-20、20 個估值日）"
      },
      {
       "id": "B_PERF_PAGE",
       "status": "PASS",
-      "detail": "-1.8261%（asof 2026-12-19）"
+      "detail": "-1.8261%（asof 2026-12-20）"
      },
      {
       "id": "C_DAILY_PAGE",
@@ -222,13 +222,13 @@
    "max_lag_days": 2,
    "status": "expired",
    "source_as_of": "2026-12-07",
-   "lag_days": 12,
-   "generated_at": "2026-12-19",
+   "lag_days": 13,
+   "generated_at": "2026-12-20",
    "source_files": [
-    "dis_status_2026-12-19.json"
+    "dis_status_2026-12-20.json"
    ],
    "payload": {
-    "report_base_date": "2026-12-19",
+    "report_base_date": "2026-12-20",
     "status": "BLOCKED",
     "layers": {
      "L1_market": "PASS",
@@ -294,7 +294,7 @@
    "max_lag_days": 3,
    "status": "ok",
    "source_as_of": "2026-12-19",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "radar_state.json"
@@ -422,40 +422,26 @@
   "valuation": {
    "label": "基金估值",
    "max_lag_days": 2,
-   "status": "ok",
+   "status": "stale",
    "source_as_of": "2026-12-17",
-   "lag_days": 2,
-   "generated_at": "2026-12-19",
+   "lag_days": 3,
+   "generated_at": "2026-12-20",
    "source_files": [
-    "fund_nav_2026-12-19.json"
+    "fund_nav_2026-12-20.json"
    ],
    "payload": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "fx_usd_twd": 32.877,
     "fx_date": "2026-11-16",
     "fx_note": "匯率暫用真值日固定值，非當日即時匯率（誤差來源之一）",
     "nav_oldest": "2026-12-17",
     "navs": {
-     "tlz64": {
-      "name": "安聯收益成長AM(美元)",
-      "nav": 7.8442,
-      "nav_date": "2026-12-18",
-      "ok": false,
-      "ref_nav": 7.9765
-     },
      "pima1": {
       "name": "PIMCO收益增長M(月收息強化)",
       "nav": 12.34,
       "nav_date": "2026-12-18",
       "ok": true,
       "ref_nav": 12.42
-     },
-     "acyt162": {
-      "name": "元大高股息龍頭B配息",
-      "nav": 19.9,
-      "nav_date": "2026-12-18",
-      "ok": false,
-      "ref_nav": 20.82
      },
      "ac0050": {
       "name": "元大台灣卓越50",
@@ -464,12 +450,12 @@
       "ok": true,
       "ref_nav": 90.1596
      },
-     "mmg55": {
-      "name": "M&G入息A(美元避險月配)F",
-      "nav": 74.4951,
-      "nav_date": "2026-12-17",
+     "shzv6": {
+      "name": "貝萊德世界黃金A10美元",
+      "nav": 24.28,
+      "nav_date": "2026-12-18",
       "ok": false,
-      "ref_nav": 75.4854
+      "ref_nav": 25.85
      },
      "mmg23": {
       "name": "M&G入息A(美元避險月配)",
@@ -478,12 +464,12 @@
       "ok": false,
       "ref_nav": 10.056
      },
-     "shzv6": {
-      "name": "貝萊德世界黃金A10美元",
-      "nav": 24.28,
-      "nav_date": "2026-12-18",
+     "mmg55": {
+      "name": "M&G入息A(美元避險月配)F",
+      "nav": 74.4951,
+      "nav_date": "2026-12-17",
       "ok": false,
-      "ref_nav": 25.85
+      "ref_nav": 75.4854
      },
      "jfzn3": {
       "name": "摩根多重收益A股(美元對沖穩月配)",
@@ -491,6 +477,20 @@
       "nav_date": "2026-12-17",
       "ok": false,
       "ref_nav": 70.82
+     },
+     "acyt162": {
+      "name": "元大高股息龍頭B配息",
+      "nav": 19.9,
+      "nav_date": "2026-12-18",
+      "ok": false,
+      "ref_nav": 20.82
+     },
+     "tlz64": {
+      "name": "安聯收益成長AM(美元)",
+      "nav": 7.8442,
+      "nav_date": "2026-12-18",
+      "ok": false,
+      "ref_nav": 7.9765
      }
     },
     "accounts": {
@@ -532,24 +532,24 @@
    "label": "驗證器心跳",
    "max_lag_days": 1,
    "status": "ok",
-   "source_as_of": "2026-12-19",
+   "source_as_of": "2026-12-20",
    "lag_days": 0,
-   "generated_at": "2026-12-19",
+   "generated_at": "2026-12-20",
    "source_files": [
     "data/verifier_heartbeat.json"
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-19T22:35:03.324610+08:00",
-    "last_success_at": "2026-12-19T22:35:03.324610+08:00",
+    "last_run_at": "2026-12-20T22:35:36.925039+08:00",
+    "last_success_at": "2026-12-20T22:35:36.925039+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 1502,
+    "duration_ms": 338,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-19T21:00:09.870410+08:00",
+    "snapshot_mtime": "2026-12-20T21:00:06.372360+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
@@ -560,14 +560,14 @@
    "label": "穿透",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-19",
+   "source_as_of": "2026-12-20",
    "lag_days": 0,
    "generated_at": null,
    "source_files": [
     "snapshot.json"
    ],
    "payload": {
-    "updated_at": "2026-12-19",
+    "updated_at": "2026-12-20",
     "targets": {
      "台股市值型": 12,
      "美股市值型": 35,
@@ -628,7 +628,13 @@
    "level": "alert",
    "domain": "dis",
    "code": "EXPIRED",
-   "message": "來源日 2026-12-07，落後 12 天"
+   "message": "來源日 2026-12-07，落後 13 天"
+  },
+  {
+   "level": "warn",
+   "domain": "valuation",
+   "code": "STALE",
+   "message": "來源日 2026-12-17，落後 3 天"
   },
   {
    "level": "warn",
