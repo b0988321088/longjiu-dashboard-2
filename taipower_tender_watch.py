@@ -19,6 +19,7 @@ import html as htmlmod
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -130,13 +131,24 @@ _HTTP_CACHE: dict[str, str] = {}
 
 
 def _http(url: str) -> str:
-    """acebidx 單頁抓取；同一次執行內以 URL 快取（多關鍵字／多列常打同一頁）。"""
+    """acebidx 單頁抓取；同一次執行內以 URL 快取（多關鍵字／多列常打同一頁）。
+
+    2026-12-21：acebidx 併發量大時偶發 429／逾時 → 每頁重試一次（退避 1.5s）。
+    """
     if url in _HTTP_CACHE:
         return _HTTP_CACHE[url]
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    txt = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
-    _HTTP_CACHE[url] = txt
-    return txt
+    last = None
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            txt = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
+            _HTTP_CACHE[url] = txt
+            return txt
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if attempt == 0:
+                time.sleep(1.5)
+    raise last
 
 
 def _safe_http(url: str) -> str | None:
@@ -220,7 +232,8 @@ def ace_rows(kw: str, max_pages: int = 6) -> dict[str, str]:
     """
     urls = [ACE_BASE + urllib.parse.quote(kw) + ("" if pg == 1 else f"/{pg}")
             for pg in range(1, max_pages + 1)]
-    with ThreadPoolExecutor(max_workers=max_pages) as ex:
+    # 2026-12-21：降低併發（6→3 頁），acebidx 併發過大時會限流（詳情頁整批失敗）
+    with ThreadPoolExecutor(max_workers=min(max_pages, 3)) as ex:
         pages = list(ex.map(_safe_http, urls))
     out: dict[str, str] = {}
     for raw in pages:
@@ -239,12 +252,25 @@ def ace_rows(kw: str, max_pages: int = 6) -> dict[str, str]:
 
 
 def _ace_detail(tid: str) -> dict:
-    """acebidx 詳情（預算／截止／履約地點）— 沿用 design_supervision_watch 的解析。"""
+    """acebidx 詳情（預算／截止／履約地點）— 沿用 design_supervision_watch 的解析。
+
+    2026-12-21：詳情抓取偶發失敗（acebidx 限流）會讓整批案件變「金額未載｜截止日未載」
+    （12/21 09:13 digest 46 筆全空）→ 改為重試 2 次（退避 1s／2s），避免整批從缺。
+    """
     try:
         import design_supervision_watch as _dd
-        return _dd.fetch_detail(tid)
     except Exception:
         return {}
+    for i in range(3):
+        try:
+            d = _dd.fetch_detail(tid)
+            if d and (d.get("budget") is not None or d.get("deadline") or d.get("place")):
+                return d
+        except Exception:  # noqa: BLE001
+            pass
+        if i < 2:
+            time.sleep(1.0 if i == 0 else 2.0)
+    return {}
 
 
 def _t2(s: str) -> str:
@@ -347,6 +373,7 @@ def main() -> int:
     # ② 勞務／勤務：改掃 acebidx（有等標期與預算），能撈到 taiwanbuying 7 日視窗外的案
     ace_scanned = 0
     seen_names: set[str] = set()
+    det_fail = 0
     over_labor: list[tuple[int | None, str, str]] = []
     try:
         import design_supervision_watch as _dd
@@ -355,7 +382,8 @@ def main() -> int:
     if _dd is not None:
         now_dt = dt.datetime.now(TZ)
         # 2026-12-17：關鍵字 11 條與詳情頁全部改並行（原序列最壞 66+ 次請求＝7 分鐘）。
-        with ThreadPoolExecutor(max_workers=6) as _ex:
+        # 2026-12-21：關鍵字併發 6→3（acebidx 併發過大時限流，12/21 09:13 詳情全空）
+        with ThreadPoolExecutor(max_workers=3) as _ex:
             _kw_rows = list(_ex.map(ace_rows, ACE_LABOR_KW))
         _cands2: list[tuple[str, str, str, str]] = []   # (tid, name2, dls_name_key, txt)
         for _rows in _kw_rows:
@@ -368,14 +396,19 @@ def main() -> int:
                 if reg != "中部" and "台灣電力" not in txt:
                     continue
                 name2 = re.sub(r"^\s*\d+\s+", "", txt)
-                name2 = re.sub(r"\s*\d+月\d+日\s*公告\s*$", "", name2).strip()
+                # 2026-12-21：acebidx 列表文字新增「離截止投標剩 N 天」→ 不清掉會讓去重 key
+                # 每天變（天天當新案）且案名帶著倒數天數顯示。
+                name2 = re.sub(r"\s*\d+月\d+日\s*公告(\s*離截止投標剩\s*\d+\s*天)?\s*$", "", name2)
+                name2 = re.sub(r"\s*離截止投標剩\s*\d+\s*天\s*$", "", name2).strip()
                 sig = re.sub(r"\s+", "", name2)
                 if sig in seen_names:
                     continue                   # 同案被多個關鍵字抓到 → 只留一筆
                 seen_names.add(sig)
                 _cands2.append((tid, name2, reg, txt))
-        with ThreadPoolExecutor(max_workers=6) as _ex:
+        with ThreadPoolExecutor(max_workers=4) as _ex:
             _dets2 = list(_ex.map(lambda c: _ace_detail(c[0]), _cands2))
+        det_fail = sum(1 for d in _dets2
+                       if not (d.get("budget") is not None or d.get("deadline") or d.get("place")))
         for (tid, name2, reg, txt), d2 in zip(_cands2, _dets2):
             ace_scanned += 1
             b = d2.get("budget")
@@ -438,6 +471,9 @@ def main() -> int:
         for b_, n_, o_, d_ in over_general[:3]:
             out.append(f"　・{b_/10000:.0f} 萬｜{o_.replace('台灣電力股份有限公司', '⚡ 台電')[:14]}"
                        f"｜{n_[:44]}｜{d_}")
+    if det_fail:
+        # 2026-12-21：詳情抓不到時「金額未載／截止日未載」是抓取失敗、不是無資料 → 明說
+        out.append(f"⚠️ acebidx 詳情查價失敗 {det_fail} 筆（金額／截止日從缺，非無資料）")
     out.append("→ 🆕 今日新案・📌 先前已報｜工安環保查證＝taiwanbuying 近 "
                f"{WINDOW_DAYS} 日；勞務／勤務＝acebidx 等標期內（含預算）"
                "｜金額明細：https://www.taiwanbuying.com.tw/Query_Dateaction.ASP"

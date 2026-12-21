@@ -171,9 +171,18 @@ def main() -> int:
     titles: set[str] = set()
     for tid, title in cands:
         key = hashlib.md5(tid.encode()).hexdigest()[:16]
-        try:
-            d = fetch_detail(tid)
-        except Exception:
+        # 2026-12-21：詳情抓取偶發失敗（acebidx 限流）→ 重試 2 次（退避 1s／2s）
+        d = {}
+        for _try in range(3):
+            try:
+                d = fetch_detail(tid)
+                if d:
+                    break
+            except Exception:
+                d = {}
+            if _try < 2:
+                time.sleep(1.0 if _try == 0 else 2.0)
+        if not d:
             errors += 1
             continue
         time.sleep(0.6)
@@ -188,7 +197,9 @@ def main() -> int:
         if dl and dl < now:
             continue                      # 等標期已過 → 不列（2026-11-03 使用者要求：只給等標期內）
         t = re.sub(r"^\d+\s+", "", title)
-        t = re.sub(r"\s*\d+月\d+日\s*公告\s*$", "", t).strip()
+        # 2026-12-21：acebidx 列表文字新增「離截止投標剩 N 天」→ 一併清掉，否則案名帶著倒數天數
+        t = re.sub(r"\s*\d+月\d+日\s*公告(\s*離截止投標剩\s*\d+\s*天)?\s*$", "", t)
+        t = re.sub(r"\s*離截止投標剩\s*\d+\s*天\s*$", "", t).strip()
         sig = re.sub(r"\s+", "", t)
         if sig in titles:
             continue                      # 同案多次公告（不同 id）只留一筆
@@ -202,8 +213,9 @@ def main() -> int:
     if errors:
         print(f"⚠️ 詳情抓取失敗 {errors} 筆", file=sys.stderr)
     if not rows:
+        _w = f"；⚠️ 詳情抓取失敗 {errors} 筆（可能限流，非無案）" if errors else ""
         print(f"🏛️ 中部設計監造（≤1,000 萬）等標期內 {stamp}："
-              f"今日無符合條件案件（掃 {len(cands)} 筆中部候選）")
+              f"今日無符合條件案件（掃 {len(cands)} 筆中部候選{_w}）")
         return 0
 
     rows.sort(key=lambda r: (r[0] or now, r[3]))
@@ -212,6 +224,8 @@ def main() -> int:
         f"🏛️ 中部設計監造（≤1,000 萬）等標期內 {stamp}"
         f"（共 {len(rows)} 筆：🆕 新案 {new_n}・📌 曾報 {len(rows) - new_n}）"
     ]
+    if errors:
+        lines.append(f"⚠️ 詳情抓取失敗 {errors} 筆（金額／截止日從缺，非無資料）")
     for dl, b, place, t, cat, is_new in rows:
         mark = "🆕" if is_new else "📌"
         wan = f"{b/10000:.0f} 萬" if b else "未公開"
