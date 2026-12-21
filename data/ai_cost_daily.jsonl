@@ -101,4 +101,4 @@
 {"calls": 446, "cer": 0, "date": "2026-12-18", "ds_balance_cny": 203.8, "ds_calls": 446, "ds_twd": 21, "free_calls": 0, "free_twd": 0, "gemini_calls": 0, "gemini_twd": 0, "last_write": "2026-12-21", "log_visible": true, "q429": 0}
 {"calls": 92, "cer": 0, "date": "2026-12-19", "ds_balance_cny": 198.77, "ds_calls": 92, "ds_twd": 3, "free_calls": 0, "free_twd": 0, "gemini_calls": 0, "gemini_twd": 0, "last_write": "2026-12-21", "log_visible": true, "q429": 0}
 {"calls": 154, "cer": 0, "date": "2026-12-20", "ds_balance_cny": 198.11, "ds_calls": 154, "ds_twd": 5, "free_calls": 0, "free_twd": 0, "gemini_calls": 0, "gemini_twd": 0, "last_write": "2026-12-21", "log_visible": true, "q429": 0}
-{"calls": 209, "cer": 0, "date": "2026-12-21", "ds_balance_cny": 197.39, "ds_calls": 209, "ds_twd": 13, "free_calls": 0, "free_twd": 0, "gemini_calls": 0, "gemini_twd": 0, "last_write": "2026-12-21", "log_visible": true, "q429": 0}
+{"calls": 346, "cer": 0, "date": "2026-12-21", "ds_balance_cny": 197.39, "ds_calls": 346, "ds_twd": 17, "free_calls": 0, "free_twd": 0, "gemini_calls": 0, "gemini_twd": 0, "last_write": "2026-12-21", "log_visible": true, "q429": 0}
