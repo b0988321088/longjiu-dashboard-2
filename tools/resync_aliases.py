@@ -50,6 +50,13 @@ def derived(snap: dict) -> dict:
             str(h.get("ticker")): round(float(h.get("market_value") or 0), 2) for h in holds
         }
 
+    # 2026-12-21：頂層 securities_unrealized_pnl_pct 原本只有 11 月一次性腳本寫過，
+    #   apply_securities_close.py 更新收盤時只寫金額（securities_unrealized_pnl）不寫比率
+    #   → 停在 12/9 的 -2.65（同日真值 -1.58）。比率是純派生，收斂到這裡唯一定義，
+    #   每輪 sync_all 自動校正，不必再靠人工補。
+    if sec.get("unrealized_pnl_pct") is not None:
+        out["securities_unrealized_pnl_pct"] = sec.get("unrealized_pnl_pct")
+
     fb = snap.get("funds_breakdown") or {}
     cathay = fb.get("國泰直購") or {}
     if cathay:
