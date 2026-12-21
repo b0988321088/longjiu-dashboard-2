@@ -94,8 +94,13 @@ def fetch_nav(mj_code):
 def main():
     snap = json.load(SNAPSHOT.open(encoding="utf-8"))
     basis = snap.get("policy_nav_basis") or {}
-    fx = (basis.get("allianz_b") or {}).get("fx") or 32.877
-    fx_date = (basis.get("allianz_b") or {}).get("fx_date") or ""
+    # 2026-12-21：改用每日更新的 snapshot.fx_rates（tools/fx_daily_update.py 唯一寫入者）；
+    #   舊版讀 policy_nav_basis 的 fx（11/16 截圖固定值）→ 估值一直用舊匯率。
+    fxr = snap.get("fx_rates") or {}
+    fx = fxr.get("usd_to_twd") or (basis.get("allianz_b") or {}).get("fx") or 32.877
+    fx_date = fxr.get("as_of") or (basis.get("allianz_b") or {}).get("fx_date") or ""
+    fx_note = ("每日自動更新（snapshot.fx_rates／tools/fx_daily_update.py；Yahoo TWD=X 收盤）"
+               if fxr.get("usd_to_twd") else "匯率暫用真值日固定值，非當日即時匯率（誤差來源之一）")
 
     navs = {}
     for mj in {h[2] for h in HOLDINGS if h[2]}:
@@ -131,7 +136,7 @@ def main():
         "date": date.today().isoformat(),
         "fx_usd_twd": fx,
         "fx_date": fx_date,
-        "fx_note": "匯率暫用真值日固定值，非當日即時匯率（誤差來源之一）",
+        "fx_note": fx_note,
         "navs": navs,
         "accounts": {},
     }

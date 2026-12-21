@@ -178,6 +178,10 @@ def main():
         #        ② 證券閘門 fail-closed，明細與總額不同步時在此擋下，不進入日報。
         ("派生欄位自動校正", "python tools/resync_aliases.py --fix --quiet"),
         ("證券一致性（六條）", "python scripts/check_securities_integrity.py"),
+        # 2026-12-21 使用者裁決：外幣部位匯率要「更新最新＋列入管控＋每日更新」。
+        #   fx_rates 過去是某次平台截圖手動反推、無人更新（USD/JPY 停在 12/04、保單 basis 11/16）。
+        #   本步＝snapshot.fx_rates 唯一寫入者（Yahoo TWD=X／JPY=X），抓不到不擋但過期 >5 天 fail-closed。
+        ("匯率每日更新（USD/JPY）", "python tools/fx_daily_update.py"),
         # 2026-12-21 血淚（CIO 18:30 審查抓到）：質押池燈號（data/pledge_pool_daily.json）只有
         #   pledge_maintenance_alert 自己會寫，sync_all 沒跑 → 14:xx 更新 NAV 後 UI/CIO 讀到
         #   12/17 舊池值（11,357,756／LTV 51.95，真值 11,480,569／51.39）。

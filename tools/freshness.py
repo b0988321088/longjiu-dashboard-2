@@ -43,6 +43,8 @@ LABELS = [
     ("insurance_allianz", "安聯保單"),
     ("insurance_firstjin", "第一金保單"),
     ("cash", "現金"),
+    # 2026-12-21：匯率納入管控（每日 tools/fx_daily_update.py 更新 snapshot.fx_rates）
+    ("fx", "匯率"),
 ]
 
 FRESH_MAX = 3
@@ -115,6 +117,11 @@ def _derive(snap: dict) -> dict:
             _dig(snap, "cash_source", "date"),
             sids.get("現金／銀行（Moneybook）"),
             "cash_source.date",
+        ),
+        "fx": (
+            _dig(snap, "fx_rates", "as_of"),
+            None,
+            "fx_rates.as_of",
         ),
     }
 
