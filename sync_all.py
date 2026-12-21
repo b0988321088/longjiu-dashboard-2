@@ -178,6 +178,11 @@ def main():
         #        ② 證券閘門 fail-closed，明細與總額不同步時在此擋下，不進入日報。
         ("派生欄位自動校正", "python tools/resync_aliases.py --fix --quiet"),
         ("證券一致性（六條）", "python scripts/check_securities_integrity.py"),
+        # 2026-12-21 血淚（CIO 18:30 審查抓到）：質押池燈號（data/pledge_pool_daily.json）只有
+        #   pledge_maintenance_alert 自己會寫，sync_all 沒跑 → 14:xx 更新 NAV 後 UI/CIO 讀到
+        #   12/17 舊池值（11,357,756／LTV 51.95，真值 11,480,569／51.39）。
+        #   以 --json 重算（寫檔、不推播、不動 state），讓任何資料更新後池燈號即時同源。
+        ("質押池燈號重算（不推播）", "python pledge_maintenance_alert.py --json"),
         ("日報", "python run_daily.py"),
         # INC-238：日報渲染行比對搬到產報之後（此時檔案才是本輪輸出）
         ("日報口徑閘門", "python check_thresholds.py --report-only"),
