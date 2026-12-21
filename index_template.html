@@ -724,24 +724,56 @@ __RELAY_SCHEDULE__
 </script>
 
 <script>
-// 2026-08-26：本週操作執行紀錄（讀 snapshot.json weekly_ops_closure）
+// 2026-12-21 修（使用者回報「本週操作執行紀錄未更新」）：原讀 snapshot.weekly_ops_closure_*
+// 該鍵 2026-09-30 起已停寫（改由 schedule_events 動態推導）→ 區塊永遠卡「載入中」。
+// 改與日報同源：fetch schedule_events.json，規則對齊 weekly_ops_dynamic.build()
 (function(){
   var host = location.href.split('/').slice(0,3).join('/');
   var base = location.pathname.split('/').slice(0,-1).join('/');
-  fetch(host + base + '/snapshot.json?_t=' + Date.now(), {cache:'no-store'})
+  function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var PENDING = ['⏳','📌','🔴','🔄','⛔'];
+  var CLOSED = ['⛔','已取消','已暫停','已併入','已結案','已清償','已終止'];
+  fetch(host + base + '/schedule_events.json?_t=' + Date.now(), {cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(snap){
-      var keys = Object.keys(snap).filter(function(k){ return k.indexOf('weekly_ops_closure_') === 0; }).sort();
-      var w = keys.length ? snap[keys[keys.length - 1]] : null;
-      if(!w || !w.執行清單) return;
-      var html = '';
-      w.執行清單.forEach(function(x){
-        html += '<div class="flex items-center gap-2 p-2 bg-slate-900/30 rounded border border-slate-800"><span class="text-emerald-400 font-mono w-6">✅</span><span class="text-slate-300 flex-1">' + x.項目 + '</span><span class="text-slate-400 font-mono">' + (x.金額||'') + '</span></div>';
+    .then(function(data){
+      var items = Array.isArray(data) ? data : (data.events || []);
+      var today = new Date(); today.setHours(0,0,0,0);
+      var t = ymd(today);
+      var d0 = ymd(new Date(today.getTime() - 7*86400000));
+      var done = [], pend = [], overdue = [];
+      items.forEach(function(x){
+        var d = String(x.date||'').slice(0,10);
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+        var st = String(x.status||'');
+        var title = String(x.item||'').trim();
+        if(st.indexOf('✅') >= 0){
+          if(d >= d0 && d <= t) done.push([d, {item:title, amount:(x.amount==null||x.amount==='')?'':String(x.amount)}]);
+          return;
+        }
+        if(CLOSED.some(function(c){ return st.indexOf(c) >= 0; })) return;
+        if(d >= t && (PENDING.some(function(m){ return st.indexOf(m) >= 0; }) || !st)){
+          pend.push([d, '⏳ ' + title + '（' + d + '）']);
+        } else if(d < t && st.indexOf('⏳') >= 0){
+          overdue.push([d, '⚠️ 逾期未完成：' + title + '（原定 ' + d + '）']);
+        }
       });
-      html += '<div class="pt-2 border-t border-slate-700 text-slate-400">📌 閉環待追蹤：' + (w.閉環 ? w.閉環.待追蹤.join('｜') : '') + '</div>';
+      function byDate(a,b){ return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0); }
+      done.sort(byDate); pend.sort(byDate); overdue.sort(byDate);
+      var listDone = done.map(function(x){ return x[1]; }).slice(-8);
+      listDone.forEach(function(x){ if(x.item.length > 72) x.item = x.item.slice(0,72) + '…'; });
+      var tail = pend.map(function(x){ return x[1]; }).concat(overdue.map(function(x){ return x[1]; })).slice(0,6);
+      var html = '<div class="text-slate-400 mb-1">期間 ' + d0 + ' ~ ' + t + '（來源：schedule_events，與日報同源）</div>';
+      if(!listDone.length){
+        html += '<div class="p-3 bg-slate-900/30 rounded border border-slate-800 text-slate-400">本週尚無已完成項目</div>';
+      }
+      listDone.forEach(function(x){
+        html += '<div class="flex items-center gap-2 p-2 bg-slate-900/30 rounded border border-slate-800"><span class="text-emerald-400 font-mono w-6">✅</span><span class="text-slate-300 flex-1">' + esc(x.item) + '</span><span class="text-slate-400 font-mono">' + esc(x.amount) + '</span></div>';
+      });
+      html += '<div class="pt-2 border-t border-slate-700 text-slate-400">📌 閉環待追蹤：' + (tail.length ? tail.map(esc).join('｜') : '無') + '</div>';
       var el = document.getElementById('weekly-ops');
       if(el) el.innerHTML = html;
-    }).catch(function(){ /* 保留快照 */ });
+    }).catch(function(){ /* 保留原畫面 */ });
 })();
 </script>
 

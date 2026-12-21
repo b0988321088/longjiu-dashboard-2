@@ -4158,3 +4158,15 @@
 {"ts": "2026-12-21T19:08:32", "model": "deepseek-chat", "caller": "run_daily.py", "in": 1383, "cached": 1152, "out": 236, "ok": true}
 {"ts": "2026-12-21T19:08:38", "model": "deepseek-chat", "caller": "run_daily.py", "in": 669, "cached": 512, "out": 183, "ok": true}
 {"ts": "2026-12-21T19:09:22", "model": "deepseek-chat", "caller": "build_rebalance_dashboard.py", "in": 512, "cached": 256, "out": 610, "ok": true}
+{"ts": "2026-12-21T19:10:31", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 20976, "cached": 0, "out": 139, "ok": true}
+{"ts": "2026-12-21T19:10:32", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 19608, "cached": 0, "out": 127, "ok": true}
+{"ts": "2026-12-21T19:10:33", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 5646, "cached": 0, "out": 134, "ok": true}
+{"ts": "2026-12-21T19:10:34", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 15911, "cached": 0, "out": 170, "ok": true}
+{"ts": "2026-12-21T19:10:35", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 16187, "cached": 0, "out": 133, "ok": true}
+{"ts": "2026-12-21T19:10:36", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 17217, "cached": 0, "out": 92, "ok": true}
+{"ts": "2026-12-21T19:10:37", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 7647, "cached": 0, "out": 135, "ok": true}
+{"ts": "2026-12-21T19:10:38", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 11122, "cached": 0, "out": 137, "ok": true}
+{"ts": "2026-12-21T19:10:39", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 20429, "cached": 0, "out": 111, "ok": true}
+{"ts": "2026-12-21T19:10:40", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 18662, "cached": 0, "out": 114, "ok": true}
+{"ts": "2026-12-21T19:10:44", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 18662, "cached": 16617, "out": 138, "ok": true}
+{"ts": "2026-12-21T19:10:45", "model": "gemini-2.5-flash", "caller": "cio_review", "in": 9947, "cached": 0, "out": 178, "ok": true}
