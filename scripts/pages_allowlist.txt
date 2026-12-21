@@ -231,7 +231,7 @@ risk_factor_penetration_2026-12-20.png
 risk_factor_penetration_2026-12-21.png
 schedule_events.json
 snapshot.json
-stress_test_2026-12-18.html
+stress_test_2026-12-21.html
 structural_health_20261103.html
 structural_health_20261221.html
 tech_debt.json
@@ -241,5 +241,5 @@ weekly_report_2026-09-08.html
 weekly_report_2026-10-12.html
 weekly_report_2026-10-15.html
 weekly_report_2026-11-01.html
-weekly_report_2026-12-20.html
+weekly_report_2026-12-21.html
 work_log.json
