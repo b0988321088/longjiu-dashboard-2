@@ -13508,6 +13508,24 @@
       "summary": "使用者核准 closure sweep 建議：①error_register 兩列資安 OPEN 改『已修・已上線（12/18 唯讀複驗）』 ②inc_events 8 筆穿透不一致噪音批次關閉（複驗 rc=0） ③pending 兩張卡關案（解凍授權驗收、限額模式凍結卡） ④新增 2027-01-01 Moneybook CSV 提醒（月度追蹤需檔）",
       "status": "已核准",
       "source": "user"
+    },
+    {
+      "id": "mem-20261221141647-1461",
+      "timestamp": "2026-12-21T14:16:47.748695",
+      "agent": "Hermes",
+      "task": "日報2026-12-21",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261221141647-1462",
+      "timestamp": "2026-12-21T14:16:47.815568",
+      "agent": "Hermes",
+      "task": "資產穿透2026-12-21",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
     }
   ],
   "pending_decisions": [
@@ -13537,7 +13555,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-21T07:00:43+08:00"
+    "updated_at": "2026-12-21T14:16:47.818586"
   },
   "last_updated": "2026-12-21T07:00:43+08:00"
 }
