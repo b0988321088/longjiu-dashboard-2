@@ -35,9 +35,22 @@ DEFAULT_CFG = {
     "0050": {
         "target": 100.0,
         "direction": "up",
-        "note": "使用者 2026-12-04：0050 到 100 通知，屆時再評估賣出；在此之前台股部位維持不動",
+        "note": "使用者 2026-12-22：0050 收盤 ≥100 → 全出 2,000 股（條件式監控，系統只提醒不下單）",
     }
 }
+
+
+def _position_0050():
+    """從 snapshot 讀 0050 部位（股數／成本），失敗回 None —— 不在程式裡硬編數字。"""
+    snap = _load_json(BASE / "snapshot.json", {})
+    for h in ((snap.get("securities") or {}).get("holdings") or []):
+        if str(h.get("ticker")) == "0050":
+            return {
+                "shares": int(h.get("shares") or 0),
+                "cost": float(h.get("cost") or 0),
+                "cost_avg": float(h.get("cost_avg") or 0),
+            }
+    return None
 
 
 def _load_json(path, default):
@@ -133,16 +146,28 @@ def main():
 
         # 觸發
         if close >= target and s.get("armed", True):
+            pos = _position_0050() or {}
+            shares = pos.get("shares") or 0
+            cost = pos.get("cost") or 0.0
+            avg = pos.get("cost_avg") or 0.0
+            if shares:
+                gross = close * shares
+                fee = max(20, round(gross * 0.001425))
+                tax = round(gross * 0.001)   # ETF 證交稅 0.1%
+                net = round(gross - fee - tax)
+                pos_lines = (
+                    f"賣 {shares:,} 股 @ {close:.2f} → 毛 {gross:,.0f}；手續費 {fee:,}＋證交稅 {tax:,} → 淨約 {net:,}\n"
+                    f"對成本 {cost:,.0f}（均價 {avg:.2f}）→ 利益約 {net - cost:+,.0f}（{(net - cost) / cost * 100:+.1f}%）\n"
+                )
+            else:
+                pos_lines = "（snapshot 讀不到 0050 部位，請回我確認股數與成本）\n"
             lines_out.append(
                 f"🔔 0050 到價通知（{dstr} 收盤）\n"
                 f"現價 {close:.2f} ≥ 目標 {target:.2f}（{gap_pct:+.2f}%）｜{src}\n"
-                f"── 你 12/04 的指示 ──\n"
-                f"「等 0050 100 塊的時候再通知我」→ 現在到了，可以討論賣出。\n"
-                f"下一步（不會自動執行，等你指示）：\n"
-                f"① 我列出 0050 部位與可賣張數、成本、預估稅費\n"
-                f"② 你決定賣幾張、留幾張\n"
-                f"③ 賣出後把資金導到哪（債券梯凍結中／00878／現金）\n"
-                f"註：{c.get('note', '')}"
+                f"── 12/22 設定：到 100 → 全出 ──\n"
+                f"{pos_lines}"
+                f"錢回現金池（不自動轉買）。系統不下單：你在 App 成交後回我成交價，我入帳＋重算五桶。\n"
+                f"註：{c.get('note','')}"
             )
             s["armed"] = False
             s["last_alert_date"] = dstr

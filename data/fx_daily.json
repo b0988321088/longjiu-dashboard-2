@@ -1,0 +1,12 @@
+{
+ "as_of": "2026-12-22",
+ "usd_twd": 33.108,
+ "usd_jpy": 161.467,
+ "jpy_to_twd": 0.205045,
+ "prev_close_usd_twd": 33.1038,
+ "chg_1d_pct": 0.01,
+ "source": "Yahoo chart API TWD=X／JPY=X（日線收盤）",
+ "fetched_at": "2026-12-22 16:46:37",
+ "fx_date_usd": "2026-12-22",
+ "fx_date_jpy": "2026-12-22"
+}

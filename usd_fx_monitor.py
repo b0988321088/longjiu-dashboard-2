@@ -43,6 +43,10 @@ L5_30Y = 5.50         # US30Y 觸發（提前還質押）
 L5_DAYS = 3           # 連續交易日
 L5_REARM = 5.40       # 回落至此以下解除
 L6_FX_BACK = 33.5     # 台幣貶破此值 → 分批把美元換回台幣
+# 2025/4-6 台幣急升實證（見檔頭背景：4/2→6/26 升值 13.4%；5/4–5/5 兩天 -9.2%）
+# → fx_sensitivity_card.py 歷史情境列用（乘上現有曝險動態算金額，不硬編金額）
+HIST_2025_SPIKE_PCT = 13.4
+HIST_2025_TWO_DAY_PCT = 9.2
 
 
 def _snap() -> dict:
@@ -254,6 +258,46 @@ def update_snapshot(new_state: dict, series: list[tuple[str, float]]) -> None:
     _atomic_write_json(SNAP, snap, indent=1)
 
 
+def _msg_impact_pct(msg: str, ns: dict) -> float | None:
+    """該則訊息對應的台幣變動幅度（%，升值為負、貶值為正）；非匯率事件回 None。"""
+    try:
+        v = float(ns.get("last_value") or 0)
+    except (TypeError, ValueError):
+        return None
+    if not v:
+        return None
+    if "單日急升" in msg:
+        return float(ns.get("r1_pct") or 0)
+    if "5 日累計升值" in msg:
+        return float(ns.get("r5_pct") or 0)
+    if "升破" in msg:
+        return (v / L3_STRONG - 1) * 100
+    if "貶破" in msg:
+        return (v / L4_WEAK - 1) * 100
+    if "USD/TWD" in msg:
+        back = float((_plan().get("匯率條款") or {}).get("USD_TWD門檻") or L6_FX_BACK)
+        return (v / back - 1) * 100
+    return None
+
+
+def build_impact_tail(exp: float, ns: dict, msgs: list[str]) -> str:
+    """推播尾段：把「匯率變動 → 資產影響」寫成實際金額（2026-12-22 使用者核准）。"""
+    if not exp:
+        return ""
+    v = float(ns.get("last_value") or 0)
+    lines = [
+        f"美元曝險 {exp:,.0f}｜升值 1% → 帳面 -{exp*0.01:,.0f}"
+        + (f"；每 0.1 元 ≈ {exp*0.1/v:,.0f}" if v else ""),
+    ]
+    pcts = [p for p in (_msg_impact_pct(m, ns) for m in msgs) if p is not None]
+    if pcts:
+        p = max(pcts, key=abs)
+        lines.append(f"本次幅度 {p:+.2f}% → 帳面影響 {exp*p/100:+,.0f}")
+    lines.append(f"階梯：±2% {exp*0.02:,.0f}｜±5% {exp*0.05:,.0f}｜±10% {exp*0.10:,.0f}")
+    lines.append("（僅回報，不自動動作；換匯與衍生品避險未授權）")
+    return "\n" + "\n".join(lines)
+
+
 def main(argv: list[str]) -> int:
     force = "--force" in argv
     series = fetch_series()
@@ -278,8 +322,8 @@ def main(argv: list[str]) -> int:
         except Exception:
             pass
         head = f"USD/TWD {new_state['last_value']:.3f}（單日 {new_state['r1_pct']:+.2f}%／5日 {new_state['r5_pct']:+.2f}%）｜{new_state['last_date']}"
-        tail = (f"\n美元曝險約 {exp:,.0f} 元，台幣每升值 1% → 帳面 -{exp*0.01:,.0f} 元" if exp else "")
-        print("\n".join(msgs) + "\n" + head + tail + "\n（僅回報，不自動動作；換匯與衍生品避險未授權）")
+        tail = build_impact_tail(exp or 0.0, new_state, msgs)
+        print("\n".join(msgs) + "\n" + head + tail)
         new_state["pushed"] = msgs
     else:
         new_state["pushed"] = []

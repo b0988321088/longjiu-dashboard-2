@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T19:09:46",
+  "generated_at": "2026-12-22T16:49:19",
   "expense_base": 159210.0,
   "months": [
     {
@@ -169,27 +169,27 @@
     },
     {
       "month": "2026-12",
-      "assets": 25782301.0,
-      "liabilities": 30898096.0,
-      "net": -5115795.0,
-      "cash": 2248821.0,
-      "securities": 2480380.0,
-      "insurance": 8904336.0,
-      "funds": 12148764.0,
-      "dividend": 188786.0,
-      "rent": 24000.0,
+      "assets": 25825588.0,
+      "liabilities": 30890628.0,
+      "net": -5065040.0,
+      "cash": 2217422.0,
+      "securities": 2433000.0,
+      "insurance": 8995393.0,
+      "funds": 12179773.0,
+      "dividend": 198629.0,
+      "rent": 57000.0,
       "salary": 46615.0,
       "expense": 159210.0,
       "partial": true,
-      "note": "進行中（截至 2026-12-21）",
+      "note": "進行中（截至 2026-12-22）",
       "source": "asset_diff_history.json",
-      "as_of": "2026-12-21",
-      "assets_chg": 42882.0,
-      "net_chg": 57530.0,
-      "income_total": 259401.0,
-      "passive": 212786.0,
-      "net_cash": 100191.0,
-      "cover_pct": 133.6511525657936,
+      "as_of": "2026-12-22",
+      "assets_chg": 86169.0,
+      "net_chg": 108285.0,
+      "income_total": 302244.0,
+      "passive": 255629.0,
+      "net_cash": 143034.0,
+      "cover_pct": 160.56089441617988,
       "mb": {
         "expense": 17400.0,
         "non_recurring": 0,
@@ -197,12 +197,12 @@
         "source": "tmp_mb_extract\\Moneybook_明細_20261211_1.csv"
       },
       "expense_actual": 17400.0,
-      "net_cash_actual": 242001.0,
-      "budget_diff": -90452.0,
-      "budget_base": 107852,
-      "budget_base_note": "常態 159,210 × 21/31 天",
-      "passive_left": 195386.0,
-      "cum_cash": 547224.0
+      "net_cash_actual": 284844.0,
+      "budget_diff": -95588.0,
+      "budget_base": 112988,
+      "budget_base_note": "常態 159,210 × 22/31 天",
+      "passive_left": 238229.0,
+      "cum_cash": 590067.0
     }
   ]
 }

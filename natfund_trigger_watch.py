@@ -162,7 +162,8 @@ def exits(snap: dict, state: dict, dry: bool):
         elif stop and q <= stop:
             hit = f"🛑 破停損 {q:.2f} ≤ {stop:.2f}"
         elif due and today > due:
-            hit = f"⏰ 期限 {due} 已到（現價 {q:.2f}）"
+            hit = (f"⏰ 期限 {due} 已到（現價 {q:.2f}）— 複核提醒，非強制出場："
+                   f"續抱等 {target:.2f}／順延／到期出場，等你裁示")
         if hit:
             shares = int(p.get("股數") or 0)
             gross = q * shares

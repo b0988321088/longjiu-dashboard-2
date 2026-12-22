@@ -1,0 +1,201 @@
+{
+ "date": "2026-12-21",
+ "fx_usd_twd": 33.033,
+ "fx_date": "2026-12-21",
+ "fx_note": "每日自動更新（snapshot.fx_rates／tools/fx_daily_update.py；Yahoo TWD=X 收盤）",
+ "navs": {
+  "mmg23": {
+   "name": "M&G入息A(美元避險月配)",
+   "nav": 9.9513,
+   "nav_date": "2026-12-18",
+   "ok": false,
+   "ref_nav": 10.056
+  },
+  "acyt162": {
+   "name": "元大高股息龍頭B配息",
+   "nav": 20.63,
+   "nav_date": "2026-12-21",
+   "ok": true,
+   "ref_nav": 20.82
+  },
+  "jfzn3": {
+   "name": "摩根多重收益A股(美元對沖穩月配)",
+   "nav": 69.56,
+   "nav_date": "2026-12-18",
+   "ok": false,
+   "ref_nav": 70.82
+  },
+  "mmg55": {
+   "name": "M&G入息A(美元避險月配)F",
+   "nav": 74.824,
+   "nav_date": "2026-12-18",
+   "ok": true,
+   "ref_nav": 75.4854
+  },
+  "tlz64": {
+   "name": "安聯收益成長AM(美元)",
+   "nav": 7.8442,
+   "nav_date": "2026-12-18",
+   "ok": false,
+   "ref_nav": 7.9765
+  },
+  "pima1": {
+   "name": "PIMCO收益增長M(月收息強化)",
+   "nav": 12.34,
+   "nav_date": "2026-12-18",
+   "ok": true,
+   "ref_nav": 12.42
+  },
+  "shzv6": {
+   "name": "貝萊德世界黃金A10美元",
+   "nav": 24.28,
+   "nav_date": "2026-12-18",
+   "ok": false,
+   "ref_nav": 25.85
+  },
+  "ac0050": {
+   "name": "元大台灣卓越50",
+   "nav": 92.95,
+   "nav_date": "2026-12-21",
+   "ok": false,
+   "ref_nav": 90.1596
+  }
+ },
+ "accounts": {
+  "allianz_a": {
+   "estimated_twd": 1576615.0,
+   "truth_twd": 4874833.0,
+   "covered_truth_twd": 1579342.0,
+   "diff_twd": -3298218.0,
+   "diff_pct": -67.66,
+   "coverage_pct": 32.4,
+   "skipped": [
+    "USDEQ3490",
+    "USDEQ5440"
+   ],
+   "rows": [
+    {
+     "code": "USDEQ3490",
+     "ccy": "USD",
+     "units": 9950.851679627,
+     "truth_twd": 2609545,
+     "note": "",
+     "estimated_twd": null,
+     "skip_reason": "NAV 不可用"
+    },
+    {
+     "code": "USDEQ6550",
+     "ccy": "USD",
+     "units": 3867.786085079,
+     "truth_twd": 1579342,
+     "note": "",
+     "estimated_twd": 1576615.0,
+     "nav": 12.34,
+     "nav_date": "2026-12-18"
+    },
+    {
+     "code": "USDEQ5440",
+     "ccy": "USD",
+     "units": 295.230312685,
+     "truth_twd": 685946,
+     "note": "平台 NAV 11/16、匯率 11/13（較其他檔舊）",
+     "estimated_twd": null,
+     "skip_reason": "平台 NAV 11/16、匯率 11/13（較其他檔舊）"
+    }
+   ]
+  },
+  "allianz_b": {
+   "estimated_twd": 868894.0,
+   "truth_twd": 2365548.0,
+   "covered_truth_twd": 873666.0,
+   "diff_twd": -1496654.0,
+   "diff_pct": -63.27,
+   "coverage_pct": 36.9,
+   "skipped": [
+    "NTDET0010",
+    "USDEQ3490",
+    "USDEQ6730"
+   ],
+   "rows": [
+    {
+     "code": "NTDEQ2640",
+     "ccy": "TWD",
+     "units": 11618.932208288,
+     "truth_twd": 241906,
+     "note": "",
+     "estimated_twd": 239699.0,
+     "nav": 20.63,
+     "nav_date": "2026-12-21"
+    },
+    {
+     "code": "NTDET0010",
+     "ccy": "TWD",
+     "units": 9657.916572796,
+     "truth_twd": 870754,
+     "note": "App NAV 90.1596 與公開 93.69 不符（疑平台調整價）",
+     "estimated_twd": null,
+     "skip_reason": "App NAV 90.1596 與公開 93.69 不符（疑平台調整價）"
+    },
+    {
+     "code": "USDEQ3490",
+     "ccy": "USD",
+     "units": 1826.410827706,
+     "truth_twd": 478964,
+     "note": "",
+     "estimated_twd": null,
+     "skip_reason": "NAV 不可用"
+    },
+    {
+     "code": "USDEQ5700",
+     "ccy": "USD",
+     "units": 254.563972213,
+     "truth_twd": 631760,
+     "note": "",
+     "estimated_twd": 629196.0,
+     "nav": 74.824,
+     "nav_date": "2026-12-18"
+    },
+    {
+     "code": "USDEQ6730",
+     "ccy": "USD",
+     "units": 167.276977265,
+     "truth_twd": 142164,
+     "note": "",
+     "estimated_twd": null,
+     "skip_reason": "NAV 不可用"
+    }
+   ]
+  },
+  "firstjin": {
+   "estimated_twd": 0.0,
+   "truth_twd": 1881254.0,
+   "covered_truth_twd": 0.0,
+   "diff_twd": -1881254.0,
+   "diff_pct": -100.0,
+   "coverage_pct": 0.0,
+   "skipped": [
+    "ID05"
+   ],
+   "rows": [
+    {
+     "code": "ID05",
+     "ccy": "USD",
+     "units": 5700.98491,
+     "truth_twd": 1881254,
+     "note": "",
+     "estimated_twd": null,
+     "skip_reason": "NAV 不可用"
+    }
+   ]
+  }
+ },
+ "total": {
+  "estimated_twd": 2445509.0,
+  "truth_twd": 9121635.0,
+  "diff_twd": -6676126.0,
+  "diff_pct": -73.19,
+  "uncovered_truth_twd": 6668627,
+  "estimated_incl_truth_twd": 9114136,
+  "diff_incl_pct": -0.08
+ }
+}

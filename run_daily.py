@@ -2893,6 +2893,12 @@ def _inject_market_intel(html: str, tv: dict, signals: dict, llm_emergency: str 
                 html += _lv_html
                 html += _pledge_card          # 2026-09-12：質押口徑卡（動態）
                 try:
+                    # 2026-12-22 使用者核准：匯率敏感度卡（匯率變動 → 資產帳面影響，資料全讀 snapshot）
+                    from fx_sensitivity_card import build as _fx_sens_build
+                    html += _fx_sens_build(_snap_now)
+                except Exception as _e_fxcard:
+                    print(f"⚠️ [render] 匯率敏感度卡失敗（不靜默）：{type(_e_fxcard).__name__}: {_e_fxcard}")
+                try:
                     from market_indicator_panel import build_panel
                     html += build_panel()
                 except Exception as _e_panel:
