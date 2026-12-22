@@ -1993,6 +1993,16 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
                      '<div style="font-size:20px;font-weight:800;color:#111827;margin:2px 0 10px">'
                      '📉 跌幅與壓力總檢討</div>'
                      + _vol_html + '</div>')
+        # 2026-12-23 使用者核准：日報新增「債務本金與利息結構」唯讀小卡（獨立卡片，與 BB&D 分開呈現）。
+        #   四區塊＝每月本金／利息、年還本率、近四個月總負債變化、重大到期日。
+        #   唯讀：不產生還款指令、不改 52.8% 觸發規則、不動資產配置。卡片壞掉不得吃掉日報。
+        try:
+            from scripts.components.debt_principal_interest_card import render as _dpi
+            _dpi_html = _dpi(theme="light")
+            if _dpi_html:
+                _vol_html = _vol_html + "\n" + _dpi_html
+        except Exception as _e_dpi:
+            print(f"[WARN] 債務本金與利息小卡渲染失敗：{type(_e_dpi).__name__}: {_e_dpi}")
         _anchor = "2/9｜資產結構"
         _i = html.find(_anchor)
         # 插在「第 2 章的外框 <div class="card"> 之前」＝真正的第 1 章結尾（頂層）。
