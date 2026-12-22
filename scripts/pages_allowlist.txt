@@ -123,6 +123,7 @@ industry_penetration_2026-12-19.png
 industry_penetration_2026-12-20.png
 industry_penetration_2026-12-21.png
 industry_penetration_2026-12-22.png
+insurance.html
 investment_performance.html
 investment_structure_plan_card_2026-10-20.html
 market_squeeze_2026-11-19.html
