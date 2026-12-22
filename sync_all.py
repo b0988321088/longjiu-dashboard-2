@@ -259,6 +259,7 @@ def main():
         ("決策卡（美元）", "python build_currency_beta_card.py"),
         ("Hub 中繼頁（4 個）", "python build_hub_pages.py"),
         ("保險頁", "python build_insurance_page.py"),
+        ("BB&D 2.0 策略頁", "python build_bbd2_page.py"),
         ("儀表板注入", "python build_dashboard.py"),
         # 2026-12-09 血淚：Pages allowlist 只從「首頁引用」自動展開，hub 內才連到的頁
         #   （如 structural_health_YYYYMMDD.html）不會進站 → 線上 404（repo 內有檔）。

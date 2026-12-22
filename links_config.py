@@ -96,6 +96,7 @@ PLACEHOLDER_FIXED = {
     "__HUB_REPORTS__": "hub_reports.html",           # 週月報：彙整月報（主要）／週報／動態週報／戰略月報
     "__HUB_PENETRATION__": "hub_penetration.html",   # 穿透健檢：穿透分析（權威）／結構健檢／兩張 PNG
     "__INSURANCE__": "insurance.html",               # 保險頁（固定檔名，2026-12-22 新增）
+    "__BBD2__": "bbd2.html",                          # BB&D 2.0 策略頁（固定檔名，2026-12-23 新增）
 }
 
 
