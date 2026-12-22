@@ -76,12 +76,15 @@ def main():
     for r in rbc:
         w, col = bar(r["real"], class_max)
         share = (r["real"] / real * 100) if real else 0
+        # 2026-12-22 修正：正貢獻不得標成「佔虧損」（總變動為正時整頁語意會反）
+        share_lbl = (f"佔總變動 +{share:.0f}%" if r["real"] >= 0
+                     else f"佔總變動 {share:.0f}%")
         cls_rows += (
             f'<div style="margin:14px 0">'
             f'<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px">'
             f'<span style="color:#e2e8f0;font-weight:700">{r["c"]}</span>'
             f'<span style="color:{col};font-weight:800;font-variant-numeric:tabular-nums">{money(r["real"], True)}'
-            f'<span style="color:#64748b;font-weight:600;font-size:12px">　佔虧損 {share:.0f}%</span></span></div>'
+            f'<span style="color:#64748b;font-weight:600;font-size:12px">　{share_lbl}</span></span></div>'
             f'<div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden">'
             f'<div style="height:100%;width:{w}%;background:{col};border-radius:7px"></div></div>'
             f'</div>'
@@ -212,7 +215,24 @@ def main():
   <div class="foot">池值為推估值（未取當日國泰截圖），僅供趨勢判讀；銀行維持率與 LTV 真值一律以當日截圖／<code>funds_cathay</code> 為準。</div>
 </div>"""
 
+    # ── 歸因頁腳（2026-12-22 修正：正／負貢獻分開寫，不再一律叫「佔虧損」）──
+    _pos = [r for r in rbc if r["real"] > 0]
+    _neg = [r for r in rbc if r["real"] < 0]
+    _parts = []
+    if _pos:
+        _parts.append("正貢獻 " + money(sum(r["real"] for r in _pos), True) + "（"
+                      + "、".join(f'{r["c"]} {money(r["real"], True)}' for r in _pos) + "）")
+    if _neg:
+        _parts.append("負貢獻 " + money(sum(r["real"] for r in _neg), True) + "（"
+                      + "、".join(f'{r["c"]} {money(r["real"], True)}' for r in _neg) + "）")
+    _top = max(rbc, key=lambda r: abs(r["real"]))
+    _attr_foot = ("　｜　".join(_parts)
+                  + f"。最大單一貢獻者：{_top['c']} {money(_top['real'], True)}"
+                  + "（各類佔比＝該類 ÷ 投資績效合計，正負可超過 100%）。")
+
     # ── 抗跌對比 ──
+    _c_real = "#22c55e" if real >= 0 else "#ef4444"
+    _c_chg = "#22c55e" if chg >= 0 else "#f87171"
     cmp_max = max(abs(idx_pct), abs(real_pct)) or 1
     w_idx = abs(idx_pct) / cmp_max * 100
     w_me = abs(real_pct) / cmp_max * 100
@@ -232,8 +252,8 @@ h1{{font-size:22px;font-weight:900;letter-spacing:-.3px}}
 .card h2{{font-size:15px;font-weight:800;color:#cbd5e1;margin-bottom:14px;letter-spacing:.3px}}
 .hero{{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #ef444455;border-radius:16px;
 padding:22px;margin-top:16px}}
-.hero .n{{font-size:40px;font-weight:900;color:#ef4444;letter-spacing:-1px;font-variant-numeric:tabular-nums}}
-.hero .p{{font-size:17px;font-weight:800;color:#f87171;margin-top:2px}}
+.hero .n{{font-size:40px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}}
+.hero .p{{font-size:17px;font-weight:800;margin-top:2px}}
 .hero .note{{color:#94a3b8;font-size:12.5px;margin-top:10px}}
 .row{{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}}
 .kpi{{flex:1;min-width:150px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px}}
@@ -256,16 +276,16 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}}
 <div class="sub">期間 {period['start']} → {period['end']}（{period['days']} 天）｜投資績效＝市場口徑，已排除帳務因素與新投入資金</div>
 
 <div class="hero">
-  <div class="n">{money(real, True)}</div>
-  <div class="p">{pctf(real_pct)}　相對大盤 {'+' if gap>=0 else ''}{gap:.1f}pp</div>
+  <div class="n" style="color:{_c_real}">{money(real, True)}</div>
+  <div class="p" style="color:{_c_real}">{pctf(real_pct)}　相對大盤 {'+' if gap>=0 else ''}{gap:.1f}pp</div>
   <div class="note">同期台股加權 {pctf(idx_pct)}　｜　你的部位只有 {d['penetration']['台股市值型成長']:.1f}% 台股，
-  債券＋現金約 {d['penetration']['債券'] + d['penetration']['現金/安全網']:.1f}%，所以跌幅遠小於大盤。</div>
+  債券＋現金約 {d['penetration']['債券'] + d['penetration']['現金/安全網']:.1f}%，所以{'跌幅遠小於大盤' if real_pct < 0 else '相對抗跌'}。</div>
 </div>
 
 <div class="row">
-  <div class="kpi"><div class="l">帳面總資產變動</div><div class="v" style="color:#f87171">{money(chg, True)}</div></div>
+  <div class="kpi"><div class="l">帳面總資產變動</div><div class="v" style="color:{_c_chg}">{money(chg, True)}</div></div>
   <div class="kpi"><div class="l">其中帳務因素（不算虧損）</div><div class="v" style="color:#fbbf24">{money(acct, True)}</div></div>
-  <div class="kpi"><div class="l">投資績效（市場口徑）</div><div class="v" style="color:#ef4444">{money(real, True)}</div></div>
+  <div class="kpi"><div class="l">投資績效（市場口徑）</div><div class="v" style="color:{_c_real}">{money(real, True)}</div></div>
 </div>
 
 <div class="card">
@@ -276,10 +296,9 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}}
 </div>
 
 <div class="card">
-  <h2>虧在哪（依資產類別）</h2>
+  <h2>{'賺在哪' if real >= 0 else '虧在哪'}（依資產類別）</h2>
   {cls_rows}
-  <div class="foot">保單與基金合計佔虧損 {abs((sum(r['real'] for r in rbc if r['c'] in ('保單','基金')))/real*100):.0f}%
-  ——這兩塊是資產大宗，也是這波真正失血的位置。</div>
+  <div class="foot">{_attr_foot}</div>
 </div>
 
 <div class="card">
@@ -292,13 +311,13 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}}
 
 <div class="card">
   <h2>抗跌幅度</h2>
-  <div class="cmp"><div class="lb"><span>台股加權</span><span style="color:#f87171;font-weight:800">{pctf(idx_pct)}</span></div>
+  <div class="cmp"><div class="lb"><span>台股加權</span><span style="color:{('#f87171' if idx_pct < 0 else '#22c55e')};font-weight:800">{pctf(idx_pct)}</span></div>
   <div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden">
-  <div style="height:100%;width:{w_idx:.1f}%;background:#ef4444;border-radius:7px"></div></div></div>
-  <div class="cmp"><div class="lb"><span>我的投資組合</span><span style="color:#fbbf24;font-weight:800">{pctf(real_pct)}</span></div>
+  <div style="height:100%;width:{w_idx:.1f}%;background:{('#ef4444' if idx_pct < 0 else '#22c55e')};border-radius:7px"></div></div></div>
+  <div class="cmp"><div class="lb"><span>我的投資組合</span><span style="color:{_c_real};font-weight:800">{pctf(real_pct)}</span></div>
   <div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden">
-  <div style="height:100%;width:{w_me:.1f}%;background:#f59e0b;border-radius:7px"></div></div></div>
-  <div class="foot">少跌 {gap:.1f} 個百分點 ≈ 以投資部位 {money(c['invest_start'])} 計，約避免 {money(abs(gap)/100*c['invest_start'])} 的帳面衝擊。</div>
+  <div style="height:100%;width:{w_me:.1f}%;background:{_c_real};border-radius:7px"></div></div></div>
+  <div class="foot">{'少跌' if gap >= 0 else '多跌'} {abs(gap):.1f} 個百分點 ≈ 以投資部位 {money(c['invest_start'])} 計，約{'避免' if gap >= 0 else '多受'} {money(abs(gap)/100*c['invest_start'])} 的帳面衝擊。</div>
 </div>
 {_low_card}
 
@@ -311,7 +330,7 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}}
     <tr><td>總損益（含帳務）</td><td>{money(c['pnl_total'], True)}</td></tr>
     <tr><td>帳務因素</td><td>{money(acct, True)}</td></tr>
     <tr><td>市場損益（未扣淨投入）</td><td>{money(c['pnl_market'], True)}</td></tr>
-    <tr><td><b>投資績效（市場口徑）</b></td><td><b style="color:#ef4444">{money(real, True)}</b></td></tr>
+    <tr><td><b>投資績效（市場口徑）</b></td><td><b style="color:{_c_real}">{money(real, True)}</b></td></tr>
     <tr><td>閉合差</td><td>{money(c.get('closure_gap', 0))}</td></tr>
   </table>
   <div class="foot">來源：{c.get('source', 'data/drawdown_' + ym + '.json')}｜口径調整檔：data/caliber_adjustments.json</div>

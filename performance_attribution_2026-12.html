@@ -13,8 +13,8 @@ h1{font-size:22px;font-weight:900;letter-spacing:-.3px}
 .card h2{font-size:15px;font-weight:800;color:#cbd5e1;margin-bottom:14px;letter-spacing:.3px}
 .hero{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #ef444455;border-radius:16px;
 padding:22px;margin-top:16px}
-.hero .n{font-size:40px;font-weight:900;color:#ef4444;letter-spacing:-1px;font-variant-numeric:tabular-nums}
-.hero .p{font-size:17px;font-weight:800;color:#f87171;margin-top:2px}
+.hero .n{font-size:40px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hero .p{font-size:17px;font-weight:800;margin-top:2px}
 .hero .note{color:#94a3b8;font-size:12.5px;margin-top:10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .kpi{flex:1;min-width:150px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px}
@@ -37,16 +37,16 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}
 <div class="sub">期間 2026-11-30 → 2026-12-22（17 天）｜投資績效＝市場口徑，已排除帳務因素與新投入資金</div>
 
 <div class="hero">
-  <div class="n">+86,169</div>
-  <div class="p">+0.33%　相對大盤 +6.3pp</div>
+  <div class="n" style="color:#22c55e">+86,169</div>
+  <div class="p" style="color:#22c55e">+0.33%　相對大盤 +6.3pp</div>
   <div class="note">同期台股加權 -5.96%　｜　你的部位只有 12.3% 台股，
-  債券＋現金約 33.9%，所以跌幅遠小於大盤。</div>
+  債券＋現金約 33.9%，所以相對抗跌。</div>
 </div>
 
 <div class="row">
-  <div class="kpi"><div class="l">帳面總資產變動</div><div class="v" style="color:#f87171">+86,169</div></div>
+  <div class="kpi"><div class="l">帳面總資產變動</div><div class="v" style="color:#22c55e">+86,169</div></div>
   <div class="kpi"><div class="l">其中帳務因素（不算虧損）</div><div class="v" style="color:#fbbf24">+0</div></div>
-  <div class="kpi"><div class="l">投資績效（市場口徑）</div><div class="v" style="color:#ef4444">+86,169</div></div>
+  <div class="kpi"><div class="l">投資績效（市場口徑）</div><div class="v" style="color:#22c55e">+86,169</div></div>
 </div>
 
 <div class="card">
@@ -57,10 +57,9 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}
 </div>
 
 <div class="card">
-  <h2>虧在哪（依資產類別）</h2>
-  <div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">股票</span><span style="color:#ef4444;font-weight:800;font-variant-numeric:tabular-nums">-131,480<span style="color:#64748b;font-weight:600;font-size:12px">　佔虧損 -153%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:75.5%;background:#ef4444;border-radius:7px"></div></div></div><div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">基金</span><span style="color:#22c55e;font-weight:800;font-variant-numeric:tabular-nums">+31,126<span style="color:#64748b;font-weight:600;font-size:12px">　佔虧損 36%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:17.9%;background:#22c55e;border-radius:7px"></div></div></div><div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">保單</span><span style="color:#22c55e;font-weight:800;font-variant-numeric:tabular-nums">+12,438<span style="color:#64748b;font-weight:600;font-size:12px">　佔虧損 14%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:7.1%;background:#22c55e;border-radius:7px"></div></div></div><div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">現金</span><span style="color:#22c55e;font-weight:800;font-variant-numeric:tabular-nums">+174,085<span style="color:#64748b;font-weight:600;font-size:12px">　佔虧損 202%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:100.0%;background:#22c55e;border-radius:7px"></div></div></div>
-  <div class="foot">保單與基金合計佔虧損 51%
-  ——這兩塊是資產大宗，也是這波真正失血的位置。</div>
+  <h2>賺在哪（依資產類別）</h2>
+  <div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">股票</span><span style="color:#ef4444;font-weight:800;font-variant-numeric:tabular-nums">-131,480<span style="color:#64748b;font-weight:600;font-size:12px">　佔總變動 -153%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:75.5%;background:#ef4444;border-radius:7px"></div></div></div><div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">基金</span><span style="color:#22c55e;font-weight:800;font-variant-numeric:tabular-nums">+31,126<span style="color:#64748b;font-weight:600;font-size:12px">　佔總變動 +36%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:17.9%;background:#22c55e;border-radius:7px"></div></div></div><div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">保單</span><span style="color:#22c55e;font-weight:800;font-variant-numeric:tabular-nums">+12,438<span style="color:#64748b;font-weight:600;font-size:12px">　佔總變動 +14%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:7.1%;background:#22c55e;border-radius:7px"></div></div></div><div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px"><span style="color:#e2e8f0;font-weight:700">現金</span><span style="color:#22c55e;font-weight:800;font-variant-numeric:tabular-nums">+174,085<span style="color:#64748b;font-weight:600;font-size:12px">　佔總變動 +202%</span></span></div><div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden"><div style="height:100%;width:100.0%;background:#22c55e;border-radius:7px"></div></div></div>
+  <div class="foot">正貢獻 +217,649（基金 +31,126、保單 +12,438、現金 +174,085）　｜　負貢獻 -131,480（股票 -131,480）。最大單一貢獻者：現金 +174,085（各類佔比＝該類 ÷ 投資績效合計，正負可超過 100%）。</div>
 </div>
 
 <div class="card">
@@ -76,9 +75,9 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}
   <div class="cmp"><div class="lb"><span>台股加權</span><span style="color:#f87171;font-weight:800">-5.96%</span></div>
   <div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden">
   <div style="height:100%;width:100.0%;background:#ef4444;border-radius:7px"></div></div></div>
-  <div class="cmp"><div class="lb"><span>我的投資組合</span><span style="color:#fbbf24;font-weight:800">+0.33%</span></div>
+  <div class="cmp"><div class="lb"><span>我的投資組合</span><span style="color:#22c55e;font-weight:800">+0.33%</span></div>
   <div style="height:14px;background:#1e293b;border-radius:7px;overflow:hidden">
-  <div style="height:100%;width:5.6%;background:#f59e0b;border-radius:7px"></div></div></div>
+  <div style="height:100%;width:5.6%;background:#22c55e;border-radius:7px"></div></div></div>
   <div class="foot">少跌 6.3 個百分點 ≈ 以投資部位 23,696,082 計，約避免 1,492,386 的帳面衝擊。</div>
 </div>
 
@@ -127,7 +126,7 @@ font-size:12.5px;color:#fcd34d;margin-top:12px}
     <tr><td>總損益（含帳務）</td><td>-113,336</td></tr>
     <tr><td>帳務因素</td><td>+0</td></tr>
     <tr><td>市場損益（未扣淨投入）</td><td>-113,336</td></tr>
-    <tr><td><b>投資績效（市場口徑）</b></td><td><b style="color:#ef4444">+86,169</b></td></tr>
+    <tr><td><b>投資績效（市場口徑）</b></td><td><b style="color:#22c55e">+86,169</b></td></tr>
     <tr><td>閉合差</td><td>0</td></tr>
   </table>
   <div class="foot">來源：data/caliber_adjustments.json｜口径調整檔：data/caliber_adjustments.json</div>
