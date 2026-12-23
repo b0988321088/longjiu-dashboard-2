@@ -1,11 +1,11 @@
 {
- "last_date": "2026-12-22",
+ "last_date": "2026-12-23",
  "last_level": "green",
  "last_alert_date": "2026-11-02",
  "renewal_maturity": "2027-09-29",
  "renewal_announced": [],
  "ltv_unfreeze_announced": null,
  "last_ltv_stage": "警戒",
- "last_ltv_pct": 51.39,
+ "last_ltv_pct": 51.3,
  "pool_alert_date": "2026-12-21"
 }
