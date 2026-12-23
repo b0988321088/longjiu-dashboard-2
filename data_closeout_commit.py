@@ -64,6 +64,13 @@ EXCLUDE_NAME_PREFIX = (
 )
 EXCLUDE_EXACT = {"index_template.html"}
 
+# 2026-12-24 使用者裁決：時間戳不構成資料變更（見 _is_timestamp_only）
+_VOLATILE_KEYS = {
+    "bundle_generated_at", "generated_at", "written_at", "updated_at",
+    "checked_at", "heartbeat_at", "refreshed_at", "computed_at",
+}
+_DERIVED_RECEIPT_KEYS = {"sha256", "bytes"}
+
 
 def _setup_stdout() -> None:
     for stream in (sys.stdout, sys.stderr):
@@ -325,6 +332,43 @@ def pending_release_status() -> dict:
     return out
 
 
+def _strip_volatile(obj):
+    """遞迴移除「產生時間」類欄位（只比實質內容，2026-12-24 使用者裁決）。"""
+    if isinstance(obj, dict):
+        return {k: _strip_volatile(v) for k, v in obj.items() if k not in _VOLATILE_KEYS}
+    if isinstance(obj, list):
+        return [_strip_volatile(v) for v in obj]
+    return obj
+
+
+def _is_timestamp_only(path: str) -> bool:
+    """該檔相對 HEAD 是否「只有時間戳（與其衍生欄位）變動」。
+
+    2026-12-24 使用者裁決（第二種方式）：只有實質內容變化才納入提交；
+    refresh_live_bundle 每次只換 bundle_generated_at／written_at（＋由此重算的
+    sha256／bytes）不得產生新的資料 commit。
+    fail-safe：非 .json、讀不到 HEAD 版本、解析失敗 → 一律回 False（照常提交，不吞資料）。
+    """
+    p = REPO / path
+    if p.suffix.lower() != ".json" or not p.exists():
+        return False
+    try:
+        old = json.loads(git("show", f"HEAD:{path}").stdout or "null")
+        new = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return False
+    if _strip_volatile(old) == _strip_volatile(new):
+        return True
+    # 衍生回執（*.receipt.json）：本體檔實質未變時，sha256／bytes 只是跟著時間戳重算
+    if path.endswith(".receipt.json"):
+        base = path[: -len(".receipt.json")] + ".json"
+        if _is_timestamp_only(base) and isinstance(old, dict) and isinstance(new, dict):
+            o = {k: v for k, v in old.items() if k not in _DERIVED_RECEIPT_KEYS}
+            n = {k: v for k, v in new.items() if k not in _DERIVED_RECEIPT_KEYS}
+            return _strip_volatile(o) == _strip_volatile(n)
+    return False
+
+
 def _unpushed_action(q: dict, ahead: int, hold: bool, *, verbose: bool = False) -> str:
     """未推佇列處置（2026-12-24 使用者核准第 1 項：僅限修復 cron）。
 
@@ -447,6 +491,18 @@ def main() -> int:
     _refresh_heartbeat()
 
     files, tracked_pick, missing_reports = collect()
+
+    # 2026-12-24 使用者裁決（第二種方式）：只有實質內容變動才提交。
+    # 只有時間戳（與其衍生欄位）變動的檔 → 排除、還原回 HEAD，不留 dirty 給 22:45 收工檢查。
+    _ts_only = [p for p in files if _is_timestamp_only(p)]
+    if _ts_only:
+        files = [p for p in files if p not in _ts_only]
+        tracked_pick = [p for p in tracked_pick if p not in _ts_only]
+        if not args.dry_run:
+            git("checkout", "--", *_ts_only, timeout=60)
+        if args.verbose:
+            print("⏭️ 僅時間戳變動 → 不提交並還原：" + ", ".join(_ts_only))
+
     if not files:
         if args.verbose:
             print(f"✅ 收尾提交：無待提交資料（{stamp}）")
