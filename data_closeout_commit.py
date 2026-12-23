@@ -18,6 +18,10 @@ performance_monthly／work_log／snapshot）產出的檔案，常常沒有被任
 - 只收資料／報表副檔名；程式檔一律跳過（交給 CIO 審查通道，不夾帶）
 - 未被 index.html 連結的暫存／備份（_bak_*、site/、logs/、__pycache__…）不收
 - 上手術台前若已有未推送 commit（別班卡住）→ 不提交，直接 fail-loud
+  （2026-12-24 使用者核准第 1 項：清單內「刻意保留、待發布授權」的 commit
+  （.git/PENDING_RELEASE.json）不算卡住 → 判「待發布授權」、正常結束 rc=0；
+  不在清單的 commit 仍 fail-loud rc=1。未推佇列事實每輪刷新到
+  .git/PENDING_RELEASE.status.json；不推送、不改任何既有 commit。）
 - 沒事可做 → 完全靜默（no_agent cron 空輸出＝不推送）
 - 失敗 → 印出原因並 exit 1（由 22:40 closeout 接手）
 
@@ -29,6 +33,7 @@ performance_monthly／work_log／snapshot）產出的檔案，常常沒有被任
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -224,6 +229,130 @@ def unpushed_count() -> int:
         return 0
 
 
+def _declared_pending() -> tuple[set[str], dict]:
+    """使用者宣告「刻意保留、待發布授權」的 commit 清單（.git/PENDING_RELEASE.json）。
+
+    2026-12-24 使用者核准第 1 項：6 顆未推 commit 刻意保留，cron 不得自動推送，
+    22:38 收尾提交遇此情況判「待發布授權」並正常結束（rc=0）。
+    清單缺席／壞檔 → 回空集合（fail-closed：回到原本拒動 rc=1 的行為）。
+    """
+    try:
+        doc = json.loads((REPO / ".git" / "PENDING_RELEASE.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return set(), {}
+    commits = {str(s).strip() for s in (doc.get("commits") or []) if str(s).strip()}
+    return commits, doc
+
+
+def pending_release_status() -> dict:
+    """未推佇列分類（唯讀 git，不 fetch、不 stage、不 commit、不 push）。
+
+    使用者 2026-12-24 建議的待發布清單欄位：未發布顆數／最早待發布時間／
+    是否含程式與已上線檔案變更／CIO 紀錄／是否有未宣告 commit。
+    每輪刷新 .git/PENDING_RELEASE.status.json（正式清單在 PENDING_RELEASE.json，不被本函式改寫）。
+    """
+    rows = git("log", "--format=%H%x09%ci%x09%s",
+               f"origin/{TARGET_BRANCH}..HEAD").stdout.strip().splitlines()
+    declared, doc = _declared_pending()
+
+    allow: set[str] = set()
+    try:
+        allow = {
+            ln.strip() for ln in (REPO / "scripts" / "pages_allowlist.txt")
+            .read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.lstrip().startswith("#")
+        }
+    except OSError:
+        pass
+
+    items: list[dict] = []
+    unknown: list[str] = []
+    public_touched: set[str] = set()
+    for row in rows:
+        parts = row.split("\t")
+        if len(parts) < 3:
+            continue
+        sha, cdate, subj = parts[0], parts[1], parts[2]
+        files = [p.strip() for p in git("show", "--pretty=format:", "--name-only", sha)
+                 .stdout.splitlines() if p.strip()]
+        code = sorted({p for p in files if Path(p).suffix.lower() in CODE_EXT})
+        public_touched |= {p for p in files if _norm(p) in allow}
+        is_decl = sha in declared
+        if not is_decl:
+            unknown.append(sha)
+        items.append({
+            "sha": sha,
+            "date": cdate,
+            "subject": subj[:80],
+            "declared_pending": is_decl,
+            "code_files": len(code),
+            "data_files": len({p for p in files if Path(p).suffix.lower() in DATA_EXT}),
+            "has_cio_record": _has_cio_record(sha),
+        })
+
+    earliest = ""
+    if items:
+        earliest = git("log", "--reverse", "--format=%ci",
+                       f"origin/{TARGET_BRANCH}..HEAD").stdout.strip().splitlines()[:1]
+        earliest = earliest[0] if earliest else ""
+
+    out = {
+        "schema": "pending_release_status_v1",
+        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "target_branch": TARGET_BRANCH,
+        "ahead_count": len(items),
+        "declared_pending_count": sum(1 for i in items if i["declared_pending"]),
+        "undeclared_commits": unknown,
+        "earliest_pending_at": earliest,
+        "latest_pending_at": items[0]["date"] if items else "",
+        "contains_code_commits": [i["sha"][:8] for i in items if i["code_files"]],
+        "touches_published_files": sorted(public_touched)[:40],
+        "all_have_cio_record": bool(items) and all(i["has_cio_record"] for i in items),
+        "emergency_release_needed": None,
+        "emergency_release_note": "需人工判定：本檔只記錄事實，不自動判定緊急發布",
+        "paging_blocked": (REPO / ".git" / "PUSH_HOLD").exists(),
+        "declared_reason": doc.get("reason"),
+        "declared_at": doc.get("declared_at"),
+        "commits": items,
+    }
+    try:
+        (REPO / ".git" / "PENDING_RELEASE.status.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except OSError:
+        pass
+    out["unknown"] = unknown  # 內部用（不寫檔）
+    return out
+
+
+def _unpushed_action(q: dict, ahead: int, hold: bool, *, verbose: bool = False) -> str:
+    """未推佇列處置（2026-12-24 使用者核准第 1 項：僅限修復 cron）。
+
+    - PUSH_HOLD 生效 → "proceed"：cron 收尾提交照常完成（本地 commit），只是不推送 → rc=0。
+      （使用者 2026-12-24：日常運作／本地 commit 照常累積，發布維持人工授權）
+    - 無 HOLD 且未推佇列全在 .git/PENDING_RELEASE.json 宣告清單內 → "stop_ok"：
+      判「待發布授權」→ 不提交不推送、rc=0。
+    - 其餘（含清單缺檔／有未宣告 commit）→ "fail"：照舊 fail-loud，由下方逐顆診斷接手（rc=1）。
+    """
+    all_declared = q.get("ahead_count") == ahead and not q.get("unknown")
+    if hold:
+        code_unknown = [c["sha"] for c in (q.get("commits") or [])
+                        if c.get("code_files") and not c.get("declared_pending")]
+        if code_unknown:
+            print("⚠️ 未推佇列含未宣告程式 commit：" + ", ".join(s[:8] for s in code_unknown)
+                  + "（發布授權前須過 CIO 審查；本輪不推送）")
+        elif verbose:
+            print(f"⏳ 待發布授權：HOLD 生效中 → 未推 {ahead} 顆只做本地提交、不推送"
+                  f"（刻意保留 {q.get('declared_pending_count', 0)} 顆）")
+        return "proceed"
+    if all_declared:
+        if verbose:
+            print(f"⏳ 待發布授權：未推 {ahead} 顆皆為刻意保留"
+                  f"（宣告於 {q.get('declared_at')}）→ 本輪不提交、不推送，正常結束（rc=0）")
+        return "stop_ok"
+    return "fail"
+
+
 def main() -> int:
     _setup_stdout()
     ap = argparse.ArgumentParser(description="收尾自動提交：資料/報表 → commit → push")
@@ -231,13 +360,18 @@ def main() -> int:
     ap.add_argument("--verbose", action="store_true", help="成功也印摘要（預設靜默）")
     args = ap.parse_args()
 
-    # 2026-10-31 緊急事故隔離（使用者裁定）：PUSH_HOLD 生效時一律不 stage/commit/push。
+    # 2026-10-31 緊急事故隔離／2026-12-24 修訂：PUSH_HOLD 生效時一律不 push（本檔只擋發布），
+    # 本地 commit 照常（pre-commit 2026-11-19 起僅警告）；解鎖發布＝使用者另行授權（release_auth）。
     # 本腳本原本是全 repo 唯一「收所有資料檔」卻沒有 HOLD 檢查的自動提交入口，
     # 事故中被判定為高風險路徑（會把非自身產生的 snapshot.json 一併帶走）。
     # 語意與 nightly_dashboard_sync / morning_deploy 一致；解除＝刪除 .git/PUSH_HOLD。
-    if (REPO / ".git" / "PUSH_HOLD").exists():
-        print("⏸️ PUSH_HOLD 生效：跳過收尾 commit/push；發布待另行授權")
-        return 0
+    # 2026-12-24（使用者核准第 1 項）：進 HOLD 前先把未推佇列分類（唯讀），
+    # 讓「刻意保留、待發布授權」與 HOLD 都走正常結束（rc=0），不再把保留中的 commit 當故障。
+    _q = pending_release_status()
+    _hold = (REPO / ".git" / "PUSH_HOLD").exists()
+    if _hold and args.verbose:
+        print(f"⏸️ PUSH_HOLD 生效：本輪只做本地 commit、不推送｜未推 {_q['ahead_count']} 顆"
+              f"（刻意保留 {_q['declared_pending_count']} 顆，待發布授權）")
 
     # L1-B: 刷新 live bundle（fail-open：失敗只記 log，不阻擋收尾；候選檔→驗證→原子替換）
     try:
@@ -260,6 +394,15 @@ def main() -> int:
     # 記錄「本輪呼叫前」HEAD，稍後 push 前斷言佇列裡沒有非本輪 commit。
     _head0 = git("rev-parse", "HEAD").stdout.strip()
     ahead = unpushed_count()
+    if ahead > 0:
+        # 2026-12-24 使用者核准第 1 項：fetch 後重新分類。
+        if _q.get("ahead_count") != ahead or _q.get("unknown"):
+            _q = pending_release_status()
+        _act = _unpushed_action(_q, ahead, _hold, verbose=args.verbose)
+        if _act == "stop_ok":
+            return 0
+        if _act == "proceed":
+            ahead = 0  # HOLD：只擋發布，收尾提交照常做
     if ahead > 0:
         # 2026-12-04 檢討：原本只印「不是本腳本產生的」＋ hash 清單，看不出根因。
         # 實際事故：一支缺 CIO 紀錄的程式 commit 讓 pre-push 閘門擋下整段 range，
@@ -346,8 +489,17 @@ def main() -> int:
         return 1
     head = git("rev-parse", "HEAD").stdout.strip()
 
+    # 2026-12-24 使用者核准第 1 項：PUSH_HOLD 生效時本輪只完成「本地 commit」，
+    # 不推送（發布須另行取得授權）→ 正常結束 rc=0。
+    if _hold:
+        _q = pending_release_status()
+        if args.verbose:
+            print(f"⏸️ PUSH_HOLD 生效：已本地提交 {len(staged)} 檔 → {head[:8]}（未推送）"
+                  f"｜未推 {_q['ahead_count']} 顆待發布授權")
+        return 0
+
     # 3-0b) 未推佇列範圍斷言（2026-11-19 未授權發布事故）
-    if _head0:
+    if _head0 and not _hold:
         _rv = git("rev-parse", "--verify", "--quiet", f"origin/{TARGET_BRANCH}")
         if _rv.returncode == 0:
             _pre = git("rev-list", "--count", f"origin/{TARGET_BRANCH}..{_head0}")
