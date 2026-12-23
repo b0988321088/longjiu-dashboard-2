@@ -150,6 +150,13 @@ def _git_head() -> str:
     return (r.stdout or "").strip()
 
 
+
+def _auth_waiting(lines) -> bool:
+    """2026-12-23：rc=3（缺發布授權／佇列含保護檔）＝已知待授權狀態，非故障。
+    cio_lane 審查通過但 auto_push 因 release_auth 未取得被擋 → 不應讓晚報 cron 失敗。"""
+    return any(("審查通過但推送失敗（rc=3）" in l) or ("修復類放行未通過" in l) for l in lines)
+
+
 def _publish(message, lines, own_commit=True, runner=None, lane=None, baseline=None):
     """commit（可選）→ 必要時走真 CIO 車道 → 推送。回傳是否真的推上線。
 
@@ -306,7 +313,10 @@ def main():
                                  + ("…" if len(_missing) > 8 else ""))
                 _pushed = _publish(f"auto: 晚報校準 {TODAY}", lines)
                 if not _pushed:
-                    _fail = True
+                    if _auth_waiting(lines):
+                        lines.append("⏸ 推送待發布授權（rc=3）｜本輪產物已 commit，等授權後才上線（非故障）")
+                    else:
+                        _fail = True
             else:
                 _extra = sorted(set(_st) - set(_keep))
                 _fail = True
@@ -333,8 +343,11 @@ def main():
             _p_art = _publish(None, lines, own_commit=False, baseline=_head_art0)
             _pushed = _pushed or _p_art
             if not _p_art:
-                _fail = True
-                lines.append("⚠️ 收尾提交未能完成審查／推送 → 已保留待審（不偽造成功）")
+                if _auth_waiting(lines):
+                    lines.append("⏸ 收尾提交待發布授權（rc=3）｜已保留待審（非故障）")
+                else:
+                    _fail = True
+                    lines.append("⚠️ 收尾提交未能完成審查／推送 → 已保留待審（不偽造成功）")
         lines.append(("📦 資料產物收尾提交（只提交、不推送）：" + ("✅ " if _ok_art else "❌ "))
                      + (_art_msg.splitlines()[0] if _art_msg else "（無輸出）")
                      + ("｜推送待獨立審查" if _ok_art else ""))

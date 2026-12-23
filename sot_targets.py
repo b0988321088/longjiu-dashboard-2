@@ -3812,17 +3812,25 @@ def cash_target_progress(snap: dict) -> dict:
 REPAY_FORBIDDEN_RESTRICTED = ("洲際W 房貸預繳", "房貸預繳", "房貸")
 
 
-def pledge_repay_funding(snap: dict, amount: float = 300000.0) -> dict:
-    """依 2026-12-23 裁示驗證 30 萬還本的資金來源；不足即停止（不得無條件授權）。"""
+def pledge_repay_funding(snap: dict, amount: float = 300000.0, policy_path=None) -> dict:
+    """依 2026-12-23 裁示驗證 30 萬還本的資金來源；不足即停止（不得無條件授權）。
+
+    規則（2026-12-23 裁示第 2 項・有條件同意）：
+      ① 自由調度資金（可動用 − 生活底線 − 房貸水位保留）優先且為唯一自動財源
+      ② 不足時「只列示」指定款可用額 → 不得自動挪用（含 200,000 房貸指定款永久排除）
+      ③ 不得動用 700,000 生活安全底線
+      ④ 資金不足 → 停止自動還本、重新提交裁決
+      ⑤ 水位政策檔缺失 → fail-closed（不回退預設值）
+    """
     snap = snap or {}
     cl = snap.get("cash_layers") or {}
     cur = float(cl.get("unrestricted_cash") or 0)
     floor = float(snap.get("cash_floor") or 700000)
-    # 自由調度＝可動用 − 生活底線 − 房貸扣款行水位保留（政策檔 data/cash_policy_20261210.json）
+    _p = Path(policy_path) if policy_path is not None else (
+        Path(__file__).resolve().parent / "data" / "cash_policy_20261210.json")
     _wl = None
     try:
-        _cp = json.loads((Path(__file__).resolve().parent / "data" / "cash_policy_20261210.json")
-                         .read_text(encoding="utf-8"))
+        _cp = json.loads(_p.read_text(encoding="utf-8"))
         _wr = _cp.get("waterline_reserve") or {}
         _t = _wr.get("total")
         if _t is None:
@@ -3832,28 +3840,31 @@ def pledge_repay_funding(snap: dict, amount: float = 300000.0) -> dict:
         _wl = None
     if _wl is None:
         return {"amount": amount, "allowed": False, "shortfall": amount,
-                "stop_reason": "缺 cash_policy_20261210.json 水位政策 → 無法驗證自由調度，停止自動還本",
+                "stop_reason": "缺 cash_policy_20261210.json 水位政策 → 無法驗證自由調度，停止自動還本（fail-closed）",
                 "dispatchable": None, "cash_floor": floor,
-                "from_dispatchable": 0.0, "from_restricted": 0.0,
-                "rule": "dispatchable 優先→不足才動指定款（不得破底線、不得自動挪用房貸指定款、不足即停止）"}
+                "from_dispatchable": 0.0, "from_restricted": 0.0, "restricted_available": 0.0,
+                "policy_missing": True,
+                "rule": "dispatchable 優先→不足即停止（不得破底線、不得自動挪用指定款）"}
     dispatchable = max(0.0, cur - floor - _wl)
-    restricted_items = ((cl.get("restricted_cash") or {}).get("明細") or [])
-    usable_restricted = 0.0
-    for it in restricted_items:
+    restricted_available = 0.0
+    for it in ((cl.get("restricted_cash") or {}).get("明細") or []):
         label = f"{it.get('項目','')}{it.get('簡稱','')}"
         if any(k in label for k in REPAY_FORBIDDEN_RESTRICTED):
             continue  # 房貸指定款不得自動挪用
+        if "已清償" in str(it.get("狀態") or ""):
+            continue  # 歷史已清償列不計
         try:
-            usable_restricted += float(it.get("金額") or 0)
+            restricted_available += float(it.get("金額") or 0)
         except Exception:
             pass
     from_dispatch = min(amount, dispatchable)
-    remaining = max(0.0, amount - from_dispatch)
-    from_restricted = min(remaining, usable_restricted)
-    remaining_after = max(0.0, remaining - from_restricted)
+    shortfall = max(0.0, amount - from_dispatch)
     return {"amount": amount, "dispatchable": dispatchable, "cash_floor": floor,
-            "from_dispatchable": from_dispatch, "from_restricted": from_restricted,
-            "shortfall": remaining_after,
-            "allowed": remaining_after <= 0,
-            "stop_reason": ("資金不足 → 停止自動還本、重新提交裁決" if remaining_after > 0 else ""),
-            "rule": "dispatchable 優先 → 不足才動指定款（不得破 700,000 生活底線、不得自動挪用房貸指定款、不足即停止）"}
+            "from_dispatchable": from_dispatch, "from_restricted": 0.0,
+            "restricted_available": restricted_available,
+            "shortfall": shortfall,
+            "allowed": shortfall <= 0,
+            "policy_missing": False,
+            "stop_reason": ("資金不足 → 停止自動還本、重新提交裁決（指定款僅列示、不自動挪用）"
+                            if shortfall > 0 else ""),
+            "rule": "dispatchable 優先；不足即停止（不得破 700,000 生活底線、不得自動挪用指定款）"}
