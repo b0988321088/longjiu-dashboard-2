@@ -1,0 +1,108 @@
+{
+ "version": "2026-12-23",
+ "authorized_by": "使用者 2026-12-23 裁示 B 項：US30Y 納入單一監控規則總表；保留原本連續 5 日觸發凍結長債新增，不得被新方案覆蓋",
+ "purpose": "所有監控／觸發規則的單一眼庫。日報、儀表板、pending 卡片、裁決文一律引用此表，不得各自表述。",
+ "rows": [
+  {
+   "id": "US30Y_FREEZE",
+   "name": "US30Y ≥ 5.30 連 5 日 → 凍結長債新增",
+   "type": "hard_gate",
+   "trigger": "US30Y 收盤 ≥ 5.30 連續 5 個交易日",
+   "action": "凍結長債新增（只准減碼，不得加碼）",
+   "status": "active",
+   "since": "既有規則（不得被 2026-12-23 新方案覆蓋）",
+   "source": "snapshot.us30y_gate / us30y_monitor.py",
+   "due": null,
+   "current": "5.399（12/21 收盤）連 3/5 日"
+  },
+  {
+   "id": "LTV_REPAY_300K",
+   "name": "質押 LTV ≥ 52.8% → 還本 300,000（事前授權）",
+   "type": "hard_gate",
+   "trigger": "質押 LTV ≥ 52.8%",
+   "action": "還本 300,000（資金順序：dispatchable 優先 → 不足才動指定款；不得破 700,000 生活底線；20 萬房貸指定款不得自動挪用；不足 → 停止自動還本、重新裁決）",
+   "status": "active",
+   "since": "2026-12-16（資金順序安全限制 2026-12-23 補）",
+   "source": "data/pledge_repay_rule_20261216.json / pledge_maintenance_alert.py / sot_targets.pledge_repay_funding",
+   "due": null,
+   "current": "LTV 51.21%（距 1.59pp）"
+  },
+  {
+   "id": "DRAWDOWN_10PCT",
+   "name": "最大可接受短期回撤 10% 分級監控",
+   "type": "advisory",
+   "trigger": "0-5 正常 / 5-8 警戒 / 8-10 防守 / ≥10 上限",
+   "action": "分級顯示；非自動賣出指令（須使用者裁決）",
+   "status": "not_built",
+   "since": "2026-12-23 方向確認",
+   "source": "待建（系統尚缺）",
+   "due": "2026-12-31",
+   "current": "未建"
+  },
+  {
+   "id": "CASH_TARGET_250",
+   "name": "現金目標 2,500,000（基準＝unrestricted_cash 可動用現金）",
+   "type": "advisory",
+   "trigger": "unrestricted_cash < 2,500,000",
+   "action": "顯示進度；達標才進入第二階段重整（先累積現金再重整）",
+   "status": "active_policy",
+   "since": "2026-12-23 裁示第 1 項",
+   "source": "sot_targets.cash_target_progress / data/cash_target_policy_20261223.json",
+   "due": "2026-12-31（年度檢視）",
+   "current": "1,317,422／52.7%／缺 1,182,578"
+  },
+  {
+   "id": "POLICY_CHECKUP",
+   "name": "投資型保單逐張體檢",
+   "type": "advisory",
+   "trigger": "取得安聯／第一金對帳單（已繳保費、帳戶價值、解約金、累計撥回、年費用、投資標的）",
+   "action": "建逐張體檢表；未取得資料前不解約",
+   "status": "not_built",
+   "since": "2026-12-23 方向確認",
+   "source": "待建（系統尚缺）",
+   "due": "2027-01-31",
+   "current": "未建"
+  },
+  {
+   "id": "PENETRATION_FULL",
+   "name": "完整穿透（基金＋保單底層）",
+   "type": "advisory",
+   "trigger": "穿透報表需含保單底層持股",
+   "action": "補齊保單底層穿透",
+   "status": "not_built",
+   "since": "2026-12-23 方向確認",
+   "source": "待建（系統尚缺）",
+   "due": "2027-01-31",
+   "current": "部分（保單走官方產業表）"
+  },
+  {
+   "id": "REFI_2027_09_SCENARIOS",
+   "name": "2027-09-29 質押續約三情境",
+   "type": "advisory",
+   "trigger": "續約日臨近",
+   "action": "三情境（續約維持／降額／不續約）現金流試算",
+   "status": "not_built",
+   "since": "2026-12-23 方向確認",
+   "source": "待建（系統尚缺）",
+   "due": "2027-02-28",
+   "current": "未建"
+  },
+  {
+   "id": "STRESS_2029_08",
+   "name": "2029-08-20 國泰寬限到期現金流壓力測試",
+   "type": "advisory",
+   "trigger": "寬限期屆滿月付 26,000→48,041（+22,041）",
+   "action": "現金流壓力測試",
+   "status": "not_built",
+   "since": "2026-12-23 方向確認",
+   "source": "待建（系統尚缺）",
+   "due": "2027-02-28",
+   "current": "未建"
+  }
+ ],
+ "notes": [
+  "新舊兩套規則不得平行無對應：任何新方案須引用本表 id。",
+  "type 只能是 hard_gate／advisory／trigger。",
+  "not_built 列必須有 due；active 列 due 可為空。"
+ ]
+}

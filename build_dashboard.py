@@ -2598,7 +2598,8 @@ def main():
                           f'（底線 {( _cl.get("emergency_cash") or {}).get("金額", 0):,.0f}'
                           f'＋{_dry_txt}）'
                           f'／指定還債 {( _cl.get("restricted_cash") or {}).get("debt_repayment_reserve", 0):,.0f}'
-                          f'（不得當普通現金）</span>')
+                          f'（不得當普通現金）</span>'
+                          + (lambda _p: (f'｜250萬目標（可動用基準）{_p["pct"]:.1f}%（{_p["current"]:,.0f}／{_p["target"]:,.0f}，缺 {_p["gap"]:,.0f}）' if _p.get("pct") is not None else ""))(__import__("sot_targets").cash_target_progress(snap)))
         _legend = (f'<div class="flex gap-3 text-[10px] text-slate-400 mt-1">'
                    f'<span class="text-yellow-400">▮ 薪水 {_pc(_sal):.0f}%</span>'
                    f'<span class="text-blue-400">▮ 配息 {_pc(_div):.0f}%</span>'

@@ -399,6 +399,26 @@ def render_pool_light(pl: dict) -> str:
     return "\n".join(L)
 
 
+
+def _funding_order_lines(pl: dict, repay: float) -> str:
+    """2026-12-23 使用者裁示第 2 項（有條件同意）：還本資金順序＋安全限制。
+    ① dispatchable 優先 ② 不足才動指定款（20 萬房貸指定款不得自動挪用）
+    ③ 不得動用 700,000 生活底線 ④ 資金不足 → 停止自動還本、重新裁決。"""
+    try:
+        disp = _num((pl or {}).get("dispatchable_cash"))
+        floor = _num((pl or {}).get("cash_floor")) or 700000.0
+        if disp is None:
+            return "· 資金順序：自由調度不可計算 → 停止自動還本、重新裁決"
+        if disp >= repay:
+            return (f"· 資金順序（12-23 裁示）：自由調度 {disp:,.0f} 優先 → 本次全數由自由調度支應"
+                    f"（不動指定款、不動生活底線 {floor:,.0f}）")
+        return (f"· 資金順序（12-23 裁示）：自由調度 {disp:,.0f} 不足 {repay:,.0f}"
+                f"（差 {repay - disp:,.0f}）→ 不動生活底線 {floor:,.0f}、20 萬房貸指定款不得自動挪用"
+                f" → ⛔ 停止自動還本、重新提交裁決")
+    except Exception as _e:
+        return f"· 資金順序檢查失敗（{type(_e).__name__}）→ 停止自動還本、重新裁決"
+
+
 def repay_trigger_block(pl: dict, rule: dict) -> str | None:
     """2026-12-16 使用者核准的「事前授權還本」：LTV ≥ 觸發線 → 推播還本提醒。
 
@@ -425,6 +445,7 @@ def repay_trigger_block(pl: dict, rule: dict) -> str | None:
          f"· 還後：借款 {new_loan:,.0f}｜LTV {new_loan / pool * 100:.2f}%"
          f"（維持率 {pool / new_loan * 100:.1f}%）",
          f"· 資金來源：{rule.get('source_funds') or '自由調度資金'}",
+         _funding_order_lines(pl, repay),
          "· 系統唯讀：僅提醒；實際還本你在國泰世華執行 → 完成後告知以更新 snapshot"]
     return "\n".join(L)
 

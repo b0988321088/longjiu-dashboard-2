@@ -1,0 +1,18 @@
+{
+ "created_at": "2026-12-23",
+ "authorized_by": "使用者 2026-12-23 Telegram 裁示（三項裁示第 1 項）",
+ "target": 2500000,
+ "basis": "unrestricted_cash",
+ "excluded": ["restricted_cash（指定款 900,000 不計入達標金額）"],
+ "keep_independent": "cash_layers.cash_total（總現金欄位保留，不得刪除）",
+ "consumers": ["日報", "儀表板", "標案現金線", "pending 卡片"],
+ "api": "sot_targets.cash_target_progress(snap)",
+ "repay_funding_rule": {
+  "authorized_by": "使用者 2026-12-23 Telegram 裁示（三項裁示第 2 項，有條件同意）",
+  "order": ["① dispatchable（自由調度＝可動用−生活底線 700,000−房貸水位保留 275,205）", "② 不足部分才考慮指定款（20 萬房貸指定款不得自動挪用）", "③ 資金不足 → 停止自動還本、重新提交裁決"],
+  "hard_limits": ["不得動用 700,000 生活安全底線", "20 萬房貸指定款不得自動挪用"],
+  "note": "52.8% 觸發的是風險處理程序，不代表無條件授權突破現金安全底線",
+  "api": "sot_targets.pledge_repay_funding(snap, amount=300000)"
+ },
+ "note": "本檔僅記政策（方向），非 30 萬還本的立即執行授權，亦非 1465 房貸轉貸核准。"
+}

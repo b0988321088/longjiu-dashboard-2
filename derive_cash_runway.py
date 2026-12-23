@@ -95,7 +95,18 @@ def derive_thickness(snap: dict) -> dict | None:
         "asof": asof,
         "note": (head + ("。加 " + tail if tail else "")),
         "derived_by": "derive_cash_runway.py（2026-12-10；gross/available 派生，非人工）",
+        # 2026-12-23 使用者裁示：250 萬目標單一基準（unrestricted_cash），標案現金線一併引用
+        "target_250_progress": _target_250(snap),
     }
+
+
+def _target_250(snap: dict) -> dict:
+    try:
+        from sot_targets import cash_target_progress
+        _p = cash_target_progress(snap)
+        return {k: _p.get(k) for k in ("target", "current", "pct", "gap", "met", "basis")}
+    except Exception as _e:
+        return {"error": f"{type(_e).__name__}: {_e}"}
 
 
 def derive_risk_policy(snap: dict) -> dict | None:

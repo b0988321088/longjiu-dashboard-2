@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 from pathlib import Path  # 2026-09-29：restricted_cash 缺 key 時回退讀 snapshot.json 用
 
@@ -3753,3 +3754,106 @@ def firstjin_label(snap: dict) -> str:
     if _f["source"] == "missing":
         return "第一金保單（⚠️ 基金識別缺失）"
     return _f["display"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2026-12-23 使用者裁示：250 萬現金目標單一基準（unrestricted_cash）
+# 政策檔：data/cash_target_policy_20261223.json（禁寫死目標值；缺檔回預設 2,500,000）
+# 規則：指定款不計入達標金額；總現金（cash_layers.cash_total）保留獨立、不得刪除。
+# 所有報告（日報／儀表板／標案現金線／pending 卡片）一律呼叫 cash_target_progress()。
+# ─────────────────────────────────────────────────────────────────────────────
+CASH_TARGET_250_DEFAULT = 2_500_000.0
+
+
+def cash_target_policy() -> dict:
+    """讀 250 萬目標政策檔（data/cash_target_policy_20261223.json）；缺檔回預設。"""
+    _p = Path(__file__).resolve().parent / "data" / "cash_target_policy_20261223.json"
+    _d = {}
+    try:
+        _d = json.loads(_p.read_text(encoding="utf-8")) or {}
+    except Exception:
+        _d = {}
+    _t = _d.get("target")
+    return {"target": float(_t) if _t else CASH_TARGET_250_DEFAULT,
+            "basis": _d.get("basis") or "unrestricted_cash",
+            "authorized": _d.get("authorized_by") or "使用者 2026-12-23 Telegram 裁示",
+            "source": _p.name if _d else "default"}
+
+
+def cash_target_progress(snap: dict) -> dict:
+    """250 萬達標進度 —— 唯一基準 cash_layers.unrestricted_cash。
+
+    - current  = cash_layers.unrestricted_cash（可動用現金）
+    - cash_total = cash_layers.cash_total（獨立保留，不參與達標判定）
+    - 指定款（restricted_cash.total）不計入達標金額。
+    """
+    snap = snap or {}
+    pol = cash_target_policy()
+    target = pol["target"]
+    cl = snap.get("cash_layers") or {}
+    cur = float(cl.get("unrestricted_cash") or 0)
+    total = float(cl.get("cash_total") or 0)
+    restricted = float(((cl.get("restricted_cash") or {}).get("total")) or 0)
+    gap = max(0.0, target - cur)
+    return {"target": target,
+            "current": cur,
+            "pct": round(cur / target * 100.0, 1) if target else None,
+            "gap": gap,
+            "met": cur >= target,
+            "cash_total": total,
+            "restricted_excluded": restricted,
+            "basis": "unrestricted_cash",
+            "policy": pol,
+            "note": "指定款不計入達標金額；總現金欄位獨立保留"}
+
+
+# ── LTV ≥ 52.8% 觸發式還本 30 萬：資金順序＋安全限制（2026-12-23 裁示）──
+# ① dispatchable 優先 ② 不足才考慮指定款 ③ 不得動用 700,000 生活安全底線
+# ④ 20 萬房貸指定款不得自動挪用 ⑤ 資金不足 → 停止自動還本、重新裁決
+REPAY_FORBIDDEN_RESTRICTED = ("洲際W 房貸預繳", "房貸預繳", "房貸")
+
+
+def pledge_repay_funding(snap: dict, amount: float = 300000.0) -> dict:
+    """依 2026-12-23 裁示驗證 30 萬還本的資金來源；不足即停止（不得無條件授權）。"""
+    snap = snap or {}
+    cl = snap.get("cash_layers") or {}
+    cur = float(cl.get("unrestricted_cash") or 0)
+    floor = float(snap.get("cash_floor") or 700000)
+    # 自由調度＝可動用 − 生活底線 − 房貸扣款行水位保留（政策檔 data/cash_policy_20261210.json）
+    _wl = None
+    try:
+        _cp = json.loads((Path(__file__).resolve().parent / "data" / "cash_policy_20261210.json")
+                         .read_text(encoding="utf-8"))
+        _wr = _cp.get("waterline_reserve") or {}
+        _t = _wr.get("total")
+        if _t is None:
+            _t = sum(float(i.get("reserve") or 0) for i in (_wr.get("items") or []) if isinstance(i, dict))
+        _wl = float(_t)
+    except Exception:
+        _wl = None
+    if _wl is None:
+        return {"amount": amount, "allowed": False, "shortfall": amount,
+                "stop_reason": "缺 cash_policy_20261210.json 水位政策 → 無法驗證自由調度，停止自動還本",
+                "dispatchable": None, "cash_floor": floor,
+                "from_dispatchable": 0.0, "from_restricted": 0.0,
+                "rule": "dispatchable 優先→不足才動指定款（不得破底線、不得自動挪用房貸指定款、不足即停止）"}
+    dispatchable = max(0.0, cur - floor - _wl)
+    restricted_items = ((cl.get("restricted_cash") or {}).get("明細") or [])
+    usable_restricted = 0.0
+    for it in restricted_items:
+        label = f"{it.get('項目','')}{it.get('簡稱','')}"
+        if any(k in label for k in REPAY_FORBIDDEN_RESTRICTED):
+            continue  # 房貸指定款不得自動挪用
+        try:
+            usable_restricted += float(it.get("金額") or 0)
+        except Exception:
+            pass
+    from_dispatch = min(amount, dispatchable)
+    remaining = max(0.0, amount - from_dispatch)
+    from_restricted = min(remaining, usable_restricted)
+    remaining_after = max(0.0, remaining - from_restricted)
+    return {"amount": amount, "dispatchable": dispatchable, "cash_floor": floor,
+            "from_dispatchable": from_dispatch, "from_restricted": from_restricted,
+            "shortfall": remaining_after,
+            "allowed": remaining_after <= 0,
+            "stop_reason": ("資金不足 → 停止自動還本、重新提交裁決" if remaining_after > 0 else ""),
+            "rule": "dispatchable 優先 → 不足才動指定款（不得破 700,000 生活底線、不得自動挪用房貸指定款、不足即停止）"}

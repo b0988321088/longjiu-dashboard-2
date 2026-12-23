@@ -2003,6 +2003,14 @@ def render_daily_report(tv: dict, intel_text: str = "", intel_signals: dict | No
                 _vol_html = _vol_html + "\n" + _dpi_html
         except Exception as _e_dpi:
             print(f"[WARN] 債務本金與利息小卡渲染失敗：{type(_e_dpi).__name__}: {_e_dpi}")
+        # 2026-12-23 裁示第 1 項：250 萬目標進度小卡（唯一基準＝unrestricted_cash）
+        try:
+            from scripts.components.cash_target_card import render as _ctc
+            _ctc_html = _ctc(theme="light")
+            if _ctc_html:
+                _vol_html = _vol_html + "\n" + _ctc_html
+        except Exception as _e_ctc:
+            print(f"[WARN] 250 萬目標小卡渲染失敗：{type(_e_ctc).__name__}: {_e_ctc}")
         _anchor = "2/9｜資產結構"
         _i = html.find(_anchor)
         # 插在「第 2 章的外框 <div class="card"> 之前」＝真正的第 1 章結尾（頂層）。
