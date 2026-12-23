@@ -10,6 +10,7 @@
     protection_nanshan_0828                   南山 4 張保單評估
     protection_gap_0828                       保障缺口（壽險公會 115-05-27）
     protection_cathay_20261222                國泰新呵護久久（8138375760）明細＋給付試算＋理賠路徑
+    protection_shinkong_20261223              新光人壽 新利變型美元終身壽險（2708055000）繳費通知
     insurance_premium_log                     保費紀錄
 
 用法
@@ -47,6 +48,26 @@ def _card(title: str, body: str) -> str:
         f"{body}"
         "</div>"
     )
+
+
+def _usd(v) -> str:
+    """美元金額（兩位小數）；非數字回原樣。"""
+    try:
+        return f"{float(v):,.2f}"
+    except Exception:
+        return _esc(v)
+
+
+def _log_amount(r: dict) -> str:
+    """保費紀錄金額欄：美元保單顯示 USD，台幣實扣未對帳時標待對帳。"""
+    if r.get("currency") == "USD" or r.get("amount_usd") is not None:
+        out = f'USD {_usd(r.get("amount_usd"))}'
+        if r.get("amount") is not None:
+            out += f'<div class="note">台幣 {_n(r.get("amount"))}</div>'
+        else:
+            out += '<div class="note">台幣實扣待對帳</div>'
+        return out
+    return _n(r.get("amount", 0))
 
 
 def _kv_table(rows: list[tuple]) -> str:
@@ -162,6 +183,34 @@ def build() -> str:
         cx_html += '<div class="sub">理賠路徑評估（2026-12-22 依體況）</div>' + "".join(t)
 
     parts.append(_card("🛡️ 保障型保單 — 國泰人壽 新呵護久久（失能／照護終身險）", cx_html))
+
+    sk = snap.get("protection_shinkong_20261223") or {}
+    if sk:
+        sk_rows = [
+            ("保單號碼", f'<code>{_esc(sk.get("保單號碼", "—"))}</code>'),
+            ("險別", _esc(sk.get("險別", "—"))),
+            ("要保人／被保險人", f'{_esc(sk.get("要保人", "—"))}／{_esc(sk.get("被保險人", "—"))}'),
+            ("生效日", _esc(sk.get("生效日", "—"))),
+            ("繳費年期", _esc(sk.get("繳費年期", "—"))),
+            ("繳費方式", _esc(sk.get("繳費方式", "—"))),
+            ("每期原始保費", f'USD {_usd(sk.get("每期原始保費_usd"))}'),
+            ("本期應繳", f'<b>USD {_usd(sk.get("本期保費_usd"))}</b>'
+                        + (f'<div class="note">{_esc(sk.get("年繳折扣"))}</div>' if sk.get("年繳折扣") else "")),
+            ("前期未繳／溢繳", f'USD {_usd(sk.get("前期未繳_usd", 0))}／USD {_usd(sk.get("前期溢繳_usd", 0))}'),
+            ("應繳日／扣款日", f'{_esc(sk.get("應繳日", "—"))}／{_esc(sk.get("扣款日", "—"))}'),
+            ("寬限期間截止", f'<span class="warn">{_esc(sk.get("寬限期間截止", "—"))}</span>'),
+            ("扣款帳戶", _esc(sk.get("扣款帳戶", "—"))),
+            ("保單借款本息", f'USD {_usd(sk.get("保單借款本息_usd", 0))}'),
+            ("計入總資產", "否（非投資型）" if not sk.get("計入總資產") else "是"),
+        ]
+        sk_html = _kv_table(sk_rows)
+        for k in ("險種歸類_待確認", "說明"):
+            if sk.get(k):
+                sk_html += f'<div class="note"><b>{_esc(k.replace("_", " "))}</b>：{_esc(sk[k])}</div>'
+        if sk.get("待確認"):
+            sk_html += '<div class="note"><b>待確認</b>：<ul>' + "".join(
+                f"<li>{_esc(x)}</li>" for x in sk["待確認"]) + "</ul></div>"
+        parts.append(_card("🛡️ 保障型保單 — 新光人壽 新利變型美元終身壽險（美元保單）", sk_html))
     if ns_html:
         parts.append(_card("🛡️ 保障型保單 — 南山人壽 4 張（8/28 評估）", ns_html))
 
@@ -175,14 +224,16 @@ def build() -> str:
                 f'<tr><td>{_esc(r.get("date"))}</td><td>{_esc(r.get("company"))}</td>'
                 f'<td><code>{_esc(r.get("policy"))}</code></td><td>{_esc(r.get("item"))}'
                 + (f'<div class="note">{_esc(r.get("note"))}</div>' if r.get("note") else "")
-                + f'</td><td>{_n(r.get("amount", 0))}</td><td>{_esc(r.get("account", "—"))}</td></tr>'
+                + f'</td><td>{_log_amount(r)}</td><td>{_esc(r.get("account", "—"))}</td></tr>'
             )
         t.append("</tbody></table>")
         total = sum(float(r.get("amount") or 0) for r in log)
+        usd_n = sum(1 for r in log if r.get("currency") == "USD" or r.get("amount_usd") is not None)
         parts.append(_card(
             "💰 保費紀錄（insurance_premium_log）",
-            "".join(t) + f'<div class="note">目前記錄 {len(log)} 筆、合計 {_n(total)} 元'
-                          "（清單只收有截圖／Moneybook 對帳的項目，非全部保費）</div>",
+            "".join(t) + f'<div class="note">目前記錄 {len(log)} 筆、台幣合計 {_n(total)} 元'
+                          + (f'（另有 USD 計價 {usd_n} 筆未換算，不列入台幣合計）' if usd_n else "")
+                          + "（清單只收有截圖／Moneybook 對帳的項目，非全部保費）</div>",
         ))
     else:
         parts.append(_card("💰 保費紀錄", '<div class="warn">資料缺漏：insurance_premium_log 為空</div>'))
