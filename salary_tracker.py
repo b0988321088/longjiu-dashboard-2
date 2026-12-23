@@ -174,6 +174,17 @@ def plan_updates(records: dict, detected: list) -> tuple[list, list, list]:
             if _same(rec, det):
                 infos.append(f"{month} 既有紀錄與 MB 相同（{det['date']} {int(det['amount']):,}）→ no-op")
                 continue
+            # 2026-12-23 修（每日重複 WARN）：MB 匯出視窗只含近期 → 同月本薪已出窗，
+            #   只掃到補發那一筆（例：2026-11 只剩 11/25 retro 10,208）。既有紀錄已把
+            #   該筆標為 retro_pay 時，屬已知事實 → no-op（不覆蓋、不告警）。
+            _rr = (rec or {}).get("retro_pay")
+            _rec_retro = _amount(_rr.get("amount") if isinstance(_rr, dict) else _rr)
+            _rec_retro_date = str(_rr.get("date") or "") if isinstance(_rr, dict) else ""
+            if (_rec_retro and abs(_rec_retro - det["amount"]) < 0.01
+                    and (not _rec_retro_date or _rec_retro_date == det["date"])):
+                infos.append(
+                    f"{month} MB 偵測 {int(det['amount']):,}（{det['date']}）＝既有紀錄已標記之補發 retro_pay → no-op")
+                continue
             warnings.append(
                 f"{month} 既有紀錄（{rec.get('date')} {_amount(rec.get('amount'))}）與 MB（{det['date']} {det['amount']}）"
                 f" 不符 → 不覆蓋既有值，請人工確認")
