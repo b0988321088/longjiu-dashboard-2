@@ -2231,8 +2231,8 @@
   "comment": "不預言金融危機，做前置風險偵測；不恐慌殺盤，不主動擴張風險曝險，握好現金彈藥。只產生警示與操作建議，永不自動下單。",
   "indicators": {
    "buffett_index_pct": null,
-   "us30y": 5.41,
-   "us30y_date": "2026-12-22",
+   "us30y": 5.399,
+   "us30y_date": "2026-12-21",
    "ai_magnificent7_share_pct": null,
    "put_premium_cost_pct": null,
    "us_equity_actual_pct": 34,
@@ -7524,7 +7524,7 @@
    },
    "防禦維度": {
     "歷史值": 53.8,
-    "現行值": 50.3,
+    "現行值": 50.5,
     "性質": "度量修正",
     "說明": "舊 stored 53.8% 無程式寫入者（疑人工值）→ 停用，改派生（分母排除指定用途款）"
    },
@@ -7539,21 +7539,21 @@
  },
  "us30y_gate": {
   "status": "OK",
-  "value": 5.41,
-  "as_of": "2026-12-22",
+  "value": 5.399,
+  "as_of": "2026-12-21",
   "ref_date": "2026-12-23",
-  "lag_days": 1,
-  "lag_calendar_days": 1,
+  "lag_days": 2,
+  "lag_calendar_days": 2,
   "max_lag_days": 3,
   "red_line": 5.3,
-  "streak_days": 81,
-  "mode_a_streak_days": 81,
-  "red_line_streak_days": 4,
+  "streak_days": 82,
+  "mode_a_streak_days": 82,
+  "red_line_streak_days": 3,
   "below_red_line": false,
   "risk_warning": true,
   "mode": "advisory",
   "macro_caution": true,
-  "macro_caution_reason": "US30Y 5.41% ≥ 紅線 5.3%（模式A streak 81 日／紅線 streak 4 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
+  "macro_caution_reason": "US30Y 5.399% ≥ 紅線 5.3%（模式A streak 82 日／紅線 streak 3 日）｜redline_policy stage 4：CIO 必須重新審查「原本解凍邏輯是否仍適用」｜本警語不否決台股分批（v1.2 advisory），但綠燈不等於建議進場",
   "redline_stage": 4,
   "buy_authorized_語意": "決策權狀態（三道閘門全過＋限額模式 ACTIVE_LIMITED）；true ≠ 建議進場、≠ 下單授權、≠ 可用額度；實際可買金額一律讀 buy_limit_state 上限",
   "unfreeze_allowed": false,
@@ -7619,11 +7619,11 @@
     "passed": true,
     "級別": "未達停止線",
     "動作": "不構成 LTV 硬性否決",
-    "LTV": 51.3,
+    "LTV": 51.21,
     "門檻": 53.0,
     "停止線": 53.0,
     "階段": "警戒",
-    "理由": "LTV 51.30% < 政策停止線 53% → 不構成硬性否決（僅通過第一道）"
+    "理由": "LTV 51.21% < 政策停止線 53% → 不構成硬性否決（僅通過第一道）"
    },
    "freeze_leg": {
     "frozen": false,
@@ -7691,7 +7691,7 @@
     "理由": "無月盈餘轉負情境"
    },
    "不可買原因": [
-    "限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）"
+    "限額狀態 SUSPENDED：R4 Σ成分 11,501,130 ≠ 池 11,520,862"
    ],
    "語意": "LTV 合格 ≠ 投資解凍 ≠ 買進授權（2026-12-01 三道分離）"
   },
@@ -7708,11 +7708,11 @@
     {
      "名稱": "質押 LTV（門檻已取消：僅 53% 停止線與追繳否決）",
      "通過": true,
-     "現值": 51.3,
+     "現值": 51.21,
      "門檻": 53.0,
      "階段": "警戒",
      "階段動作": "不加碼、只回補現金；機會子彈暫停",
-     "LTV_自算": 51.3,
+     "LTV_自算": 51.21,
      "LTV_App": 51.13,
      "註記": "內部投資停止線（= thresholds.ltv分級_pct.黃上限），**非銀行追繳線**；銀行追繳線以追繳參考值暫作壓力測試（待銀行書面）｜2026-11-24 裁決：質押解凍門檻取消 → 不再因 LTV 未達標而禁止加碼／買進。保留兩道硬否決：①觸追繳（None%）②逾政策停止線 53%（內部上限，非銀行線）。現階段＝警戒：不加碼、只回補現金；機會子彈暫停（階段標籤僅供顯示，不再作為解凍條件）",
      "來源": "sot_targets.pledge_ltv（fund_pledge_loan ÷ fund_breakdown_cathay；thresholds.ltv分級_pct；v1.2 TD-20261015-02）"
@@ -7732,19 +7732,19 @@
    "減碼角色": "不受本函式限制（風險收斂恆可執行；本函式僅閘加碼／新增部位）",
    "pledge_ltv": {
     "借款": 5900000.0,
-    "擔保品市值": 11501130.0,
-    "LTV_pct": 51.3,
-    "LTV_self_pct": 51.3,
+    "擔保品市值": 11520862.0,
+    "LTV_pct": 51.21,
+    "LTV_self_pct": 51.21,
     "LTV_app_pct": 51.13,
     "LTV_app_date": "2026-11-30",
     "LTV_app_fresh": false,
     "LTV_app_stale": true,
     "LTV_app_age_days": 23,
     "LTV_app_gap_pp": 0.0,
-    "維持率_自算_pct": 194.93,
+    "維持率_自算_pct": 195.27,
     "維持率_App_pct": 195.58,
     "維持率_銀行通知_pct": 195.57,
-    "維持率_差異_pp": 0.65,
+    "維持率_差異_pp": 0.31,
     "需補截圖提醒": false,
     "LTV_來源": "self_calc",
     "階段": "警戒",
@@ -7753,8 +7753,8 @@
     "加碼許可": false,
     "政策停止線_pct": 53.0,
     "追繳參考_pct": 70.0,
-    "距停止線_pct": 1.7,
-    "池值可跌_pct": -3.21,
+    "距停止線_pct": 1.79,
+    "池值可跌_pct": -3.37,
     "通過": true,
     "觸追繳": false,
     "語意": "內部投資停止線（= thresholds.ltv分級_pct.黃上限），**非銀行追繳線**；銀行追繳線以追繳參考值暫作壓力測試（待銀行書面）",
@@ -7844,12 +7844,12 @@
    },
    "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）"
   },
-  "reason": "讀值日 2026-12-22（落後 1 個交易日／日曆 1 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）",
+  "reason": "讀值日 2026-12-21（落後 2 個交易日／日曆 2 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 限額狀態 SUSPENDED：R4 Σ成分 11,501,130 ≠ 池 11,520,862",
   "source": "sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）"
  },
  "redline_policy": {
   "policy": "REDLINE_LONG_DURATION_POLICY",
-  "streak_days": 81,
+  "streak_days": 82,
   "stage": 4,
   "階段區間": "60–∞ 天",
   "應做事項": "CIO 必須重新審查「原本解凍邏輯是否仍適用」",
