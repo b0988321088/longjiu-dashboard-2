@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-24T00:12:28+08:00",
+ "bundle_generated_at": "2026-12-24T00:13:50+08:00",
  "bundle_date": "2026-12-24",
  "summary": {
   "domains_total": 8,
