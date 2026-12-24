@@ -675,3 +675,16 @@ w("</body></html>")
 out_path = BASE / f"penetration_report_{today}.html"
 out_path.write_text("\n".join(lines), encoding="utf-8")
 print(f"✅ {out_path.name} ({len(''.join(lines)):,} bytes)")
+
+# 2026-12-24 修：hub_penetration.html 是唯一連到 penetration_report_<T>.html 的頁面，
+# 但它只跟著 sync_all 重建 → 停在 12-22，當日報告沒有入口（線上 404 事故的上游）。
+# 本檔是穿透報告的唯一寫入者，寫完順手重建 Hub：不新增腳本、不新增排程、不靠人手動跑。
+try:
+    import subprocess as _sp
+    import sys as _sys
+    _hub = _sp.run([_sys.executable, str(BASE / "build_hub_pages.py")],
+                   capture_output=True, text=True, timeout=120, cwd=str(BASE))
+    print(f"  Hub 中繼頁重建 rc={_hub.returncode}"
+          + ("" if _hub.returncode == 0 else f"｜{(_hub.stdout or _hub.stderr or '').strip()[:160]}"))
+except Exception as _e:  # noqa: BLE001
+    print(f"⚠️ Hub 中繼頁重建異常（不影響穿透報告本體）：{_e}")
