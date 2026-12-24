@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-24T08:46:35+08:00",
+ "bundle_generated_at": "2026-12-24T22:38:20+08:00",
  "bundle_date": "2026-12-24",
  "summary": {
   "domains_total": 8,
@@ -27,16 +27,16 @@
    "payload": {
     "燈號": "🔴 紅燈",
     "主觸發": {
-     "US30Y": 5.426,
-     "VIX": 15.68,
+     "US30Y": 5.423,
+     "VIX": 15.58,
      "說明": "巴菲特/CPI 待外部數據源（None 不觸發、不阻斷）"
     },
     "輔助因子": {
-     "USD/TWD": 33.103167,
-     "XAU黃金": 3641.399902,
-     "黃金20日%": -0.273868,
-     "WTI原油": 81.18,
-     "10Y/2Y": "5.03/4.34"
+     "USD/TWD": 33.098555,
+     "XAU黃金": 3656.699951,
+     "黃金20日%": 2.661502,
+     "WTI原油": 80.610001,
+     "10Y/2Y": "5.03/4.33"
     },
     "輔助因子_已停用": [
      "科技穿透曝險"
@@ -44,11 +44,11 @@
     "情境評分TOP3": [
      {
       "名稱": "美元信用壓力",
-      "分數": 50.4
+      "分數": 55.3
      },
      {
       "名稱": "確定收益輪動",
-      "分數": 33.3
+      "分數": 36.2
      },
      {
       "名稱": "科技重新定價",
@@ -97,7 +97,7 @@
       "說明": "引擎已鎖偏移上限"
      }
     ],
-    "風險敘述": "美債：US30Y 5.43%（10Y 5.03% 上行）— 長天期殖利率持續走高，反映美債供給壓力、美元信用受市場質疑，連動債券價格壓力。 黃金 20日 -0.3%（現價 3641）— 區間。 WTI 20日 +1.3%（現價 81.2）— 地緣/供給衝擊觀察。"
+    "風險敘述": "美債：US30Y 5.42%（10Y 5.03% 上行）— 長天期殖利率持續走高，反映美債供給壓力、美元信用受市場質疑，連動債券價格壓力。 黃金 20日 +2.7%（現價 3657）— 區間。 WTI 20日 -1.8%（現價 80.6）— 地緣/供給衝擊觀察。"
    },
    "payload_origin": "source"
   },
@@ -230,13 +230,12 @@
     "report_base_date": "2026-12-24",
     "status": "BLOCKED",
     "layers": {
-     "L1_market": "DEGRADED",
+     "L1_market": "PASS",
      "L2_financial": "BLOCKED",
      "L3_narrative": "PASS"
     },
     "market_conclusion_allowed": false,
     "reasons": [
-     "市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）",
      "台股：估值日落後（2026-12-23）→ 標示最後有效日期",
      "基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App）': '2026-12-22', '證券': '2026-12-23', '第一金（FJ33 摩根多重收益）': '2026-12-22'}）→ 標示最後有效日期",
      "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期",
@@ -426,107 +425,107 @@
    "label": "基金估值",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-22",
-   "lag_days": 2,
-   "generated_at": "2026-12-23",
+   "source_as_of": "2026-12-23",
+   "lag_days": 1,
+   "generated_at": "2026-12-24",
    "source_files": [
-    "fund_nav_2026-12-23.json"
+    "fund_nav_2026-12-24.json"
    ],
    "payload": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "fx_usd_twd": 33.108,
     "fx_date": "2026-12-22",
     "fx_note": "每日自動更新（snapshot.fx_rates／tools/fx_daily_update.py；Yahoo TWD=X 收盤）",
-    "nav_oldest": "2026-12-22",
+    "nav_oldest": "2026-12-23",
     "navs": {
-     "acyt162": {
-      "name": "元大高股息龍頭B配息",
-      "nav": 18.96,
-      "nav_date": "2026-12-23",
-      "ok": false,
-      "ref_nav": 20.82
-     },
-     "mmg55": {
-      "name": "M&G入息A(美元避險月配)F",
-      "nav": 74.3811,
-      "nav_date": "2026-12-22",
-      "ok": false,
-      "ref_nav": 75.4854
-     },
      "shzv6": {
       "name": "貝萊德世界黃金A10美元",
-      "nav": 24.7,
-      "nav_date": "2026-12-22",
+      "nav": 24.67,
+      "nav_date": "2026-12-23",
       "ok": false,
       "ref_nav": 25.85
      },
-     "jfzn3": {
-      "name": "摩根多重收益A股(美元對沖穩月配)",
-      "nav": 69.9,
-      "nav_date": "2026-12-22",
+     "mmg55": {
+      "name": "M&G入息A(美元避險月配)F",
+      "nav": 74.6203,
+      "nav_date": "2026-12-23",
       "ok": false,
-      "ref_nav": 70.82
-     },
-     "mmg23": {
-      "name": "M&G入息A(美元避險月配)",
-      "nav": 9.9258,
-      "nav_date": "2026-12-22",
-      "ok": false,
-      "ref_nav": 10.056
-     },
-     "pima1": {
-      "name": "PIMCO收益增長M(月收息強化)",
-      "nav": 12.36,
-      "nav_date": "2026-12-22",
-      "ok": true,
-      "ref_nav": 12.42
+      "ref_nav": 75.4854
      },
      "ac0050": {
       "name": "元大台灣卓越50",
-      "nav": 86.96,
-      "nav_date": "2026-12-23",
+      "nav": 89.08,
+      "nav_date": "2026-12-24",
       "ok": false,
       "ref_nav": 90.1596
      },
+     "pima1": {
+      "name": "PIMCO收益增長M(月收息強化)",
+      "nav": 12.41,
+      "nav_date": "2026-12-23",
+      "ok": true,
+      "ref_nav": 12.42
+     },
+     "jfzn3": {
+      "name": "摩根多重收益A股(美元對沖穩月配)",
+      "nav": 70.11,
+      "nav_date": "2026-12-23",
+      "ok": false,
+      "ref_nav": 70.82
+     },
+     "acyt162": {
+      "name": "元大高股息龍頭B配息",
+      "nav": 19.07,
+      "nav_date": "2026-12-24",
+      "ok": false,
+      "ref_nav": 20.82
+     },
      "tlz64": {
       "name": "安聯收益成長AM(美元)",
-      "nav": 7.8984,
-      "nav_date": "2026-12-22",
+      "nav": 7.9198,
+      "nav_date": "2026-12-23",
       "ok": true,
       "ref_nav": 7.9765
+     },
+     "mmg23": {
+      "name": "M&G入息A(美元避險月配)",
+      "nav": 9.9576,
+      "nav_date": "2026-12-23",
+      "ok": true,
+      "ref_nav": 10.056
      }
     },
     "accounts": {
      "allianz_a": {
-      "estimated_twd": 4184906.0,
+      "estimated_twd": 4198359.0,
       "truth_twd": 4874833.0,
-      "diff_twd": -689927.0,
-      "diff_pct": -14.15,
+      "diff_twd": -676474.0,
+      "diff_pct": -13.88,
       "coverage_pct": 85.9
      },
      "allianz_b": {
-      "estimated_twd": 477607.0,
+      "estimated_twd": 478901.0,
       "truth_twd": 2365548.0,
-      "diff_twd": -1887941.0,
-      "diff_pct": -79.81,
+      "diff_twd": -1886647.0,
+      "diff_pct": -79.76,
       "coverage_pct": 20.2
      },
      "firstjin": {
-      "estimated_twd": 0.0,
+      "estimated_twd": 1879479.0,
       "truth_twd": 1881254.0,
-      "diff_twd": -1881254.0,
-      "diff_pct": -100.0,
-      "coverage_pct": 0.0
+      "diff_twd": -1775.0,
+      "diff_pct": -0.09,
+      "coverage_pct": 100.0
      }
     },
     "total": {
-     "estimated_twd": 4662513.0,
+     "estimated_twd": 6556739.0,
      "truth_twd": 9121635.0,
-     "diff_twd": -4459122.0,
-     "diff_pct": -48.89,
-     "uncovered_truth_twd": 4453784,
-     "estimated_incl_truth_twd": 9116297,
-     "diff_incl_pct": -0.06
+     "diff_twd": -2564896.0,
+     "diff_pct": -28.12,
+     "uncovered_truth_twd": 2572530,
+     "estimated_incl_truth_twd": 9129269,
+     "diff_incl_pct": 0.08
     }
    },
    "payload_origin": "source"
@@ -543,16 +542,16 @@
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-24T08:46:17.945306+08:00",
-    "last_success_at": "2026-12-24T08:46:17.945306+08:00",
+    "last_run_at": "2026-12-24T22:35:20.205466+08:00",
+    "last_success_at": "2026-12-24T22:35:20.205466+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 1022,
+    "duration_ms": 3602,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-24T08:45:14.139974+08:00",
+    "snapshot_mtime": "2026-12-24T21:34:04.145878+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
@@ -631,13 +630,13 @@
    "level": "alert",
    "domain": "dis",
    "code": "MARKET_CONCLUSION_BLOCKED",
-   "message": "資料完整性 BLOCKED → 市場結論不得發布（市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）, 台股：估值日落後（2026-12-23）→ 標示最後有效日期, 基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般）"
+   "message": "資料完整性 BLOCKED → 市場結論不得發布（台股：估值日落後（2026-12-23）→ 標示最後有效日期, 基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App））"
   },
   {
    "level": "warn",
    "domain": "valuation",
    "code": "ESTIMATE_GAP",
-   "message": "估值覆蓋差 -48.89%（未覆蓋 4453784）"
+   "message": "估值覆蓋差 -28.12%（未覆蓋 2572530）"
   }
  ],
  "excluded": [
