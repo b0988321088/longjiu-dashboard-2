@@ -248,6 +248,14 @@ def today_deliverable_links(base=".", date_str: str | None = None) -> set:
         # （外站排除、.. 穿越拒絕、%XX 解碼、路徑正規化）與 set 去重保證。
         out |= html_links(rep)
     out.discard("")
+    # 2026-12-24 修（22:45 收工檢查 ② 連結檢查固定要求當日 4 檔：daily_report_v2／index／
+    # asset_diff／penetration_report）。penetration_report_<T>.html 目前沒有任何頁面連結它 →
+    # 不在上面集合 → 22:38 收尾漏收 → 檔案只在工作區、Pages 404（12-24 實際發生）。
+    # 判準收斂在此：稽核期望的當日交付檔「存在就納入」，讓收尾與稽核共用同一份定義。
+    for _stem in ("daily_report_v2", "asset_diff", "penetration_report"):
+        _cand = f"{_stem}_{date_str}.html"
+        if (b / _cand).is_file():
+            out.add(_cand)
     return out
 
 
