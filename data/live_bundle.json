@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-24T08:46:14+08:00",
+ "bundle_generated_at": "2026-12-24T08:46:35+08:00",
  "bundle_date": "2026-12-24",
  "summary": {
   "domains_total": 8,
@@ -535,24 +535,24 @@
    "label": "驗證器心跳",
    "max_lag_days": 1,
    "status": "ok",
-   "source_as_of": "2026-12-23",
-   "lag_days": 1,
-   "generated_at": "2026-12-23",
+   "source_as_of": "2026-12-24",
+   "lag_days": 0,
+   "generated_at": "2026-12-24",
    "source_files": [
     "data/verifier_heartbeat.json"
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-23T22:35:21.792000+08:00",
-    "last_success_at": "2026-12-23T22:35:21.792000+08:00",
+    "last_run_at": "2026-12-24T08:46:17.945306+08:00",
+    "last_success_at": "2026-12-24T08:46:17.945306+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 2371,
+    "duration_ms": 1022,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-23T21:45:15.764707+08:00",
+    "snapshot_mtime": "2026-12-24T08:45:14.139974+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
