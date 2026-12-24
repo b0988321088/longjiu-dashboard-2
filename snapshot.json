@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T07:01:32.341513",
+ "generated_at": "2026-12-24T21:34:04.132149",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-24",
  "total_assets": 25740865,
@@ -10565,11 +10565,11 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-23 16:10:09",
-  "last_date": "2026-12-23",
-  "usd_twd": 33.082,
-  "r1_pct": 0.2,
-  "r5_pct": -0.07,
+  "updated_at": "2026-12-24 16:10:08",
+  "last_date": "2026-12-24",
+  "usd_twd": 33.02,
+  "r1_pct": -0.18,
+  "r5_pct": -0.14,
   "high_60d": 33.189,
   "low_60d": 31.751,
   "usd_exposure_twd": 16345449,
@@ -10979,32 +10979,32 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-23",
-  "nav_basis_date": "2026-12-23",
-  "estimated_incl_truth_twd": 9116297,
+  "as_of": "2026-12-24",
+  "nav_basis_date": "2026-12-24",
+  "estimated_incl_truth_twd": 9129269,
   "truth_twd": 9121635.0,
-  "diff_twd": -5338.0,
-  "diff_pct": -0.06,
-  "coverage_pct": 51.2,
-  "uncovered_truth_twd": 4453784,
+  "diff_twd": 7634.0,
+  "diff_pct": 0.08,
+  "coverage_pct": 71.8,
+  "uncovered_truth_twd": 2572530,
   "accounts": {
    "allianz_a": {
-    "estimated_twd": 4184906.0,
+    "estimated_twd": 4198359.0,
     "truth_twd": 4874833.0,
-    "diff_pct": -14.15,
+    "diff_pct": -13.88,
     "coverage_pct": 85.9
    },
    "allianz_b": {
-    "estimated_twd": 477607.0,
+    "estimated_twd": 478901.0,
     "truth_twd": 2365548.0,
-    "diff_pct": -79.81,
+    "diff_pct": -79.76,
     "coverage_pct": 20.2
    },
    "firstjin": {
-    "estimated_twd": 0.0,
+    "estimated_twd": 1879479.0,
     "truth_twd": 1881254.0,
-    "diff_pct": -100.0,
-    "coverage_pct": 0.0
+    "diff_pct": -0.09,
+    "coverage_pct": 100.0
    }
   },
   "note": "每日以公開 NAV 推算保單價值；未取得 NAV 的檔以真值代入。主數字 insurance 仍為截圖真值，此欄僅供透明度與誤差追蹤。"
