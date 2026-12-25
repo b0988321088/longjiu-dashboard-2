@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-25T18:42:54+08:00",
+ "bundle_generated_at": "2026-12-25T22:41:47+08:00",
  "bundle_date": "2026-12-25",
  "summary": {
   "domains_total": 8,
@@ -32,7 +32,7 @@
      "說明": "巴菲特/CPI 待外部數據源（None 不觸發、不阻斷）"
     },
     "輔助因子": {
-     "USD/TWD": 33.098555,
+     "USD/TWD": 33.032038,
      "XAU黃金": 3646.699951,
      "黃金20日%": 3.136487,
      "WTI原油": 80.93,
@@ -44,11 +44,11 @@
     "情境評分TOP3": [
      {
       "名稱": "美元信用壓力",
-      "分數": 56.5
+      "分數": 57.4
      },
      {
       "名稱": "確定收益輪動",
-      "分數": 42.2
+      "分數": 36.2
      },
      {
       "名稱": "科技重新定價",
@@ -59,7 +59,7 @@
      {
       "項目": "台股 ≤15% 硬性上限",
       "通過": true,
-      "說明": "現況 12.0%"
+      "說明": "現況 11.9%"
      },
      {
       "項目": "不推薦 Lombard / 債券疊代",
@@ -427,24 +427,17 @@
    "status": "ok",
    "source_as_of": "2026-12-23",
    "lag_days": 2,
-   "generated_at": "2026-12-24",
+   "generated_at": "2026-12-25",
    "source_files": [
-    "fund_nav_2026-12-24.json"
+    "fund_nav_2026-12-25.json"
    ],
    "payload": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "fx_usd_twd": 33.108,
     "fx_date": "2026-12-22",
     "fx_note": "每日自動更新（snapshot.fx_rates／tools/fx_daily_update.py；Yahoo TWD=X 收盤）",
     "nav_oldest": "2026-12-23",
     "navs": {
-     "shzv6": {
-      "name": "貝萊德世界黃金A10美元",
-      "nav": 24.67,
-      "nav_date": "2026-12-23",
-      "ok": false,
-      "ref_nav": 25.85
-     },
      "mmg55": {
       "name": "M&G入息A(美元避險月配)F",
       "nav": 74.6203,
@@ -452,26 +445,12 @@
       "ok": false,
       "ref_nav": 75.4854
      },
-     "ac0050": {
-      "name": "元大台灣卓越50",
-      "nav": 89.08,
-      "nav_date": "2026-12-24",
-      "ok": false,
-      "ref_nav": 90.1596
-     },
-     "pima1": {
-      "name": "PIMCO收益增長M(月收息強化)",
-      "nav": 12.41,
-      "nav_date": "2026-12-23",
-      "ok": true,
-      "ref_nav": 12.42
-     },
-     "jfzn3": {
-      "name": "摩根多重收益A股(美元對沖穩月配)",
-      "nav": 70.11,
+     "shzv6": {
+      "name": "貝萊德世界黃金A10美元",
+      "nav": 24.67,
       "nav_date": "2026-12-23",
       "ok": false,
-      "ref_nav": 70.82
+      "ref_nav": 25.85
      },
      "acyt162": {
       "name": "元大高股息龍頭B配息",
@@ -479,6 +458,13 @@
       "nav_date": "2026-12-24",
       "ok": false,
       "ref_nav": 20.82
+     },
+     "ac0050": {
+      "name": "元大台灣卓越50",
+      "nav": 89.08,
+      "nav_date": "2026-12-24",
+      "ok": false,
+      "ref_nav": 90.1596
      },
      "tlz64": {
       "name": "安聯收益成長AM(美元)",
@@ -493,14 +479,28 @@
       "nav_date": "2026-12-23",
       "ok": true,
       "ref_nav": 10.056
+     },
+     "jfzn3": {
+      "name": "摩根多重收益A股(美元對沖穩月配)",
+      "nav": 70.11,
+      "nav_date": "2026-12-23",
+      "ok": false,
+      "ref_nav": 70.82
+     },
+     "pima1": {
+      "name": "PIMCO收益增長M(月收息強化)",
+      "nav": 12.47,
+      "nav_date": "2026-12-24",
+      "ok": true,
+      "ref_nav": 12.42
      }
     },
     "accounts": {
      "allianz_a": {
-      "estimated_twd": 4198359.0,
+      "estimated_twd": 4206042.0,
       "truth_twd": 4874833.0,
-      "diff_twd": -676474.0,
-      "diff_pct": -13.88,
+      "diff_twd": -668791.0,
+      "diff_pct": -13.72,
       "coverage_pct": 85.9
      },
      "allianz_b": {
@@ -519,13 +519,13 @@
      }
     },
     "total": {
-     "estimated_twd": 6556739.0,
+     "estimated_twd": 6564422.0,
      "truth_twd": 9121635.0,
-     "diff_twd": -2564896.0,
-     "diff_pct": -28.12,
+     "diff_twd": -2557213.0,
+     "diff_pct": -28.03,
      "uncovered_truth_twd": 2572530,
-     "estimated_incl_truth_twd": 9129269,
-     "diff_incl_pct": 0.08
+     "estimated_incl_truth_twd": 9136952,
+     "diff_incl_pct": 0.17
     }
    },
    "payload_origin": "source"
@@ -542,16 +542,16 @@
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-25T17:34:10.442919+08:00",
-    "last_success_at": "2026-12-25T17:34:10.442919+08:00",
+    "last_run_at": "2026-12-25T22:41:43.723951+08:00",
+    "last_success_at": "2026-12-25T22:41:43.723951+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 875,
+    "duration_ms": 364,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-25T17:28:28.250540+08:00",
+    "snapshot_mtime": "2026-12-25T22:39:01.881929+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
@@ -642,7 +642,7 @@
    "level": "warn",
    "domain": "valuation",
    "code": "ESTIMATE_GAP",
-   "message": "估值覆蓋差 -28.12%（未覆蓋 2572530）"
+   "message": "估值覆蓋差 -28.03%（未覆蓋 2572530）"
   }
  ],
  "excluded": [
