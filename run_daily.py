@@ -3462,12 +3462,10 @@ def main():
 
     # === 寫入記憶 ===
     try:
-        from memory_helper import add_memory
-        # 2026-10-02（pending「日誌／記憶條目停止嵌入浮動金額」）：不再把當日金額寫進記憶／日誌行
-        #   —— 金額一旦入帳或校正，日誌行就成了舊值，會讓 check_dashboard_stale 與跨報告閘門誤報。
-        #   記憶只登錄「已產出」事實，數字一律現讀 snapshot（單一真值）。
-        add_memory("Hermes", f"日報{TODAY}", "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）")
-        add_memory("Hermes", f"資產穿透{TODAY}", "已產出（五桶市值見 snapshot.penetration.actual_twd）")
+        from memory_helper import record_produced as _record_produced
+        # 2026-12-25：改共用入口（原兩行 add_memory 只在這裡，晨間走 regenerate_report.py 就漏寫）
+        _record_produced("daily", TODAY)
+        _record_produced("penetration", TODAY)
     except Exception as _me:
         print(f"  ⚠️ 記憶寫入失敗: {_me}")
 

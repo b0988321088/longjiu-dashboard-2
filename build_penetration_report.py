@@ -676,6 +676,14 @@ out_path = BASE / f"penetration_report_{today}.html"
 out_path.write_text("\n".join(lines), encoding="utf-8")
 print(f"✅ {out_path.name} ({len(''.join(lines)):,} bytes)")
 
+# 2026-12-25 修（CIO 復盤）：穿透產出事實入庫 — 原本只寫在 run_daily.main()，本檔不寫
+# → 決策檔「資產穿透<日>」自動條目自 12/23 起斷點。去重鍵＝同日同任務，重跑安全。
+try:
+    from memory_helper import record_produced as _record_produced
+    _record_produced("penetration", today)
+except Exception as _me:  # noqa: BLE001
+    print(f"⚠️ 穿透產出入庫失敗（不影響報告本體）：{_me}")
+
 # 2026-12-24 修：hub_penetration.html 是唯一連到 penetration_report_<T>.html 的頁面，
 # 但它只跟著 sync_all 重建 → 停在 12-22，當日報告沒有入口（線上 404 事故的上游）。
 # 本檔是穿透報告的唯一寫入者，寫完順手重建 Hub：不新增腳本、不新增排程、不靠人手動跑。

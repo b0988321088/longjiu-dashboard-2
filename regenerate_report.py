@@ -468,6 +468,14 @@ except Exception:
     pass
 OUT.write_text(public_mask.scrub(close_html_tail(html)), encoding="utf-8")  # 2026-10-12 資安處置：公開面遮蔽
 
+# 2026-12-25 修（CIO 復盤：決策自動入庫停更 12/24–12/25）：日報產出事實改由共用入口入庫。
+# 原只寫在 run_daily.main()，但晨間產線走本檔 → 條目斷點；去重鍵＝同日同任務，重跑安全。
+try:
+    from memory_helper import record_produced as _record_produced
+    _record_produced("daily", TODAY)
+except Exception as _me:  # noqa: BLE001
+    print(f"  ⚠️ 日報產出入庫失敗（不影響產出）：{_me}")
+
 # 9a. 淨資產拆解自動更新（2026-09-03：儀表板 net_worth_weekly_breakdown 從 DB 真值算，
 #     冪等 — 已是最新窗口即略過；週五深度審查 LLM 覆核可再細分成本）
 try:

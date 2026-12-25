@@ -127,6 +127,31 @@ def add_memory(agent: str, task: str, summary: str, status: str = "completed",
     print(f"  🧠 記憶已寫入: [{agent}] {task}")
     return entry["id"]
 
+def record_produced(kind: str, today: str, path=None):
+    """產線「已產出」事實入庫（去重）— 單一入口，供所有 producer 呼叫。
+
+    2026-12-25 修：原本這兩筆只寫在 run_daily.main()（日報／資產穿透），但日報自 12 月起
+    走 regenerate_report.py、穿透走 build_penetration_report.py → 兩支都不寫 → 決策檔自動條目
+    自 12/23 14:35 起斷點 2 天（CIO 復盤：12/24–12/25 缺 4 筆）。
+    去重鍵＝同日同任務同摘要（add_memory 內建），所以多支 producer 重複呼叫安全。
+    kind: 'daily'（日報）｜'penetration'（資產穿透）
+    """
+    if kind == "daily":
+        task = f"日報{today}"
+        summary = "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+    elif kind == "penetration":
+        task = f"資產穿透{today}"
+        summary = "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+    else:
+        raise ValueError(f"record_produced: 未知 kind={kind!r}（只收 daily／penetration）")
+    try:
+        return add_memory("Hermes", task, summary) if path is None else add_memory(
+            "Hermes", task, summary, path=path)
+    except Exception as e:                                  # noqa: BLE001
+        print(f"  ⚠️ 產出記憶入庫失敗（不影響產出）：{type(e).__name__}: {e}")
+        return None
+
+
 if __name__ == "__main__":
     # 測試
     add_memory("Hermes", "測試", "記憶寫入工具測試")
