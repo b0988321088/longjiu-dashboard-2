@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25 09:59",
+ "generated_at": "2026-12-25 14:32",
  "month": "2026-12",
  "period": {
   "start": "2026-12-01",
@@ -15,11 +15,11 @@
  },
  "equity": {
   "liab_start": 30912744.0,
-  "liab_end": 30890628.0,
-  "liab_chg": -22116.0,
+  "liab_end": 30891556.0,
+  "liab_chg": -21188.0,
   "net_worth_start": -5173325.0,
-  "net_worth_end": -5109903.0,
-  "net_worth_chg": 63422.0,
+  "net_worth_end": -5110831.0,
+  "net_worth_chg": 62494.0,
   "alignment": {
    "applied": false,
    "baseline_raw": "2026-11-30",
