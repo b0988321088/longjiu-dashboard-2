@@ -1,12 +1,12 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-24T23:30:06+08:00",
- "bundle_date": "2026-12-24",
+ "bundle_generated_at": "2026-12-25T10:02:24+08:00",
+ "bundle_date": "2026-12-25",
  "summary": {
   "domains_total": 8,
-  "ok": 8,
-  "stale": 0,
+  "ok": 7,
+  "stale": 1,
   "expired": 0,
   "missing_or_error": 0,
   "last_good_used": 0,
@@ -18,24 +18,24 @@
    "label": "宏觀燈號",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-24",
+   "source_as_of": "2026-12-25",
    "lag_days": 0,
-   "generated_at": "2026-12-24",
+   "generated_at": "2026-12-25",
    "source_files": [
-    "macro_regime_2026-12-24.json"
+    "macro_regime_2026-12-25.json"
    ],
    "payload": {
     "燈號": "🔴 紅燈",
     "主觸發": {
-     "US30Y": 5.423,
-     "VIX": 15.58,
+     "US30Y": 5.432,
+     "VIX": 14.82,
      "說明": "巴菲特/CPI 待外部數據源（None 不觸發、不阻斷）"
     },
     "輔助因子": {
      "USD/TWD": 33.098555,
-     "XAU黃金": 3656.699951,
-     "黃金20日%": 2.661502,
-     "WTI原油": 80.610001,
+     "XAU黃金": 3646.699951,
+     "黃金20日%": 3.136487,
+     "WTI原油": 80.93,
      "10Y/2Y": "5.03/4.33"
     },
     "輔助因子_已停用": [
@@ -44,15 +44,15 @@
     "情境評分TOP3": [
      {
       "名稱": "美元信用壓力",
-      "分數": 55.3
+      "分數": 56.5
      },
      {
       "名稱": "確定收益輪動",
-      "分數": 36.2
+      "分數": 42.2
      },
      {
       "名稱": "科技重新定價",
-      "分數": 11.8
+      "分數": 5.8
      }
     ],
     "硬性約束": [
@@ -97,7 +97,7 @@
       "說明": "引擎已鎖偏移上限"
      }
     ],
-    "風險敘述": "美債：US30Y 5.42%（10Y 5.03% 上行）— 長天期殖利率持續走高，反映美債供給壓力、美元信用受市場質疑，連動債券價格壓力。 黃金 20日 +2.7%（現價 3657）— 區間。 WTI 20日 -1.8%（現價 80.6）— 地緣/供給衝擊觀察。"
+    "風險敘述": "美債：US30Y 5.43%（10Y 5.03% 上行）— 長天期殖利率持續走高，反映美債供給壓力、美元信用受市場質疑，連動債券價格壓力。 黃金 20日 +3.1%（現價 3647）— 區間。 WTI 20日 -3.3%（現價 80.9）— 地緣/供給衝擊觀察。"
    },
    "payload_origin": "source"
   },
@@ -105,7 +105,7 @@
    "label": "回撤歸因",
    "max_lag_days": 5,
    "status": "ok",
-   "source_as_of": "2026-12-24",
+   "source_as_of": "2026-12-25",
    "lag_days": 0,
    "generated_at": null,
    "source_files": [
@@ -115,16 +115,16 @@
     "month": "2026-12",
     "period": {
      "start": "2026-11-30",
-     "end": "2026-12-24",
-     "days": 19
+     "end": "2026-12-25",
+     "days": 20
     },
     "assets": {
      "start": 25739419.0,
-     "end": 25740865.0,
-     "chg": 1446.0,
-     "pct": 0.005618,
+     "end": 25780725.0,
+     "chg": 41306.0,
+     "pct": 0.160478,
      "net_worth_start": -5173325.0,
-     "net_worth_end": -5149763.0,
+     "net_worth_end": -5109903.0,
      "liab_end": 30890628.0
     },
     "peak": {
@@ -147,10 +147,10 @@
      {
       "label": "證券（台股／美股 ETF、個股）",
       "start": 2564480.0,
-      "end": 2364830.0,
-      "chg": -199650.0,
-      "pct": -7.785204,
-      "share": 93.310962
+      "end": 2404690.0,
+      "chg": -159790.0,
+      "pct": -6.230893,
+      "share": 91.779532
      },
      {
       "label": "平台基金（國泰直購＋鉅亨）",
@@ -165,7 +165,7 @@
       "end": 8968643.0,
       "chg": -14312.0,
       "pct": -0.159324,
-      "share": 6.689038
+      "share": 8.220468
      }
     ],
     "attrib_closure_gap": 0.0
@@ -176,41 +176,41 @@
    "label": "TWR 一致性",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-24",
+   "source_as_of": "2026-12-25",
    "lag_days": 0,
-   "generated_at": "2026-12-24",
+   "generated_at": "2026-12-25",
    "source_files": [
-    "twr_consistency_2026-12-24.json"
+    "twr_consistency_2026-12-25.json"
    ],
    "payload": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "mode": "advisory",
     "result": "PASS",
     "exit_code": 0,
     "canonical": {
      "ym": "2026-12",
-     "asof": "2026-12-24",
-     "twr_pct": -0.608229,
+     "asof": "2026-12-25",
+     "twr_pct": -0.439812,
      "twr_reliable": true,
-     "days": 24,
-     "snap_date": "2026-12-24"
+     "days": 25,
+     "snap_date": "2026-12-25"
     },
     "diff_pp": 0.0,
     "checks": [
      {
       "id": "A_SOURCE",
       "status": "PASS",
-      "detail": "2026-12 TWR -0.61%（asof 2026-12-24、24 個估值日）"
+      "detail": "2026-12 TWR -0.44%（asof 2026-12-25、25 個估值日）"
      },
      {
       "id": "B_PERF_PAGE",
       "status": "PASS",
-      "detail": "-0.6082%（asof 2026-12-24）"
+      "detail": "-0.4398%（asof 2026-12-25）"
      },
      {
       "id": "C_DAILY_PAGE",
       "status": "PASS",
-      "detail": "-0.61%"
+      "detail": "-0.44%"
      }
     ]
    },
@@ -219,24 +219,25 @@
   "dis": {
    "label": "資料完整性",
    "max_lag_days": 2,
-   "status": "ok",
+   "status": "stale",
    "source_as_of": "2026-12-22",
-   "lag_days": 2,
-   "generated_at": "2026-12-24",
+   "lag_days": 3,
+   "generated_at": "2026-12-25",
    "source_files": [
-    "dis_status_2026-12-24.json"
+    "dis_status_2026-12-25.json"
    ],
    "payload": {
-    "report_base_date": "2026-12-24",
+    "report_base_date": "2026-12-25",
     "status": "BLOCKED",
     "layers": {
-     "L1_market": "PASS",
+     "L1_market": "DEGRADED",
      "L2_financial": "BLOCKED",
      "L3_narrative": "PASS"
     },
     "market_conclusion_allowed": false,
     "reasons": [
-     "台股：估值日落後（2026-12-23）→ 標示最後有效日期",
+     "市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）",
+     "台股：估值日落後（2026-12-24）→ 標示最後有效日期",
      "基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App）': '2026-12-22', '證券': '2026-12-23', '第一金（FJ33 摩根多重收益）': '2026-12-22'}）→ 標示最後有效日期",
      "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期",
      "現金：估值日落後（2026-12-22）→ 標示最後有效日期"
@@ -245,7 +246,7 @@
      {
       "key": "tw_securities",
       "label": "台股",
-      "value": "2026-12-23",
+      "value": "2026-12-24",
       "status": "DEGRADED",
       "tier": "core"
      },
@@ -296,7 +297,7 @@
    "max_lag_days": 3,
    "status": "ok",
    "source_as_of": "2026-12-23",
-   "lag_days": 1,
+   "lag_days": 2,
    "generated_at": null,
    "source_files": [
     "radar_state.json"
@@ -426,7 +427,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-23",
-   "lag_days": 1,
+   "lag_days": 2,
    "generated_at": "2026-12-24",
    "source_files": [
     "fund_nav_2026-12-24.json"
@@ -535,7 +536,7 @@
    "max_lag_days": 1,
    "status": "ok",
    "source_as_of": "2026-12-24",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": "2026-12-24",
    "source_files": [
     "data/verifier_heartbeat.json"
@@ -562,14 +563,14 @@
    "label": "穿透",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-24",
+   "source_as_of": "2026-12-25",
    "lag_days": 0,
    "generated_at": null,
    "source_files": [
     "snapshot.json"
    ],
    "payload": {
-    "updated_at": "2026-12-24",
+    "updated_at": "2026-12-25",
     "targets": {
      "台股市值型": 12,
      "美股市值型": 35,
@@ -587,27 +588,27 @@
     },
     "actual_pct": {
      "台股市值型成長": 12.0,
-     "美股市值型成長": 37.1,
+     "美股市值型成長": 37.0,
      "防守型配息": 17.0,
      "債券": 25.4,
      "現金/安全網": 8.6,
      "黃金": 0.0,
      "美股市值型成長_科技": 13.8,
-     "美股市值型成長_非科技": 23.3
+     "美股市值型成長_非科技": 23.2
     },
     "actual_twd": {
-     "台股市值型成長": 3077353,
-     "美股市值型成長": 9539667,
-     "防守型配息": 4363107,
-     "債券": 6543315,
+     "台股市值型成長": 3106273,
+     "美股市值型成長": 9540517,
+     "防守型配息": 4372997,
+     "債券": 6543515,
      "現金/安全網": 2217422,
      "黃金": 0,
-     "美股市值型成長_科技": 3549773,
-     "美股市值型成長_非科技": 5989894
+     "美股市值型成長_科技": 3550045,
+     "美股市值型成長_非科技": 5990472
     },
     "gaps": {
      "台股市值型成長": 0.0,
-     "美股市值型成長": 2.1,
+     "美股市值型成長": 2.0,
      "防守型配息": 5.0,
      "債券及安全現金": -6.0,
      "黃金": -1.0,
@@ -620,17 +621,23 @@
     "restricted_cash": 900000,
     "cash_in_transit": 1,
     "pending_receivables": 0,
-    "total_assets": 25740865
+    "total_assets": 25780725
    },
    "payload_origin": "source"
   }
  },
  "alerts": [
   {
+   "level": "warn",
+   "domain": "dis",
+   "code": "STALE",
+   "message": "來源日 2026-12-22，落後 3 天"
+  },
+  {
    "level": "alert",
    "domain": "dis",
    "code": "MARKET_CONCLUSION_BLOCKED",
-   "message": "資料完整性 BLOCKED → 市場結論不得發布（台股：估值日落後（2026-12-23）→ 標示最後有效日期, 基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App））"
+   "message": "資料完整性 BLOCKED → 市場結論不得發布（市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）, 台股：估值日落後（2026-12-24）→ 標示最後有效日期, 基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般）"
   },
   {
    "level": "warn",
