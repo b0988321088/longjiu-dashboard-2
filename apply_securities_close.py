@@ -26,7 +26,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
@@ -96,6 +96,23 @@ def tpex_close(code: str, target: date):
             except Exception:
                 return None
     return None
+
+
+def last_trading_day(d: date) -> date:
+    """2026-12-25 修：目標日無收盤（國定假日／尚未收盤）→ 往回找最近有官方收盤的交易日。
+
+    實踩：12/25（行憲紀念日，休市）跑 07:00 產線，target=今天 → TWSE 查無 12/25 → 全部落到
+    Yahoo 備援，而 Yahoo 台股多半慢一天回 12/23（0050 87.05，官方 12/24 收盤 89.25）→
+    securities.price_date 停在 12/23 → date_integrity 市場層「落後 2 個交易日 → BLOCKED」
+    → 閘門擋推，整班日報/儀表板/差異分析全未上線。改為先用官方資料找最近交易日，再據此抓價。
+    """
+    for back in range(0, 8):
+        t = d - timedelta(days=back)
+        if t.weekday() >= 5:
+            continue
+        if twse_close("2330", t):      # 台積電＝曆法代理（上市、每日有成交）
+            return t
+    return d
 
 
 def yahoo_close(code: str, target: date):
@@ -170,6 +187,12 @@ def main() -> int:
     ap.add_argument("--sync", action="store_true", help="寫入後跑 check_securities_integrity＋four_source_sync＋regenerate_report")
     a = ap.parse_args()
     target = datetime.strptime(a.date, "%Y-%m-%d").date()
+    if not a.intraday:
+        # 2026-12-25 修：假日／未收盤日往回找最近交易日，避免落到慢一天的 Yahoo 備援
+        _eff = last_trading_day(target)
+        if _eff != target:
+            print(f"📅 目標日 {target}（無官方收盤）→ 改抓最近交易日 {_eff}")
+        target = _eff
 
     snap = json.loads(SNAP.read_text(encoding="utf-8"))
     holds = snap.get("holdings") or []

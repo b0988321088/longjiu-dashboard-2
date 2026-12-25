@@ -3134,6 +3134,21 @@ def reconcile_month_derived() -> list[str]:
         changes.append(f"passive_income.dividend_actual_sum {_div_old:,.0f} → {_div_new:,.0f}")
         _pi["dividend_actual_sum"] = _div_new
 
+    # 2026-12-25 修（同類第三個；實踩 12/24 洲際W 33,000 入帳後只更新頂層）：
+    # rent_monthly_actual 也只有月初寫入者 → 頂層 57,000、passive_income 仍 24,000
+    # → passive_caliber.scenarios 的「當月實收被動收入」少 33,000（222,629 vs 頁面 255,629）
+    # → check_dividend_caliber「差異分析：被動收入成對＝現算」FAIL 擋下 12-25 07:00 整班。
+    _rent_new = float(_vals.get("rent_monthly_actual") or 0)
+    _rent_old = float(_snap.get("rent_monthly_actual") or 0)
+    if abs(_rent_old - _rent_new) > 0.5:
+        changes.append(f"rent_monthly_actual（當月房租實收）{_rent_old:,.0f} → {_rent_new:,.0f}")
+        _snap["rent_monthly_actual"] = _rent_new
+    _pi_rent_new = float(_vals.get("pi_rent_monthly_actual") or 0)
+    _pi_rent_old = float(_pi.get("rent_monthly_actual") or 0)
+    if abs(_pi_rent_old - _pi_rent_new) > 0.5:
+        changes.append(f"passive_income.rent_monthly_actual {_pi_rent_old:,.0f} → {_pi_rent_new:,.0f}")
+        _pi["rent_monthly_actual"] = _pi_rent_new
+
     if changes:
         try:
             _p.write_text(json.dumps(_snap, ensure_ascii=False, indent=1), encoding="utf-8")
