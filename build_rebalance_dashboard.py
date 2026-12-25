@@ -901,6 +901,18 @@ def main():
     # 2026-09-29 修：撥款入帳後仍顯示「未質押」＝標籤與狀態脫鉤（使用者抓包）
     _pfx = "已質押" if _pf.pledge_facts(s)["已撥款"] else "未質押"
     ltv_txt = f"{_pfx}（{_pf.pledge_status_line(style='card')}）"
+    # 2026-12-25 使用者核准：留停防線（掛既有 11/16 LTV 階段，不自建第二套門檻）
+    _sd = s.get("sabbatical_defense_20261225") or {}
+    _sdb_ladder = ""
+    if _sd:
+        _steps = "".join(
+            f'<div style="font-size:11.5px;color:#cbd5e1">· <b>{r.get("區段","")}</b> → {r.get("動作","")}</div>'
+            for r in (_sd.get("留停專屬動作") or [])
+        )
+        _sdb_ladder = (
+            '<div style="font-size:11.5px;color:#94a3b8;margin:0 0 6px">'
+            f'留停防線（{_sd.get("核准","")}｜沿用既有 LTV 階段）：{_sd.get("不動用","")}</div>{_steps}'
+        )
 
     # ── 本週乾粉輪動建議（Phase 3：讀 snapshot.rotation_recommendation + 交易計畫）──
     rot_html = ""
@@ -1240,6 +1252,7 @@ td {{ padding:7px 8px; border-bottom:1px solid #263449; }}
   </div>
   <div class="card"><h2>🛡️ 質押 / 風險紅線</h2>
     <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px">📌 {ltv_txt}</div>
+    {_sdb_ladder}
     <table><tr><th>指標</th><th class="num">現值</th><th class="num">紅線</th><th>狀態</th></tr>{risk_rows}</table>
   </div>
 </div>

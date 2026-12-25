@@ -306,6 +306,16 @@ def render(m: dict, lv: str, snap: dict) -> str:
                      f"（{_pay_t / usable:.2f} 倍）"
                      + ("（❗現金不足額）" if _pay_t > usable else "（現金足額）"))
         L.append("· 後收基金（富達 2029/8、B11 2029/9 前）不可低成本變現，緩衝只能靠現金或提前還本")
+
+    # ── 2026-12-25 使用者核准：留停／退休防線（掛既有 11/16 LTV 階段，不自建第二套門檻）──
+    _sd = snap.get("sabbatical_defense_20261225") or {}
+    if _sd and pool > 0 and loan > 0:
+        L.append("")
+        L.append(f"【留停防線】LTV {loan / pool * 100:.2f}%（沿用 2026-11-16 LTV 階段，不新增第二套門檻）")
+        for _row in (_sd.get("留停專屬動作") or []):
+            L.append(f"· {_row.get('區段')} → {_row.get('動作')}")
+        if _sd.get("不動用"):
+            L.append(f"· 不動用：{_sd['不動用']}")
     return "\n".join(L)
 
 
