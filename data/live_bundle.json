@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-25T10:02:24+08:00",
+ "bundle_generated_at": "2026-12-25T14:34:38+08:00",
  "bundle_date": "2026-12-25",
  "summary": {
   "domains_total": 8,
@@ -124,8 +124,8 @@
      "chg": 41306.0,
      "pct": 0.160478,
      "net_worth_start": -5173325.0,
-     "net_worth_end": -5109903.0,
-     "liab_end": 30890628.0
+     "net_worth_end": -5110831.0,
+     "liab_end": 30891556.0
     },
     "peak": {
      "date": "2026-12-04",
@@ -239,8 +239,7 @@
      "市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）",
      "台股：估值日落後（2026-12-24）→ 標示最後有效日期",
      "基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-22', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App）': '2026-12-22', '證券': '2026-12-23', '第一金（FJ33 摩根多重收益）': '2026-12-22'}）→ 標示最後有效日期",
-     "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期",
-     "現金：估值日落後（2026-12-22）→ 標示最後有效日期"
+     "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期"
     ],
     "items": [
      {
@@ -284,8 +283,8 @@
      {
       "key": "cash",
       "label": "現金",
-      "value": "2026-12-22",
-      "status": "DEGRADED",
+      "value": "2026-12-25",
+      "status": "PASS",
       "tier": "core"
      }
     ]
@@ -535,24 +534,24 @@
    "label": "驗證器心跳",
    "max_lag_days": 1,
    "status": "ok",
-   "source_as_of": "2026-12-24",
-   "lag_days": 1,
-   "generated_at": "2026-12-24",
+   "source_as_of": "2026-12-25",
+   "lag_days": 0,
+   "generated_at": "2026-12-25",
    "source_files": [
     "data/verifier_heartbeat.json"
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-24T23:30:01.757164+08:00",
-    "last_success_at": "2026-12-24T23:30:01.757164+08:00",
+    "last_run_at": "2026-12-25T10:02:27.794713+08:00",
+    "last_success_at": "2026-12-25T10:02:27.794713+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 827,
+    "duration_ms": 886,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-24T23:27:07.492150+08:00",
+    "snapshot_mtime": "2026-12-25T10:00:01.767972+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
