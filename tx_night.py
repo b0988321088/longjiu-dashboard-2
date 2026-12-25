@@ -27,6 +27,13 @@ BASE = Path(__file__).resolve().parent
 OUT_JSON = BASE / "data" / "tx_night.json"
 API = "https://mis.taifex.com.tw/futures/api/getQuoteList"
 UA = {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}
+# 2026-12-25 備援：期交所 MIS 開始擋 Cloudflare（HTTP 403 Just a moment…）
+# 備援① TradingView 掃描器（TAIFEX:TXF1!，延遲約 15 分鐘）— 夜盤時段即時性可接受，訊息會標來源
+TV_API = "https://scanner.tradingview.com/futures/scan"
+TV_SYMBOL = "TAIFEX:TXF1!"
+TV_COLS = ["close", "change", "change_abs", "high", "low", "open", "volume", "update_mode"]
+# 備援② 期交所 OpenAPI 日報（官方、T+1 發布，只能取到上一場）
+OAPI = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
 
 MONTH_LETTER = {c: i + 1 for i, c in enumerate("ABCDEFGHIJKL")}  # A=1 … L=12
 _SYM_RE = re.compile(r"^TXF([A-L])(\d)-([FM])$")
@@ -53,6 +60,112 @@ def _quote_list(market_type):
     req = urllib.request.Request(API, data=body, headers=UA)
     d = json.loads(urllib.request.urlopen(req, timeout=15, context=_ctx()).read().decode("utf-8", "replace"))
     return (d.get("RtData") or {}).get("QuoteList") or []
+
+
+def _tv_quote():
+    """備援①：TradingView 掃描器取近月台指期（延遲約 15 分鐘）。回傳與 _parse 同結構的 dict。"""
+    payload = {
+        "symbols": {"tickers": [TV_SYMBOL], "query": {"types": []}},
+        "columns": TV_COLS,
+    }
+    req = urllib.request.Request(
+        TV_API,
+        data=json.dumps(payload).encode(),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": UA["User-Agent"],
+            "Referer": "https://www.tradingview.com/",
+        },
+    )
+    d = json.loads(urllib.request.urlopen(req, timeout=20, context=_ctx()).read().decode("utf-8", "replace"))
+    rows = d.get("data") or []
+    if not rows:
+        raise RuntimeError("TradingView 無回傳")
+    v = dict(zip(TV_COLS, rows[0].get("d") or []))
+    if v.get("close") is None:
+        raise RuntimeError("TradingView 無收盤價")
+    now = dt.datetime.now()
+    mode = str(v.get("update_mode") or "")
+    delay = "延遲約 15 分鐘" if "delayed" in mode or "900" in mode else "即時"
+    return {
+        "sym": TV_SYMBOL,
+        "contract": "TX（連續近月）",
+        "sort_key": (9999, 12),
+        "last": v.get("close"),
+        "ref": (v["close"] - v["change_abs"]) if v.get("change_abs") is not None else None,
+        "diff": v.get("change_abs"),
+        "pct": v.get("change"),
+        "open": v.get("open"),
+        "high": v.get("high"),
+        "low": v.get("low"),
+        "vol": v.get("volume"),
+        "oi": None,
+        "date": f"{now:%Y%m%d}",
+        "time": f"{now:%H%M}",
+        "src": f"TradingView（{delay}）",
+        "approx": True,
+    }
+
+
+def _oapi_quote(session):
+    """備援②：期交所 OpenAPI 日報（官方、T+1）。session=「盤後」或「一般」，取近月單式。"""
+    req = urllib.request.Request(OAPI, headers={"User-Agent": UA["User-Agent"]})
+    rows = json.loads(urllib.request.urlopen(req, timeout=30, context=_ctx()).read().decode("utf-8", "replace"))
+    cand = []
+    for r in rows:
+        if (r.get("Contract") or "") != "TX" or (r.get("TradingSession") or "") != session:
+            continue
+        cm = str(r.get("ContractMonth(Week)") or "")
+        if "/" in cm or not cm.isdigit() or len(cm) != 6:
+            continue  # 只取單式近月，排除價差組合單
+        cand.append(r)
+    if not cand:
+        raise RuntimeError(f"OpenAPI 無 {session} 近月資料")
+    r = sorted(cand, key=lambda x: x["ContractMonth(Week)"])[0]
+    ymd = str(r.get("Date") or "")
+    ym = str(r["ContractMonth(Week)"])
+    return {
+        "sym": "TX-" + ("M" if session == "盤後" else "F"),
+        "contract": f"{ym[:4]}/{ym[4:6]}",
+        "sort_key": (int(ym[:4]), int(ym[4:6])),
+        "last": _num(r.get("Last")),
+        "ref": None,
+        "diff": _num(r.get("Change")),
+        "pct": _num(str(r.get("%") or "").replace("%", "")),
+        "open": _num(r.get("Open")),
+        "high": _num(r.get("High")),
+        "low": _num(r.get("Low")),
+        "vol": _num(r.get("Volume")),
+        "oi": None,
+        "date": ymd,
+        "time": "",
+        "src": f"期交所 OpenAPI 日報（{session}，T+1 官方）",
+        "approx": False,
+    }
+
+
+def _fetch(session_type):
+    """MIS 為主；403／失敗時依序退 TradingView（夜盤）、OpenAPI（官方上一場）。回傳 (quote, err)。"""
+    try:
+        q = _near([_parse(x) for x in _quote_list(session_type)])
+        if q:
+            q["src"] = "期交所 MIS"
+            q["approx"] = False
+            return q, ""
+        err = "期交所 MIS 無符合契約"
+    except Exception as e:
+        err = f"{type(e).__name__}: {str(e)[:60]}"
+    # 備援①（僅夜盤：TradingView 連續近月＝夜盤盤後走勢）
+    if session_type == 1:
+        try:
+            return _tv_quote(), f"MIS 失敗（{err}）→ 改用 TradingView"
+        except Exception as e2:
+            err = f"{err}；TradingView 也失敗（{str(e2)[:40]}）"
+    # 備援② OpenAPI（官方、上一場）
+    try:
+        return _oapi_quote("盤後" if session_type == 1 else "一般"), f"MIS 失敗（{err[:60]}）→ 改用期交所 OpenAPI（前一場）"
+    except Exception as e3:
+        return None, f"{err}；OpenAPI 也失敗（{str(e3)[:40]}）"
 
 
 def _num(s):
@@ -124,15 +237,10 @@ def main():
     now = dt.datetime.now()
     night = day = None
     err = ""
-    try:
-        night = _near([_parse(q) for q in _quote_list(1)])
-    except Exception as e:
-        err = f"夜盤報價抓取失敗：{str(e)[:60]}"
-    try:
-        day = _near([_parse(q) for q in _quote_list(0)])
-    except Exception:
-        pass
-
+    night, err_n = _fetch(1)
+    day, err_d = _fetch(0)
+    if err_n:
+        err = f"夜盤報價抓取失敗：{err_n}" if night is None else err_n
     if not night and not day:
         print(f"⛔ 台指期夜盤：{err or '期交所無回應'}（{now:%m/%d %H:%M}）")
         return 1
@@ -159,6 +267,8 @@ def main():
                 and dt.time(9, 0) <= now.time() <= dt.time(13, 45)
             )
             base_tag = "今日日盤現價" if day_live else "日盤收"
+            if not day_live and day.get("date") and day["date"] != f"{now:%Y%m%d}":
+                base_tag = f"前一交易日（{day['date'][4:6]}/{day['date'][6:8]}）日盤收"
             lines.append(f"　對{base_tag} {_fmt(day['last'])}：{_fmt_diff(gap)} 點（{_fmt_pct(gp)}）")
         if night["oi"] is not None:
             lines.append(f"　未平倉 {_fmt(night['oi'])} 口")
@@ -168,6 +278,8 @@ def main():
             lines.append(
                 f"　（最近日盤 {day['contract']} 收 {_fmt(day['last'])}，{_fmt_diff(day['diff'])} 點／{_fmt_pct(day['pct'])}）"
             )
+    if night and night.get("src") and "MIS" not in night["src"]:
+        lines.append(f"　📡 報價來源：{night['src']}")
     if err:
         lines.append(f"　⚠️ {err}")
 
