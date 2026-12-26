@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>龍九控股｜動態自我檢討週報（戰術版＋AI獲利輔助）2026-12-26</title>
+<style>
+:root{--bg:#0b1220;--card:#111c33;--line:#1e293b;--txt:#e2e8f0;--sub:#94a3b8;--acc:#38bdf8}
+*{box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI','Noto Sans TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:18px;line-height:1.75;font-size:15px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px;color:#f1f5f9}
+h2{font-size:17px;margin:26px 0 8px;padding-left:10px;border-left:3px solid var(--acc);color:#e2e8f0}
+h3{font-size:15px;margin:16px 0 6px;color:#cbd5e1}
+p{margin:8px 0}
+.meta{color:var(--sub);font-size:12.5px;margin-bottom:14px}
+.callout{margin:10px 0;padding:10px 12px;background:var(--card);border-left:3px solid var(--acc);border-radius:8px;font-size:13.5px;color:var(--sub)}
+.callout.warn{border-left-color:#fbbf24;background:#1b1a11}
+.callout.bad{border-left-color:#f87171;background:#1c1416}
+.callout.ok{border-left-color:#34d399;background:#0f1b17}
+.callout.info{border-left-color:#38bdf8}
+.tw{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#152238;color:#94a3b8;font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{color:#34d399;border-color:#34d399}
+.bad{color:#f87171;border-color:#f87171}
+.warn{color:#fbbf24;border-color:#fbbf24}
+.info{color:#38bdf8;border-color:#38bdf8}
+.t{.ok,.bad,.warn,.info{border:1px solid}}
+ul{margin:8px 0;padding-left:20px}
+li{margin:5px 0}
+strong{color:#f8fafc}
+code{background:#1e293b;padding:1px 5px;border-radius:4px;font-size:12.5px}
+a{color:var(--acc)}
+.foot{margin-top:26px;color:#475569;font-size:11.5px;line-height:1.7}
+.summary{font-size:14px;color:#e2e8f0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>龍九控股｜動態自我檢討週報（戰術版＋AI 獲利輔助）</h1>
+<div class="meta">產出日 2026-12-26（六）｜資料日：snapshot.json 2026-12-26 11:42｜rebalance_eval 2026-12-26（07:00 管線）｜radar_state 2026-12-26 11:47｜US30Y 5.432% @2026-12-24｜市場最後交易日 2026-12-24（12-25 台美股休市）</div>
+
+<!-- ===== 模組 0 ===== -->
+<h2>0. 🎯 資產架構調整指示卡（全報第一眼）</h2>
+
+<div class="callout info">
+🔒 口徑來源：rebalance_eval_2026-12-26（07:00 管線）
+｜配置權重逐字沿用，未自行重算｜防守口徑＝現金＋債券，門檻 40%
+</div>
+
+<div class="callout warn">
+<strong>⚠️ 與再平衡口徑分歧</strong>（已標示，未改數字）：基準檔同一份內文並存兩種寫法——
+（a）已被廢除之舊字樣「防守合併 16.9%（2026-11-07 歷史值）」；
+（b）現行段「債券 25.4% ＋ 現金 8.6% = 34.0%／門檻 40%」。
+本報採<strong>現行段 34.0%</strong>（組成 8,766,031 ÷ 總資產 25,767,996；口徑 2026-12-01 起：現金＋債券，高股息不列入防守）；舊值僅為配息桶單桶佔比，非合併口徑，不得作判準。
+</div>
+
+<div class="tw">
+<table>
+<thead><tr>
+<th>類別</th><th class="n">現在佔比</th><th>戰略目標區間</th><th>戰術目標區間</th><th>動作</th><th>執行細節（量化）</th><th>💡完整分層原因</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>台股市值型成長</td><td class="n">11.9%（3,074,853）</td>
+<td>12%（可接受 9–15%）</td>
+<td>12%（🟢 觀察訊號：與戰略完全一致，本週不啟動 ±3pp 調幅）</td>
+<td><span class="tag info">⚪ 分批慢慢買</span><br><span class="tag warn">授權 SUSPENDED</span></td>
+<td>相較戰略中樞低配 0.1pp。標的＝0050／006208，單筆 ≤50,000 元、僅回檔分批。<strong>風控後可執行 0 元</strong>：買進授權 SUSPENDED（R4 Σ成分 11,501,130 ≠ 池 11,535,901；池值資料 2026-12-17 已 9 天 &gt;7）；外資連 2 日買超觸發已成立（12/23 +104.4 億、12/24 +253.0 億），列為候補 50,000 元、未啟動。</td>
+<td>
+1) 配置偏差數據：低配 0.1pp，等於在目標上，無追配壓力。<br>
+2) 板塊資金輪動訊號：市值型桶法人 +0.24 億（19 桶中第 2 大流入，但金額屬噪音級）；外資 3 日淨買超 +199.3 億，惟 12/23 加權 −3.61%、12/24 +2.06% 方向反覆 → 非連續同向真遷移。<br>
+3) 核貸／利率階段約束：限額狀態 SUSPENDED（R4 對帳不平）＋US30Y 5.432% 凍結 → 訊號成立也不執行，閘門優先於訊號。
+</td>
+</tr>
+<tr>
+<td>美股市值型成長</td><td class="n">37.1%（9,564,411）</td>
+<td>35%（可接受 32–38%）</td>
+<td>35%（🟢 觀察訊號：與戰略完全一致）</td>
+<td><span class="tag warn">⏸️ 續持（不新增、不殺低）</span></td>
+<td>超配 +2.1pp（≤ 導流帶 6pp → 不啟動減碼階梯）。不新增、不賣後收／保單內（CDSC）。理論調整額 541,128（|2.1|pp ÷ 100 × 25,767,996），單筆上限 200,000／4–6 週分批（使用者 2026-08-22 裁示）→ 受 US30Y 煞車阻擋，<strong>風控後可執行 0 元</strong>。科技桶 13.8%（硬上限 15%，距上限 1.2pp）。</td>
+<td>
+1) 配置偏差數據：超配 +2.1pp，仍在 32–38% 可接受區間內；不為收斂而賣後收基金。<br>
+2) 板塊資金輪動訊號：XLK 動能 +7.6%（RS vs SPY +4.3，唯一顯著正 RS），但當週 SOX −4.43%、SPX +1.78% → 動能讀數與當週方向背離，屬單一視窗脈衝，不加碼。<br>
+3) 核貸／利率階段約束：核貸 8/20 已撥款、但 5.30% 凍結紅線＋行動門檻 12/22 成立 → 減碼只做「解凍後反彈分批」，不在 38,040 點位殺低。
+</td>
+</tr>
+<tr>
+<td>防守型配息</td><td class="n">16.9%（4,362,701）</td>
+<td>12%（可接受 9–20%）</td>
+<td>12%（🟢 觀察訊號：不順勢上調）</td>
+<td><span class="tag warn">⏸️ 不加碼</span></td>
+<td>超配 +4.9pp，仍在 9–20% 可接受範圍 → 不動作。00919 已於 12/16 除息（1.25 元/股、發放 2027-01-13），本週 +2.03% 屬除息後回補 → 桶位超配，除息後不承接；00878（+0.18%）／00713（−2.20%）不加碼，單日 &gt;3% 當週停買。</td>
+<td>
+1) 配置偏差數據：超配 +4.9pp（19 桶中最大偏離），但未越 20% 上緣 → 無需修正。<br>
+2) 板塊資金輪動訊號：高股息防禦桶法人 +0.04 億（微幅流入，噪音級）；00919 法人 +746.6 萬股為除息後回補季節性，非趨勢資金；00713 −2.20% 為桶內最弱。<br>
+3) 核貸／利率階段約束：2026-11-25 裁決「配息資產不等於抗跌」，缺口已 waive、不列待辦；無新增資金需求。
+</td>
+</tr>
+<tr>
+<td>債券</td><td class="n">25.4%（6,548,609）</td>
+<td>30%（可接受 27–33%）</td>
+<td>30%（🔴 凍結：不啟動任何調幅）</td>
+<td><span class="tag bad">🔴 凍結（永久）</span></td>
+<td>相較戰略中樞低配 4.6pp。00983D 與長天期債券新增買單凍結（US30Y 5.432% ≥ 5.30%，red_line_streak 已 6 日；行動門檻「≥5.30 連 5 交易日」自 12/22 成立並固化）；不補、不賣、不換手；解凍須連 3 日 &lt;5.20% 且附授權紀錄。</td>
+<td>
+1) 配置偏差數據：低配 4.6pp，低於 27% 下緣；依 2026-11-25 裁決缺口 waive 不補、不列待辦 → 凍結規則優先於配比修正。<br>
+2) 板塊資金輪動訊號：債券桶法人 −0.14 億（流出）；10Y 5.028%（月動能 +2.53%）上行 → 長端價格補償不足。<br>
+3) 核貸／利率階段約束：5.30% 凍結紅線為最高優先，任何「補到 30%」的建議一律被否決。
+</td>
+</tr>
+<tr>
+<td>現金／安全網</td><td class="n">8.6%（2,217,422）</td>
+<td>10%（底線制，不設硬性百分比）</td>
+<td>10%（🟢 觀察訊號：守線優先）</td>
+<td><span class="tag ok">💰 守線</span></td>
+<td>底線 700,000（生活底線，單一口徑）✅ 餘裕 1,517,422；扣指定用途款 900,000 → 可動用 1,317,422、乾粉 617,422（全留現金）。本週 −29,820（−1.33%）為固定支出與配息入帳節奏差，非加碼。</td>
+<td>
+1) 配置偏差數據：低配 1.4pp，底線制 → 不看百分比、只看 700,000 底線。<br>
+2) 板塊資金輪動訊號：本週無「低配＋資金流入」標的（雷達 weekly_plan 第 11 列）→ 乾粉保留。<br>
+3) 核貸／利率階段約束：撥款已入帳 12,000,000（8/20、Moneybook 確認）→ VIP 部位條件已成就，惟 5.30 凍結與授權 SUSPENDED 同時成立 → 不執行、不挪用現金。
+</td>
+</tr>
+<tr>
+<td><strong>防守合併（現金＋債券）</strong></td><td class="n">34.0%（8,766,031）</td>
+<td>門檻 40%（配置監測，非交易授權）</td>
+<td>同 40%（不因輪動上調）</td>
+<td><span class="tag bad">⛔ 未達（缺口 6.0pp）</span></td>
+<td>口徑＝現金（含指定用途款）＋債券；高股息改列收益型不計入。壓力口徑（扣指定款 900,000）：7,866,031 ÷ 25,767,996 ＝ 30.53%（其中乾粉扣底線後 27.81%）。依 2026-11-25 裁決：缺口 waive 不補、不列待辦、不據此買債／賣股／解凍。</td>
+<td>防守缺口為結構性：可補者（債券）被 5.30% 凍結、另一半（現金）受 700,000 底線與限額 SUSPENDED 保護 → 本週唯一正解是「不動作」。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout info">
+<strong>🚨 擁擠風險短句</strong>：人多的地方有危險。熱門 ETF 有擁擠交易風險，資金集中湧入一旦情緒反轉容易放大回檔；熱門標的禁止大筆追漲，僅限回檔小額分批承接，檢視底層持股重疊避免表面分散實質集中。監控 4 指標：規模暴增／持續明顯溢價（&gt;IOPV）／交易同質化／市場敘述單一 → 任一標的出現即收斂新增。
+</div>
+
+<div class="callout warn">
+<strong>進場限制（未解除，需同時滿足）</strong>：① US30Y 連續 3 日 &lt;5.20%（現 5.432%、連 84 日 ≥5.20）② 負債結構穩定 ③ 現金安全墊充足。<br>
+<strong>依核貸授信階段管制</strong>：限額狀態 SUSPENDED（R4 Σ成分 11,501,130 ≠ 池 11,535,901，池值資料 2026-12-17 已 9 天 &gt;7）→ 買進授權 ❌ 未許可（詳細約束見模組 3 子模組 4）。<br>
+<strong>週報精簡版</strong>：利率環境偏緊（30Y 5.43%、行動門檻成立），暫不適合大額布局市值型標的；美股超配僅停新增不殺低；台股市值僅回檔小額分批（單筆 ≤5 萬）且須待授權恢復；資金優先鞏固現金與防守部位。
+</div>
+
+<div class="callout ok summary">
+<strong>📌 濃縮總結</strong>：輪動等級＝🟡 中度輪動（可信度 6／10，單日脈衝＋動能視窗分化不足）；資金調度節點＝US30Y 5.30% 行動門檻已固化、買進授權 SUSPENDED；操作方向＝五桶全數不動作，守現金底線 700,000，乾粉 617,422 全留。
+</div>
+
+<p><strong>本週調度資金總額預估</strong>：可執行 <strong>0 元</strong>｜候補 <strong>50,000 元</strong>（0050，外資連 2 日買超觸發已成立，卡在授權 SUSPENDED）｜美股候補 541,128 元（理論值／單筆上限 200,000 封頂，未啟動）。</p>
+
+<!-- ===== 模組 1 ===== -->
+<h2>1. 📊 數據動態回顧</h2>
+
+<h3>資產變化 2026-12-20 → 2026-12-26（snapshot 真值）</h3>
+<div class="tw">
+<table>
+<thead><tr><th>科目</th><th class="n">12/20</th><th class="n">12/26</th><th class="n">變動</th><th class="n">%</th></tr></thead>
+<tbody>
+<tr><td>總資產</td><td class="n">25,493,730</td><td class="n">25,767,996</td><td class="n">+274,266</td><td class="n">+1.08%</td></tr>
+<tr><td>基金</td><td class="n">11,989,261</td><td class="n">12,205,009</td><td class="n">+215,748</td><td class="n">+1.80%</td></tr>
+<tr><td>保險</td><td class="n">8,834,837</td><td class="n">8,940,875</td><td class="n">+106,038</td><td class="n">+1.20%</td></tr>
+<tr><td>證券</td><td class="n">2,422,390</td><td class="n">2,404,690</td><td class="n">−17,700</td><td class="n">−0.73%</td></tr>
+<tr><td>現金</td><td class="n">2,247,242</td><td class="n">2,217,422</td><td class="n">−29,820</td><td class="n">−1.33%</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>本週五桶穿透（佔比／金額）</h3>
+<div class="tw">
+<table>
+<thead><tr><th>桶別</th><th class="n">佔比</th><th class="n">金額</th><th class="n">週變動</th></tr></thead>
+<tbody>
+<tr><td>美股市值型成長</td><td class="n">37.1%</td><td class="n">9,564,411</td><td class="n">+152,812</td></tr>
+<tr><td>債券</td><td class="n">25.4%</td><td class="n">6,548,609</td><td class="n">+96,191</td></tr>
+<tr><td>防守型配息</td><td class="n">16.9%</td><td class="n">4,362,701</td><td class="n">+44,794</td></tr>
+<tr><td>台股市值型成長</td><td class="n">11.9%</td><td class="n">3,074,853</td><td class="n">+10,289</td></tr>
+<tr><td>現金／安全網</td><td class="n">8.6%</td><td class="n">2,217,422</td><td class="n">−29,820</td></tr>
+<tr><td><strong>合計</strong></td><td class="n"><strong>100%</strong></td><td class="n"><strong>25,767,996</strong></td><td class="n"><strong>+274,266</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<strong>歸因拆分</strong><br>
+① <strong>被動淨值／匯率價格波動（不可控，+274,266 的 100%）</strong>：基金 +215,748（+1.80%）對應美股 SPX +1.78%／Nasdaq +1.20%（同週 SOX −4.43% → 科技部位回吐部分漲幅）；保險 +106,038（+1.20%）為淨值／匯率重評價；證券 −17,700（−0.73%）與 0050 −0.83%、加權 −1.03% 同向；台幣 33.05（週 −0.15%，台幣小升）對美元部位換算為小幅逆風。<br>
+② <strong>主動人為調度（可控，本週 0 筆交易）</strong>：零買單、零賣單（買進授權 SUSPENDED＋零交易紀律）。現金 −29,820 為固定支出與配息入帳節奏差（月支出基準 159,210 元／月），非加碼亦非減碼。<br>
+③ 結構檢查：五桶＋衛星＋在途（0）＋指定用途款（900,000）＋待確認應收 不變量成立；科技桶佔比由 13.8% 維持（美股桶三成分：證券 1,191,050／平台基金 1,078,025／保單穿透 805,778 為台股桶組成）。
+</div>
+
+<!-- ===== 模組 2 ===== -->
+<h2>2. 🔍 策略自我檢討</h2>
+
+<h3>✅ 做對（4 項）</h3>
+<div class="tw">
+<table>
+<thead><tr><th>項目</th><th>事實與歸因</th></tr></thead>
+<tbody>
+<tr><td>反彈段零追高</td><td>美股 SPX +1.78%、Nasdaq +1.20%、VIX 14.82（週 −14.78%）→ 全程 0 買單，未在超配狀態下擴大美股。<strong>人為紀律</strong>（可控）。</td></tr>
+<tr><td>00919 除息後未承接</td><td>12/16 除息 1.25 元後本週 +2.03%（25.64→26.16，法人回補 746.6 萬股）→ 桶位超配 +4.9pp，未追回補行情。<strong>人為決策</strong>（可控）。</td></tr>
+<tr><td>債券凍結紀律維持</td><td>US30Y 5.432%、行動門檻 12/22 成立固化 → 0 新增買單、00983D 未加碼，未因「低配 4.6pp」而破凍結線。<strong>規則生效</strong>（可控）。</td></tr>
+<tr><td>現金底線與乾粉保全</td><td>現金 2,217,422 − 底線 700,000 − 指定款 900,000 ＝ 乾粉 617,422 全數保留；質押維持只繳息不還本，月息 9,852 元級距未惡化。<strong>結構正確</strong>（可控）。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>❌ 待優化（依週報待處理台帳，僅列 OPEN／WATCH）</h3>
+<div class="tw">
+<table>
+<thead><tr><th>編號／狀態</th><th>項目</th><th>歸因</th><th>改善方案</th></tr></thead>
+<tbody>
+<tr>
+<td>OI-04 <span class="tag warn">WATCH</span></td>
+<td>崩跌全程無低吸紀錄（V 型反轉將缺席）</td>
+<td>人為可控（清單準備）；非市場波動。</td>
+<td>解凍日（US30Y 連 3 日 &lt;5.20% 或明示解凍）前備妥「解凍後第一批標的＋金額」：0050／006208 單筆 ≤50,000，並先修復 R4 池值對帳（Σ成分 11,501,130 vs 池 11,535,901）以解除授權 SUSPENDED。本週 12/23 加權 37,271（−3.61%）已出現回檔點，但授權未開 → 仍無法承接，屬閘門問題非紀律問題。</td>
+</tr>
+<tr>
+<td>OI-08 <span class="tag bad">OPEN 逾期</span></td>
+<td>美元曝險降法：須改台幣計價／台幣避險級別</td>
+<td>人為可控（待使用者確認）；美元曝險 63.5% 在目標值內（63%／黃 65%／高 70%），為前瞻準備而非當下風險。</td>
+<td>due 2026-12-05 已逾期 21 天 → 列為下週唯一待裁決事項：確認可選級別後以台幣級別重算「每 100 萬降幾 pp」，再由使用者核定金額；未核定前不動部位。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout">上述 2 項為台帳中唯一 OPEN／WATCH；OI-01／OI-06 已 WAIVED、OI-02／OI-03／OI-07 已 CLOSED，不得再列。</div>
+
+<!-- ===== 模組 3 ===== -->
+<h2>3. 🌍 全域環境變化判斷</h2>
+
+<h3>子模組 1｜宏觀利率（US30Y 5.432% @2026-12-24，FRED＋Yahoo）</h3>
+<div class="tw">
+<table>
+<thead><tr><th>指標</th><th class="n">水位</th><th>判定</th><th>配置啟示</th></tr></thead>
+<tbody>
+<tr><td>30Y 美債殖利率</td><td class="n">5.432%</td><td>模式 A｜警戒（防禦模式）｜連 84 日 ≥5.20%｜≥5.30% 已連 6 交易日（red_line_since 2026-12-22）</td><td>長債與 00983D 新增永久凍結；不解凍債券桶</td></tr>
+<tr><td>10Y 美債殖利率</td><td class="n">5.028%（月動能 +2.53%）</td><td>🟡 上行觀望</td><td>利率敏感部位（保單內債券 PIMCO／M&amp;G／摩根＋00983D）不加碼</td></tr>
+<tr><td>2Y</td><td class="n">4.85%（月 +4.75%）</td><td>短端同步走高 → 無降息交易空間</td><td>不因「等降息」提前佈局長債</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn">
+<strong>三門檻狀態</strong>：4.90% 解鎖（未達）／5.20% 防禦（已觸發，連 84 日）／5.30% 債券凍結（已觸發，連 6 交易日，逾「連 5 日」行動門檻 → <strong>本週由『警戒臨界』升級為『凍結固態』</strong>）。<br>
+<strong>防守口徑（同模組 0，不另行推算）</strong>：現金 8.6% ＋ 債券 25.4% ＝ 34.0%（門檻 40%）⛔ 未達 → 缺口 waive 不補、不列待辦、不據此買債／賣股／解凍。<br>
+<strong>壓力口徑</strong>：扣指定用途款 900,000 → 30.53%；乾粉扣底線後 27.81%。
+</div>
+
+<h3>子模組 2｜市場流動性 &amp; 板塊資金輪動</h3>
+<div class="tw">
+<table>
+<thead><tr><th>訊號等級</th><th>流入板塊</th><th>流出板塊</th><th>輪動類型</th><th>佐證數據</th><th>噪音過濾說明</th></tr></thead>
+<tbody>
+<tr>
+<td><span class="tag warn">🟡 中度輪動（可信度 6／10）</span></td>
+<td>台股：食品 +0.44 億、市值型 +0.24 億、高股息防禦 +0.04 億、原物料避險 +0.03 億<br>美股：XLK +7.6% 動能／RS +4.3、XLI +4.1／+0.8、XLRE +3.0／−0.3</td>
+<td>台股：其他 −1.38 億、台積電 −0.26 億、航運 −0.16 億、債券 −0.14 億、科技 −0.02 億<br>美股：XLP −3.6%／RS −6.8、XLV −1.2／−4.5、XLF −0.7／−4.0</td>
+<td>台股：超跌後反彈＋防禦性小幅流入（非趨勢遷移）<br>美股：指數水位抬升、板塊分化不足（RS 僅科技為正）</td>
+<td>12/24 外資 +253.0 億（連 2 日買超；3 日 −158.1／+104.4／+253.0，合計 +199.3 億）；投信 −49.9 億、自營 +20.7 億；融資 4,204 億（週 −41.3 億、−0.97%）；加權 38,040（週 −1.03%，12/23 盤中低 37,271／−3.61%）；ETF 法人買賣：00919 +746.6 萬股、009816 +461.0 萬股、0050 +295.7 萬股、00878 +138.8 萬股、006208 −35.1 萬股</td>
+<td>① 單日消息脈衝（−2）：12/24 單日 +253.0 億＝3 日淨額 127%，且 3 日方向反覆（−158.1→+104.4→+253.0）；桶層級金額全數 &lt;0.5 億，無「連續 3 日同向」桶級遷移 → 單一日行情不構成持續趨勢，需連續 3 日法人同向驗證。<br>② 月底／季底窗飾：年末作帳（12/24 為 12 月最後完整交易週）→ 部分流入為窗飾，權重 −30%。<br>③ 全市場普漲普跌（−2）：美股 SPY 動能 +3.3%、10 桶中 5 桶 inflow，但 RS vs SPY 僅科技 +4.3、其餘 0～−6.8 → 屬水位抬升非輪動，參考度下降。<br>④ 個股題材假性上漲：僅觀察（本次無對應持倉）。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout info">
+<strong>本週輪動可信度：6 / 10</strong>。扣分規則：單日消息脈衝（−2）、全市場普漲普跌（−2）、無連續 3 日法人數據驗證（−1）；基礎滿分 10 分。<br>
+本週明細：單日消息脈衝 −2（12/24 單日主導、桶級金額噪音級）｜全市場層面分化不足 −2（美股 5 桶同向 inflow、RS 僅 1 桶為正）｜連續 3 日法人驗證：✅ 成立（T86 連續驗證 3/3 日，不扣分）。<br>
+→ 5–7 分（🟡）：操作幅度砍半、分批週期拉長一倍；本週因閘門阻擋，實際執行 0。
+</div>
+<div class="callout warn">
+<strong>拐點前置風險預警（AI 演算 4）</strong>：<br>
+1. <strong>科技桶 RS 背離</strong>：XLK 20 日動能 +7.6% 但當週 SOX −4.43%、費半自 12/18 起連 2 日走弱 → 若下週 SOX 續弱且屬「RS 拐頭向下＋法人轉賣」，科技曝險 13.8%（硬上限 15%）應以「不再新增、不承接反彈」處理，並提前規劃 1.2pp（≈309,216 元）的帳面緩衝。<br>
+2. <strong>長端利率為主動風險</strong>：30Y 連 6 日 ≥5.30%、10Y 月動能 +2.53% → 若下週再上行，債券桶（25.4%）與保單內債券評價承壓，但凍結規則禁止動作，僅監控 LTV（質押 5,900,000／擔保池 1,200 萬 ×5 成）。<br>
+3. <strong>低波動易反轉</strong>：VIX 14.82（週 −14.78%）＋融資 4,204 億仍偏高 → 情緒面鬆、籌碼面未清；一旦 30Y 再跳升，回檔放大。
+</div>
+
+<h3>子模組 3｜題材與總體訊號（每條綁配置啟示＋反向風險）</h3>
+<div class="tw">
+<table>
+<thead><tr><th>訊號</th><th>數據</th><th>配置啟示</th><th>反向風險連動</th></tr></thead>
+<tbody>
+<tr><td>半導體獨弱</td><td>SOX 週 −4.43% vs SPX +1.78%、Nasdaq +1.20%（Yahoo，12/18→12/24）</td><td>美股科技不新增；科技桶 13.8% 距硬上限 1.2pp，續持不追</td><td>XLK 動能讀數為 20 日視窗、滯後於當週價格 → 勿以「動能最強」為加碼理由</td></tr>
+<tr><td>台股急跌後急彈</td><td>12/23 加權 −3.61%、12/24 +2.06%；外資 12/24 +253.0 億（連 2 日買超）</td><td>0050 追加觸發（外資連 2 日買超）已成立，但授權 SUSPENDED → 候補 50,000 元不動用</td><td>若外資買超僅 1 日即轉賣，屬單日消息脈衝；且 0050 追加仍受「單日 &gt;3% 暫停」與授權閘門雙重限制</td></tr>
+<tr><td>低波動、VIX 回落</td><td>VIX 14.82（週 −14.78%）</td><td>不加碼、不追高；投資紀律維持零交易</td><td>波動壓縮後若 30Y 再上行或關稅／地緣事件 → 反向回撤幅度放大</td></tr>
+<tr><td>台幣小升</td><td>USD/TWD 33.05（週 −0.15%）</td><td>美元曝險 63.5% 僅顯示，不觸發換匯／減碼</td><td>台幣續升 → 美元資產換算逆風，但屬不可控波動；亦影響 OI-08 級別選擇</td></tr>
+<tr><td>融資去槓桿溫和</td><td>融資 4,204 億（12/24、週 −41.3 億／−0.97%）</td><td>浮額未清、不追價；維持零交易</td><td>若反彈帶動融資回升而指數不漲 → 籌碼惡化訊號，需提前標紅</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>子模組 4｜個人里程碑【階段約束權威來源】</h3>
+<div class="tw">
+<table>
+<thead><tr><th>里程碑</th><th>狀態</th><th>約束內容</th></tr></thead>
+<tbody>
+<tr><td>國泰核貸（大義街 1,200 萬 @2.6%）</td><td><span class="tag ok">✅ 8/20 撥款已入帳 12,000,000</span></td><td>撥款前「僅模擬 VIP 100–200 萬部位」條件已成就；但 VIP 部位仍受 5.30 凍結＋授權 SUSPENDED 約束 → 未執行</td></tr>
+<tr><td>買進授權／限額</td><td><span class="tag bad">❌ SUSPENDED（R4）</span></td><td>Σ成分 11,501,130 ≠ 池 11,535,901；R4 池值資料 2026-12-17 已 9 天 &gt;7 → 任何買單不許可（含台股分批）</td></tr>
+<tr><td>解凍條件</td><td><span class="tag bad">⛔ 不許可</span></td><td>讀值日 2026-12-24（落後 1 交易日／日曆 2 天）；US30Y 5.432%（連 3 日 &lt;5.20% 條件未達）；須負債結構穩定＋現金安全墊充足＋授權紀錄</td></tr>
+<tr><td>單筆上限管制</td><td><span class="tag info">生效</span></td><td>台股市值型單筆 ≤50,000（僅回檔分批）；美股單筆 ≤200,000、4–6 週分批；<strong>統一單筆上限 200,000</strong></td></tr>
+<tr><td>債券／00983D</td><td><span class="tag bad">永久凍結</span></td><td>5.30% 紅線未解除前不新增；12/16 例外還本 300,000（LTV≥52.8% 例外，質押餘額 5,900,000 @2.65%）待 Moneybook 對帳確認</td></tr>
+<tr><td>大額減倉</td><td><span class="tag warn">延遲（解凍後執行）</span></td><td>美股超配 +2.1pp：僅停新增＋配息導流，不賣後收／保單內；減碼只做解凍後反彈分批</td></tr>
+<tr><td>PI 資格／財力軌</td><td><span class="tag warn">🔴 財力未達</span></td><td>25,767,996 ／門檻 30,000,000（缺口 4,232,004）；資格軌已核准、Lombard 硬鎖已解除 → 僅欄位顯示，不衍生動作</td></tr>
+<tr><td>留停 Gate WAIT</td><td><span class="tag info">WAIT（2027/2 驗收）</span></td><td>三階段路線：債務優化 → 留停測試 → 房產淨值 ≥0（2029–30）；本週無變動</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ===== 模組 4 ===== -->
+<h2>4. 🎯 下週策略動態修正</h2>
+<div class="tw">
+<table>
+<thead><tr><th>標的</th><th>上週操作</th><th>下週調整動作</th><th>觸發執行條件</th><th>暫停操作門檻</th><th>背後邏輯</th></tr></thead>
+<tbody>
+<tr>
+<td>0050／006208（台股桶）</td><td>0 筆（授權 SUSPENDED）</td><td>維持 0；條件已成立者列候補 50,000 元</td><td>① 授權恢復（R4 池值對帳與資料 ≤7 天）＋ ② 外資連 2 日買超（已成立）＋ ③ 回檔分批（單筆 ≤50,000）</td><td>單日 &gt;3% 當週停買；US30Y 急速跳升；授權仍 SUSPENDED</td><td>低配 0.1pp、桶位在目標上 → 只有「不追高的確定性回檔」才值得出手</td>
+</tr>
+<tr>
+<td>00878／00713／00919（防守配息）</td><td>0 筆（除息後不承接）</td><td>不加碼；觀察 00713 相對弱勢</td><td>桶位回落至 12% 附近且 單日回檔 → 仍受授權閘門</td><td>單日 &gt;3% 當週停買；除息週「除息前不追高，除息後回檔承接」但桶位超配 → 不承接</td><td>超配 +4.9pp 且在 9–20% 內 → 不動作；配息資產不等於抗跌</td>
+</tr>
+<tr>
+<td>債券／00983D</td><td>0 筆（凍結）</td><td>永久凍結，不新增不賣出</td><td>解凍＝US30Y 連 3 日 &lt;5.20% ＋ 授權紀錄 ＋ 負債結構穩定</td><td>US30Y ≥5.30%（現連 6 日）→ 凍結</td><td>5.30% 紅線優先於「低配 4.6pp」的配比修正</td>
+</tr>
+<tr>
+<td>美股基金／科技部位</td><td>0 筆（不新增、不殺低）</td><td>續持；科技桶不新增（13.8%／上限 15%）</td><td>核貸撥款條件已成就（8/20）→ 惟仍須 解凍（US30Y 連 3 日 &lt;5.20%）＋ 反彈分批（單次 ≤200,000、4–6 週）</td><td>US30Y 急升或二次探底；單次 &gt;200,000；後收／保單內不賣</td><td>超配 +2.1pp 在 32–38% 內；XLK 動能與 SOX 背離 → 不追高；減碼只在解凍後</td>
+</tr>
+<tr>
+<td>現金／乾粉</td><td>守線（−29,820 支出節奏）</td><td>維持 底線 700,000；乾粉 617,422 全留</td><td>「低配＋資金流入」標的出現且授權恢復 → 才動用</td><td>現金 &lt; 700,000（生活底線）</td><td>資金優先順序：現金緩衝 ＞ 防守資產 ＞ 台股彈性標的</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout ok">
+<strong>斷鏈檢核</strong>：資金輪動訊號（🟡 中度、可信度 6／10，桶級金額皆噪音級）→ 戰術目標調整（🟢 不啟動 ±3pp，五桶戰術目標＝戰略目標，與上週變動 0pp）→ 標的操作（五桶全數 0 筆，可執行 0 元；候補 0050 50,000 元、美股 541,128 元理論值未啟動）→ <strong>訊號→目標→操作三段串聯成立，無斷點</strong>。
+</div>
+
+<!-- ===== 模組 5 ===== -->
+<h2>5. 🚦 風險紅線逐條檢核</h2>
+<div class="tw">
+<table>
+<thead><tr><th>紅線</th><th class="n">現況</th><th>判定</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>現金底線 700,000（生活底線）</td><td class="n">2,217,422</td><td><span class="tag ok">✅ 安全</span></td><td>高於底線 1,517,422；可動用 1,317,422（扣指定用途款 900,000）；乾粉 617,422。口徑＝snapshot.thresholds_2026_0915.現金_twd。</td></tr>
+<tr><td>債券 5.30% 凍結紅線</td><td class="n">5.432%（12/24）</td><td><span class="tag ok">✅ 安全（規則生效）</span></td><td>連 6 交易日 ≥5.30、「連 5 日」行動門檻自 12/22 成立並固化；凍結生效中、無任何債券新增。</td></tr>
+<tr><td>階段管制（核貸／限額）</td><td class="n">SUSPENDED（R4）</td><td><span class="tag ok">✅ 遵守</span></td><td>買進授權 ❌、零交易；R4 池值資料 9 天 &gt;7 → 下週須修復對帳。</td></tr>
+<tr><td>超配風險（美股 +2.1pp／配息 +4.9pp）</td><td class="n">37.1%／16.9%</td><td><span class="tag ok">✅ 安全</span></td><td>兩者皆在可接受區間（美股 32–38%、配息 9–20%）→ 僅監控，不強制減碼。</td></tr>
+<tr><td>科技桶硬上限 15%</td><td class="n">13.8%</td><td><span class="tag warn">⚠️ 待處理</span></td><td>距上限 1.2pp；SOX 週 −4.43% 與動能背離 → 不得新增，並列為拐點觀察（OI 追蹤：科技桶 ≥15% 自動重啟 OI-05 強制檢視）。</td></tr>
+<tr><td>OI-08 美元曝險降法</td><td class="n">63.5%／due 已逾期 21 天</td><td><span class="tag warn">⚠️ 待處理</span></td><td>美元曝險在目標值內、非當下風險；逾期屬程序缺口 → 下週唯一待裁決事項。</td></tr>
+<tr><td>戰術目標偏離 ≥3pp</td><td class="n">0 pp</td><td><span class="tag ok">✅ 安全</span></td><td>🟢 觀察訊號，戰術＝戰略；與上週變動 0pp（≤2pp，不需觀察標註）。</td></tr>
+<tr><td>可信度 &lt;7 且偏移 ≥3pp</td><td class="n">可信度 6／偏移 0</td><td><span class="tag ok">✅ 未觸發</span></td><td>偏移為 0 → 未達紅色強警示條件；仍依 5–7 分規則：幅度砍半、週期拉長（本週無可執行項目）。</td></tr>
+<tr><td>擁擠風險（4 指標）</td><td class="n">本週未出現</td><td><span class="tag ok">✅ 安全</span></td><td>00919 法人買超為除息後回補、非規模暴增；無明顯溢價／同質化敘述集中之新增標的。</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout bad">
+<strong>下週最需盯兩件事</strong>：① R4 池值對帳（Σ 11,501,130 vs 池 11,535,901、資料 12-17）→ 修復才解除 SUSPENDED，才有 0050 候補 50,000 元可執行；② US30Y 若回落連 3 日 &lt;5.20% 才啟動解凍流程，否則維持凍結固態。
+</div>
+
+<!-- ===== 模組 6 AI ===== -->
+<h2>6. 🤖 AI 獲利輔助判斷（僅分析，非下單指令）</h2>
+<div class="tw">
+<table>
+<thead><tr><th>演算維度</th><th>輸出</th></tr></thead>
+<tbody>
+<tr><td>① AI 真假輪動過濾</td><td>可信度 6／10（🟡）；有效順勢訊號＝0（無「連續 3 日同向」桶級遷移）；避坑提示：12/24 單日 +253 億屬脈衝，勿據此把 0050 當「趨勢買點」；分批放慢、單筆維持 ≤50,000。</td></tr>
+<tr><td>② AI 動態戰術權重分配</td><td>各桶可執行金額：台股 0（授權 SUSPENDED，候補 50,000）｜美股 0（US30Y 煞車，理論 541,128／單筆上限 200,000）｜防守配息 0（桶位超配）｜債券 0（永久凍結）｜現金 守 700,000。遵守 ±4pp 邊界、台股硬鎖 28%：本週未觸及。</td></tr>
+<tr><td>③ AI 板塊內 ETF 強弱精選</td><td>觸發條件未成立（板塊無 🟡／🔴 有效流入）→ 不輸出承接順序。備查：00878（週 +0.18%，相對抗跌）＞ 0056（−0.47%）＞ 00713（−2.20%，桶內最弱，回檔觀察）；00919（+2.03%）為除息後回補，不列承接。承接須待：桶位回落＋授權恢復＋回檔 3% 以上。</td></tr>
+<tr><td>④ AI 拐點前置風險預警</td><td>見子模組 2 拐點段：科技桶 RS 背離（SOX −4.43%）、長端 6 日 ≥5.30%、VIX 14.82 低波動易反轉。動作＝零交易、提前準備解凍清單，不做提前減碼（減碼僅解凍後反彈分批）。</td></tr>
+<tr><td>⑤ AI 長線再平衡模式</td><td>防禦模式（US30Y ≥5.2%）：放緩美股布局、提高高股息防禦優先級（惟桶位已超配 → 不執行）、凍結債券新增。布局模式（&lt;4.9%）未觸發。</td></tr>
+<tr><td>⑥ AI 系統風險對衝</td><td>無多重利空疊加（利率為主要風險、波動與籌碼未同步惡化）→ 風險等級不上調；現金緩衝維持 1,517,422 餘裕；暫停所有權值大額加碼（已停）。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<strong>操作優先級（未變）</strong>：國泰核貸授信管制 ＞ 5.30% 債券凍結紅線 ＞ 戰術浮動邊界 ＞ AI 順勢配置建議。<strong>禁止執行清單</strong>：不產生自動下單／代操指令、不推薦隔日高頻、不突破戰略上下限與現金底線 700,000、不據單日脈衝給激進加減碼。
+</div>
+
+<div class="foot">
+龍九控股｜動態自我檢討週報（戰術版＋AI 獲利輔助）｜產出 2026-12-26｜
+資料源：snapshot.json（2026-12-26 11:42）、rebalance_eval_2026-12-26、radar_state.json（2026-12-26 11:47）、us30y_state.json（5.432% @2026-12-24）、dividend 記錄（00919 除息 2026-12-16）、Yahoo Finance（1d 收盤，12/18→12/24）。
+本頁僅為分析與建議，所有操作須人工審核確認；無任何自動下單邏輯。
+</div>
+
+</div>
+</body>
+</html>
