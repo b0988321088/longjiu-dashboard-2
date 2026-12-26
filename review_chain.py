@@ -170,6 +170,23 @@ def _nous_credentials() -> tuple[str, str] | None:
         return None
 
 
+def _deepseek_credentials() -> tuple[str, str, str] | None:
+    """回傳 (base_url, key, model)；憑證缺失 → None。
+
+    2026-12-26 使用者核准：Gemini(generativelanguage) 與 Pollinations 同時回 402
+    Payment Required → 審查鏈全滅、閘門 fail-closed 卡住整條產線。加 DeepSeek 當
+    最後備援層（憑證走 Hermes .env 的 DEEPSEEK_API_KEY；金鑰永不輸出）。
+    """
+    key = _read_hermes_env("DEEPSEEK_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
+    if not key:
+        return None
+    base = (_read_hermes_env("DEEPSEEK_BASE_URL") or os.environ.get("DEEPSEEK_BASE_URL")
+            or "https://api.deepseek.com").rstrip("/")
+    model = (_read_hermes_env("DEEPSEEK_REVIEW_MODEL")
+             or os.environ.get("DEEPSEEK_REVIEW_MODEL") or "deepseek-chat")
+    return base, key, model
+
+
 def _post(url: str, headers: dict, payload: dict, timeout: float) -> tuple[str, str]:
     """單次 HTTP。回傳 (content, finish_reason)。
 
@@ -368,6 +385,20 @@ def _layers():
                 out.insert(0, (_label, _mk_gemini(*_gc)))
             else:
                 out.append((_label, _mk_gemini(*_gc)))
+
+    # 2026-12-26 使用者核准：DeepSeek 最後備援層（僅在 Gemini／Pollinations 全滅時才輪到它；
+    #   「only」模式＝只走 Gemini，這是刻意的單層診斷模式，故不追加）。
+    _ds = _deepseek_credentials()
+    if _ds and _mode != "only":
+        _dbase, _dkey, _dmodel = _ds
+
+        def _mk_ds(m: str, base: str, key: str):
+            def _fn(prompt: str, max_tokens: int, timeout: float, json_mode: bool) -> str:
+                return _call(f"{base}/chat/completions", {"Authorization": f"Bearer {key}"},
+                             m, prompt, max_tokens, timeout, json_mode)
+            return _fn
+
+        out.append((f"CIO-DeepSeek({_dmodel})", _mk_ds(_dmodel, _dbase, _dkey)))
     return out
 
 
