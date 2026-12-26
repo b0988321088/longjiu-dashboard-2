@@ -75,17 +75,35 @@ def _dig(data, dotted):
     return cur
 
 
-def trading_days_between(older, newer):
-    """兩個日期之間的交易日數（僅排除週末；國定/臨時停市日待交易日曆模組）。
+_TW_HOLIDAYS_CACHE = None
 
-    註：停市日尚未納入 → 本函式在長假期間會「高估」延遲，屬保守方向（寧可 BLOCKED）。
+
+def tw_holidays():
+    """台股休市日（週間國定假日/停市日）。來源 data/tw_market_holidays.json。
+
+    2026-12-26 修：12/25 行憲紀念日休市被當成交易日 → 市場資料「落後 1 個交易日」
+    → DEGRADED/BLOCKED → 07:00 晨間產線 rc=1。缺檔時退回空集合（＝僅排除週末，保守方向）。
     """
+    global _TW_HOLIDAYS_CACHE
+    if _TW_HOLIDAYS_CACHE is None:
+        try:
+            import json as _json
+            p = Path(__file__).resolve().parent / "data" / "tw_market_holidays.json"
+            _TW_HOLIDAYS_CACHE = set(_json.loads(p.read_text(encoding="utf-8")).get("holidays") or [])
+        except Exception:
+            _TW_HOLIDAYS_CACHE = set()
+    return _TW_HOLIDAYS_CACHE
+
+
+def trading_days_between(older, newer):
+    """兩個日期之間的交易日數（排除週末與 data/tw_market_holidays.json 的台股休市日）。"""
     if older is None or newer is None or older >= newer:
         return 0
+    hol = tw_holidays()
     n, cur = 0, older
     while cur < newer:
         cur += timedelta(days=1)
-        if cur.weekday() < 5:
+        if cur.weekday() < 5 and cur.isoformat() not in hol:
             n += 1
     return n
 
