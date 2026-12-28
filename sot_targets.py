@@ -3780,30 +3780,42 @@ def cash_target_policy() -> dict:
 
 
 def cash_target_progress(snap: dict) -> dict:
-    """250 萬達標進度 —— 唯一基準 cash_layers.unrestricted_cash。
+    """250 萬達標進度 —— 基準讀政策檔 data/cash_target_policy_20261223.json 的 basis。
 
-    - current  = cash_layers.unrestricted_cash（可動用現金）
-    - cash_total = cash_layers.cash_total（獨立保留，不參與達標判定）
-    - 指定款（restricted_cash.total）不計入達標金額。
+    - basis == "cash_total"        → current = cash_layers.cash_total（2026-12-28 使用者裁決 B：總現金基準）
+    - basis == "unrestricted_cash" → current = cash_layers.unrestricted_cash（12/23 裁示，已被 12/28 B 取代）
+    可動用／指定款 一律並列回傳（不得只呈現進度百分比，避免把不能花的錢讀成達標）。
     """
     snap = snap or {}
     pol = cash_target_policy()
     target = pol["target"]
+    basis = pol.get("basis") or "unrestricted_cash"
     cl = snap.get("cash_layers") or {}
-    cur = float(cl.get("unrestricted_cash") or 0)
     total = float(cl.get("cash_total") or 0)
+    unres = float(cl.get("unrestricted_cash") or 0)
     restricted = float(((cl.get("restricted_cash") or {}).get("total")) or 0)
+    cur = total if basis == "cash_total" else unres
+    other = unres if basis == "cash_total" else total
     gap = max(0.0, target - cur)
+    _label = "現金總額" if basis == "cash_total" else "可動用現金"
+    _olabel = "可動用" if basis == "cash_total" else "現金總額"
     return {"target": target,
             "current": cur,
             "pct": round(cur / target * 100.0, 1) if target else None,
             "gap": gap,
             "met": cur >= target,
+            "basis": basis,
+            "basis_label": _label,
             "cash_total": total,
+            "unrestricted_cash": unres,
             "restricted_excluded": restricted,
-            "basis": "unrestricted_cash",
+            "並列": {"基準": _label, "基準值": round(cur),
+                    _olabel: round(other),
+                    "可動用": round(unres),
+                    "指定款": round(restricted)},
             "policy": pol,
-            "note": "指定款不計入達標金額；總現金欄位獨立保留"}
+            "note": (f"達標判定＝{_label}（{cur:,.0f}／{target:,.0f}）；"
+                     f"並列 可動用 {unres:,.0f}、指定款 {restricted:,.0f}")}
 
 
 # ── LTV ≥ 52.8% 觸發式還本 30 萬：資金順序＋安全限制（2026-12-23 裁示）──

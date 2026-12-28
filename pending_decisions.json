@@ -72,7 +72,7 @@
   "owner": "CEO",
   "external_owner": null,
   "tags": "限額模式,SUSPENDED,治理,複核,限額",
-  "note": "2026-12-28 核准內容：①限額模式維持 SUSPENDED（風控 R1–R4 全解除，但 state 仍 SUSPENDED，不自動解凍）②不開新 grant（舊 A-2026-12-03-1420 作廢不動）③三個再談閘門：G1 現金總額≥2,500,000、G2 質押 LTV≤50.00%、G3 US30Y<5.20 且不在紅線區間；全數成立才提請新授權 ④現金保留口徑固定 463,564（可動用−底線，公式派生）⑤複核日 2027-01-05，執行 python buy_limit_review_gates.py。同日現值：現金 2,063,564／LTV 51.13%／US30Y 5.432%。"
+  "note": "2026-12-28 核准內容：①限額模式維持 SUSPENDED（風控 R1–R4 全解除，但 state 仍 SUSPENDED，不自動解凍）②不開新 grant（舊 A-2026-12-03-1420 作廢不動）③三個再談閘門：G1 現金總額≥2,500,000、G2 質押 LTV≤50.00%、G3 US30Y<5.20 且不在紅線區間；全數成立才提請新授權 ④現金保留口徑固定 463,564（可動用−底線，公式派生）⑤複核日 2027-01-05，執行 python buy_limit_review_gates.py。同日現值：現金 2,063,564／LTV 51.13%／US30Y 5.432%。｜2026-12-28 晚間 使用者裁決 B：G1 達標基準改回現金總額（data/cash_target_policy_20261223.json basis→cash_total，prev_basis=unrestricted_cash）；現值 總現金 2,063,564（82.5%，缺 436,436）／可動用 1,163,564（46.5%，並列）；三閘門仍全未通過。"
  },
  {
   "id": "pend-20261228-policy-healthcheck",

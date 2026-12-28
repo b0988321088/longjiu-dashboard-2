@@ -2610,7 +2610,7 @@ def main():
                           f'＋{_dry_txt}）'
                           f'／指定還債 {( _cl.get("restricted_cash") or {}).get("debt_repayment_reserve", 0):,.0f}'
                           f'（不得當普通現金）</span>'
-                          + (lambda _p: (f'｜250萬目標（可動用基準）{_p["pct"]:.1f}%（{_p["current"]:,.0f}／{_p["target"]:,.0f}，缺 {_p["gap"]:,.0f}）' if _p.get("pct") is not None else ""))(__import__("sot_targets").cash_target_progress(snap)))
+                          + (lambda _p: (f'｜250萬目標（{_p.get("basis_label") or "現金總額"}基準・12/28 裁決B）{_p["pct"]:.1f}%（{_p["current"]:,.0f}／{_p["target"]:,.0f}，缺 {_p["gap"]:,.0f}）｜並列可動用 {_p.get("unrestricted_cash",0):,.0f}（已扣指定款 {_p.get("restricted_excluded",0):,.0f}）' if _p.get("pct") is not None else ""))(__import__("sot_targets").cash_target_progress(snap)))
         _legend = (f'<div class="flex gap-3 text-[10px] text-slate-400 mt-1">'
                    f'<span class="text-yellow-400">▮ 薪水 {_pc(_sal):.0f}%</span>'
                    f'<span class="text-blue-400">▮ 配息 {_pc(_div):.0f}%</span>'
