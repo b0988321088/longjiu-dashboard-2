@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import sqlite3
@@ -75,7 +76,14 @@ def c2_c3_c5_core(me: dict) -> None:
         h = pc.monthly_history(months, snap=snap, adjust_all=adj, db=db, monthend=me)
         by = {m["month"]: m for m in h.get("months", [])}
         # C2：閉月不得落在「非精確 db 且 gap>0」
+        # 2026-12-28 修：C2 只管「已閉月」。當月（月結日未到）期末日必然是
+        #   db 最新一列（gap = 距月底天數，如 12/28 基準日 → gap 3）→ 這是
+        #   正常現象不是基準偏移，卻每天讓 sync_all 第 51/52 步 fail-closed
+        #   中斷（整個 12 月都擋）。判準＝當月跳過，其餘閉月照驗。
+        _cur_ym = dt.date.today().strftime("%Y-%m")
         for mk, m in by.items():
+            if mk == _cur_ym:
+                continue
             for side in ("mv0", "mv1"):
                 if str(m.get(f"{side}_source") or "").startswith("db(非精確日)") and (m.get(f"{side}_gap_days") or 0) > 0:
                     fail(f"C2 {mk} {side} 使用非精確日 {m.get(f'{side}_asof')}，缺口 {m.get(f'{side}_gap_days')} 天")

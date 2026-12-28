@@ -13675,6 +13675,24 @@
       "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
       "status": "completed",
       "source": "auto"
+    },
+    {
+      "id": "mem-20261228122908-1477",
+      "timestamp": "2026-12-28T12:29:08.197501",
+      "agent": "Hermes",
+      "task": "資產穿透2026-12-28",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261228123429-1478",
+      "timestamp": "2026-12-28T12:34:29.566898",
+      "agent": "Hermes",
+      "task": "日報2026-12-28",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
     }
   ],
   "pending_decisions": [
@@ -13704,7 +13722,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-26T14:59:54+08:00"
+    "updated_at": "2026-12-28T12:34:29.569895"
   },
   "last_updated": "2026-12-26T14:59:54+08:00"
 }

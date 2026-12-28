@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-26T15:00:30.425358",
+ "generated_at": "2026-12-28T14:37:36.765852",
  "version": "v5.0.10-true-value-correction",
- "date": "2026-12-26",
- "total_assets": 25767996,
- "total_liabilities": 30891556,
- "net_worth": -5123560,
+ "date": "2026-12-28",
+ "total_assets": 25683685,
+ "total_liabilities": 30853277,
+ "net_worth": -5169592,
  "debt_ratio": 51.7,
  "monthly_income": 227225.0,
  "monthly_expense": 159210,
  "working_surplus": 68015,
  "retirement_surplus": 20890,
- "securities_total_market_value": 2404690,
- "fund_market_value": 12205009,
- "moneybook_total": 2217422,
+ "securities_total_market_value": 2392210,
+ "fund_market_value": 12259152,
+ "moneybook_total": 2063564,
  "high_yield_savings_total": 2200410,
  "_high_yield_savings_status": "DEPRECATED 2026-11-06｜2026-07-16 歷史值（將來1.1M＋台子1.0M＋第一金0.1M），未計入 total_assets，不得當現行現金或安全網。重新納入前須以現行帳戶明細核對是否已含於 moneybook_total 2,076,929，避免重複計算。同值欄位 high_yield_savings 一併停用。",
  "denominators": {
@@ -38,11 +38,11 @@
  "cash_runway_months": 7.5,
  "cash_runway_detail": {
   "定義": "純現金跑道＝可動用現金 ÷ 現行月支出；不含租金、配息、薪資或任何未來收入",
-  "可動用現金": 1317422,
-  "可動用現金來源": "cash_layers.unrestricted_cash（＝cash_total 2,217,422 − 指定款 900,000；依 cash_layers 派生，非人工填寫）",
+  "可動用現金": 1163564,
+  "可動用現金來源": "cash_layers.unrestricted_cash（＝cash_total 2,063,564 − 指定款 900,000；依 cash_layers 派生，非人工填寫）",
   "月支出": 159210,
-  "計算": "1,317,422 ÷ 159,210 = 8.275 → 8.3",
-  "計算日期": "2026-12-22",
+  "計算": "1,163,564 ÷ 159,210 = 7.308 → 7.3",
+  "計算日期": "2026-12-28",
   "不得混用": "收入支撐情境見 income_support_scenarios，兩者不可合併為單一 runway 值"
  },
  "income_support_scenarios": {
@@ -52,7 +52,7 @@
   "更新": "2026-11-06"
  },
  "cathay_refinance_amount": null,
- "rent_monthly_actual": 57000,
+ "rent_monthly_actual": 80100,
  "cc_monthly_avg_4cards": 38000,
  "credit_card_budget": {
   "玉山": 11964,
@@ -151,19 +151,19 @@
  "cc_mid": 38000,
  "cc_high": 42000,
  "firstjin_fl65_current_value": 1849466,
- "allianz_ab_current_value": 7091409,
+ "allianz_ab_current_value": 7119293,
  "firstjin_current_value": 1849466,
  "last_mb_sync": "2026-12-15 Moneybook ZIP（11/15–12/15）",
  "last_mb_sync_note": "2026-12-16 匯入（11/16–12/16，263 筆／45 帳戶）：現金 2,217,662→2,216,970（敦南Richart數位一般 107,562→106,866；金如意 +4.13 利息）；新增日 12/16 僅 2 筆＝國泰世華授權轉出 -6,110（交割股款）同額轉入，淨 0 → 資金移往國泰證券交割戶（非列管）；信用卡 28,212 未變；負債 30,895,277 不動。",
- "bank_assets_moneybook": 2217422,
+ "bank_assets_moneybook": 2063564,
  "bank_assets_memo": "Moneybook 9/8 匯出（8/9-9/8）；國泰 20,776 誤列排除（9/2 判定一致）；9/4 薪資 42,560、9/8 第一金配息 13,005 入帳",
  "monthly_expense_mb": 199186,
  "monthly_expense_mb_note": "MB 近30天明細真實支出；不含帳戶互轉/貸款/投資/信用卡清償",
  "credit_card_pending": 24491,
  "mb_source": "Moneybook_明細_20261215.zip",
  "monthly_expense_snapshot_original": 141958,
- "securities_total": 2404690,
- "funds_total": 12205009,
+ "securities_total": 2392210,
+ "funds_total": 12259152,
  "last_calibration_sources": {
   "securities": "凱基證券截圖 2026-07-18 02:00",
   "funds": "鉅亨基金截圖 2026-07-18 02:03",
@@ -199,17 +199,18 @@
    "A49038 路博邁台灣5G股票基金T累積級別(台幣)": 194448
   },
   "國泰直購": {
-   "富達全球動能多元B股C月配息美元": 5611429,
+   "富達全球動能多元B股C月配息美元": 5663339,
    "貝萊德智慧數據收益成長B11-美元-強化穩定月配息": 4953130,
-   "聯博全球多元收益AD美元月配": 971342
+   "聯博全球多元收益AD美元月配": 973575
   },
   "一般申購_平台小計": 313549,
-  "note": "2026-12-25 截圖：國泰直購 11,535,901（淨值日 12/23）／鉅亨 669,108（淨值日 12/22，本次無新截圖）。",
-  "note_date": "2026-12-25",
+  "note": "2026-12-28 截圖：國泰直購 11,590,044（淨值日 12/23–12/24，參考報酬 −3.42%）／鉅亨 669,108（本次無新截圖，沿用 12/22 淨值）",
+  "note_date": "2026-12-28",
   "平台小計": 669108,
   "自由Pay_小計": 355559,
   "鉅亨平台合計": 669108,
-  "國泰直購_小計": 11535901
+  "國泰直購_小計": 11590044,
+  "cathay_note_20261228": "2026-12-28 14:33 國泰基金頁：參考現值 11,590,044（本金 12,000,000／不含息報酬 −409,956／−3.42%）；富達 5,663,339（12/24）、貝萊德 4,953,130（12/23）、聯博 973,575（12/24）。"
  },
  "funds_total_note": "2026-12-11 截圖：國泰直購 11,420,385（淨值日 12/10）＋鉅亨 666,360（帳戶總覽 12/11、自由Pay 359,978）",
  "decision_0915_0050": {
@@ -221,7 +222,7 @@
   "解凍狀態": "✅ 條件觸及（2026-09-20 US30Y 5.296 < 5.30 凍結線；rebalance_snapshot frozen=false）→ 2026-09-20 使用者核准：納入 9/21 再平衡評估",
   "評估限制": "警戒區（5.20-5.30）台股 ≤50萬/週、單筆 ≤5萬、8-12 週分批；標的 006208／0051；不追 0050（科技 15.4% 已頂）"
  },
- "real_liquid_assets": 2217422,
+ "real_liquid_assets": 2063564,
  "total_assets_note": "snapshot原值 50,689,930（含不動產）；流動資產真值 6,890,791（不含房屋）",
  "passive_income": {
   "fund_dividend_monthly": 170586,
@@ -233,7 +234,7 @@
   "note": "2026-09-18 依 9/5 定版校正：保守配息 100,000（原誤值 130,930＝安聯+第一金常態總額，非保守基本值）＋租金 80,100 = 180,100；覆蓋 113.1%（÷月支出 159,210）。當月實收配息 147,975（9/23 真值，與頂層 dividend_month_actual／monthly_dividend_total 同口徑；本鍵與 dividend_actual_sum 於 2026-09-23 由 9/18 舊值同步）。 2026-09-23 使用者指示：以 2026-09 完整估計為被動收入基準月，觀察 3 個月（~2026-11），2026-12 初檢視後再修正保守底線；期間判準層不動。｜9/30 更新：安聯保單撥回依保單 App 截圖 9 筆 71,869（前 52,169）→ 9月配息實收 167,675。｜2026-10-01 配息歸屬修正（基準日制）：10 月實收 0（10/1 入帳之 IDXX M&G 15,916 為 9 月配息、歸 9 月；安聯撥回 19,700 已含於 9 月 71,869，不重複計）→ 9 月實收 183,591。｜2026-10-01 A 制校正：9 月實收 170,586（原 183,591；13,005 移 8 月）→ 常態月配基準同步。",
   "girlfriend_repayment": 6000,
   "dividend_actual_sum": 198629.0,
-  "rent_monthly_actual": 57000.0,
+  "rent_monthly_actual": 80100.0,
   "rent_monthly_actual_note": "2026-12-01 月初校正：真值＝rent_received_records 當月加總＝24,000；常態應收仍為 rent_monthly=80100",
   "dividend_actual_note": "2026-10-01 月初校正：當月實收配息＝10月 dividend_records 加總＝0（月初尚未收到）；9月值 147,975 已隨月份結算。⚠️ 設計陷阱：passive_caliber 的 div_act 用 `or` 串接，本月為 0 時會退回舊欄位 → 已手動歸零，結構性修法待核准。",
   "fund_dividend_normal_fund": 95000,
@@ -251,8 +252,8 @@
   "normal_base_month_frozen": "2026-09",
   "normal_derived_at": "2026-12-04T14:24:15"
  },
- "allianz_policy_a_value": 4840829,
- "allianz_policy_b_value": 2250580,
+ "allianz_policy_a_value": 4847108,
+ "allianz_policy_b_value": 2272185,
  "anue_account": {
   "total_mv": 669108,
   "total_cost": 570603,
@@ -262,9 +263,9 @@
   "note": "帳戶總覽截圖＋自由PAY 專頁＋一般申購 CSV 21 檔（2026-12-23 提供，淨值日 12-22）：台幣市值 669,108／成本 570,603／損益 +98,505(+17.26%)／已配息 23,392(+含息 21.36%)；一般申購 313,549＋自由Pay 355,559；幣別：台幣 557,289／美元 185.17 USD／日圓 519,099 JPY。"
  },
  "securities": {
-  "total_market_value": 2404690,
-  "unrealized_pnl": -115496,
-  "unrealized_pnl_pct": -4.58,
+  "total_market_value": 2392210,
+  "unrealized_pnl": -127976,
+  "unrealized_pnl_pct": -5.08,
   "realized_pnl": 23460,
   "realized_pnl_pct": 27.34,
   "holdings": [
@@ -272,15 +273,15 @@
     "ticker": "0050",
     "name": "元大台灣50",
     "shares": 2000,
-    "price": 89.25,
-    "value": 178500,
-    "market_value": 178500,
+    "price": 88.85,
+    "value": 177700,
+    "market_value": 177700,
     "currency": "TWD",
     "cost": 169800,
     "cost_avg": 84.9,
-    "pnl": 8700,
-    "pnl_pct": 5.12,
-    "price_date": "2026-12-24",
+    "pnl": 7900,
+    "pnl_pct": 4.65,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -288,15 +289,15 @@
     "ticker": "006208",
     "name": "富邦台50",
     "shares": 2000,
-    "price": 200.95,
-    "value": 401900,
-    "market_value": 401900,
+    "price": 199.9,
+    "value": 399800,
+    "market_value": 399800,
     "currency": "TWD",
     "cost": 393800,
     "cost_avg": 196.9,
-    "pnl": 8100,
-    "pnl_pct": 2.06,
-    "price_date": "2026-12-24",
+    "pnl": 6000,
+    "pnl_pct": 1.52,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -304,15 +305,15 @@
     "ticker": "009816",
     "name": "凱基台灣TOP50",
     "shares": 20000,
-    "price": 13.05,
-    "value": 261000,
-    "market_value": 261000,
+    "price": 12.96,
+    "value": 259200,
+    "market_value": 259200,
     "currency": "TWD",
     "cost": 250556,
     "cost_avg": 12.53,
-    "pnl": 10444,
-    "pnl_pct": 4.17,
-    "price_date": "2026-12-24",
+    "pnl": 8644,
+    "pnl_pct": 3.45,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤",
     "trades": 8
@@ -321,31 +322,31 @@
     "ticker": "00646",
     "name": "元大S&P500",
     "shares": 1000,
-    "price": 77.1,
-    "value": 77100,
-    "market_value": 77100,
+    "price": 77.15,
+    "value": 77150,
+    "market_value": 77150,
     "currency": "TWD",
     "cost": 71600,
     "cost_avg": 71.6,
-    "pnl": 5500,
-    "pnl_pct": 7.68,
-    "price_date": "2026-12-24",
-    "price_source": "TWSE",
+    "pnl": 5550,
+    "pnl_pct": 7.75,
+    "price_date": "2026-12-28",
+    "price_source": "TWSE(元大S&P500)",
     "price_type": "收盤"
    },
    {
     "ticker": "00713",
     "name": "元大台灣高息低波",
     "shares": 2000,
-    "price": 57.8,
-    "value": 115600,
-    "market_value": 115600,
+    "price": 57.45,
+    "value": 114900,
+    "market_value": 114900,
     "currency": "TWD",
     "cost": 109600,
     "cost_avg": 54.8,
-    "pnl": 6000,
-    "pnl_pct": 5.47,
-    "price_date": "2026-12-24",
+    "pnl": 5300,
+    "pnl_pct": 4.84,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -353,15 +354,15 @@
     "ticker": "00878",
     "name": "國泰永續高股息",
     "shares": 15000,
-    "price": 27.71,
-    "value": 415650,
-    "market_value": 415650,
+    "price": 27.62,
+    "value": 414300,
+    "market_value": 414300,
     "currency": "TWD",
     "cost": 407510,
     "cost_avg": 27.17,
-    "pnl": 8140,
-    "pnl_pct": 2.0,
-    "price_date": "2026-12-24",
+    "pnl": 6790,
+    "pnl_pct": 1.67,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -369,15 +370,15 @@
     "ticker": "0056",
     "name": "元大高股息",
     "shares": 1000,
-    "price": 44.76,
-    "value": 44760,
-    "market_value": 44760,
+    "price": 44.66,
+    "value": 44660,
+    "market_value": 44660,
     "currency": "TWD",
     "cost": 37150,
     "cost_avg": 37.15,
-    "pnl": 7610,
-    "pnl_pct": 20.48,
-    "price_date": "2026-12-24",
+    "pnl": 7510,
+    "pnl_pct": 20.22,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -385,15 +386,15 @@
     "ticker": "00981A",
     "name": "主動統一台股增長",
     "shares": 8000,
-    "price": 19.5,
-    "value": 156000,
-    "market_value": 156000,
+    "price": 19.37,
+    "value": 154960,
+    "market_value": 154960,
     "currency": "TWD",
     "cost": 210520,
     "cost_avg": 26.32,
-    "pnl": -54520,
-    "pnl_pct": -25.9,
-    "price_date": "2026-12-24",
+    "pnl": -55560,
+    "pnl_pct": -26.39,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -401,15 +402,15 @@
     "ticker": "00984A",
     "name": "主動安聯台灣高息",
     "shares": 10000,
-    "price": 11.57,
-    "value": 115700,
-    "market_value": 115700,
+    "price": 11.42,
+    "value": 114200,
+    "market_value": 114200,
     "currency": "TWD",
     "cost": 145600,
     "cost_avg": 14.56,
-    "pnl": -29900,
-    "pnl_pct": -20.54,
-    "price_date": "2026-12-24",
+    "pnl": -31400,
+    "pnl_pct": -21.57,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -417,15 +418,15 @@
     "ticker": "00919",
     "name": "群益台灣精選高息",
     "shares": 7000,
-    "price": 26.16,
-    "value": 183120,
-    "market_value": 183120,
+    "price": 25.97,
+    "value": 181790,
+    "market_value": 181790,
     "currency": "TWD",
     "cost": 208590,
     "cost_avg": 29.8,
-    "pnl": -25470,
-    "pnl_pct": -12.21,
-    "price_date": "2026-12-24",
+    "pnl": -26800,
+    "pnl_pct": -12.85,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -433,15 +434,15 @@
     "ticker": "00918",
     "name": "大華優利高填息30",
     "shares": 1000,
-    "price": 27.71,
-    "value": 27710,
-    "market_value": 27710,
+    "price": 27.64,
+    "value": 27640,
+    "market_value": 27640,
     "currency": "TWD",
     "cost": 28550,
     "cost_avg": 28.55,
-    "pnl": -840,
-    "pnl_pct": -2.94,
-    "price_date": "2026-12-24",
+    "pnl": -910,
+    "pnl_pct": -3.19,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -449,31 +450,31 @@
     "ticker": "00888",
     "name": "永豐台灣ESG",
     "shares": 6000,
-    "price": 25.45,
-    "value": 152700,
-    "market_value": 152700,
+    "price": 25.18,
+    "value": 151080,
+    "market_value": 151080,
     "currency": "TWD",
     "cost": 187920,
     "cost_avg": 31.32,
-    "pnl": -35220,
-    "pnl_pct": -18.74,
-    "price_date": "2026-12-24",
-    "price_source": "TPEx",
+    "pnl": -36840,
+    "pnl_pct": -19.6,
+    "price_date": "2026-12-28",
+    "price_source": "TWSE",
     "price_type": "收盤"
    },
    {
     "ticker": "00983D",
     "name": "主動富邦複合收益",
     "shares": 20000,
-    "price": 9.85,
-    "value": 197000,
-    "market_value": 197000,
+    "price": 9.87,
+    "value": 197400,
+    "market_value": 197400,
     "currency": "TWD",
     "cost": 202100,
     "cost_avg": 10.11,
-    "pnl": -5100,
-    "pnl_pct": -2.52,
-    "price_date": "2026-12-24",
+    "pnl": -4700,
+    "pnl_pct": -2.33,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -481,15 +482,15 @@
     "ticker": "00927",
     "name": "群益半導體收益",
     "shares": 2000,
-    "price": 28.5,
-    "value": 57000,
-    "market_value": 57000,
+    "price": 28.34,
+    "value": 56680,
+    "market_value": 56680,
     "currency": "TWD",
     "cost": 75790,
     "cost_avg": 37.9,
-    "pnl": -18790,
-    "pnl_pct": -24.79,
-    "price_date": "2026-12-24",
+    "pnl": -19110,
+    "pnl_pct": -25.21,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    },
@@ -497,30 +498,30 @@
     "ticker": "2610",
     "name": "華航",
     "shares": 1000,
-    "price": 20.95,
-    "value": 20950,
-    "market_value": 20950,
+    "price": 20.75,
+    "value": 20750,
+    "market_value": 20750,
     "currency": "TWD",
     "cost": 21100,
     "cost_avg": 21.1,
-    "pnl": -150,
-    "pnl_pct": -0.71,
-    "price_date": "2026-12-24",
+    "pnl": -350,
+    "pnl_pct": -1.66,
+    "price_date": "2026-12-28",
     "price_source": "TWSE",
     "price_type": "收盤"
    }
   ],
-  "as_of": "2026-12-24",
-  "price_date": "2026-12-24（收盤）",
-  "price_type": "收盤（凱基截圖 15 檔全涵蓋）",
+  "as_of": "2026-12-28",
+  "price_date": "2026-12-28",
+  "price_type": "收盤",
   "provisional": false,
-  "source": "TWSE／Yahoo 官方收盤抓取 2026-12-24（15 檔成功、0 檔失敗）",
+  "source": "2026-12-28 使用者凱基 App「手上」截圖 14:32",
   "note": "2026-12-03 收盤（sync_securities_close.py 由 Yahoo 日線/最後成交覆蓋；來源截圖為同日盤中）",
-  "today_pnl": -56430.0,
-  "today_pnl_pct": -2.17,
-  "pnl_note": "成本合計 2,494,710（未含手續費）；逐檔 (市值−成本) 合計 107,140，與 App 未實現 107,140 差 0＝手續費/成本進位差（沿用既有口徑）。",
+  "today_pnl": -12480,
+  "today_pnl_pct": -0.52,
+  "pnl_note": "2026-12-28 截圖未實現 −127,940（−5.08%）；逐檔 成本基礎 算得 −127,976（差 36 元取整）",
   "holdings_note": "本區塊為別名鏡像，真值＝頂層 holdings；由 apply_securities_close.py 收盤更新時同步寫入。",
-  "today_pnl_note": "vs 2026-12-03 收盤 2,601,850（官方收盤 × 現有股數）",
+  "today_pnl_note": "2026-12-28 截圖當日變動 −12,480（−0.52%）＝2,404,690→2,392,210 ✓",
   "note_date": "2026-12-02",
   "pnl_note_20261201": "2026-12-01：未實現改以可驗算口徑＝市值 2,564,480 − 成本 2,494,870 = 69,610（2.79%）。券商 App 顯示 69,770，差 160 來自成本均價顯示四捨五入；閘門⑤⑥要求 mv−pnl=cost 自洽，故取可驗算值。",
   "today_pnl_fix_20261204": "原值 39,270／1.53%（註記 vs 2026-11-30 收盤 2,564,480）無法驗算，改以 12/03 官方收盤基準重算：2,545,420 − 2,601,850 = -56,430（-2.17%）"
@@ -724,7 +725,7 @@
   "max_allocation": "機會子彈 ≤ 20% 安全網部位"
  },
  "penetration": {
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-28",
   "source": "calc_penetration (auto-calibrated)",
   "targets": {
    "台股市值型": 12,
@@ -742,32 +743,32 @@
    "科技曝險目標": 15
   },
   "actual_pct": {
-   "台股市值型成長": 11.9,
-   "美股市值型成長": 37.1,
-   "防守型配息": 16.9,
-   "債券": 25.4,
-   "現金/安全網": 8.6,
+   "台股市值型成長": 12.0,
+   "美股市值型成長": 37.4,
+   "防守型配息": 17.0,
+   "債券": 25.6,
+   "現金/安全網": 8.0,
    "黃金": 0.0,
-   "美股市值型成長_科技": 13.8,
-   "美股市值型成長_非科技": 23.3
+   "美股市值型成長_科技": 13.9,
+   "美股市值型成長_非科技": 23.5
   },
   "gaps": {
-   "台股市值型成長": -0.1,
-   "美股市值型成長": 2.1,
-   "防守型配息": 4.9,
-   "債券及安全現金": -6.0,
+   "台股市值型成長": 0.0,
+   "美股市值型成長": 2.4,
+   "防守型配息": 5.0,
+   "債券及安全現金": -6.4,
    "黃金": -1.0,
-   "科技曝險": -1.2
+   "科技曝險": -1.1
   },
   "actual_twd": {
-   "台股市值型成長": 3074853,
-   "美股市值型成長": 9564411,
-   "防守型配息": 4362701,
-   "債券": 6548609,
-   "現金/安全網": 2217422,
+   "台股市值型成長": 3087688,
+   "美股市值型成長": 9605235,
+   "防守型配息": 4359525,
+   "債券": 6567673,
+   "現金/安全網": 2063564,
    "黃金": 0,
-   "美股市值型成長_科技": 3553772,
-   "美股市值型成長_非科技": 6010639
+   "美股市值型成長_科技": 3572351,
+   "美股市值型成長_非科技": 6032884
   },
   "satellite_twd": {
    "黃金": 0.0,
@@ -776,16 +777,16 @@
   "restricted_cash": 900000,
   "cash_in_transit": 0,
   "pending_receivables": 0,
-  "pct_denominator": 25767996,
+  "pct_denominator": 25683685,
   "pct_denominator_basis": "total_assets",
   "components_twd": {
    "台股市值型成長": {
-    "證券": 1191050,
-    "平台基金": 1078025,
-    "保單穿透": 805778
+    "證券": 1183290,
+    "平台基金": 1078272,
+    "保單穿透": 826126
    }
   },
-  "alert": "債券 不足4.6pp；債券及安全現金 不足6.0pp；防守合併口徑 34.0% 不足 6.0pp（<40 承接解凍）"
+  "alert": "債券 不足4.4pp；債券及安全現金 不足6.4pp；防守合併口徑 33.6% 不足 6.4pp（<40 承接解凍）"
  },
  "penetration_canonical": {
   "_status": "DEPRECATED 2026-11-06｜updated_at 2026-07-18，無寫入者且現行 .py/.html 讀取者為 0（孤兒資料）。數字已失效：台股 7.2%（現 10.1）／美股 46.1%（現 37.4）／現金/安全網含 2026-07-16 舊高利活存 2,200,410（現行現金 2,076,929）。現行值一律讀 penetration.actual_pct／actual_twd（2026-11-06 派生）。保留原始內容僅供歷史追溯，禁止引用於任何分析、報表或配置判斷。",
@@ -879,8 +880,8 @@
  "policy_pledge_loan": 0,
  "policy_pledge_loan_note": "原 4,000,000（安聯A 2,000,000＋安聯B 1,000,000＋第一金人壽 1,000,000）@4%：2026-09-29 還安聯 2,000,000＋2026-10-01 還安聯 1,006,900（本金 1,000,000＋利息 6,900）、第一金人壽 1,013,724（本金 1,000,000＋利息 13,724）→ 本金全數清償 4,000,000，利息合計 20,624。證據：Moneybook 10/01 台新明細（cd轉出 017-009…31、007-0099804310022717）＋台新 ATM 收據＋使用者 2026-10-02 說明。",
  "rent_monthly_target": 80100,
- "rent_monthly_gap": 23100.0,
- "rent_monthly_gap_note": "2026-11：應收 80,100（店面 24,000＋二三樓 21,000＋洲際W 33,000＋管理費 2,100）－洲際W 洗衣機修理費折讓 3,000＝當月應收 77,100；已收 77,100（11/01 店面 24,000、11/19 洲際W 30,000、11/24 二三樓 21,000＋管理費 2,100）＝待收 0。折讓屬一次性維修抵扣，非常態。[2026-11-25 修正] 原本 rent_monthly_actual 停在 54,000（11/24 收款未反映），導致 check_dividend_caliber 的『差異分析：被動收入成對＝現算』FAIL（頁面 235,396 vs 現算 212,296，差 23,100）。",
+ "rent_monthly_gap": 0,
+ "rent_monthly_gap_note": "2026-12：應收 80,100（店面 24,000＋二三樓 21,000＋洲際W 33,000＋管理費 2,100）；已收 80,100（11/30 入帳歸 12 月店面 24,000、12/22 洲際W 33,000、12/26 二三樓 21,000＋管理費 2,100）＝待收 0。12/26 兩筆見 rent_note_20261226。",
  "passive_income_coverage": 0.5947,
  "passive_income_total": 96798,
  "moneybook_account_csv": "C:/Users/bot/AppData/Local/hermes/cache/documents/doc_87c41f0dec17_Moneybook_明細_20261215.zip",
@@ -889,26 +890,26 @@
  "runway_months": 27.1,
  "_runway_months_status": "DEPRECATED 2026-11-06｜來源不明（無寫入者，三種口徑均無法還原），不得作跑道使用。純現金跑道一律讀 cash_runway_months = 7.4（可動用現金 1,176,929 ÷ 月支出 159,210）；收入支撐情境讀 passive_caliber.scenarios()。asset_diff_monitor 已於 2026-11-06 改讀 cash_runway_months。",
  "securities_breakdown": {
-  "0050": 178500.0,
-  "006208": 401900.0,
-  "009816": 261000.0,
-  "00646": 77100.0,
-  "00713": 115600.0,
-  "00878": 415650.0,
-  "0056": 44760.0,
-  "00981A": 156000.0,
-  "00984A": 115700.0,
-  "00919": 183120.0,
-  "00918": 27710.0,
-  "00888": 152700.0,
-  "00983D": 197000.0,
-  "00927": 57000.0,
-  "2610": 20950.0
+  "0050": 177700.0,
+  "006208": 399800.0,
+  "009816": 259200.0,
+  "00646": 77150.0,
+  "00713": 114900.0,
+  "00878": 414300.0,
+  "0056": 44660.0,
+  "00981A": 154960.0,
+  "00984A": 114200.0,
+  "00919": 181790.0,
+  "00918": 27640.0,
+  "00888": 151080.0,
+  "00983D": 197400.0,
+  "00927": 56680.0,
+  "2610": 20750.0
  },
  "securities_tw_growth": 2756160,
  "securities_tw_defense": 0,
  "securities_us_growth": 0,
- "cash": 2217422,
+ "cash": 2063564,
  "high_yield_savings": 2200410,
  "_high_yield_savings_deprecated": "DEPRECATED 2026-11-06｜同 high_yield_savings_total（2026-07-16 歷史值）。現金真值一律讀 moneybook_total／cash_layers.cash_total = 2,076,929；本欄與 regular_cash 1,684,210 僅供歷史追溯，不得用於現金、安全網或金融資產加總。",
  "regular_cash": 1684210,
@@ -916,19 +917,19 @@
   {
    "bank": "永豐銀行",
    "name": "房屋貸款",
-   "balance": 5700949,
+   "balance": 5689371,
    "account": "市政分行"
   },
   {
    "bank": "永豐銀行",
    "name": "房屋貸款",
-   "balance": 4524187,
+   "balance": 4507562,
    "account": "營業部DAWHO"
   },
   {
    "bank": "永豐銀行",
    "name": "房屋貸款",
-   "balance": 2741929,
+   "balance": 2731853,
    "account": "未知"
   },
   {
@@ -942,25 +943,26 @@
  "mortgage_count": 3,
  "note_rent_status": "房租應收固定 80,100/月 = 1樓24,000 + 二三樓21,000 + 洲際W33,000 + 管理費2,100",
  "insurance_breakdown": {
-  "policy_a_total": 4840829,
-  "policy_b_total": 2250580,
-  "allianz_ab_total": 7091409,
+  "policy_a_total": 4847108,
+  "policy_b_total": 2272185,
+  "allianz_ab_total": 7119293,
   "policy_a_funds": {
-   "USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 1292775,
-   "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1956295,
-   "USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 1577712
+   "USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 1291202,
+   "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1961524,
+   "USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 1594382
   },
   "policy_b_funds": {
-   "NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息": 216667,
-   "NTDET0010 元大台灣卓越50": 805778,
+   "NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息": 217924,
+   "NTDET0010 元大台灣卓越50": 826126,
    "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1228135
   },
   "firstjin_total": 1849466,
-  "note": "2026-12-25 截圖：安聯總價值 7,091,409（A 4,840,829／B 2,250,580）；第一金人壽沿用 12/22 帳戶價值 1,849,466（本次無新截圖）。",
+  "note": "2026-12-28 截圖：安聯 A 4,847,108／B 2,272,185（合計 7,119,293；本月累積配息撥回 52,464）；第一金人壽沿用 12/22 帳戶價值 1,849,466（本次無新截圖）。逐檔加總＝表頭 ✓",
   "allianz_note_20261111": "2026-11-11 09:56 安聯 App：帳戶總價值 7,388,234（A 4,953,272 -1.17%／B 2,434,962 -9.28%）；本月累積配息撥回 11,076（2 筆）；風險屬性積極型（效期 2027/01/21）。B 逐檔 5 檔合計＝2,434,962 ✓；A 逐檔本次未提供截圖 → 保留 11/10 評價值 4,950,505，僅 A 總值更新（差 2,767 為評價日差，下次 A 明細截圖時一併校正）。",
-  "allianz_note_20261112": "2026-11-12 08:42-08:43 安聯 App：帳戶總價值 7,435,397（A 4,962,614 -0.98%／B 2,472,783 -7.87%）；本月累積配息撥回 11,076（2 筆）；風險屬性積極型（效期 2027/01/21）。A 逐檔 3 檔、B 逐檔 5 檔均與表頭一致 → allianz_a_detail_gap 歸零。組合確認：醫療基金（USDEQ5680 貝萊德世界健康科學）A/B 皆已無 → 已轉換；黃金基金（USDEQ6730）A 已無、B 仍持 155,686（-6.07%）。"
+  "allianz_note_20261112": "2026-11-12 08:42-08:43 安聯 App：帳戶總價值 7,435,397（A 4,962,614 -0.98%／B 2,472,783 -7.87%）；本月累積配息撥回 11,076（2 筆）；風險屬性積極型（效期 2027/01/21）。A 逐檔 3 檔、B 逐檔 5 檔均與表頭一致 → allianz_a_detail_gap 歸零。組合確認：醫療基金（USDEQ5680 貝萊德世界健康科學）A/B 皆已無 → 已轉換；黃金基金（USDEQ6730）A 已無、B 仍持 155,686（-6.07%）。",
+  "allianz_note_20261228": "2026-12-28 13:33 安聯 App：A 3 檔＝1,291,202＋1,961,524＋1,594,382＝4,847,108 ✓；B 3 檔＝217,924＋826,126＋1,228,135＝2,272,185 ✓；A 報酬 −1.62%／B −12.74%。"
  },
- "allianz_ab": 7091409,
+ "allianz_ab": 7119293,
  "firstjin": 1849466,
  "dividend_records": {
   "2026-08": {
@@ -1111,8 +1113,8 @@
  },
  "monthly_dividend": 198629.0,
  "actual_fj33_dividend": 9356,
- "policy_a_total": 4840829,
- "policy_b_total": 2250580,
+ "policy_a_total": 4847108,
+ "policy_b_total": 2272185,
  "policy_a_book_value": 5079576,
  "policy_b_book_value": 2728721,
  "allianz_ab_book_value": 7843892,
@@ -1125,13 +1127,13 @@
  "firstjin_cum_dividend": 188982,
  "allianz_cum_dividend": 1907605,
  "firstjin_cost": 2000000,
- "securities_market_value": 2404690,
- "securities_unrealized_pnl": -115496,
+ "securities_market_value": 2392210,
+ "securities_unrealized_pnl": -127976,
  "monthly_salary": 41034,
  "travel_allowance": 12000,
  "second_salary": 39121,
  "bonus_july": 39121,
- "cash_total": 2217422,
+ "cash_total": 2063564,
  "bonds_cash": 10262984,
  "monthly_dividend_breakdown": {
   "insurance": 72422,
@@ -1253,7 +1255,7 @@
   "台新銀行 Richart卡(原@GoGo悠遊御璽)": -6576,
   "國泰世華 CUBE御璽卡Visa": -7880
  },
- "mortgage_balance": 24967065,
+ "mortgage_balance": 24928786,
  "updated_by": "moneybook_20260723",
  "rent_qiu_en": {
   "name": "邱*恩",
@@ -1262,10 +1264,10 @@
   "total": 23100,
   "note": "=大義街二三樓，房租21,000+bonus 2,100；房租應收不含bonus"
  },
- "mortgage": 24967065,
- "mortgage_yy": 5700949,
- "mortgage_yydu": 4524187,
- "mortgage_xz": 2741929,
+ "mortgage": 24928786,
+ "mortgage_yy": 5689371,
+ "mortgage_yydu": 4507562,
+ "mortgage_xz": 2731853,
  "financial_mortgage_interest": 0,
  "dbs_balance": 17287,
  "financial_mortgage": 0,
@@ -1536,19 +1538,19 @@
  "true_value": {
   "total_assets": 16659573
  },
- "funds": 12205009,
+ "funds": 12259152,
  "allianz_a_breakdown": {
-  "USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 1292775,
-  "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1956295,
-  "USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 1577712
+  "USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 1291202,
+  "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1961524,
+  "USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 1594382
  },
- "allianz_a_current_value": 4840829,
+ "allianz_a_current_value": 4847108,
  "allianz_b_breakdown": {
-  "NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息": 216667,
-  "NTDET0010 元大台灣卓越50": 805778,
+  "NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息": 217924,
+  "NTDET0010 元大台灣卓越50": 826126,
   "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1228135
  },
- "allianz_b_current_value": 2250580,
+ "allianz_b_current_value": 2272185,
  "monthly_dividend_total": 198629.0,
  "relay_stations": {
   "第一站（月初）": {
@@ -1646,10 +1648,10 @@
  },
  "moneybook_date": "20261216_1",
  "total_portfolio_value": 26088027,
- "total_stock_value": 2404690,
- "allianz_combined": 7091409,
- "allianz_a_value": 4840829,
- "allianz_b_value": 2250580,
+ "total_stock_value": 2392210,
+ "allianz_combined": 7119293,
+ "allianz_a_value": 4847108,
+ "allianz_b_value": 2272185,
  "_updated_by": "hermes-8/20-MB-sync",
  "_updated_at": "2026-08-20",
  "holdings": [
@@ -1657,15 +1659,15 @@
    "ticker": "0050",
    "name": "元大台灣50",
    "shares": 2000,
-   "price": 89.25,
-   "value": 178500,
-   "market_value": 178500,
+   "price": 88.85,
+   "value": 177700,
+   "market_value": 177700,
    "currency": "TWD",
    "cost": 169800,
    "cost_avg": 84.9,
-   "pnl": 8700,
-   "pnl_pct": 5.12,
-   "price_date": "2026-12-24",
+   "pnl": 7900,
+   "pnl_pct": 4.65,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1673,15 +1675,15 @@
    "ticker": "006208",
    "name": "富邦台50",
    "shares": 2000,
-   "price": 200.95,
-   "value": 401900,
-   "market_value": 401900,
+   "price": 199.9,
+   "value": 399800,
+   "market_value": 399800,
    "currency": "TWD",
    "cost": 393800,
    "cost_avg": 196.9,
-   "pnl": 8100,
-   "pnl_pct": 2.06,
-   "price_date": "2026-12-24",
+   "pnl": 6000,
+   "pnl_pct": 1.52,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1689,15 +1691,15 @@
    "ticker": "009816",
    "name": "凱基台灣TOP50",
    "shares": 20000,
-   "price": 13.05,
-   "value": 261000,
-   "market_value": 261000,
+   "price": 12.96,
+   "value": 259200,
+   "market_value": 259200,
    "currency": "TWD",
    "cost": 250556,
    "cost_avg": 12.53,
-   "pnl": 10444,
-   "pnl_pct": 4.17,
-   "price_date": "2026-12-24",
+   "pnl": 8644,
+   "pnl_pct": 3.45,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤",
    "trades": 8
@@ -1706,31 +1708,31 @@
    "ticker": "00646",
    "name": "元大S&P500",
    "shares": 1000,
-   "price": 77.1,
-   "value": 77100,
-   "market_value": 77100,
+   "price": 77.15,
+   "value": 77150,
+   "market_value": 77150,
    "currency": "TWD",
    "cost": 71600,
    "cost_avg": 71.6,
-   "pnl": 5500,
-   "pnl_pct": 7.68,
-   "price_date": "2026-12-24",
-   "price_source": "TWSE",
+   "pnl": 5550,
+   "pnl_pct": 7.75,
+   "price_date": "2026-12-28",
+   "price_source": "TWSE(元大S&P500)",
    "price_type": "收盤"
   },
   {
    "ticker": "00713",
    "name": "元大台灣高息低波",
    "shares": 2000,
-   "price": 57.8,
-   "value": 115600,
-   "market_value": 115600,
+   "price": 57.45,
+   "value": 114900,
+   "market_value": 114900,
    "currency": "TWD",
    "cost": 109600,
    "cost_avg": 54.8,
-   "pnl": 6000,
-   "pnl_pct": 5.47,
-   "price_date": "2026-12-24",
+   "pnl": 5300,
+   "pnl_pct": 4.84,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1738,15 +1740,15 @@
    "ticker": "00878",
    "name": "國泰永續高股息",
    "shares": 15000,
-   "price": 27.71,
-   "value": 415650,
-   "market_value": 415650,
+   "price": 27.62,
+   "value": 414300,
+   "market_value": 414300,
    "currency": "TWD",
    "cost": 407510,
    "cost_avg": 27.17,
-   "pnl": 8140,
-   "pnl_pct": 2.0,
-   "price_date": "2026-12-24",
+   "pnl": 6790,
+   "pnl_pct": 1.67,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1754,15 +1756,15 @@
    "ticker": "0056",
    "name": "元大高股息",
    "shares": 1000,
-   "price": 44.76,
-   "value": 44760,
-   "market_value": 44760,
+   "price": 44.66,
+   "value": 44660,
+   "market_value": 44660,
    "currency": "TWD",
    "cost": 37150,
    "cost_avg": 37.15,
-   "pnl": 7610,
-   "pnl_pct": 20.48,
-   "price_date": "2026-12-24",
+   "pnl": 7510,
+   "pnl_pct": 20.22,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1770,15 +1772,15 @@
    "ticker": "00981A",
    "name": "主動統一台股增長",
    "shares": 8000,
-   "price": 19.5,
-   "value": 156000,
-   "market_value": 156000,
+   "price": 19.37,
+   "value": 154960,
+   "market_value": 154960,
    "currency": "TWD",
    "cost": 210520,
    "cost_avg": 26.32,
-   "pnl": -54520,
-   "pnl_pct": -25.9,
-   "price_date": "2026-12-24",
+   "pnl": -55560,
+   "pnl_pct": -26.39,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1786,15 +1788,15 @@
    "ticker": "00984A",
    "name": "主動安聯台灣高息",
    "shares": 10000,
-   "price": 11.57,
-   "value": 115700,
-   "market_value": 115700,
+   "price": 11.42,
+   "value": 114200,
+   "market_value": 114200,
    "currency": "TWD",
    "cost": 145600,
    "cost_avg": 14.56,
-   "pnl": -29900,
-   "pnl_pct": -20.54,
-   "price_date": "2026-12-24",
+   "pnl": -31400,
+   "pnl_pct": -21.57,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1802,15 +1804,15 @@
    "ticker": "00919",
    "name": "群益台灣精選高息",
    "shares": 7000,
-   "price": 26.16,
-   "value": 183120,
-   "market_value": 183120,
+   "price": 25.97,
+   "value": 181790,
+   "market_value": 181790,
    "currency": "TWD",
    "cost": 208590,
    "cost_avg": 29.8,
-   "pnl": -25470,
-   "pnl_pct": -12.21,
-   "price_date": "2026-12-24",
+   "pnl": -26800,
+   "pnl_pct": -12.85,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1818,15 +1820,15 @@
    "ticker": "00918",
    "name": "大華優利高填息30",
    "shares": 1000,
-   "price": 27.71,
-   "value": 27710,
-   "market_value": 27710,
+   "price": 27.64,
+   "value": 27640,
+   "market_value": 27640,
    "currency": "TWD",
    "cost": 28550,
    "cost_avg": 28.55,
-   "pnl": -840,
-   "pnl_pct": -2.94,
-   "price_date": "2026-12-24",
+   "pnl": -910,
+   "pnl_pct": -3.19,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1834,31 +1836,31 @@
    "ticker": "00888",
    "name": "永豐台灣ESG",
    "shares": 6000,
-   "price": 25.45,
-   "value": 152700,
-   "market_value": 152700,
+   "price": 25.18,
+   "value": 151080,
+   "market_value": 151080,
    "currency": "TWD",
    "cost": 187920,
    "cost_avg": 31.32,
-   "pnl": -35220,
-   "pnl_pct": -18.74,
-   "price_date": "2026-12-24",
-   "price_source": "TPEx",
+   "pnl": -36840,
+   "pnl_pct": -19.6,
+   "price_date": "2026-12-28",
+   "price_source": "TWSE",
    "price_type": "收盤"
   },
   {
    "ticker": "00983D",
    "name": "主動富邦複合收益",
    "shares": 20000,
-   "price": 9.85,
-   "value": 197000,
-   "market_value": 197000,
+   "price": 9.87,
+   "value": 197400,
+   "market_value": 197400,
    "currency": "TWD",
    "cost": 202100,
    "cost_avg": 10.11,
-   "pnl": -5100,
-   "pnl_pct": -2.52,
-   "price_date": "2026-12-24",
+   "pnl": -4700,
+   "pnl_pct": -2.33,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1866,15 +1868,15 @@
    "ticker": "00927",
    "name": "群益半導體收益",
    "shares": 2000,
-   "price": 28.5,
-   "value": 57000,
-   "market_value": 57000,
+   "price": 28.34,
+   "value": 56680,
+   "market_value": 56680,
    "currency": "TWD",
    "cost": 75790,
    "cost_avg": 37.9,
-   "pnl": -18790,
-   "pnl_pct": -24.79,
-   "price_date": "2026-12-24",
+   "pnl": -19110,
+   "pnl_pct": -25.21,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   },
@@ -1882,15 +1884,15 @@
    "ticker": "2610",
    "name": "華航",
    "shares": 1000,
-   "price": 20.95,
-   "value": 20950,
-   "market_value": 20950,
+   "price": 20.75,
+   "value": 20750,
+   "market_value": 20750,
    "currency": "TWD",
    "cost": 21100,
    "cost_avg": 21.1,
-   "pnl": -150,
-   "pnl_pct": -0.71,
-   "price_date": "2026-12-24",
+   "pnl": -350,
+   "pnl_pct": -1.66,
+   "price_date": "2026-12-28",
    "price_source": "TWSE",
    "price_type": "收盤"
   }
@@ -2075,12 +2077,12 @@
    "market_value": 180430
   }
  ],
- "allianz_a": 4840829,
- "allianz_b": 2250580,
+ "allianz_a": 4847108,
+ "allianz_b": 2272185,
  "firstjin_fund_name": "FJ33-摩根投資基金-多重收益-JPM多重收益(美元對沖)-A股(每月派息) 100%（2026-12-01 截圖確認已完成轉換）",
  "insurance_label_b": "第一金 M&G入息基金A(美元避險月配) 100%（ID05，11/20 淨值 9.8507）",
- "insurance_current_value": 8940875,
- "insurance_total": 8940875,
+ "insurance_current_value": 8968759,
+ "insurance_total": 8968759,
  "pending_income": [
   {
    "source": "台電標案合作（上境工程）利潤分成",
@@ -2149,6 +2151,10 @@
   },
   "2026-12-22": {
    "洲際W": 33000
+  },
+  "2026-12-26": {
+   "大義街二三樓": 21000,
+   "管理費": 2100
   }
  },
  "rent_receivable_by_month": {
@@ -2179,8 +2185,8 @@
  },
  "rent_receivable_note": "當月應收明細（含一次性調整，2026-09-23 INC-241 建立）：2026-09 ＝ 常態 80,100 − 洲際W 維修費折讓 3,000 ＝ 77,100。逐項待收計算一律讀本欄（缺本月 → fallback rent_breakdown），合計須對齊 rent_monthly_gap（2026-09：已收 77,100 ＋ 待收 0，9/25 全數到帳） ｜2026-11：洲際W 洗衣機修理費折讓 3,000（使用者 11/19 陳述），當月應收 77,100。",
  "fund_dividend_monthly": 160670,
- "fund_market": 12205009,
- "fund_total_market_value": 12205009,
+ "fund_market": 12259152,
+ "fund_total_market_value": 12259152,
  "professional_investor": {
   "note": "8/21 申請 → 9/8 國泰通知 PI 核定 → 9/21 對保 → 9/29 撥款 590 萬@2.65%",
   "application_status": "已完成",
@@ -2192,17 +2198,17 @@
  "policy_pledge_rate_note": "使用者確認 2026-08-05：保單質押利率 4%（原記錄 5% 有誤）",
  "pledge_loan_rate": null,
  "pledge_loan_rate_note": "待確認（凱基/券商對帳單）",
- "securities_market": 2404690,
- "allianz_a_funds": 4840829,
- "allianz_b_funds": 2250580,
+ "securities_market": 2392210,
+ "allianz_a_funds": 4847108,
+ "allianz_b_funds": 2272185,
  "fx_rates": {
-  "jpy_to_twd": 0.205045,
-  "usd_to_twd": 33.108,
+  "jpy_to_twd": 0.203425,
+  "usd_to_twd": 33.045,
   "zar_to_twd": 1.74,
-  "note": "2026-12-22 每日自動更新（tools/fx_daily_update.py；USD/TWD 與 usd_fx_monitor 同源）",
+  "note": "2026-12-28 每日自動更新（tools/fx_daily_update.py；USD/TWD 與 usd_fx_monitor 同源）",
   "jpy_to_twd_20261207_implied": 0.2037,
   "usd_to_twd_20261207": 32.9675,
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-28",
   "source": "Yahoo chart API TWD=X／JPY=X（日線收盤）"
  },
  "girlfriend_repayment_records": {
@@ -2425,7 +2431,7 @@
    "防護重點：①PI審查期避免資產水位壓低 ②防範建債還貸後現金過低流動性枯竭"
   ]
  },
- "debt_ratio_flow": 119.9,
+ "debt_ratio_flow": 120.1,
  "real_estate": 34017063,
  "financial_mortgage_note": "理財型房貸 2,006,447 已於 2026-08-11 全數清償 ✅",
  "fund_watchlist": {
@@ -2473,7 +2479,7 @@
   },
   "note": "2026-08-11 使用者定案：009821=避險衛星≤5%；00401A=配息穩定度增強（Covered Call 權利金平滑配息波動）"
  },
- "allianz_total": 7091409.0,
+ "allianz_total": 7119293.0,
  "cash_floor_rule": {
   "rule": "現金 = 底線制（2026-08-19 使用者裁示）：只守 70萬 安全網，無配置目標",
   "cash_floor": 700000,
@@ -3023,26 +3029,26 @@
    "updated_at": "2026-11-06"
   },
   "current": {
-   "updated_at": "2026-12-26",
-   "美股桶": 37.1,
-   "美元計價基金（非美股桶）": 19.2,
-   "保單美元債券": 13.6,
+   "updated_at": "2026-12-28",
+   "美股桶": 37.4,
+   "美元計價基金（非美股桶）": 19.3,
+   "保單美元債券": 13.7,
    "美元定存": 0.0,
    "美元債券梯": 0.0,
-   "合計": 69.9,
+   "合計": 70.4,
    "已避險": 6.4,
-   "匯率曝險合計": 63.5,
+   "匯率曝險合計": 64.0,
    "目標值": 63.0,
    "等級": "目標值內",
-   "狀態": "🟢 63.5% ≥ 目標值 63%（未進觀察區）（僅顯示：不觸發資產調整；目標 63／黃 65／觀察 70）",
+   "狀態": "🟢 64.0% ≥ 目標值 63%（未進觀察區）（僅顯示：不觸發資產調整；目標 63／黃 65／觀察 70）",
    "口徑": "引擎自動產生（usd_exposure_sync.py；build_penetration_report 每日呼叫）— 2026-10-07 起廢除手動維護",
    "金額明細": {
-    "美股桶": 9564411.0,
+    "美股桶": 9605235.0,
     "美元計價基金": 4953130.0,
-    "保單美元債券": 3506468.0,
+    "保單美元債券": 3516272.0,
     "美元定存": 0.0,
     "美元債券梯": 0.0,
-    "分母_總資產": 25767996.0
+    "分母_總資產": 25683685.0
    },
    "口徑校正_20260914": "2026-09-14 定案：原 9/13 註記用『美股桶 44.8%』（≈ 引擎美股桶 24.5% + B11 19.3%，B11 重複計入）→ 總計 79.2%；經比對 9/12-9/14 各版 snapshot，引擎 actual_pct.美股市值型成長 一直為 24.5~24.7%，故改採引擎口徑。B11 僅在『美元計價基金』計一次 → 合計 59.0%（未超 60% 黃燈線）。",
    "三層拆分": {
@@ -3333,30 +3339,30 @@
   "基金質押利息_note": "590萬@2.65% **每月 22 日固定扣款**（使用者 2026-10-29 確認）；MB 2026/10/22 首扣 9,852＝23 天息；按日計息 30 天 12,851、31 天 13,029，取平均 13,029。已由帳上計息改列現金支出。"
  },
  "rent_monthly_note": "常態 80,100 = 大義街店面24,000 + 二三樓21,000 + 洲際W33,000 + 管理費2,100（使用者 2026-09-22 確認）；2026-09 洲際W 因維修費折讓 3,000 → 當月應收 77,100、實收 30,000，屬一次性，非新常態",
- "funds_cathay": 11535901,
+ "funds_cathay": 11590044,
  "funds_cathay_breakdown": {
-  "富達全球動能多元B股C月配息美元": 5611429,
+  "富達全球動能多元B股C月配息美元": 5663339,
   "貝萊德智慧數據收益成長B11-美元-強化穩定月配息": 4953130,
-  "聯博全球多元收益AD美元月配": 971342
+  "聯博全球多元收益AD美元月配": 973575
  },
  "funds_note": "2026-10-12：鉅亨＝896,219（一般申購 401,048＝CSV 20 檔、淨值日 10/08-10/09，USD 用平台 31.8825、JPY 用 Yahoo 0.1993；自由Pay 495,171＝平台總額差額法，逐檔待補）＋國泰直購 11,780,925（10/09 淨值）＝基金 12,677,144。",
  "defensive_combined_metric": {
   "口徑": "現金＋債券（2026-12-01 起；高股息不列入）",
   "組成": {
-   "現金（總現金口徑）": 2217422,
-   "債券": 6548609
+   "現金（總現金口徑）": 2063564,
+   "債券": 6567673
   },
   "配息資產合計_legacy": null,
-  "金額": 8766031,
-  "佔比": 34.0,
+  "金額": 8631237,
+  "佔比": 33.6,
   "門檻": 40,
   "已足": false,
   "性質": "配置參考目標（非強制門檻、非交易觸發）",
-  "差距_pp": 6.0,
+  "差距_pp": 6.4,
   "waive": "2026-11-25 裁決：配息桶 30% 缺口 waive 不補，維持原有效力，不因本次提高目標而自動撤銷；不得因低於目標就買進債券／賣股票／解凍",
-  "derived_at": "2026-12-25",
+  "derived_at": "2026-12-28",
   "source": "sot_targets.build_defensive_metric（組成加總派生：安聯×allianz_combined／國泰×fund_breakdown_cathay／防守ETF×holdings ticker／第一金×firstjin_fl65_current_value）",
-  "組成說明": "現金桶（總現金口徑，含指定用途款）2,217,422 ＋ 債券桶 6,548,609 ＝ 8,766,031，占 total_assets 25,767,996 之 34.0%；門檻 40%",
+  "組成說明": "現金桶（總現金口徑，含指定用途款）2,063,564 ＋ 債券桶 6,567,673 ＝ 8,631,237，占 total_assets 25,683,685 之 33.6%；門檻 40%",
   "裁示": "2026-12-01 使用者裁決：防守資產只含現金＋債券，目標 40%；高股息列收益型不計入（配息不等於抗跌）"
  },
  "hedge_satellite": {
@@ -3468,21 +3474,21 @@
   "定稿": "2026-08-21 使用者定稿：雙維度資產定位框架",
   "核心": "配息≠防守（一般配息資產不列防守）；但平衡型收益基金（RR3，如 B11）依官方成分拆解，權益部位視為低波收益權益計入防禦維度；兩維度獨立計算、獨立風控",
   "防禦維度": {
-   "合計": 12539660,
-   "佔比": 50.4,
+   "合計": 12406123,
+   "佔比": 50.1,
    "公式": "債券＋現金/貨幣＋低波高股息防禦＋配息型基金權益＋保單內防守型高股息權益（2026-11-03 裁決 S1）＋避險衛星（2026-10-30 結案，以 0 計入）",
    "組成": {
-    "債券類": 6548609,
-    "現金/貨幣停泊": 1317422,
+    "債券類": 6567673,
+    "現金/貨幣停泊": 1163564,
     "低波高股息防禦": 1089462,
     "配息型基金權益": 3367500,
     "避險衛星(目標)": 0,
-    "保單內防守型高股息權益": 216667
+    "保單內防守型高股息權益": 217924
    },
    "備註": "避險衛星以目標值計入防禦維度（現況未建倉，目標金額由避險衛星欄位動態讀取）；配息型基金權益＝B11 依官方成分 62.58/32.65/4.77（權益部位＋內部現金，內部現金不進現金桶）；現金/貨幣停泊＝可動用台幣活存，帳戶層真值與指定用途款一律由 snapshot 數字欄位動態生成（2026-09-30 P0-1 移除手寫金額）｜【2026-10-30 裁決】避險衛星整體機制結案 → 原以『目標值 1,310,000』計入之口徑作廢，改以 0 計入；理由：黃金保單 367,192 已在五桶內計入，再加會重複計算，且已作廢的配置目標不應影響配置建議。實際部位（黃金 367,192／石油 4,958）保留不賣、仍計入總資產與穿透。分母維持既定口徑＝total_assets − 指定用途款 900,000＝26,080,153（9/29 裁決），故佔比 47.7%、較原 52.7% 降 5.0pp；若以總資產 26,980,153 為分母則為 46.11%（-6.6pp），非本系統口徑。",
    "更新": "2026-10-02（使用者核准）：現金成分 819,182→853,675 —— 對齊可動用現金唯一真值 sot_targets.allowable_cash＝cash_layers.unrestricted_cash（853,675）；819,182 為 9/29-9/30 清償前舊值（校正前與真值差 34,493）。歷史沿革：2026-09-29 885,890→819,182（可動用口徑；分母已排除指定用途款 5,900,000）｜2026-10-30：避險衛星結案，組成 1,310,000→0，合計 13,750,419→12,440,419，佔比 52.7%→47.7%｜2026-12-01：現金成分對齊 MB（可動用 1149789），合計 12257116、佔比 49.0%",
-   "分母": 24867996.0,
-   "derived_at": "2026-12-26"
+   "分母": 24783685.0,
+   "derived_at": "2026-12-28"
   },
   "收入維度": {
    "合計": 18214489,
@@ -3540,18 +3546,18 @@
    "當前": "區間震盪（2026-08-21：US30Y 5.24% 黃燈、VIX 16、股債雙弱）"
   },
   "現況驗證": {
-   "防禦": 50.4,
+   "防禦": 50.1,
    "防禦門檻": 50,
    "防禦合格": true,
    "收入": 69.5,
    "收入門檻": 65,
    "收入合格": true,
-   "LTV": 51.14,
+   "LTV": 51.13,
    "LTV上限": 52,
    "LTV合格": true,
    "結論": "完全符合「區間震盪」標準",
    "source": "sot_targets.sync_scenario_verification（派生自 dual_dimension_metric；2026-09-30 P0-1 建立單一寫入者）",
-   "derived_at": "2026-12-26"
+   "derived_at": "2026-12-28"
   },
   "永久規則": [
    "配置合理性=先判情境再檢雙維度門檻",
@@ -3580,27 +3586,27 @@
  },
  "sector_penetration": {
   "note": "2026-11-12 起由 GICS 產業穿透派生（原 2026-08-22 手寫值作廢）。六組互斥、可加總 100%；固收與現金為 GICS 殘餘桶，不等於防守比例（防守看五桶穿透口徑）。",
-  "updated_at": "2026-12-26T15:00:36",
+  "updated_at": "2026-12-28T14:39:01",
   "高科技/半導體": {
-   "金額_估": 6660783,
-   "佔比_估": 25.8,
+   "金額_估": 6688702,
+   "佔比_估": 26.0,
    "note": "GICS：資訊科技",
    "紅線": 30,
-   "狀態": "🟢 未達紅線 30%（當前 25.8%）"
+   "狀態": "🟢 未達紅線 30%（當前 26.0%）"
   },
   "金融/電信": {
-   "金額_估": 3967279,
-   "佔比_估": 15.4,
+   "金額_估": 3980837,
+   "佔比_估": 15.5,
    "note": "GICS：金融＋通訊服務"
   },
   "醫療/公用事業/不動產": {
-   "金額_估": 1849849,
+   "金額_估": 1857722,
    "佔比_估": 7.2,
    "note": "GICS：醫療保健＋公用事業＋不動產"
   },
   "固收與現金": {
-   "金額_估": 8126122,
-   "佔比_估": 31.5,
+   "金額_估": 7984777,
+   "佔比_估": 31.1,
    "note": "GICS：固收/現金"
   },
   "實物避險-黃金": {
@@ -3621,12 +3627,12 @@
   },
   "source": "industry_penetration（GICS 派生；勿手寫）",
   "民生/工業/原物料": {
-   "金額_估": 4795281,
-   "佔比_估": 18.6,
+   "金額_估": 4816302,
+   "佔比_估": 18.8,
    "note": "GICS：工業＋核心消費＋非核心消費＋原物料＋能源"
   },
   "其他/未分類": {
-   "金額_估": 368682,
+   "金額_估": 355344,
    "佔比_估": 1.4,
    "note": "GICS：未分類(其他權重)"
   }
@@ -3668,83 +3674,83 @@
   ],
   "產業輪動": "若高科技>30% 或雷達科技轉弱 → 當月乾粉轉金融/電信/醫療/公用/不動產防禦型標的"
  },
- "usd_exposure_pct": 63.5,
+ "usd_exposure_pct": 64.0,
  "usd_exposure_pct_note": "2026-09-14 定案：引擎口徑 59%（原 8/22 值 64、9/13 全量表 79.2 均作廢）；穿透圖/報告讀 usd_exposure_monitor.current.合計",
  "industry_penetration": {
-  "日期": "2026-12-26",
-  "總資產": 25767996,
+  "日期": "2026-12-28",
+  "總資產": 25683685,
   "產業": {
    "資訊科技": {
-    "金額": 6660783,
-    "佔比": 25.8
+    "金額": 6688702,
+    "佔比": 26.0
    },
    "金融": {
-    "金額": 2653549,
-    "佔比": 10.3
+    "金額": 2662457,
+    "佔比": 10.4
    },
    "醫療保健": {
-    "金額": 1276489,
+    "金額": 1282371,
     "佔比": 5.0
    },
    "核心消費": {
-    "金額": 659710,
+    "金額": 662480,
     "佔比": 2.6
    },
    "非核心消費": {
-    "金額": 1221473,
-    "佔比": 4.7
+    "金額": 1226524,
+    "佔比": 4.8
    },
    "工業": {
-    "金額": 1467100,
+    "金額": 1472359,
     "佔比": 5.7
    },
    "能源": {
-    "金額": 601133,
-    "佔比": 2.3
+    "金額": 603739,
+    "佔比": 2.4
    },
    "公用事業": {
-    "金額": 355820,
+    "金額": 357173,
     "佔比": 1.4
    },
    "不動產": {
-    "金額": 217540,
+    "金額": 218178,
     "佔比": 0.8
    },
    "通訊服務": {
-    "金額": 1313730,
+    "金額": 1318380,
     "佔比": 5.1
    },
    "原物料": {
-    "金額": 845865,
+    "金額": 851200,
     "佔比": 3.3
    },
    "固收/現金": {
-    "金額": 8126122,
-    "佔比": 31.5
+    "金額": 7984777,
+    "佔比": 31.1
    },
    "未分類(其他權重)": {
-    "金額": 368682,
+    "金額": 355344,
     "佔比": 1.4
    }
   },
   "未分類組成": {
-   "富達全球動能多元B股C月配息美元": 138041,
+   "富達全球動能多元B股C月配息美元": 139318,
    "A49038 路博邁台灣5G股票基金T累積級別(台幣)": 29167,
-   "保單-USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 18933,
-   "保單-USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 17065,
-   "00984A": 12345,
+   "保單-USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 19133,
+   "保單-USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 17044,
+   "00984A": 12185,
    "台中銀台灣優息基金-B配息台幣": 12083,
    "台新美日台半導體基金A-日圓": 10569,
    "路博邁台灣5G股票基金T月配級別(台幣)": 10380,
-   "00878": 9269,
-   "00919": 3626,
-   "00713": 2497,
+   "00878": 9239,
+   "00919": 3599,
+   "00713": 2482,
    "A09012 統一奔騰基金": 2327,
    "聯博-全球多元收益基金AD月配美元": 2904
   },
   "實體不動產_另計": {
    "金額": 34017063,
-   "佔比_含不動產": 56.89893690662746,
+   "佔比_含不動產": 56.979291113739485,
    "note": "兩間房（大義街 1F店面24,000+2-3F住宅21,000、洲際W 33,000，+管理費2,100=80,100/月）；GICS 分母為流動金融資產（8/10 雙軌裁示），實體不動產另行計列"
   },
   "估算層級": {
@@ -3812,17 +3818,29 @@
   "備註": "L1=公開月報權重 L2=公開成分權重 L3=指數基準 L4=名稱/類型推估。2026-09-23 兩階段細化：第一階段 ETF 15 檔改 L2、貝萊德 B11 改 L3、L1/別名補齊；第二階段拆解六檔基金「其他」——安聯收益成長/PIMCO 用官方完整產業表，摩根/聯博/富達/M&G 用官方資產類別＋MSCI World 補權，元大卓越50連結＝0050 權重。未分類 34.6%→1.4%（動態）。剩餘為富達另類資產（黃金/商品）、小型境內基金（路博邁5G/台中銀優息/台新半導體/國泰高股息）與 ETF 指數「其他」桶。⚠️ 本表「固收/現金」為 GICS 研究殘餘桶，非防守比例（防守看五桶穿透合併口徑）"
  },
  "rotation_recommendation": {
-  "日期": "2026-12-26",
+  "日期": "2026-12-28",
   "建議": [],
   "避開": [
+   {
+    "產業": "核心消費",
+    "現況": 2.6,
+    "目標": 5.0,
+    "紅線": null,
+    "資金分數": -1,
+    "動作": "⏸ 暫緩（資金流出）",
+    "理由": "低配但資金流出（-1）— 等止穩",
+    "標的": [
+     "0050(含核心消費成分:統一/大成等)"
+    ]
+   },
    {
     "產業": "醫療保健",
     "現況": 5.0,
     "目標": 8.0,
     "紅線": null,
-    "資金分數": -2,
+    "資金分數": -1,
     "動作": "⏸ 暫緩（資金流出）",
-    "理由": "低配但資金流出（-2）— 等止穩",
+    "理由": "低配但資金流出（-1）— 等止穩",
     "標的": [
      "保單健康科學A2（8/24 轉換 50萬涵蓋）"
     ]
@@ -3831,26 +3849,28 @@
   "全產業": [
    {
     "產業": "資訊科技",
-    "現況": 25.8,
+    "現況": 26.0,
     "目標": null,
     "紅線": 30.0,
-    "資金分數": -1,
+    "資金分數": 1,
     "動作": "維持現況",
-    "理由": "現況 25.8%",
+    "理由": "現況 26.0%",
     "標的": [
      "0050/006208(含台積電50%)",
      "00924(純科技)"
     ]
    },
    {
-    "產業": "能源",
-    "現況": 2.3,
-    "目標": 2.0,
+    "產業": "不動產",
+    "現況": 0.8,
+    "目標": 0.0,
     "紅線": null,
-    "資金分數": 2,
+    "資金分數": 1,
     "動作": "維持現況",
-    "理由": "現況 2.3%",
-    "標的": []
+    "理由": "現況 0.8%",
+    "標的": [
+     "00908(REITs)"
+    ]
    },
    {
     "產業": "工業",
@@ -3865,39 +3885,26 @@
     ]
    },
    {
-    "產業": "金融",
-    "現況": 10.3,
-    "目標": 8.0,
+    "產業": "能源",
+    "現況": 2.4,
+    "目標": 2.0,
     "紅線": null,
-    "資金分數": 0,
+    "資金分數": 1,
     "動作": "維持現況",
-    "理由": "現況 10.3%",
-    "標的": [
-     "0055(金融)"
-    ]
+    "理由": "現況 2.4%",
+    "標的": []
    },
    {
-    "產業": "不動產",
-    "現況": 0.8,
-    "目標": 0.0,
+    "產業": "非核心消費",
+    "現況": 4.8,
+    "目標": 5.0,
     "紅線": null,
-    "資金分數": 0,
+    "資金分數": 1,
     "動作": "維持現況",
-    "理由": "現況 0.8%",
+    "理由": "現況 4.8%",
     "標的": [
-     "00908(REITs)"
-    ]
-   },
-   {
-    "產業": "原物料",
-    "現況": 3.3,
-    "目標": 3.0,
-    "紅線": null,
-    "資金分數": 0,
-    "動作": "維持現況",
-    "理由": "現況 3.3%",
-    "標的": [
-     "00677U(富時100含原物料)"
+     "0050(含)",
+     "0051(中型100-消費,回檔-5%再進)"
     ]
    },
    {
@@ -3905,10 +3912,22 @@
     "現況": 5.1,
     "目標": 4.0,
     "紅線": null,
-    "資金分數": -1,
+    "資金分數": 0,
     "動作": "維持現況",
     "理由": "現況 5.1%",
     "標的": []
+   },
+   {
+    "產業": "金融",
+    "現況": 10.4,
+    "目標": 8.0,
+    "紅線": null,
+    "資金分數": -1,
+    "動作": "維持現況",
+    "理由": "現況 10.4%",
+    "標的": [
+     "0055(金融)"
+    ]
    },
    {
     "產業": "公用事業",
@@ -3923,16 +3942,15 @@
     ]
    },
    {
-    "產業": "非核心消費",
-    "現況": 4.7,
-    "目標": 5.0,
+    "產業": "原物料",
+    "現況": 3.3,
+    "目標": 3.0,
     "紅線": null,
     "資金分數": -1,
     "動作": "維持現況",
-    "理由": "現況 4.7%",
+    "理由": "現況 3.3%",
     "標的": [
-     "0050(含)",
-     "0051(中型100-消費,回檔-5%再進)"
+     "00677U(富時100含原物料)"
     ]
    },
    {
@@ -3940,9 +3958,9 @@
     "現況": 2.6,
     "目標": 5.0,
     "紅線": null,
-    "資金分數": 0,
-    "動作": "🟡 觀察（資金中性）",
-    "理由": "低配 2.6% vs 目標 5% 但資金未明顯流入",
+    "資金分數": -1,
+    "動作": "⏸ 暫緩（資金流出）",
+    "理由": "低配但資金流出（-1）— 等止穩",
     "標的": [
      "0050(含核心消費成分:統一/大成等)"
     ]
@@ -3952,40 +3970,34 @@
     "現況": 5.0,
     "目標": 8.0,
     "紅線": null,
-    "資金分數": -2,
+    "資金分數": -1,
     "動作": "⏸ 暫緩（資金流出）",
-    "理由": "低配但資金流出（-2）— 等止穩",
+    "理由": "低配但資金流出（-1）— 等止穩",
     "標的": [
      "保單健康科學A2（8/24 轉換 50萬涵蓋）"
     ]
    }
   ],
-  "總結": "本週暫停新增部位 — 限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）；乾粉 617,422 全留現金（LTV 合格≠投資解凍≠買進授權）",
-  "ETF資金": {
-   "高股息防禦": {
-    "法人淨買賣超": 4436111,
-    "方向": "inflow",
-    "說明": "ETF 申贖/換股賣壓，不代表該產業個股資金流向（不計入產業資金分數）"
-   }
-  },
+  "總結": "本週暫停新增部位 — 限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）；乾粉 463,564 全留現金（LTV 合格≠投資解凍≠買進授權）",
+  "ETF資金": {},
   "資料來源": {
-   "雷達資金流 generated_at": "2026-12-26T11:47:01.201233",
+   "雷達資金流 generated_at": "2026-12-28T14:38:57.085529",
    "產業現況來源": "snapshot.industry_penetration",
-   "產出時間": "2026-12-26T15:00:37"
+   "產出時間": "2026-12-28T14:39:01"
   },
   "交易計畫": [
    {
     "產業": "現金保留",
     "標的": "台幣活存/MMF",
-    "金額": 617000,
-    "節奏": "本週不新增部位：限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）；乾粉 617,422 全留現金；守住現金底線 700,000.0（可動用 1,317,422、乾粉 617,422；月盈餘 68,015 其中半數 34,008 屬規劃值、未入帳不動用）；防守（現金＋債券）34.0%｜配置參考目標 40%（僅供監測，非門檻、非交易授權）（壓力口徑 扣指定款 900,000：7,866,031 ÷ 總資產 = 30.53%｜其中乾粉 617,422 → 扣生活底線 700,000 後 27.81%）",
+    "金額": 463000,
+    "節奏": "本週不新增部位：限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）；乾粉 463,564 全留現金；守住現金底線 700,000.0（可動用 1,163,564、乾粉 463,564；月盈餘 68,015 其中半數 34,008 屬規劃值、未入帳不動用）；防守（現金＋債券）33.6%｜配置參考目標 40%（僅供監測，非門檻、非交易授權）（壓力口徑 扣指定款 900,000：7,731,237 ÷ 總資產 = 30.10%｜其中乾粉 463,564 → 扣生活底線 700,000 後 27.38%）",
     "理由": "乾粉餘額緩衝（底線制，不借錢囤現金）"
    }
   ]
  },
  "sector_deep_dive": {
-  "核心消費": "【核心消費】目前資金分數為中性，顯示機構在防禦型消費板塊並未出現明顯的避險性回補，這與市場仍願意承擔風險、不急於鎖定現金流的行為一致。相對強弱處於低配但未超跌的尷尬位置，既不擁擠也缺乏催化劑，屬於「有空間但沒動能」的觀察名單。執行上建議維持現有部位、不主動加碼，設定兩個進場條件：一是資金分數轉正且連續兩週淨流入，二是該板塊相對大盤強度突破近三個月高點，屆時再分兩批補至目標權重；停損以跌破前波低點為準。與總體情境的關聯在於，核心消費的防禦價值高度依賴殖利率下行與美元信用穩定，若長端殖利率再度上行，資金會優先流向現金而非防禦股，這是觀察期不宜躁進的主因。",
-  "醫療保健": "【醫療保健】資金分數為負二，代表機構正在減碼，這通常反映政策不確定性（藥價、醫保給付）或個別權重股財報風險，而非整體基本面惡化，屬於「事件驅動型流出」。相對強弱已偏弱但尚未進入超跌區，擁擠度低，問題在於缺乏止穩訊號，現在進場等於接刀。執行細節上維持暫緩，設定止穩條件為資金分數回升至零以上、且板塊單週報酬轉正並站回季線，達標後先建立目標缺口的三分之一，再視後續資金流分批補足；若跌破前低則取消計畫。與總體情境的關聯是，醫療保健對長端殖利率敏感度中等，但對美元信用與地緣風險的防禦屬性不如公用事業，因此在殖利率路徑未明前，資金流出更可能是機構降低不確定性曝險的結果，需等總體雜訊消退。"
+  "核心消費": "【核心消費】資金分數 -1 反映防禦型資產在當前環境下遭到機構減碼，這並非基本面惡化，而是資金機會成本上升——當市場對成長與循環題材仍有期待時，必需消費的現金流折現吸引力下降，機構傾向將倉位挪往更高 beta 的標的。目前權重處於深度低配，但相對強弱尚未出現超跌反轉訊號，屬於「便宜但沒有催化劑」的狀態，不宜逆勢加碼。執行上維持暫緩，待資金分數翻正或出現連續兩週淨流入再啟動分批，首批不超過目標缺口的三分之一；若殖利率快速回落、美元信用轉弱，防禦型資產將率先受惠，屆時可加速補足。停損以跌破近三個月低點且資金流出擴大為觸發條件。",
+  "醫療保健": "【醫療保健】資金流出同樣為 -1，但性質與核心消費不同：醫療保健的低配更多來自政策不確定性與個別大型權值股的獲利了結，機構並非全面撤離，而是選擇性降低曝險、保留現金等待財報與監管明朗。相對強弱處於中性偏弱，尚未擁擠，也還不到超跌，屬於「觀望區間」。執行上暫緩進場，但可預設條件單：當資金分數回升至 0 以上、或板塊相對大盤轉強且成交量放大時，分兩批進場，首批鎖定目標缺口的三成。總體關聯上，醫療保健對殖利率敏感度低於成長股，若地緣風險升溫、市場轉向防禦，此板塊具備補漲條件；風險在於政策面負面消息可能延長資金流出，停損設於前波低點下方約 5%。"
  },
  "phase_goals": {
   "phase1": {
@@ -4074,8 +4086,8 @@
    "估算月配息增加": "PIMCO ~0.4-0.5%/月 + 黃金A10 ~0.3-0.5%/月 ≈ 月增 0.6-1.0萬（含本金風險）"
   }
  },
- "securities_current_value": 2404690,
- "funds_cathay_market_value": 11535901,
+ "securities_current_value": 2392210,
+ "funds_cathay_market_value": 11590044,
  "decision_0824_pm": {
   "裁示": "PI 未核 → 現金/加倉全部暫緩（含黃金衛星 00635U、00878、台股慢慢買）；美元曝險由保單調整處理",
   "原因": "美元曝險 54-64% 超 50% 紅線，但 PI（9/3前）未核 → 不動本金（8/21 裁示）",
@@ -4088,7 +4100,7 @@
   "影響": "DAA 對策表債券金額 500,000 → 0；rebalance_plan_0819 建債梯 500萬 取消/暫緩",
   "債券目標": "維持 25% 目標，靠 PIMCO/M&G/00983D 現有部位，不再另建美元直債梯"
  },
- "allianz_current_value": 7091409.0,
+ "allianz_current_value": 7119293.0,
  "cash_available": 2216970,
  "cash_detail": {
   "北台中活儲存款-優質薪轉儲蓄存款": 100,
@@ -4099,13 +4111,13 @@
   "敦南Richart子帳戶": 510231,
   "臺幣綜存": 51313,
   "市政分行活期儲蓄存款": 20,
-  "營業部DAWHO活期儲蓄存款": 500897,
+  "營業部DAWHO活期儲蓄存款": 435157,
   "數位活儲": 41694,
   "Digital Savings Account": 739,
   "我的儲蓄口袋": 0,
   "金如意": 0,
   "iLEO帳戶": 716,
-  "活期儲蓄存款": 751734,
+  "活期儲蓄存款": 663616,
   "數位存款帳戶２類": 2,
   "證券活期儲蓄存款": 0,
   "信用卡": 0
@@ -4118,11 +4130,11 @@
   "第一金": 0
  },
  "fund_breakdown_cathay": {
-  "富達全球動能多元B股C月配息美元": 5611429,
+  "富達全球動能多元B股C月配息美元": 5663339,
   "貝萊德智慧數據收益成長B11-美元-強化穩定月配息": 4953130,
-  "聯博全球多元收益AD美元月配": 971342
+  "聯博全球多元收益AD美元月配": 973575
  },
- "securities_current": 2404690,
+ "securities_current": 2392210,
  "insurance_conversion_0826": {
   "定案": "2026-08-26 使用者修正：M&G 轉 80萬 → 貝萊德黃金A10 32萬(40%) + 貝萊德健康A10 48萬(60%)",
   "轉出": {
@@ -4751,8 +4763,8 @@
   }
  },
  "cash_source": {
-  "date": "2026-12-25",
-  "note": "Moneybook 帳戶 CSV 匯入（cash_detail；12/25 匯出，現金 2,217,422 與 12/22 相同，僅信用卡未繳新增 928）"
+  "date": "2026-12-28",
+  "note": "2026-12-28 兩張截圖：①永豐 DAWHO 435,157（12/28 三筆放款本息 −65,740）②國泰世華 活期儲蓄存款 663,616（12/23 −111,218 新光保費＋12/26 ＋21,000 房租＋2,100 分紅）。現金合計 2,217,422 → 2,063,564"
  },
  "fed_hike_monitor_0901": {
   "決策": "✅ 9/1 使用者確認 + 新聞證據：Fed 升息預期升溫 → 納入部署評估（Warsh 鷹派主席、9月 FOMC live）",
@@ -5612,11 +5624,11 @@
    "合計": 11773599
   },
   "擔保池": {
-   "富達全球動能多元B股C月配息美元": 5611429,
+   "富達全球動能多元B股C月配息美元": 5663339,
    "貝萊德智慧數據收益成長B11-美元-強化穩定月配息": 4953130,
-   "聯博全球多元收益AD美元月配": 971342,
-   "合計": 11535901,
-   "資料日": "2026-12-23（逐檔淨值日；funds_cathay_breakdown 派生）"
+   "聯博全球多元收益AD美元月配": 973575,
+   "合計": 11590044,
+   "資料日": "2026-12-24（逐檔淨值日；funds_cathay_breakdown 派生）"
   },
   "淨值_20260915": {
    "富達": "15,744.5 單位 @USD 11.64",
@@ -5998,10 +6010,10 @@
   "銀行維持率_官方_20261130": "國泰世華簡訊：2026-11-30 維持率 195%（2026-12-01 09:48 收到）；前期 2026-09-30 為 199%。195% ↔ LTV 51.28%（1÷195%）；內部自算 51.13%（195.58%）差 0.15pp，屬銀行估值日/四捨五入 → 交叉驗證擔保池 11,538,737 正確。",
   "擔保池_來源追溯": {
    "富達全球動能多元 B 股 C 月配息": {
-    "金額": 5611429,
-    "來源": "國泰 App「基金」頁 2026-12-25 截圖（淨值日 2026-12-23）",
-    "更新日": "2026-12-25",
-    "淨值日": "2026-12-23",
+    "金額": 5663339,
+    "來源": "國泰 App「基金」頁 2026-12-28 截圖（淨值日 2026-12-24）",
+    "更新日": "2026-12-28",
+    "淨值日": "2026-12-24",
     "舊值_20261130": 5620285.0,
     "同步說明": "2026-12-03 裁決：R4 路線 1（真值優先）。來源追溯層原停 11/30，同步至 12/02 逐檔真值；未以比例推算、未使用估值。",
     "舊值_20261204": 5647851,
@@ -6010,9 +6022,9 @@
    },
    "貝萊德智慧數據 B11": {
     "金額": 4953130,
-    "來源": "國泰 App「基金」頁 2026-12-25 截圖（淨值日 2026-12-23）",
-    "更新日": "2026-12-25",
-    "淨值日": "2026-12-23",
+    "來源": "國泰 App「基金」頁 2026-12-28 截圖（淨值日 2026-12-24）",
+    "更新日": "2026-12-28",
+    "淨值日": "2026-12-24",
     "舊值_20261130": 4953395.0,
     "同步說明": "2026-12-03 裁決：R4 路線 1（真值優先）。來源追溯層原停 11/30，同步至 12/02 逐檔真值；未以比例推算、未使用估值。",
     "舊值_20261204": 4979832,
@@ -6020,10 +6032,10 @@
     "舊值_20261209": 4969627
    },
    "聯博全球多元收益 AD": {
-    "金額": 971342,
-    "來源": "國泰 App「基金」頁 2026-12-25 截圖（淨值日 2026-12-23）",
-    "更新日": "2026-12-25",
-    "淨值日": "2026-12-23",
+    "金額": 973575,
+    "來源": "國泰 App「基金」頁 2026-12-28 截圖（淨值日 2026-12-24）",
+    "更新日": "2026-12-28",
+    "淨值日": "2026-12-24",
     "舊值_20261130": 965057.0,
     "同步說明": "2026-12-03 裁決：R4 路線 1（真值優先）。來源追溯層原停 11/30，同步至 12/02 逐檔真值；未以比例推算、未使用估值。",
     "舊值_20261204": 969575,
@@ -6031,16 +6043,16 @@
     "舊值_20261209": 962888
    },
    "_合計": {
-    "金額": 11535901,
+    "金額": 11590044,
     "來源": "Σ逐項",
-    "更新日": "2026-12-25",
+    "更新日": "2026-12-28",
     "檢核": "Σ逐項 必須等於 擔保池.合計 與 funds_cathay"
    },
    "_provenance": {
-    "截圖日": "2026-12-25",
-    "淨值日": "2026-12-23",
+    "截圖日": "2026-12-28",
+    "淨值日": "2026-12-24",
     "來源": "國泰 App「基金」頁",
-    "說明": "2026-12-25 截圖（參考現值 11,535,901＝富達 5,611,429／貝萊德 B11 4,953,130／聯博 AD 971,342，淨值日 2026-12-23；三檔合計＝表頭 ✓）。金額由 funds_cathay_breakdown 派生，本區塊只保留來源與淨值日。"
+    "說明": "2026-12-28 截圖（參考現值 11,590,044＝富達 5,663,339／貝萊德 B11 4,953,130／聯博 973,575，淨值日 12/23–12/24；三檔合計＝表頭 ✓）。金額由 funds_cathay_breakdown 派生，本區塊只保留來源與淨值日。"
    }
   },
   "擔保池_派生": {
@@ -6103,7 +6115,7 @@
   "_note": "本區塊僅人工補充說明，不決定 as-of（as-of 一律由 tools/freshness.py 從機器欄位推導）。"
  },
  "liabilities_build_up": {
-  "房貸_含國泰": 24967065,
+  "房貸_含國泰": 24928786,
   "保單借貸": 0,
   "保單借貸利率": 0.04,
   "券商質押": 0,
@@ -6112,21 +6124,21 @@
   "基金質押利率": 0.0265,
   "信用卡_當期未繳_全額扣繳": 24491,
   "個人借款_借出款_列應收款非負債": {},
-  "total": 30891556,
+  "total": 30853277,
   "note": "2026-09-13 建立：負債改由明細推導（原為手寫值，曾出現 78,099 不明殘差）；借給女友的錢＝應收款（見 snapshot.receivables），不計入負債；2026-09-29 起「基金質押」（fund_pledge_loan，國泰 590萬@2.65%）與「券商質押」分列不同利率欄，勿合併計算月息"
  },
  "receivables": {
-  "女友借款": 276329
+  "女友借款": 276411
  },
- "receivables_total": 276329,
- "receivables_note": "借出款（應收款，非負債）：{'女友借款': 276329}（明細見 receivables_breakdown：本金＋未收利息）；每月 5 號回收 6,000，最後清償日結清 {'女友借款': 276534}；使用者 2026-09-13 裁示「不併」：僅列備忘，未計入 total_assets",
+ "receivables_total": 276411,
+ "receivables_note": "借出款（應收款，非負債）：{'女友借款': 276411}（明細見 receivables_breakdown：本金＋未收利息）；每月 5 號回收 6,000，最後清償日結清 {'女友借款': 276534}；使用者 2026-09-13 裁示「不併」：僅列備忘，未計入 total_assets",
  "receivables_clearance": {
   "女友借款": 276534
  },
  "receivables_breakdown": {
   "女友借款": {
    "本金": 270000,
-   "未收利息": 6329,
+   "未收利息": 6411,
    "結清日": "2026-12-31",
    "結清金額": 276534
   }
@@ -6423,19 +6435,21 @@
  "rent_0921_note": "9/11 4,500（台新 Richart 卡，原分類『費用/手續費』）使用者 9/21 確認＝租金；本期另有 9/4 4,500（台新敦南Richart）同為租金 → 期間內共兩筆 9,000，常態僅編 4,500/月，差 4,500 待下期 MB 比對（預付或重複）",
  "source_import_dates": {
   "現金／銀行（Moneybook）": "2026-12-25",
-  "證券部位": "2026-12-24",
+  "證券部位": "2026-12-28",
   "保單 第一金": "2026-12-23",
-  "保單 安聯 A/B（App）": "2026-12-25",
-  "基金 國泰直購（富達/聯博/B11）": "2026-12-25",
+  "保單 安聯 A/B（App）": "2026-12-28",
+  "基金 國泰直購（富達/聯博/B11）": "2026-12-28",
   "基金 鉅亨（一般申購＋自由Pay）": "2026-12-23",
   "_note": "匯入日＝我方取得並寫入的日期，必須 ≥ 該源 as-of。2026-12-01 全部六源均已重新匯入並寫入 → 匯入日一律 2026-12-01；as-of（資料基準日）仍各自保留真值（基金淨值 T+1、保單截圖評價日差）。",
   "Moneybook 明細": "2026-12-25",
   "Moneybook 帳戶": "2026-12-25",
   "國泰基金配息（活儲入帳）": "2026-11-24",
-  "證券 凱基": "2026-12-24",
+  "證券 凱基": "2026-12-28",
   "基金 鉅亨/國泰": "2026-12-25",
   "保單 第一金人壽（App）": "2026-12-23",
-  "基金 鉅亨＋國泰＋安聯": "2026-12-25"
+  "基金 鉅亨＋國泰＋安聯": "2026-12-25",
+  "現金 永豐DAWHO（截圖）": "2026-12-28",
+  "現金 國泰世華（截圖）": "2026-12-28"
  },
  "signal_priority_20260923": {
   "定案": "2026-09-23 使用者核准（Telegram ✅）",
@@ -6509,17 +6523,17 @@
   }
  },
  "coast_fi_engine": {
-  "asof": "2026-12-26",
+  "asof": "2026-12-28",
   "current": {
    "growth_assets": {
-    "tw_growth": 3074853.0,
-    "us_growth": 9564411.0,
+    "tw_growth": 3087688.0,
+    "us_growth": 9605235.0,
     "re_value": 34017063.0,
-    "mortgage": 24967065.0,
-    "re_net": 9049998.0,
+    "mortgage": 24928786.0,
+    "re_net": 9088277.0,
     "fin_debt": 0.0,
-    "total": 21689262.0,
-    "net_after_fin_debt": 21689262.0
+    "total": 21781200.0,
+    "net_after_fin_debt": 21781200.0
    },
    "coast": {
     "fi_target_swr": 47763000.0,
@@ -6527,21 +6541,21 @@
     "years_to_target": 0.1,
     "target_date": "2027-02-01",
     "real_return_pct": 5.0,
-    "fin_only_capital": 12639264.0,
+    "fin_only_capital": 12692923.0,
     "coast_threshold_swr": 47530531.10979953,
-    "coast_fi_ratio_swr_pct": 45.6,
-    "coast_fi_ratio_fin_only_swr_pct": 26.6,
-    "coast_gap_fin_only_swr": 34891267.10979953,
-    "fv_no_contrib_swr": 21795342.840013333,
-    "gap_fv_swr": 25967657.159986667,
-    "monthly_needed_swr": 25967657.15998676,
+    "coast_fi_ratio_swr_pct": 45.8,
+    "coast_fi_ratio_fin_only_swr_pct": 26.7,
+    "coast_gap_fin_only_swr": 34837608.10979953,
+    "fv_no_contrib_swr": 21887730.503089424,
+    "gap_fv_swr": 25875269.496910576,
+    "monthly_needed_swr": 25875269.49691067,
     "coast_threshold_yield": 38024424.88783962,
-    "coast_fi_ratio_yield_pct": 57.0,
-    "coast_fi_ratio_fin_only_yield_pct": 33.2,
-    "coast_gap_fin_only_yield": 25385160.887839623,
-    "fv_no_contrib_yield": 21795342.840013333,
-    "gap_fv_yield": 16415057.159986667,
-    "monthly_needed_yield": 16415057.159986725
+    "coast_fi_ratio_yield_pct": 57.3,
+    "coast_fi_ratio_fin_only_yield_pct": 33.4,
+    "coast_gap_fin_only_yield": 25331501.887839623,
+    "fv_no_contrib_yield": 21887730.503089424,
+    "gap_fv_yield": 16322669.496910576,
+    "monthly_needed_yield": 16322669.496910634
    },
    "light_work": {
     "rows": [
@@ -6549,25 +6563,25 @@
       "月收": 0.0,
       "所需年現金流": 1910520,
       "所需本金": 38210400,
-      "缺口": 25571136,
-      "達成_pct": 33.1
+      "缺口": 25517477,
+      "達成_pct": 33.2
      },
      {
       "月收": 20000.0,
       "所需年現金流": 1670520,
       "所需本金": 33410400,
-      "缺口": 20771136,
-      "達成_pct": 37.8
+      "缺口": 20717477,
+      "達成_pct": 38.0
      },
      {
       "月收": 30000.0,
       "所需年現金流": 1550520,
       "所需本金": 31010400,
-      "缺口": 18371136,
-      "達成_pct": 40.8
+      "缺口": 18317477,
+      "達成_pct": 40.9
      }
     ],
-    "fin_capital": 12639264.0,
+    "fin_capital": 12692923.0,
     "yield_pct": 5.0,
     "expense": 159210.0
    },
@@ -6579,7 +6593,7 @@
     "dividend_actual": 198629.0,
     "pccr_pct": 118.5,
     "pccr_conservative_pct": 113.1,
-    "pccr_actual_pct": 160.6,
+    "pccr_actual_pct": 175.1,
     "pccr_normal_headroom": 118.5,
     "nonpassive": {
      "girlfriend_repayment": 6000.0
@@ -6593,27 +6607,27 @@
     "gap": 32110.0,
     "vacancy": 33000.0,
     "scenario": "extreme",
-    "cash_full": 1317422.0,
+    "cash_full": 1163564.0,
     "reserve": 0.0,
     "floor": 700000.0,
-    "cash_used": 1317422.0,
+    "cash_used": 1163564.0,
     "cash_below_floor": false,
-    "runway_days": 1231,
+    "runway_days": 1087,
     "cash_caliber": "net_of_reserve",
-    "runway_days_full_cash": 1231,
-    "runway_days_net_reserve": 1231
+    "runway_days_full_cash": 1087,
+    "runway_days_net_reserve": 1087
    },
    "stress": {
-    "pool": 11535901.0,
+    "pool": 11590044.0,
     "loan": 5900000.0,
     "disbursed": true,
-    "ltv_now_pct": 51.1,
-    "maintenance_now_pct": 195.5,
-    "pool_minus30": 8075130.699999999,
-    "ltv_minus30_pct": 73.1,
-    "maintenance_minus30_pct": 136.9,
+    "ltv_now_pct": 50.9,
+    "maintenance_now_pct": 196.4,
+    "pool_minus30": 8113030.8,
+    "ltv_minus30_pct": 72.7,
+    "maintenance_minus30_pct": 137.5,
     "call_line_pct": 70.0,
-    "drop_to_call_pct": 26.9
+    "drop_to_call_pct": 27.3
    },
    "credit": {
     "locked": true,
@@ -6646,9 +6660,9 @@
    },
    "light": "🔴 紅燈",
    "blockers": [
-    "Coast FI 本金滑行（純金融）26.6% < 100%（含房產 45.6%）",
+    "Coast FI 本金滑行（純金融）26.7% < 100%（含房產 45.8%）",
     "現金流覆蓋 PCCR 118.5% < 120%",
-    "跌30% 維持率 136.9% < 180%"
+    "跌30% 維持率 137.5% < 180%"
    ]
   },
   "history": {
@@ -7361,6 +7375,16 @@
     "maintenance_pct": 136.9,
     "credit_locked": true,
     "light_work_cap_2w": 20771136
+   },
+   "2026-12-28": {
+    "light": "🔴 紅燈",
+    "coast_fin_only_pct": 26.7,
+    "coast_with_re_pct": 45.8,
+    "pccr_pct": 118.5,
+    "runway_days": 1087,
+    "maintenance_pct": 137.5,
+    "credit_locked": true,
+    "light_work_cap_2w": 20717477
    }
   }
  },
@@ -7378,8 +7402,8 @@
  },
  "fund_pledge_rate_old": 0.026,
  "fund_pledge_rate_note": "2026-09-29 使用者確認 2.65%（原記 2.77% → 2.6% → 2.65%）；以銀行撥款通知書／對帳單為最終依據",
- "allianz_policy_a": 4840829,
- "allianz_policy_b": 2250580,
+ "allianz_policy_a": 4847108,
+ "allianz_policy_b": 2272185,
  "allianz_b_breakdown_note": "2026-11-18 13:31 永旭 App（B）價值總額 2,365,548（-11.87%）；逐檔已於 2026-11-18 22:5x 套用（2640 241,906／T0010 870,754／3490 478,964／5700 631,760／6730 142,164，合計 2,365,548 ✓）",
  "firstjin_note_20260929": "2026-09-29 第一金人壽保單資訊頁：保單帳戶價值 1,885,484｜累計總繳保費 2,000,000｜累計提領 0｜累計已給付配息/撥回 133,805｜投資標的 100% ID01-M&G入息基金A(美元避險月配)F｜總繳保險費報酬率（含息）0.96%／（不含息）-5.73%",
  "真值日_20260929": "使用者 9/29 上傳：Moneybook ZIP（08/30–09/29）＋安聯保單 A/B 截圖＋第一金保單頁＋國泰基金庫存＋鉅亨一般申購 CSV／自由PAY 截圖；台股證券沿用 3,006,890（本批未提供）",
@@ -7458,8 +7482,8 @@
   }
  ],
  "cash_layers": {
-  "cash_total": 2217422,
-  "unrestricted_cash": 1317422,
+  "cash_total": 2063564,
+  "unrestricted_cash": 1163564,
   "restricted_cash": {
    "total": 900000,
    "debt_repayment_reserve": 900000,
@@ -7515,12 +7539,12 @@
    "定義": "現金底線內、不得動用的部分（cash_floor）",
    "floor": 700000
   },
-  "dry_powder": 617422,
-  "dry_powder_signed": 617422,
+  "dry_powder": 463564,
+  "dry_powder_signed": 463564,
   "cash_shortfall": 0,
   "credit_line_available": null,
   "credit_line_note": "⚠️ 無真值來源：可動用信用額度（未動用質押額度／保單借款空間）尚未建檔 → 壓力測試不得推估",
-  "語義": "現金 2,217,422 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,317,422；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
+  "語義": "現金 2,063,564 中 900,000 係指定還債款（同時撐『清償承諾』與『追繳緩衝』，清償卡住則兩邊同時破）；可動用僅 unrestricted_cash 1,163,564；撐不撐得住一律看 unrestricted_cash，不得把指定還債款當普通現金。",
   "source": "sot_targets.cash_layers（派生：cash_total／restricted_cash／cash_floor）",
   "derived_at": "2026-12-28"
  },
@@ -7538,7 +7562,7 @@
    },
    "防禦維度": {
     "歷史值": 53.8,
-    "現行值": 50.4,
+    "現行值": 50.1,
     "性質": "度量修正",
     "說明": "舊 stored 53.8% 無程式寫入者（疑人工值）→ 停用，改派生（分母排除指定用途款）"
    },
@@ -7555,9 +7579,9 @@
   "status": "OK",
   "value": 5.432,
   "as_of": "2026-12-24",
-  "ref_date": "2026-12-26",
-  "lag_days": 1,
-  "lag_calendar_days": 2,
+  "ref_date": "2026-12-28",
+  "lag_days": 2,
+  "lag_calendar_days": 4,
   "max_lag_days": 3,
   "red_line": 5.3,
   "streak_days": 84,
@@ -7633,11 +7657,11 @@
     "passed": true,
     "級別": "未達停止線",
     "動作": "不構成 LTV 硬性否決",
-    "LTV": 51.14,
+    "LTV": 51.13,
     "門檻": 53.0,
     "停止線": 53.0,
     "階段": "警戒",
-    "理由": "LTV 51.14% < 政策停止線 53% → 不構成硬性否決（僅通過第一道）"
+    "理由": "LTV 51.13% < 政策停止線 53% → 不構成硬性否決（僅通過第一道）"
    },
    "freeze_leg": {
     "frozen": false,
@@ -7696,9 +7720,9 @@
    },
    "cash_leg": {
     "passed": true,
-    "現值": 1317422,
+    "現值": 1163564,
     "門檻": 1000000.0,
-    "理由": "可動用現金 1,317,422 ≥ 門檻 1,000,000"
+    "理由": "可動用現金 1,163,564 ≥ 門檻 1,000,000"
    },
    "valve_leg": {
     "passed": true,
@@ -7714,7 +7738,7 @@
     {
      "名稱": "現金 ≥ 自由現金門檻",
      "通過": true,
-     "現值": 1317422,
+     "現值": 1163564,
      "門檻": 1000000.0,
      "註記": "可動用＝cash_layers.unrestricted_cash；指定用途款 900,000 永久排除；分批資金只認列已實際入帳盈餘",
      "來源": "sot_targets.allowable_cash ＋ sabbatical_gate_twd.自由現金_twd"
@@ -7722,11 +7746,11 @@
     {
      "名稱": "質押 LTV（門檻已取消：僅 53% 停止線與追繳否決）",
      "通過": true,
-     "現值": 51.14,
+     "現值": 51.13,
      "門檻": 53.0,
      "階段": "警戒",
      "階段動作": "不加碼、只回補現金；機會子彈暫停",
-     "LTV_自算": 51.14,
+     "LTV_自算": 50.91,
      "LTV_App": 51.13,
      "註記": "內部投資停止線（= thresholds.ltv分級_pct.黃上限），**非銀行追繳線**；銀行追繳線以追繳參考值暫作壓力測試（待銀行書面）｜2026-11-24 裁決：質押解凍門檻取消 → 不再因 LTV 未達標而禁止加碼／買進。保留兩道硬否決：①觸追繳（None%）②逾政策停止線 53%（內部上限，非銀行線）。現階段＝警戒：不加碼、只回補現金；機會子彈暫停（階段標籤僅供顯示，不再作為解凍條件）",
      "來源": "sot_targets.pledge_ltv（fund_pledge_loan ÷ fund_breakdown_cathay；thresholds.ltv分級_pct；v1.2 TD-20261015-02）"
@@ -7746,29 +7770,29 @@
    "減碼角色": "不受本函式限制（風險收斂恆可執行；本函式僅閘加碼／新增部位）",
    "pledge_ltv": {
     "借款": 5900000.0,
-    "擔保品市值": 11535901.0,
-    "LTV_pct": 51.14,
-    "LTV_self_pct": 51.14,
+    "擔保品市值": 11590044.0,
+    "LTV_pct": 51.13,
+    "LTV_self_pct": 50.91,
     "LTV_app_pct": 51.13,
     "LTV_app_date": "2026-11-30",
     "LTV_app_fresh": false,
     "LTV_app_stale": true,
     "LTV_app_age_days": 28,
-    "LTV_app_gap_pp": 0.0,
-    "維持率_自算_pct": 195.52,
+    "LTV_app_gap_pp": 0.22,
+    "維持率_自算_pct": 196.44,
     "維持率_App_pct": 195.58,
     "維持率_銀行通知_pct": 195.57,
-    "維持率_差異_pp": 0.06,
+    "維持率_差異_pp": -0.86,
     "需補截圖提醒": false,
-    "LTV_來源": "self_calc",
+    "LTV_來源": "bank_app(stale)",
     "階段": "警戒",
     "階段動作": "不加碼、只回補現金；機會子彈暫停",
     "綠上限_pct": 45.0,
     "加碼許可": false,
     "政策停止線_pct": 53.0,
     "追繳參考_pct": 70.0,
-    "距停止線_pct": 1.86,
-    "池值可跌_pct": -3.5,
+    "距停止線_pct": 1.87,
+    "池值可跌_pct": -3.95,
     "通過": true,
     "觸追繳": false,
     "語意": "內部投資停止線（= thresholds.ltv分級_pct.黃上限），**非銀行追繳線**；銀行追繳線以追繳參考值暫作壓力測試（待銀行書面）",
@@ -7858,7 +7882,7 @@
    },
    "source": "sot_targets.unfreeze_conditions（v1.2 TD-20261015-02；2026-10-14 裁決）"
   },
-  "reason": "讀值日 2026-12-24（落後 1 個交易日／日曆 2 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）",
+  "reason": "讀值日 2026-12-24（落後 2 個交易日／日曆 4 天，容忍 3 個交易日）｜US30Y 為宏觀風險警示（已觸發，長債新增凍結生效），不單獨否決台股分批；條件閘門＝條件全數成立；買進授權＝❌ 限額狀態 SUSPENDED_CLEARED：暫停條件已解除，待人工授權恢復（須新 grant_id）",
   "source": "sot_targets.us30y_gate（advisory 模式 v1.2：US30Y 警示＋unfreeze_conditions 複合條件；thresholds.US30Y閘門模式 可切回 hard_veto）"
  },
  "redline_policy": {
@@ -7896,7 +7920,7 @@
   "derived_at": "2026-12-28"
  },
  "rent_note_20260930": "大義街 1 樓店面 10 月租金 24,000 於 2026-09-30 提前入帳 → 歸 2026-10-01（9 月租金實收維持 77,100）；現金 3,752,961 已含此筆。",
- "last_updated": "2026-12-25",
+ "last_updated": "2026-12-28",
  "securities_note_20260930": "2026-09-30 持股截圖：持有股票市值 2,993,630（15 檔）｜未實現 +482,080（+19.19%）｜已實現 +23,460（+27.34%）｜當日 +12,220（+0.41%）",
  "allianz_note_20260930": "2026-09-30 安聯保單 App 截圖（19:39）：A 4,912,418（−21,991 vs 9/29）｜B 2,626,554（−7,378）｜合計 7,538,972＝App 目前帳戶總價值 ✓｜本月累積配息/撥回 9 筆 71,869｜風險屬性 積極型（效期至 116/01/21）｜保單借貸 4,000,000 未動（標的列表頁無借款餘額欄，待保單借款頁截圖）",
  "policy_loan_posting_note_20260930": "安聯保單借貸沖銷需等保單公司 3 個工作日入帳（預計 2026-10-03）；入帳前保單借貸 4,000,000 不動。",
@@ -8106,7 +8130,7 @@
  },
  "allianz_a_note": "2026-10-12 13:21 永旭保經 App 標的列表（QL18610694）逐檔套用；價值總額 4,936,257（−2.15%）。USDEQ6730=177,803 為差額推導（截圖該列被『快捷選單』浮球遮住，僅露出 177,8 前綴，與差額完全吻合）。取代 2026-10-08 之 4,956,894（−20,637）。",
  "insurance_note": "2026-12-08 12:29–12:32 截圖：安聯 A 4,832,517＋B 2,309,372＋第一金 1,858,424（我的帳戶表現）＝9,000,313；基金淨值基準日 2026-12-07。",
- "insurance": 8940875,
+ "insurance": 8968759,
  "insurance_stale_notice": "無（安聯 A/B 2026-11-11 淨值；第一金 2026-11-03）",
  "allianz_a_funds_note": "2026-10-12 App 逐檔（QL18610694）；含 allianz_a_breakdown 五檔，USDEQ6730 為差額推導 177,803",
  "insurance_breakdown_note_fix_20261012": "修復 2026-10-12 誤寫：本鍵契約為 calc_penetration 讀取之 policy_a_funds／policy_b_funds（缺鍵會使保單債券比消失、權益部位全灌美股桶 → 五桶失真）；已還原為標準結構並套用 A 逐檔新值。",
@@ -8243,8 +8267,8 @@
  "真值日_20261016": "使用者 10/16 上傳：Moneybook ZIP（09/05–10/15）＋台股持股頁收盤截圖＋國泰基金頁＋安聯 A/B 標的列表＋第一金帳戶表現頁＋鉅亨一般申購 CSV／自由PAY 截圖。現金 2,070,930（差異 −4 為外幣計價慣例，維持 2,070,934 不變）。",
  "etf_dividend_schedule_note_20261016": "2026-10-16 Moneybook 實證：10 月 ETF 配息 5 檔全數入帳（台新媒體轉入）：00713 2,490／00981A 2,510／00983D 1,210／00919 6,590／00918 1,740＝14,540。公告預估合計 17,110 → 實收少 2,570：其中 00981A 差 −2,530（預估 5,040 vs 實收 2,510，約為每受益權單位 0.315 而非 0.63 → 配息率或除息基準股數待確認），其餘 4 檔各 −10（匯費）。",
  "moneybook_total_note": "2026-11-03 起由 update_data.py 派生＝cash_detail 台幣帳戶合計（匯入日 2026-12-22）；勿人工改寫",
- "allianz_ab_value": 7091409.0,
- "last_insurance_update": "2026-12-16T13:58:24+08:00",
+ "allianz_ab_value": 7119293.0,
+ "last_insurance_update": "2026-12-28T13:33:00+08:00",
  "insurance_note_20261019": "安聯 A 4,955,485／B 2,618,172／第一金 1,878,664；合計 9,452,321",
  "fund_source_note": "國泰直購＝2026-10-29 淨值 11,960,088（富達 5,894,411／貝萊B11 5,079,377／聯博AD 986,300）；本金 12,000,000、不含息 -39,912",
  "firstjin_source_note": "2026-10-19 我的帳戶表現頁：1,875,393（100% ID05-M&G入息A美元避險月配）；累計已給付配息 149,721；報酬率含息 1.26%／不含息 -6.23%",
@@ -8606,7 +8630,7 @@
  "source_import_dates_asof_fix_note": "2026-10-30 修正：MB 標記停 10/20（真值 10/27＝cash_source.date）、鉅亨停 10/20（真值 10/22＝heng_note_20261022）→ performance_core.latest_asof 取 min 導致本月績效/TWR 鎖在 10/20。",
  "heng_note_20261030": "2026-10-30 21:10 鉅亨帳戶：一般申購淨值日 10/29（截圖僅露 5 檔：黃金A10 2,435／智慧數據 3,073／富達動能 2,966／M&G 2,972／安聯AI 194.89USD×32.583＝6,350）；自由PAY 淨值日 10/30 三檔 229,742＋110,002＋87,280＝427,024（成本 310,000、損益 117,024、已Pay 5,096、含Pay +39.39%）✓ 加總與表頭一致。一般申購小計 368,773（5 檔新報價、其餘 15 檔沿用 10/22）＋自由PAY 427,024＝鉅亨 795,797；含國泰直購 11,924,797 → 基金 12,720,594（原 12,746,466，Δ-25,872）。缺一般申購總計列（截圖未含），待補。",
  "funds_heng_total_20261030": 786276,
- "net_worth_incl_re": 28893503,
+ "net_worth_incl_re": 28847471,
  "real_estate_value_as_of": "2026-08-08",
  "real_estate_staleness": {
   "落後天數": 90,
@@ -8731,24 +8755,32 @@
    "生活底線": 700000,
    "營運緩衝": 900000
   },
-  "current_cash": 2217422,
-  "gap": 282578,
-  "progress_pct": 88.7,
+  "current_cash": 2063564,
+  "gap": 436436,
+  "progress_pct": 82.5,
   "monthly_surplus_used": 66758,
-  "eta_months": 4.2,
-  "asof": "2026-12-22",
+  "eta_months": 6.5,
+  "asof": "2026-12-28",
   "policy": "2026-11-04 使用者裁示：現金總額目標 2,500,000（預備款 900,000＋安全底線 700,000＋營運緩衝 900,000），取代 2026-11-01 的 310 萬。",
-  "note": "雙口徑並列：target/current 為 gross（總額）；available_* 為可動用（＝總額−指定款 900,000）。以 2026-12-22 真值：總額 2,217,422（進度 88.7%、缺 282,578）、可動用 1,317,422（缺口 282,578，對 available_target 1,600,000）。加 12/05 女友結清 280,000 後缺 125,081，約 1.9 個月月餘（66,758／月）→ 達標落在 2027-01 中旬；若 12 月配息／支出優於預期可望 12 月底壓線，不預先宣告達標。",
+  "note": "雙口徑並列：target/current 為 gross（總額）；available_* 為可動用（＝總額−指定款 900,000）。以 2026-12-28 真值：總額 2,063,564（進度 82.5%、缺 436,436）、可動用 1,163,564（缺口 436,436，對 available_target 1,600,000）。加 12/05 女友結清 280,000 後缺 125,081，約 1.9 個月月餘（66,758／月）→ 達標落在 2027-01 中旬；若 12 月配息／支出優於預期可望 12 月底壓線，不預先宣告達標。",
   "caliper": "gross＝cash_total；available＝cash_layers.unrestricted_cash（指定款 900,000 永久排除）",
   "correction_20261102": "更正 2026-11-01 口徑錯誤：原 current_cash 2,048,447＝總現金（含指定款 900,000）→ 缺口 1,051,553／進度 66.1%／ETA 16 個月。依 9/29 裁示指定款不列可動用，改用可動用 1,148,447 → 缺口 1,951,553／進度 37.0%／ETA 30 個月（月盈餘 66,758）。來源：CIO 2026-11-02 18:30 審查質疑①，使用者同日指示修復。",
   "押標金期間註記": "2026-11-11 押標金 700,000 自可動用現金支應後，current_cash 由 1,134,786 降至 434,786（低於生活底線 265,214）；未得標退回後回復。本月其他投資凍結（snapshot.investment_freeze_20261102）。",
   "target_caliper": "gross（總額，含指定款）",
   "available_target": 1600000,
-  "available_current": 1317422,
-  "available_gap": 282578,
+  "available_current": 1163564,
+  "available_gap": 436436,
   "押標金期間註記_20261107": "⛔ 已失效：2026-11-07 使用者裁決因股災暫停投標，押標金 700,000 不再支應、不影響 available_current；原『押標金期間註記』（11/02）僅保留為歷史。",
   "口徑裁示_20261116": "使用者 2026-11-16 核准「B：含指定款 900,000 的總水庫口徑」。報表一律寫「總水庫 2,500,000（含指定款 900,000）；可動用另計」；厚度判定用 gross，投資／調度決策一律用 available。指定款 900,000 永久不得動用，計入目標僅為衡量總水庫，不代表可支應。",
-  "derived_by": "derive_cash_runway.py（2026-12-10；gross/available 派生，非人工）"
+  "derived_by": "derive_cash_runway.py（2026-12-10；gross/available 派生，非人工）",
+  "target_250_progress": {
+   "target": 2500000.0,
+   "current": 1163564.0,
+   "pct": 46.5,
+   "gap": 1336436.0,
+   "met": false,
+   "basis": "unrestricted_cash"
+  }
  },
  "debt_service_split": {
   "asof": "2026-11-01",
@@ -9073,8 +9105,8 @@
  "securities_note_20261103": "2026-11-03 12:55 盤中即時報價：表頭總市值 2,650,550｜當日 -79,260（-2.90%）｜未實現 +262,710（+11.00%）｜已實現 +23,460（+27.34%）。逐檔顯示值合計 2,650,630，與表頭差 80 元為 App 四捨五入，總值以表頭為準。",
  "funds_heng_total_20261102": 774595,
  "heng_note_20261102": "2026-11-03 鉅亨帳戶總覽截圖（淨值日 11/02）：台幣市值 774,595／約當台幣成本 570,603／損益 +203,992（不含息 +35.75%）／已配息 20,678（含息 +39.37%）；幣別 台幣 654,986＋美元 189.7（×32.6425＝6,193）＋日圓 551,906（×0.20551＝113,416）＝774,595 ✓。一般申購 20 檔 350,183（台幣 230,574＋日圓 113,416＋美元 6,193）＋自由Pay 3 檔 424,412 ＝ 774,595 ✓ （對帳：一般申購成本 132,865＋自由Pay 310,000＝442,865＝App 表頭 ✓；損益 97,709＋114,412＝212,121＝App 表頭 212,121 ✓）。⚠️ App 自身口徑不一致：自由Pay A49038 單列損益 123,386 為含Pay、合計列 114,412 為不含Pay（差 5,096）。",
- "insurance_market_value": 8940875.0,
- "holdings_asof": "2026-11-23（11:48 凱基截圖，盤中）",
+ "insurance_market_value": 8968759.0,
+ "holdings_asof": "2026-12-28（14:32 凱基截圖，收盤）",
  "securities_note_20261104": "2026-11-04 10:42 盤中即時報價（玉山證券 App）：總市值 2,611,170（14 檔，逐檔加總＝表頭）｜當日 -31,370（-1.19%）｜未實現 +223,330（+9.35%，逐檔加總 +223,370 差 40 為成本均價四捨五入）｜已實現 +23,460（+27.34%）。vs 11/03 表頭 2,650,550：-39,380（-1.49%）。注意：本筆為盤中值，13:30 收盤需再校。",
  "firstjin_note_20261103": "2026-11-03 第一金人壽『我的帳戶表現』截圖真值：保單帳戶價值 1,863,198（vs 10/31 之 1,862,327，+871）；累計總繳保費 2,000,000、累計提領 0、累計已給付配息/撥回 169,024（與 10/31 同）；配置 100% IDXX M&G入息基金A(美元避險月配)F。★ 2026-11-04 修復：本值為四鍵（fl65／current_value／firstjin／insurance_breakdown.firstjin_total）唯一來源；10/31 的 1,862,327 屬前一日事實，不得回寫。",
  "firstjin_as_of": "2026-12-22",
@@ -9088,7 +9120,7 @@
   "note": "修正明細價格由盤中價改官方收盤；total_assets 未變動（原本已用權威總額）"
  },
  "pledge_ltv_note_20261106": "2026-11-06 使用者 Telegram 口述校正質押銀行級距：通知 160%／追繳 140%（LTV 62.5%／71.43%）。現況維持率 199.89%、LTV 50.03%；距通知線池值需跌 19.96%（池 9,440,000）、距追繳線需跌 29.96%（池 8,260,000）。原子系統用 70%（＝維持率 143%）作追繳參考且註記『待銀行書面』，已校正語意並保留 70 作保守警示值（不放寬門檻）。未動任何投資部位、未觸發發布；pledge_stress.py 既以 160/140 為單一實作，本次僅補 snapshot 真值與註記。",
- "report_base_date": "2026-12-26",
+ "report_base_date": "2026-12-28",
  "salary_records_source": {
   "mb_auto_last_run": {
    "at": "2026-11-06",
@@ -9225,7 +9257,7 @@
    "觸發指標": "加權指數（^TWII）自波段高點回檔",
    "觸發門檻_pct": -20,
    "金額上限": 455799,
-   "資金來源": "可動用現金 1,317,422（2026-12-22，cash_layers 派生）− 生活底線 700,000＝乾粉 617,422；核准上限 455,799 為 2026-11-07 裁決、不隨乾粉自動調整（差額 161,623 保留未納入子彈，需另行裁決）；指定款 900,000 不動",
+   "資金來源": "可動用現金 1,163,564（2026-12-28，cash_layers 派生）− 生活底線 700,000＝乾粉 463,564；核准上限 455,799 為 2026-11-07 裁決、不隨乾粉自動調整（差額 7,765 保留未納入子彈，需另行裁決）；指定款 900,000 不動",
    "加碼範圍": "使用者 2026-11-07 指定鎖定 5 檔：2330 台積電／0050／00878／00919／0056（國安基金護盤主軸）；其餘持股本輪不加碼",
    "分批": "10 批、每批 ≤45,580，按指定標的金額比例買入",
    "不做": "不賣美股（後收 CDSC）、不動保單、不質押、不融資"
@@ -10281,7 +10313,7 @@
  },
  "funds_cathay_note_1111": "2026-11-11 國泰轉貸專區截圖：總投資本金 12,000,000、參考現值 11,761,894、未實現 -238,106（不含息 -1.98%）、累計配息 252,780、含息總報酬 +0.12%。富達 5,718,614（含息 -2.23%／不含息 -4.69%）｜B11 5,060,413（+2.90%／+1.21%）｜聯博AD 982,867（+0.34%／-1.71%）；三檔逐檔合計＝表頭 ✓",
  "firstjin_note_20261111": "2026-11-11 第一金人壽 App：保單帳戶價值 1,882,263、累計總繳保費 2,000,000、累計提領 0、累計配息 169,024；投資總成本報酬率 -5.8%、總繳保費含息報酬 +2.56%（不含息 -5.89%）；100% 單一標的 ID05 M&G入息A(美元避險月配)，標的投報率 不含息 1.68%／含息 2.22% → 約 8pp 為保單費用與匯差。⚠️ 走勢圖 2026/07 曾近歸零後 08 月跳回，累計提領為 0，待向第一金索取 7 月交易明細釐清。",
- "securities_unrealized_pnl_pct": -4.58,
+ "securities_unrealized_pnl_pct": -5.08,
  "funds_heng_total_20261111": 713139,
  "refinance_delay_20261111": {
   "asof": "2026-11-11",
@@ -10345,17 +10377,17 @@
   "後續": "2026-11-11 15:28 使用者已將 Pages 來源切為 GitHub Actions；本次推送用於驗證新部署路徑（預期內建 pages build and deployment 不再觸發、snapshot.json 應轉 404）"
  },
  "allianz_a_detail_gap": {
-  "amount": 14047.0,
-  "as_of": "2026-12-25",
-  "reason": "A 僅取得總值截圖（無標的列表）→ 逐檔沿用 2026-12-23 評價值，屬評價日差",
-  "source": "安聯 App 截圖 2026-12-25 13:39（使用者提供）（總覽頁）",
-  "next": "下次 A 標的列表截圖時歸零"
+  "amount": 0.0,
+  "as_of": "2026-12-28",
+  "reason": "明細與總值一致",
+  "source": "安聯 App 截圖 2026-12-28 13:33（使用者提供，我的投資明細頁）",
+  "next": "—"
  },
  "allianz_b_detail_gap": {
   "amount": 0.0,
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-28",
   "reason": "明細與總值一致",
-  "source": "安聯 App 截圖 2026-12-25 13:39（使用者提供）",
+  "source": "安聯 App 截圖 2026-12-28 13:33（使用者提供，我的投資明細頁）",
   "next": "—"
  },
  "satellite_reality_20261112": {
@@ -10582,15 +10614,15 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-28 09:10:17",
+  "updated_at": "2026-12-28 13:10:10",
   "last_date": "2026-12-28",
-  "usd_twd": 33.032,
-  "r1_pct": -0.07,
-  "r5_pct": -0.2,
+  "usd_twd": 33.043,
+  "r1_pct": -0.03,
+  "r5_pct": -0.17,
   "high_60d": 33.189,
   "low_60d": 31.751,
-  "usd_exposure_twd": 16362677,
-  "每升值1%_帳面影響_twd": 163627,
+  "usd_exposure_twd": 16367434,
+  "每升值1%_帳面影響_twd": 163674,
   "門檻": {
    "單日升值_pct": 2.0,
    "五日升值_pct": 4.0,
@@ -10698,15 +10730,15 @@
   "裁決日": "2026-11-16",
   "裁決來源": "使用者 Telegram 定案（7 條風控原則）",
   "現金分層": {
-   "總額": 2217422,
+   "總額": 2063564,
    "指定用途款": 900000,
    "指定款明細": {
     "國泰續簽保留款": 700000,
     "房貸預繳": 200000
    },
-   "可動用現金": 1317422,
+   "可動用現金": 1163564,
    "生活生存底線": 700000,
-   "真正乾粉": 617422
+   "真正乾粉": 463564
   },
   "定義": "三者不得互相重複計算：國泰 70 萬保障質押續簽條件、生活 70 萬保障日常生存、乾粉 49.5 萬為唯一可自由調度資金",
   "原則": [
@@ -10772,8 +10804,8 @@
     {
      "層": 1,
      "項目": "乾粉",
-     "金額": 617422,
-     "累積": 617422,
+     "金額": 463564,
+     "累積": 463564,
      "代價": "無。唯一無副作用資金",
      "適用": "美股 -15% 以內（無匯率衝擊）"
     },
@@ -10781,7 +10813,7 @@
      "層": 2,
      "項目": "生活底線",
      "金額": 700000,
-     "累積": 1317422,
+     "累積": 1163564,
      "代價": "失去生存緩衝；若同期收入中斷（留停/失業）即無防線。可月盈餘 66,758 回補，約 10.5 個月",
      "適用": "美股 -20%～-30%（無匯率）或台幣升13.4%+美股-15%"
     },
@@ -10789,7 +10821,7 @@
      "層": 3,
      "項目": "國泰保留",
      "金額": 700000,
-     "累積": 2017422,
+     "累積": 1863564,
      "代價": "質押續簽談判籌碼降低，銀行可能要求提前還本或不再續約",
      "適用": "台幣升13.4%+美股-20% 或 台幣升15%+美股-25%"
     },
@@ -10797,14 +10829,14 @@
      "層": 4,
      "項目": "房貸預繳",
      "金額": 200000,
-     "累積": 2217422,
+     "累積": 2063564,
      "代價": "房貸扣款風險（永豐帳戶餘額不足）",
      "適用": "僅在層1-3用盡且仍不足時"
     }
    ],
    "全部可調動": 2094919,
    "承受上限": "台幣升15%+美股-30%（需還本 1,877,718）仍可支應，但需動到第3層",
-   "關鍵前提": "可調動的前提是『仍有月收入』。若留停/失業與市場崩跌同時發生，層2不是緩衝而是生命線，屆時僅層1+層3可用（1,317,422）",
+   "關鍵前提": "可調動的前提是『仍有月收入』。若留停/失業與市場崩跌同時發生，層2不是緩衝而是生命線，屆時僅層1+層3可用（1,163,564）",
    "回補機制": "月盈餘 66,758 可逐步重建；動用生活底線 70 萬約需 10.5 個月回補（不含配息變動）"
   },
   "LTV第二段_20261116": "53% 以上（依序）：一階 53–57% 停子彈＋禁新增負債＋現金回補／二階 57–60% 減碼衛星黃金高波動 10%／三階 60–62.5% 減碼 20%＋備妥補繳＋通知銀行／≥62.5% 斷路全數去槓桿。解凍：LTV<45% 且可動用現金≥700,000，需一次明確裁決。"
@@ -11812,7 +11844,7 @@
   "cash_total_未變": 2128494,
   "待覆核": "下次 Moneybook 帳戶 CSV 匯入時，以實際帳戶水位覆蓋（不以此分配為長期真值）"
  },
- "securities_today_pnl": -25160,
+ "securities_today_pnl": -12480,
  "allianz_a_update_20261208": {
   "時間": "2026-12-08 12:29",
   "合計": 4832517,
@@ -12500,16 +12532,16 @@
    "US30Y_紅線連續交易日": 6,
    "保險絲門檻_pct": 5.5,
    "距保險絲_pp": 0.068,
-   "LTV_pct": 51.14,
+   "LTV_pct": 51.13,
    "LTV_停止線_pct": 53.0,
-   "距停止線_pp": 1.86,
+   "距停止線_pp": 1.87,
    "LTV_階段": "警戒",
-   "LTV_取值來源": "self_calc",
+   "LTV_取值來源": "bank_app(stale)",
    "LTV_App_pct": 51.13,
    "LTV_App_date": "2026-11-30",
-   "現金": 2217422,
+   "現金": 2063564,
    "現金目標": 2500000,
-   "現金缺口": 282578.0,
+   "現金缺口": 436436.0,
    "現金達標": false,
    "優先序": "第②層現金安全優先於第③層提前還債（2026-12-09 裁決）",
    "保險絲_可執行": false,
@@ -12737,11 +12769,11 @@
  "allianz_note_20261210": "2026-12-10 13:37 安聯 App「我的投資」：A 4,817,050（-2.40%，3 檔）＋B 2,281,674（-12.37%，3 檔）＝7,098,724；逐檔合計＝表頭 ✓；累積現金給付 A 1,134,782（+45,201）／B 772,823（+16,326，口徑待確認是否含撥回本金）",
  "cash_runway": {
   "定義": "純現金跑道＝可動用現金 ÷ 現行月支出；不含租金、配息、薪資或任何未來收入",
-  "可動用現金": 1317422,
-  "可動用現金來源": "cash_layers.unrestricted_cash（＝cash_total 2,217,422 − 指定款 900,000；依 cash_layers 派生，非人工填寫）",
+  "可動用現金": 1163564,
+  "可動用現金來源": "cash_layers.unrestricted_cash（＝cash_total 2,063,564 − 指定款 900,000；依 cash_layers 派生，非人工填寫）",
   "月支出": 159210,
-  "計算": "1,317,422 ÷ 159,210 = 8.275 → 8.3",
-  "計算日期": "2026-12-22",
+  "計算": "1,163,564 ÷ 159,210 = 7.308 → 7.3",
+  "計算日期": "2026-12-28",
   "不得混用": "收入支撐情境見 income_support_scenarios，兩者不可合併為單一 runway 值",
   "產生者": "derive_cash_runway.py（單一寫入者，2026-12-10）"
  },
@@ -13734,5 +13766,125 @@
    "2029-08-20 國泰寬限期結束，月付 +22,041（月支出 159,210 → 181,251）",
    "洲際W 空租風險 33,000/月"
   ]
+ },
+ "bank_txn_dawho_20261228": {
+  "帳戶": "永豐 營業部DAWHO活期儲蓄存款",
+  "來源": "使用者 2026-12-28 Telegram 截圖（近14天往來明細，查詢時間 12:31）",
+  "明細": [
+   {
+    "時間": "2026-12-28 03:15",
+    "摘要": "放款本息",
+    "金額": -15861,
+    "餘額": 435157
+   },
+   {
+    "時間": "2026-12-28 03:15",
+    "摘要": "放款本息",
+    "金額": -26171,
+    "餘額": 451018
+   },
+   {
+    "時間": "2026-12-28 03:15",
+    "摘要": "放款本息",
+    "金額": -23708,
+    "餘額": 477189
+   },
+   {
+    "時間": "2026-12-19 00:28",
+    "摘要": "利息存入",
+    "金額": 405,
+    "餘額": 500897
+   }
+  ],
+  "扣款合計": -65740,
+  "說明": "12/28 三筆放款本息 −15,861／−26,171／−23,708 ＝ −65,740（永豐 3 筆房貸本月本息；扣款日 27 日遇週日順延至 12/28）。12/19 利息存入＋405 已在 12/25 Moneybook 匯出內。",
+  "本金攤還": {
+   "市政分行": 11578,
+   "營業部DAWHO": 16625,
+   "未知": 10076
+  },
+  "本金依據": "沿用前一期（10/27 扣款 → 11/27 MB 入帳）同型分配 11,578／16,625／10,076＝38,279；本期合計 65,740 vs 前期 65,739（+1 元計息日差）",
+  "利息費用": -27461
+ },
+ "rent_note_20261226": "2026-12-26 國泰世華截圖：12/26 網銀轉帳「本月房租」＋21,000、「本月分紅」＋2,100（＝大義街二三樓租 21,000 ＋ bonus／管理費 2,100，與 11/24 同組合）→ 12 月房租收足 80,100、待收 0。",
+ "bank_txn_cathay_20261228": {
+  "帳戶": "國泰世華 活期儲蓄存款（064506085061）",
+  "來源": "使用者 2026-12-28 Telegram 截圖（存款餘額 663,616，查詢 12:34）",
+  "明細": [
+   {
+    "時間": "12/26",
+    "分類": "租金",
+    "摘要": "網銀轉帳-本月房租",
+    "金額": 21000
+   },
+   {
+    "時間": "12/26",
+    "分類": "尚未分類",
+    "摘要": "網銀轉帳-本月分紅",
+    "金額": 2100
+   },
+   {
+    "時間": "12/23",
+    "分類": "外幣買賣",
+    "摘要": "網銀外存-新光保單",
+    "金額": -111218
+   },
+   {
+    "時間": "12/22",
+    "分類": "住家",
+    "摘要": "放款繳款-009341036884",
+    "金額": -12851
+   },
+   {
+    "時間": "12/22",
+    "分類": "繳信用卡費",
+    "摘要": "信用卡款-國泰世華卡",
+    "金額": -4534
+   },
+   {
+    "時間": "12/21",
+    "分類": "住家",
+    "摘要": "放款繳款-009381100704",
+    "金額": -25644
+   },
+   {
+    "時間": "12/21",
+    "分類": "保險",
+    "摘要": "轉帳-9136379760 國壽保費",
+    "金額": -23305
+   },
+   {
+    "時間": "12/18",
+    "分類": "利息所得",
+    "摘要": "存款息",
+    "金額": 2013
+   }
+  ],
+  "說明": "12/23 −111,218＝新光保單 USD 3,354.12（已記 protection_shinkong_20261223）；12/22 −12,851＝基金質押息 30 天；12/21 −25,644＝國泰房貸 30 天利息；12/21 −23,305＝國壽失能保費年繳（已記）。上述四筆屬已登錄項目，本次只補現金餘額。12/26 ＋21,000／＋2,100＝12 月房租（本次新記）。",
+  "對帳": "751,734 − 111,218 + 21,000 + 2,100 = 663,616 ✅"
+ },
+ "allianz_a_update_20261228": {
+  "時間": "安聯 App 截圖 2026-12-28 13:33（使用者提供，我的投資明細頁）",
+  "合計": 4847108,
+  "前值": 4826782,
+  "增減": 20326,
+  "來源": "安聯 App 截圖 2026-12-28 13:33（使用者提供，我的投資明細頁）",
+  "明細": {
+   "USDEQ3490 安聯收益成長基金-AM穩定月收類股(美元)": 1291202,
+   "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1961524,
+   "USDEQ6550 PIMCO收益增長基金-M級別(月收息強化股份)": 1594382
+  }
+ },
+ "allianz_b_update_20261228": {
+  "時間": "安聯 App 截圖 2026-12-28 13:33（使用者提供，我的投資明細頁）",
+  "合計": 2272185,
+  "前值": 2250580,
+  "增減": 21605,
+  "來源": "安聯 App 截圖 2026-12-28 13:33（使用者提供，我的投資明細頁）",
+  "明細": {
+   "NTDEQ2640 元大台灣高股息優質龍頭基金-新台幣(B)配息": 217924,
+   "NTDET0010 元大台灣卓越50": 826126,
+   "USDEQ5440 摩根投資基金-多重收益基金-JPM多重收益(美元對沖)-A股(穩定月配)": 1228135
+  }
  }
 }
