@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T15:41:28",
+  "generated_at": "2026-12-28T18:25:52",
   "expense_base": 159210.0,
   "months": [
     {
@@ -170,8 +170,8 @@
     {
       "month": "2026-12",
       "assets": 25683685.0,
-      "liabilities": 30853277.0,
-      "net": -5169592.0,
+      "liabilities": 30848327.0,
+      "net": -5164642.0,
       "cash": 2063564.0,
       "securities": 2392210.0,
       "insurance": 8968759.0,
@@ -185,7 +185,7 @@
       "source": "asset_diff_history.json",
       "as_of": "2026-12-28",
       "assets_chg": -55734.0,
-      "net_chg": 3733.0,
+      "net_chg": 8683.0,
       "income_total": 325344.0,
       "passive": 278729.0,
       "net_cash": 166134.0,

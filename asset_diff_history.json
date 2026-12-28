@@ -1626,8 +1626,8 @@
   "2026-12-28": {
     "date": "2026-12-28",
     "total_assets": 25683685.0,
-    "total_liabilities": 30853277.0,
-    "net_worth": -5169592.0,
+    "total_liabilities": 30848327.0,
+    "net_worth": -5164642.0,
     "securities_market": 2392210.0,
     "insurance_current": 8968759.0,
     "insurance_total": 8968759.0,
@@ -1657,6 +1657,6 @@
     "bonds": 0.0,
     "unrealized_pnl": -127976,
     "realized_pnl": 23460,
-    "net_worth_incl_re": 28847471.0
+    "net_worth_incl_re": 28852421.0
   }
 }

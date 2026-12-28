@@ -16,10 +16,10 @@
  "dry_exhaust_drop_pct": 11.5,
  "need_dispatch": true,
  "cash_floor": 700000.0,
- "waterline_reserve": 275205.0,
- "dispatchable_cash": 188359.0,
+ "waterline_reserve": 314292.0,
+ "dispatchable_cash": 149272.0,
  "policy_source": "data/cash_policy_20261210.json",
- "dispatch_exhaust_drop_pct": 7.02,
+ "dispatch_exhaust_drop_pct": 6.38,
  "abnormal": false,
  "note": "pool_can_drop_pct 為動態估值（池值、乾粉、停止線三者算出來的），不是永久安全保證；池值估值日落後時，可承受跌幅會高估。"
 }
