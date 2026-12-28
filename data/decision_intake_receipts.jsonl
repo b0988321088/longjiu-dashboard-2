@@ -319,3 +319,4 @@
 {"ts": "2026-12-26T07:01:28.274186", "id": "mem-20261226070128-1476", "task": "資產穿透2026-12-26", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261226070128-1476（memory_helper）"}
 {"ts": "2026-12-28T12:29:08.197501", "id": "mem-20261228122908-1477", "task": "資產穿透2026-12-28", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261228122908-1477（memory_helper）"}
 {"ts": "2026-12-28T12:34:29.566898", "id": "mem-20261228123429-1478", "task": "日報2026-12-28", "source": "auto", "ok": true, "note": "✅ 自動寫入 id=mem-20261228123429-1478（memory_helper）"}
+{"ts": "2026-12-28T15:37:34.842989+08:00", "id": "mem-20261228153734-1479", "task": "限額模式維持 SUSPENDED（不開新 grant）＋現金保留口徑 463,564", "source": "user", "ok": true, "note": "✅ 已入庫 id=mem-20261228153734-1479｜限額模式維持 SUSPENDED（不開新 grant）＋現金保留口徑 463,5（decisions 1479 → 1480；備份 dashboard_decisions.json.bak-append-20261228153735）"}

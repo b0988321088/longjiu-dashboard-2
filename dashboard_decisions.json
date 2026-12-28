@@ -13693,7 +13693,16 @@
       "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
       "status": "completed",
       "source": "auto"
-    }
+    },
+  {
+    "id": "mem-20261228153734-1479",
+    "timestamp": "2026-12-28T15:37:34.842989+08:00",
+    "agent": "CIO",
+    "task": "限額模式維持 SUSPENDED（不開新 grant）＋現金保留口徑 463,564",
+    "summary": "2026-12-28 使用者核准：①限額模式維持 SUSPENDED、不開新 grant（舊 A-2026-12-03-1420 作廢不動）②三閘門 G1 現金≥2,500,000／G2 LTV≤50.00%／G3 US30Y<5.20 全數成立才提請開新授權 ③複核日 2027-01-05（執行 buy_limit_review_gates.py）④現金保留口徑固定 463,564（＝可動用 1,163,564−底線 700,000，公式派生，不另存 463,000）⑤決策檔 data/buy_limit_review_20270105.json；pending 卡 pend-20261228-buylimit-suspended",
+    "status": "已核准",
+    "source": "user"
+  }
   ],
   "pending_decisions": [
     {
