@@ -1,13 +1,13 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-28T22:38:10+08:00",
- "bundle_date": "2026-12-28",
+ "bundle_generated_at": "2026-12-29T01:39:16+08:00",
+ "bundle_date": "2026-12-29",
  "summary": {
   "domains_total": 8,
   "ok": 6,
-  "stale": 2,
-  "expired": 0,
+  "stale": 1,
+  "expired": 1,
   "missing_or_error": 0,
   "last_good_used": 0,
   "unavailable": 0,
@@ -19,7 +19,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-28",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": "2026-12-28",
    "source_files": [
     "macro_regime_2026-12-28.json"
@@ -106,7 +106,7 @@
    "max_lag_days": 5,
    "status": "ok",
    "source_as_of": "2026-12-28",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "drawdown_2026-12.json"
@@ -177,7 +177,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-28",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": "2026-12-28",
    "source_files": [
     "twr_consistency_2026-12-28.json"
@@ -219,9 +219,9 @@
   "dis": {
    "label": "資料完整性",
    "max_lag_days": 2,
-   "status": "stale",
+   "status": "expired",
    "source_as_of": "2026-12-22",
-   "lag_days": 6,
+   "lag_days": 7,
    "generated_at": "2026-12-28",
    "source_files": [
     "dis_status_2026-12-28.json"
@@ -294,17 +294,17 @@
    "max_lag_days": 3,
    "status": "ok",
    "source_as_of": "2026-12-28",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "radar_state.json"
    ],
    "payload": {
-    "last_run": "2026-12-28T18:58:31.257605",
+    "last_run": "2026-12-28T22:45:38.940377",
     "signals": {
      "台股": {
       "color": "🟢",
-      "note": "外資淨買超 14.7億（連2日）— 台股慢慢買順勢"
+      "note": "外資淨買超 17.1億（連2日）— 台股慢慢買順勢"
      },
      "黃金": {
       "color": "🟢",
@@ -316,7 +316,7 @@
      },
      "美債10年": {
       "color": "🟡",
-      "note": "10Y 5.03%（近1月 +2.5%）上行，觀望｜政策否決：30Y 5.432% ≥ 行動線 5.30%（長端未鬆）｜2Y 4.85%（近1月 +4.75%）"
+      "note": "10Y 5.02%（近1月 +1.9%）上行，觀望｜政策否決：30Y 5.432% ≥ 行動線 5.30%（長端未鬆）｜2Y 4.85%（近1月 +4.75%）"
      },
      "Fed流動性": {
       "color": "🟡",
@@ -324,12 +324,12 @@
      },
      "台幣": {
       "color": "⚪",
-      "note": "USD/TWD 33.06 週變化 +0.12%"
+      "note": "USD/TWD 33.06 週變化 +0.14%"
      }
     },
     "外資連日": [
      25299859370,
-     1466151188
+     1706151188
     ],
     "外資連日_日期": "2026-12-28",
     "cot": {
@@ -343,9 +343,9 @@
      }
     },
     "sector_flow_摘要": {
-     "台股總結": "三大法人淨買賣（股數）：食品 +8百萬股，百貨 -1百萬股，能源 -1百萬股，營建 -2百萬股，原物料避險 -3百萬股，通訊服務 -4百萬股，金融 -4百萬股，生技醫療 -7百萬股，塑化 -7百萬股，航運 -10百萬股，台積電 -11百萬股，科技 -14百萬股，債券 -17百萬股，市值型 -37百萬股，高股息防禦 -56百萬股，其他 -297百萬股",
-     "美股總結": "RS最強 科技(XLK)（+4.3pp vs SPY）｜最弱 核心消費(XLP)",
-     "SPY基準": 3.3
+     "台股總結": "三大法人淨買賣（股數）：食品 +8百萬股，百貨 -1百萬股，能源 -1百萬股，營建 -2百萬股，原物料避險 -3百萬股，通訊服務 -4百萬股，金融 -4百萬股，生技醫療 -5百萬股，塑化 -7百萬股，航運 -10百萬股，台積電 -11百萬股，科技 -14百萬股，債券 -17百萬股，市值型 -37百萬股，高股息防禦 -56百萬股，其他 -292百萬股",
+     "美股總結": "RS最強 不動產(XLRE)（+3.2pp vs SPY）｜最弱 原物料(XLB)",
+     "SPY基準": 0.4
     },
     "weekly_plan": {
      "日期": "2026-12-28",
@@ -409,7 +409,7 @@
       {
        "動作": "📊",
        "類別": "產業輪動",
-       "內容": "本週無「低配＋資金流入」標的 → 乾粉保留｜避開「金融、醫療保健、原物料」"
+       "內容": "本週無「低配＋資金流入」標的 → 乾粉保留｜避開「金融、非核心消費、醫療保健」"
       }
      ]
     },
@@ -423,7 +423,7 @@
    "max_lag_days": 2,
    "status": "stale",
    "source_as_of": "2026-12-23",
-   "lag_days": 5,
+   "lag_days": 6,
    "generated_at": "2026-12-28",
    "source_files": [
     "fund_nav_2026-12-28.json"
@@ -531,24 +531,24 @@
    "label": "驗證器心跳",
    "max_lag_days": 1,
    "status": "ok",
-   "source_as_of": "2026-12-28",
+   "source_as_of": "2026-12-29",
    "lag_days": 0,
-   "generated_at": "2026-12-28",
+   "generated_at": "2026-12-29",
    "source_files": [
     "data/verifier_heartbeat.json"
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-28T22:35:07.826591+08:00",
-    "last_success_at": "2026-12-28T22:35:07.826591+08:00",
+    "last_run_at": "2026-12-29T01:34:27.651194+08:00",
+    "last_success_at": "2026-12-29T01:34:27.651194+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 1038,
+    "duration_ms": 928,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-28T21:39:04.006865+08:00",
+    "snapshot_mtime": "2026-12-28T22:45:55.572121+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
@@ -560,7 +560,7 @@
    "max_lag_days": 2,
    "status": "ok",
    "source_as_of": "2026-12-28",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "snapshot.json"
@@ -624,22 +624,16 @@
  },
  "alerts": [
   {
-   "level": "warn",
+   "level": "alert",
    "domain": "dis",
-   "code": "STALE",
-   "message": "來源日 2026-12-22，落後 6 天"
+   "code": "EXPIRED",
+   "message": "來源日 2026-12-22，落後 7 天"
   },
   {
    "level": "warn",
    "domain": "valuation",
    "code": "STALE",
-   "message": "來源日 2026-12-23，落後 5 天"
-  },
-  {
-   "level": "alert",
-   "domain": "dis",
-   "code": "MARKET_CONCLUSION_BLOCKED",
-   "message": "資料完整性 BLOCKED → 市場結論不得發布（基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-23', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App）': '2026-12-25', '證券': '2026-12-）"
+   "message": "來源日 2026-12-23，落後 6 天"
   },
   {
    "level": "warn",
