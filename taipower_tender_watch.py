@@ -252,25 +252,17 @@ def ace_rows(kw: str, max_pages: int = 6) -> dict[str, str]:
 
 
 def _ace_detail(tid: str) -> dict:
-    """acebidx 詳情（預算／截止／履約地點）— 沿用 design_supervision_watch 的解析。
+    """acebidx 詳情（預算／截止／履約地點）。
 
-    2026-12-21：詳情抓取偶發失敗（acebidx 限流）會讓整批案件變「金額未載｜截止日未載」
-    （12/21 09:13 digest 46 筆全空）→ 改為重試 2 次（退避 1s／2s），避免整批從缺。
+    2026-12-28：改走 acebidx_cache（6s 短逾時＋暖頁重試＋6h 快取，與 design_supervision_watch
+    共用同一份快取與解析）。原本自家 3 次重試 × 25s 逾時，且兩支腳本各抓一次
+    → 12/28 盤前 digest 台電標案逾時 300s。
     """
     try:
-        import design_supervision_watch as _dd
-    except Exception:
+        import acebidx_cache
+        return acebidx_cache.get_detail(tid)
+    except Exception:  # noqa: BLE001
         return {}
-    for i in range(3):
-        try:
-            d = _dd.fetch_detail(tid)
-            if d and (d.get("budget") is not None or d.get("deadline") or d.get("place")):
-                return d
-        except Exception:  # noqa: BLE001
-            pass
-        if i < 2:
-            time.sleep(1.0 if i == 0 else 2.0)
-    return {}
 
 
 def _t2(s: str) -> str:
@@ -405,8 +397,17 @@ def main() -> int:
                     continue                   # 同案被多個關鍵字抓到 → 只留一筆
                 seen_names.add(sig)
                 _cands2.append((tid, name2, reg, txt))
-        with ThreadPoolExecutor(max_workers=4) as _ex:
-            _dets2 = list(_ex.map(lambda c: _ace_detail(c[0]), _cands2))
+        # 2026-12-28：詳情併發 4→6 ＋ 軟截止 200s（acebidx 冷頁 9~31s → 12/28 digest 逾時 300s）。
+        _t0 = time.time()
+        _DEADLINE = 200.0
+
+        def _det(c):                    # c = (tid, name2, reg, txt)
+            if time.time() - _t0 > _DEADLINE:
+                return {}
+            return _ace_detail(c[0])
+
+        with ThreadPoolExecutor(max_workers=6) as _ex:
+            _dets2 = list(_ex.map(_det, _cands2))
         det_fail = sum(1 for d in _dets2
                        if not (d.get("budget") is not None or d.get("deadline") or d.get("place")))
         for (tid, name2, reg, txt), d2 in zip(_cands2, _dets2):

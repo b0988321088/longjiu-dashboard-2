@@ -101,35 +101,17 @@ def parse_deadline(s: str) -> dt.datetime | None:
 
 
 def fetch_detail(tid: str) -> dict:
-    """抓詳情頁，取預算／截止／履約地點／分類。失敗回空 dict。"""
-    url = f"https://acebidx.com/zh-TW/docs/tender/id/{tid}"
-    raw = _get(url, timeout=40)
-    meta = re.search(r"預算金額：([0-9.]+)萬", raw)
-    budget = int(float(meta.group(1)) * 10000) if meta else None
-    if budget is None:
-        m2 = BUDGET_RE.search(raw)
-        if m2:
-            budget = int(m2.group(1).replace(",", ""))
-    text = re.sub(r"<script.*?</script>", "", raw, flags=re.S)
-    text = re.sub(r"<style.*?</style>", "", text, flags=re.S)
-    text = re.sub(r"<[^>]+>", "\n", text)
-    lines = [x.strip() for x in htmlmod.unescape(text).split("\n") if x.strip()]
-    joined = "\n".join(lines)
+    """抓詳情頁，取預算／截止／履約地點／分類。失敗回空 dict。
 
-    def grab(key: str, n: int = 60) -> str:
-        i = joined.find(key)
-        if i < 0:
-            return ""
-        return re.sub(r"\s+", " ", joined[i:i + n].replace("\n", " "))
-
-    cat = ""
-    cm = re.search(r"勞務類\s*—\s*(86\d\d)\s*—\s*([^\n]{0,12})", joined)
-    if cm:
-        cat = f"{cm.group(1)} {cm.group(2)}".strip()
-    deadline = re.sub(r"\s+", " ", grab("截止投標", 30).replace("截止投標", "")).strip()[:16]
-    place = grab("履約地點", 30).replace("履約地點", "").strip()
-    place = re.sub(r"\(.*", "", place).replace("履約", "").strip()[:6]
-    return {"budget": budget, "cat": cat, "deadline": deadline, "place": place}
+    2026-12-28：改走 acebidx_cache（6s 短逾時＋暖頁重試＋6h 快取）。
+    原本序列抓、3 次重試 × 40s 逾時 → 12/28 盤前 digest 逾時 240s。
+    解析邏輯已搬到 acebidx_cache.parse_detail（兩支標案監控共用同一份）。
+    """
+    try:
+        import acebidx_cache
+        return acebidx_cache.get_detail(tid)
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 def load_seen() -> dict:
@@ -169,23 +151,29 @@ def main() -> int:
         return 1
 
     titles: set[str] = set()
-    for tid, title in cands:
+
+    # 2026-12-28：詳情改並行抓（原為序列 → acebidx 冷頁 9~31s，12/28 digest 逾時 240s）。
+    # 併發 5 + 軟截止 150s：超過就當抓不到（標「詳情抓取失敗」），不讓整支被 digest 砍掉。
+    from concurrent.futures import ThreadPoolExecutor
+    _t0 = time.time()
+    _DEADLINE = 150.0
+
+    def _detail(tid: str) -> dict:
+        if time.time() - _t0 > _DEADLINE:
+            return {}
+        try:
+            return fetch_detail(tid)
+        except Exception:  # noqa: BLE001
+            return {}
+
+    with ThreadPoolExecutor(max_workers=5) as _ex:
+        _dets = list(_ex.map(_detail, [t for t, _ in cands]))
+
+    for (tid, title), d in zip(cands, _dets):
         key = hashlib.md5(tid.encode()).hexdigest()[:16]
-        # 2026-12-21：詳情抓取偶發失敗（acebidx 限流）→ 重試 2 次（退避 1s／2s）
-        d = {}
-        for _try in range(3):
-            try:
-                d = fetch_detail(tid)
-                if d:
-                    break
-            except Exception:
-                d = {}
-            if _try < 2:
-                time.sleep(1.0 if _try == 0 else 2.0)
         if not d:
             errors += 1
             continue
-        time.sleep(0.6)
         b = d.get("budget")
         if b is not None and b > MAX_BUDGET:
             continue
