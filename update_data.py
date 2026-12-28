@@ -126,6 +126,43 @@ def _sync_truth_blocks(snap: dict, write: bool = True) -> dict:
                 _ind.update(_new8)
                 changed["rhythm08.indicators"] = (_old8, _new8)
 
+    # 2026-12-28 使用者裁示：洲際W 永豐餘額動態化（原寫死 13,120,575 停在 11 月，
+    # 與 snapshot 負債差約 19 萬）。真值源＝mortgage_yy+yydu+xz（mortgage_rate.zw_block），
+    # 每月 27 日扣款攤還本金後自動對齊；缺值不編造（回空 dict 即不動既有字串）。
+    try:
+        import mortgage_rate as _mr
+        _zw = _mr.zw_block(snap)
+        if _zw:
+            if snap.get("mortgage_zw") != _zw:
+                changed["mortgage_zw"] = (snap.get("mortgage_zw"), _zw)
+                snap["mortgage_zw"] = _zw
+            _rp = snap.get("refinance_plan_2026")
+            _zwplan = _rp.get("洲際W") if isinstance(_rp, dict) else None
+            if isinstance(_zwplan, dict):
+                _newamt = f"~{_zw['餘額'] / 10000:,.0f}萬（永豐餘額 {_zw['餘額']:,}）"
+                if _zwplan.get("金額") != _newamt:
+                    changed["refinance_plan_2026.洲際W.金額"] = (_zwplan.get("金額"), _newamt)
+                    _zwplan["金額"] = _newamt
+                if _zwplan.get("餘額") != _zw["餘額"]:
+                    _zwplan["餘額"] = _zw["餘額"]
+                _zwyf = _rp.get("洲際W_永豐")
+                if isinstance(_zwyf, dict):
+                    _zrate = _zw.get("隱含年利率_pct")
+                    _newyf = (f"{_zw['餘額'] / 10000:,.0f}萬"
+                              + (f" @{_zrate}%" if _zrate is not None else ""))
+                    if _zwyf.get("金額") != _newyf:
+                        changed["refinance_plan_2026.洲際W_永豐.金額"] = (_zwyf.get("金額"), _newyf)
+                        _zwyf["金額"] = _newyf
+            _rd = snap.get("refinance_delay_20261111")
+            if isinstance(_rd, dict):
+                _note = ("本文為 2026-11-11 之試算存檔（內含當日餘額 13,120,575，已凍結不改寫）；"
+                         "現況餘額一律讀 snapshot.mortgage_zw.餘額（＝mortgage_yy+yydu+xz 動態派生）")
+                if _rd.get("_現況來源") != _note:
+                    _rd["_現況來源"] = _note
+                    changed["refinance_delay_20261111._現況來源"] = (None, _note)
+    except Exception as _e:  # 派生失敗不得讓主流程掛掉，但必須出聲
+        print(f"⚠️ mortgage_zw 派生失敗：{_e}")
+
     if write and changed:
         _write_snap(snap)
     return changed

@@ -14,12 +14,12 @@ import json, os, datetime, urllib.request
 
 try:
     from mortgage_rate import (cathay_rate_pct as _cg_pct, cathay_wan as _cg_wan,
-                               cathay_monthly as _cg_mo, yongfeng_principal as _yf_wan)
+                               cathay_monthly as _cg_mo, zw_wan as _yf_wan)
 except Exception:      # 匯入失敗時的保底（口徑同）
     def _cg_pct(*a, **k): return "2.6"
     def _cg_wan(*a, **k): return "1,200"
     def _cg_mo(*a, **k): return 26000
-    def _yf_wan(*a, **k): return "1,304"
+    def _yf_wan(*a, **k): return "1,293"
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 SNAP = json.load(open(f'{BASE}/snapshot.json', encoding='utf-8'))
@@ -248,8 +248,9 @@ _pl_li = (
 B(s, [
     *_pl_li,
     '',
-    '🟡 洲際W 1,312 萬（600+700）@2.50% → 已到期續繳中，每月 27 扣 65,734',
-    '     轉貸延 11 月：11/03 檢視（檢視≠授權）；築巢 2.185% 優先、國泰 ≤2.5%+3 年寬限備案',
+    f'🟡 洲際W {_yf_wan()} 萬 @{SNAP.get("mortgage_zw", {}).get("隱含年利率_pct") or "—"}% → 續繳中，每月 27 扣 {SNAP.get("mortgage_sinopac_monthly") or 0:,}'
+    f'（餘額動態＝mortgage_yy+yydu+xz，{SNAP.get("mortgage_zw", {}).get("as_of") or "同步後更新"}）',
+    '     國泰 2.65% 且資金 2027-02 才到位 → 高於永豐隱含利率，暫不轉貸（檢視≠授權）',
     '',
     f'🟡 大義街 {_cg_wan()} 萬 @{_cg_pct()}%（國泰 8/20 已撥款）→ 3 年寬限期，月付 {_cg_mo():,}',
     '',

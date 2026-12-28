@@ -103,3 +103,51 @@ def yongfeng_rate(snap=None):
 def yongfeng_principal(snap=None):
     s = load_snapshot(snap)
     return sum(float(s.get(k) or 0) for k in ("mortgage_yy", "mortgage_yydu", "mortgage_xz"))
+
+
+# 2026-12-28 使用者裁示：洲際W 轉貸試算表／快照的「永豐餘額」不得再寫死字串
+# （原 13,120,575 停在 11 月，與 snapshot 負債差約 19 萬）。一律由
+# mortgage_yy + mortgage_yydu + mortgage_xz 動態派生 → 每月 27 日扣款攤還後自動對齊。
+ZW_FORMULA = "mortgage_yy + mortgage_yydu + mortgage_xz"
+
+
+def zw_balance(snap=None) -> int:
+    """洲際W（永豐 3 筆）剩餘房貸餘額（元，動態加總）。"""
+    return int(round(yongfeng_principal(snap)))
+
+
+def zw_wan(snap=None) -> str:
+    """洲際W 餘額（萬元整數字串，如 '1,293'）。"""
+    return f"{zw_balance(snap) / 10000:,.0f}"
+
+
+def zw_block(snap=None) -> dict:
+    """洲際W 房貸動態區塊（寫入 snapshot.mortgage_zw，由 update_data 每次同步刷新）。
+
+    缺真值（三鍵皆 0）→ 回傳空 dict，呼叫端不得編造（P0 禁止假真值）。
+    """
+    s = load_snapshot(snap)
+    bal = zw_balance(s)
+    if bal <= 0:
+        return {}
+    # 隱含年利率＝debt_service_split 的月息×12／餘額（真值優先）；缺值才退回 mortgage_yy_rate
+    dss = (s.get("debt_service_split") or {}).get("房貸_永豐") or {}
+    m_int = dss.get("利息")
+    implied = round(m_int * 12 / bal * 100, 3) if m_int else None
+    cr = cathay_rate(s)
+    out = {
+        "餘額": bal,
+        "公式": ZW_FORMULA,
+        "隱含年利率_pct": implied if implied is not None else None,
+        "月付": (s.get("monthly_fixed_expense") or {}).get("房貸_永豐"),
+        "利率來源": "debt_service_split.房貸_永豐.利息×12÷餘額" if implied is not None else "缺真值",
+        "as_of": s.get("last_updated") or s.get("date"),
+    }
+    if implied is None:
+        out["年利率_pct_備援"] = round(yongfeng_rate(s) * 100, 2)
+    if m_int:
+        out["永豐年利息估算"] = int(round(m_int * 12))
+    if cr:
+        out["國泰同額月付試算"] = round(bal * cr / 12)
+        out["國泰同額年利息"] = round(bal * cr)
+    return out
