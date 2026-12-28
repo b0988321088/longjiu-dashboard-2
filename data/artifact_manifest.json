@@ -6001,5 +6001,34 @@
    }
   ],
   "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
+ },
+ {
+  "generated_at": "2026-12-28T18:30:21+08:00",
+  "producer": "cost_watch_digest.py",
+  "report_base_date": null,
+  "source_dates": {
+   "cost_ledger": "2026-12-28"
+  },
+  "artifacts": [
+   {
+    "artifact": "cost.html",
+    "sha256": "fced944fd39f562ee0d181644667b22f5af7a6d71470fbfc87088e8d00066a78",
+    "exists": true,
+    "bytes": 24238
+   },
+   {
+    "artifact": "cost_data.json",
+    "sha256": "2b4654aade10c9bcb01879c2230302fd1936565c27cd56c018361aabdd0dbfb9",
+    "exists": true,
+    "bytes": 7224
+   },
+   {
+    "artifact": "data/ai_cost_daily.jsonl",
+    "sha256": "abfe8d1d940e8809d3e8f7a2238c0d2c1b5c2eae157aa219b8e8ad42c49a4d12",
+    "exists": true,
+    "bytes": 25838
+   }
+  ],
+  "note": "digest rc=0；B 案停止於留痕，未 commit／未 push"
  }
 ]

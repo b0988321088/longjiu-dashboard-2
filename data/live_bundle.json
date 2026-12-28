@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-28T18:26:16+08:00",
+ "bundle_generated_at": "2026-12-28T18:59:20+08:00",
  "bundle_date": "2026-12-28",
  "summary": {
   "domains_total": 8,
@@ -300,7 +300,7 @@
     "radar_state.json"
    ],
    "payload": {
-    "last_run": "2026-12-28T18:25:14.703659",
+    "last_run": "2026-12-28T18:58:31.257605",
     "signals": {
      "台股": {
       "color": "🟢",
@@ -324,7 +324,7 @@
      },
      "台幣": {
       "color": "⚪",
-      "note": "USD/TWD 33.05 週變化 +0.10%"
+      "note": "USD/TWD 33.06 週變化 +0.12%"
      }
     },
     "外資連日": [
@@ -539,16 +539,16 @@
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-28T15:45:20.592889+08:00",
-    "last_success_at": "2026-12-28T15:45:20.592889+08:00",
+    "last_run_at": "2026-12-28T18:26:20.265664+08:00",
+    "last_success_at": "2026-12-28T18:26:20.265664+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 1653,
+    "duration_ms": 896,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-28T15:40:59.685997+08:00",
+    "snapshot_mtime": "2026-12-28T18:25:25.494787+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": true,
     "summary_found": true
