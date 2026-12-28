@@ -493,7 +493,18 @@ def step_consistency(quiet: bool) -> list:
                     problems.append(f"snapshot 房貸月繳欄位不可用（{_nm}={snap.get(_nm)!r}）→ 無法驗證房貸口徑安全線")
             safe3 = expense * 3
             want = f"{safe3:,}"
-            want_cat = f"{_cat_loan * 3:,}" if _cat_loan is not None else None
+            want_cat = None
+            try:   # 2026-12-28：國泰安全線＝(房貸月繳＋基金質押息)×3（與產出側同源）
+                from mortgage_rate import cathay_account_out as _cg_out
+                _co = _cg_out(snap) or {}
+                if _co.get("安全線"):
+                    want_cat = f"{_co['安全線']:,}"
+                else:
+                    if not quiet:
+                        print(f"⑥ 真值一致性：⚠️ 國泰安全線缺真值（{'、'.join(_co.get('缺') or [])}）")
+            except Exception as _e:
+                if not quiet:
+                    print(f"⑥ 真值一致性：⚠️ 國泰安全線派生失敗（{type(_e).__name__}）")
             # 2026-11-04 使用者裁示：永豐安全線＝max(房貸月繳×3, 大戶門檻 300,000)（與產出層同源）
             want_sin = f"{yongfeng_safe_line(_sin_loan * 3):,.0f}" if _sin_loan is not None else None
             if not INDEX_FILE.exists():
@@ -511,7 +522,7 @@ def step_consistency(quiet: bool) -> list:
                     problems.append(f"index.html 安全線錨點為 {bad}（應為 {want}＝月支出 {expense:,}×3）")
                 if len(anchors) != EXPECT_SAFE_ANCHORS:
                     problems.append(f"index.html 安全線錨點數量 {len(anchors)} ≠ {EXPECT_SAFE_ANCHORS}（元素被刪／結構變動）")
-                for _k, _w, _lbl in (("safe_line_cathay", want_cat, "國泰房貸月繳×3"),
+                for _k, _w, _lbl in (("safe_line_cathay", want_cat, "國泰(房貸月繳＋基金質押息)×3"),
                                      ("safe_line_sinopac", want_sin, "永豐 max(房貸月繳×3, 大戶門檻)")):
                     _a = _anchors(_k)
                     if _w is None:
@@ -526,14 +537,17 @@ def step_consistency(quiet: bool) -> list:
                 life = [v for v in mins if v == LIFE_ACCOUNT_MIN]
                 bank = [v for v in mins if v != LIFE_ACCOUNT_MIN]
                 # data-min 是未加千分位的原始數字（want* 為顯示格式）→ 比對用原始值
-                _allowed = {str(safe3)} | {str(int(x) * 3) for x in (_cat_loan,) if x}
+                _allowed = {str(safe3)}
+                # 2026-12-28：國泰門檻＝(房貸月繳＋基金質押息)×3（want_cat 由 cathay_account_out 派生）
+                if want_cat:
+                    _allowed.add(want_cat.replace(",", ""))
                 if _sin_loan:
                     _allowed.add(str(int(yongfeng_safe_line(_sin_loan * 3))))
                 for v in sorted(set(bank)):
                     if not v.isdigit():
                         problems.append(f"index.html 銀行卡門檻格式錯誤 {v!r}（JS Number() 會得 NaN）")
                     elif v not in _allowed:
-                        problems.append(f"index.html 銀行卡門檻不在允許集合（月支出×3={want}／國泰房貸×3={want_cat}／"
+                        problems.append(f"index.html 銀行卡門檻不在允許集合（月支出×3={want}／國泰(房貸＋質押息)×3={want_cat}／"
                                         f"永豐 max(房貸×3, 大戶門檻)={want_sin}）：{v}")
                 if len(bank) != EXPECT_BANK_MIN:
                     problems.append(f"index.html 銀行卡門檻數量 {len(bank)} ≠ {EXPECT_BANK_MIN}")

@@ -57,6 +57,45 @@ def cathay_monthly(snap=None):
     return round(_mf) if _mf else None
 
 
+def cathay_pledge_interest(snap=None):
+    """國泰帳戶每月固定扣款之二：基金質押息（月付）。
+
+    2026-12-28 使用者指正：國泰世華帳戶每月不只得扣房貸 26,000，還有基金質押息
+    13,029（12/22 實扣 12,851）—— 水位安全線必須把兩者相加再 ×3。
+    真值源：monthly_fixed_expense['基金質押利息'] → debt_service_split['基金質押息']['月付']／['利息']。
+    缺值回 None（fail-closed，不得以 0 充數）。
+    """
+    s = load_snapshot(snap)
+    v = (s.get("monthly_fixed_expense") or {}).get("基金質押利息")
+    if not v:
+        d = (s.get("debt_service_split") or {}).get("基金質押息") or {}
+        v = d.get("月付") or d.get("利息")
+    try:
+        return float(v) if v else None
+    except (TypeError, ValueError):
+        return None
+
+
+def cathay_account_out(snap=None, months: int = 3) -> dict:
+    """國泰世華扣款帳戶「每月固定出帳」與水位安全線（2026-12-28 新口徑）。
+
+    每月固定出帳 ＝ 房貸月繳（cathay_monthly）＋ 基金質押息（cathay_pledge_interest）
+    安全線 ＝ 每月固定出帳 × months（預設 3）
+    任一項缺值 → 安全線 None（fail-closed；呼叫端不得自行補 0）。
+    """
+    s = load_snapshot(snap)
+    loan = cathay_monthly(s)
+    pl = cathay_pledge_interest(s)
+    miss = [k for k, v in (("房貸月繳", loan), ("基金質押息", pl)) if v is None]
+    if miss:
+        return {"安全線": None, "每月固定出帳": None, "房貸月繳": loan,
+                "基金質押息": pl, "月數": months, "缺": miss}
+    base = float(loan) + float(pl)
+    return {"安全線": round(base * months), "每月固定出帳": round(base),
+            "房貸月繳": round(float(loan)), "基金質押息": round(float(pl)),
+            "月數": months, "缺": []}
+
+
 def reconcile_stored_monthly(snap):
     """把「重複存放的國泰月付鍵」同步成派生值（rate×本金/12），消除第二來源漂移。
     影響鍵：snapshot.mortgage_cathay_monthly、monthly_fixed_expense['房貸_國泰']，

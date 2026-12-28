@@ -362,5 +362,13 @@
     "status": "⏳ 前置：先找標的",
     "note": "使用者 9/29：先找到標的再研究銀行保證額度可用性；與撥款入帳日脫鉤",
     "importance": "high"
+  },
+  {
+    "date": "2027-01-05",
+    "status": "📋 複核",
+    "item": "🔒 限額模式複核：維持 SUSPENDED／不開新 grant — 三閘門 G1 現金≥2,500,000／G2 LTV≤50%／G3 US30Y<5.20",
+    "importance": "medium",
+    "category": "決策",
+    "note": "2026-12-28 使用者核准：維持 SUSPENDED、不開新 grant。本日執行 python buy_limit_review_gates.py 看三閘門；全數成立才提請開新授權（state→ACTIVE_LIMITED＋新 grant_id，舊 A-2026-12-03-1420 作廢不動）。定版＝data/buy_limit_review_20270105.json。"
   }
 ]

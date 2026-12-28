@@ -3,8 +3,10 @@
 """mortgage_account_alert.py — 房貸扣款行水位每日提醒（2026-10-09 使用者裁決：SI 第一批 ①）
 
 口徑（與顯示層同源，禁硬編碼）：
-- 安全線＝「自身房貸月繳 × 3」（3 個月扣款）。2026-09-28 使用者裁示：
-  國泰（大義街）、永豐（洲際W）各自用房貸月繳×3；台新薪轉戶仍用月支出×3。
+- 安全線＝「帳戶每月固定出帳 × 3」。2026-09-28 使用者裁示房貸扣款行用自身扣款口徑；
+  2026-12-28 使用者指正：國泰活儲不只扣房貸（26,000）還扣基金質押息（13,029）→
+  國泰＝(房貸月繳＋基金質押息)×3＝117,087（原 78,000 只算房貸，低估 39,087）。
+  永豐（洲際W）＝房貸月繳×3；台新薪轉戶仍用月支出×3。
 - 國泰月繳採派生真值 mortgage_rate.cathay_monthly（本金×利率/12），利率一動安全線跟著動。
 - 永豐月繳讀 snapshot.mortgage_sinopac_monthly。
 - 扣款日（國泰 20 日）為**排程常數、非門檻值**：僅用於顯示「距今 N 天」，不參與任何判斷；
@@ -55,12 +57,19 @@ def _usable(x):
 
 
 def _cathay_monthly(snap: dict):
-    """國泰房貸月繳（派生真值；不可用回 None）。"""
+    """國泰帳戶「每月固定出帳」＝房貸月繳 ＋ 基金質押息（2026-12-28 使用者指正）。
+
+    原口徑只算房貸 26,000×3＝78,000；實際國泰活儲每月還會扣基金質押息（月付 13,029，
+    12/22 實扣 12,851）→ 安全線應為 (26,000＋13,029)×3＝117,087。
+    單一來源＝mortgage_rate.cathay_account_out（缺值回 None → 走 fail-closed）。
+    """
     try:
-        from mortgage_rate import cathay_monthly
-        return _num(cathay_monthly(snap))
+        from mortgage_rate import cathay_account_out
+        return _num((cathay_account_out(snap) or {}).get("每月固定出帳"))
     except Exception:
-        return _num(snap.get("mortgage_cathay_monthly"))
+        loan = _num(snap.get("mortgage_cathay_monthly"))
+        pl = _num((snap.get("monthly_fixed_expense") or {}).get("基金質押利息"))
+        return (loan + pl) if (loan is not None and pl is not None) else None
 
 
 def _sinopac_monthly(snap: dict):
@@ -209,9 +218,8 @@ def main() -> int:
             dday = f"（扣款日 {r['due_day']} 日）" if r["due_day"] else ""
             fb = "｜⚠️ 月繳不可用，退回月支出口徑" if "退回" in str(r["src"]) else ""
             out.append(f"   ✅ {r['name']} {r['bal']:,.0f} / 安全線 {r['line']:,.0f}{dday}{fb}")
-    out.append("（口徑：安全線＝max(自身房貸月繳×3, 大戶資格門檻)；國泰月繳取派生真值 rate×本金/12；"
-               "永豐讀 snapshot.mortgage_sinopac_monthly；月繳不可用時退月支出×3；"
-               "兩者皆不可用→告警不靜默）")
+    out.append("（口徑：安全線＝max(帳戶每月固定出帳×3, 大戶資格門檻)；國泰＝(房貸月繳 派生 rate×本金/12 ＋ 基金質押息)×3；"
+               "永豐＝房貸月繳×3 讀 snapshot.mortgage_sinopac_monthly；不可用時退月支出×3；兩者皆不可用→告警不靜默）")
     print("\n".join(out))
     return RC_FAILCLOSED if failclosed else RC_OK
 
