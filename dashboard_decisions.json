@@ -13747,6 +13747,24 @@
       "summary": "驗證器心跳原排 22:35，22:38 data_closeout 後 snapshot.json 指紋變動 → 22:45 收工檢查必判『心跳版本落後』每晚 FAIL（並讓 07:30 健康摘要報失敗）。已把心跳 job aaf5dbf89335 改 22:42（22:38 closeout → 22:42 心跳 → 22:45 收工檢查），判準與指紋斷言完全未放寬、僅改時點；任務名同步改「驗證器心跳 22:42」。另 12/29 遺留雷達產物（data/market_squeeze.json＋market_squeeze_2026-12-29.html）已 commit e42fa0f2（CIO APPROVE）推送、未推 0。07:00 FAIL 真因＝12/28 寫真值把現金 as-of 推到 12-28 但 source_import_dates 現金停在 12-25（匯入日<as-of）→ 發布前連結閘門擋班；12/29 真值批已補寫（現金 12-28），check_dashboard_sync PASS；規則已寫回 screenshot-update-sop（收工自查 tools/stamp_import.py --check 須 0 違規）。",
       "status": "已核准",
       "source": "user"
+    },
+    {
+      "id": "mem-20261230070131-1485",
+      "timestamp": "2026-12-30T07:01:31.569026",
+      "agent": "Hermes",
+      "task": "日報2026-12-30",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261230070200-1486",
+      "timestamp": "2026-12-30T07:02:00.415202",
+      "agent": "Hermes",
+      "task": "資產穿透2026-12-30",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
     }
   ],
   "pending_decisions": [
@@ -13788,7 +13806,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-29T21:35:46+08:00"
+    "updated_at": "2026-12-30T07:02:00.415202"
   },
-  "last_updated": "2026-12-29T21:35:46+08:00"
+  "last_updated": "2026-12-30T07:01:04+08:00"
 }
