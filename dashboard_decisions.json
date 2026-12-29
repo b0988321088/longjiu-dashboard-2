@@ -13712,15 +13712,33 @@
       "status": "已完成",
       "source": "Hermes"
     },
-  {
-    "id": "mem-20261228224659-1481",
-    "timestamp": "2026-12-28T22:46:59.063043+08:00",
-    "agent": "Hermes",
-    "task": "2026-12-28 裁決 B：250 萬現金目標基準改回現金總額（cash_total）",
-    "summary": "使用者 2026-12-28 Telegram 裁決（選項 B）：250 萬達標判定由可動用現金改回現金總額 → 現值 2,063,564（82.5%，缺 436,436）；可動用 1,163,564（46.5%）固定並列。落地：①data/cash_target_policy_20261223.json basis=cash_total（prev_basis=unrestricted_cash 留痕；excluded=[]）②sot_targets.cash_target_progress 改讀政策檔 basis、回傳 basis_label/unrestricted_cash/並列 ③cash_target_card 與 build_dashboard 標籤動態（不再寫死「可動用基準」）④buy_limit_review_gates G1 條件改為現金總額基準、可動用/指定款/保留口徑並列 ⑤決策檔 data/buy_limit_review_20270105.json 加裁決_20261228_B、年底判定改基準 ⑥pending pend-20261228-buylimit-suspended 補註 ⑦順修 snapshot 頂層 dry_powder 舊值 528,494→463,564。三閘門結果不變（G1 未達 82.5%、G2 LTV 51.13%、G3 US30Y 5.432 → 全未通過）。指定款 900,000 用途限制不變。",
-    "status": "已核准",
-    "source": "user"
-  }
+    {
+      "id": "mem-20261228224659-1481",
+      "timestamp": "2026-12-28T22:46:59.063043+08:00",
+      "agent": "Hermes",
+      "task": "2026-12-28 裁決 B：250 萬現金目標基準改回現金總額（cash_total）",
+      "summary": "使用者 2026-12-28 Telegram 裁決（選項 B）：250 萬達標判定由可動用現金改回現金總額 → 現值 2,063,564（82.5%，缺 436,436）；可動用 1,163,564（46.5%）固定並列。落地：①data/cash_target_policy_20261223.json basis=cash_total（prev_basis=unrestricted_cash 留痕；excluded=[]）②sot_targets.cash_target_progress 改讀政策檔 basis、回傳 basis_label/unrestricted_cash/並列 ③cash_target_card 與 build_dashboard 標籤動態（不再寫死「可動用基準」）④buy_limit_review_gates G1 條件改為現金總額基準、可動用/指定款/保留口徑並列 ⑤決策檔 data/buy_limit_review_20270105.json 加裁決_20261228_B、年底判定改基準 ⑥pending pend-20261228-buylimit-suspended 補註 ⑦順修 snapshot 頂層 dry_powder 舊值 528,494→463,564。三閘門結果不變（G1 未達 82.5%、G2 LTV 51.13%、G3 US30Y 5.432 → 全未通過）。指定款 900,000 用途限制不變。",
+      "status": "已核准",
+      "source": "user"
+    },
+    {
+      "id": "mem-20261229070105-1482",
+      "timestamp": "2026-12-29T07:01:05.105504",
+      "agent": "Hermes",
+      "task": "日報2026-12-29",
+      "summary": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）",
+      "status": "completed",
+      "source": "auto"
+    },
+    {
+      "id": "mem-20261229070118-1483",
+      "timestamp": "2026-12-29T07:01:18.578777",
+      "agent": "Hermes",
+      "task": "資產穿透2026-12-29",
+      "summary": "已產出（五桶市值見 snapshot.penetration.actual_twd）",
+      "status": "completed",
+      "source": "auto"
+    }
   ],
   "pending_decisions": [
     {
@@ -13761,7 +13779,7 @@
     }
   ],
   "meta": {
-    "updated_at": "2026-12-28T21:38:30+08:00"
+    "updated_at": "2026-12-29T08:16:37+08:00"
   },
-  "last_updated": "2026-12-28T21:38:30+08:00"
+  "last_updated": "2026-12-29T08:16:37+08:00"
 }
