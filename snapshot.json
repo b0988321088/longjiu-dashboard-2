@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T15:04:21.004167",
+ "generated_at": "2026-12-29T21:36:04.945796",
  "version": "v5.0.10-true-value-correction",
  "date": "2026-12-29",
  "total_assets": 25704131.0,
@@ -10673,15 +10673,15 @@
   }
  },
  "usd_fx_monitor": {
-  "updated_at": "2026-12-29 13:10:28",
+  "updated_at": "2026-12-29 16:10:06",
   "last_date": "2026-12-29",
-  "usd_twd": 33.066,
-  "r1_pct": 0.25,
-  "r5_pct": -0.11,
+  "usd_twd": 33.014,
+  "r1_pct": 0.09,
+  "r5_pct": -0.27,
   "high_60d": 33.189,
   "low_60d": 31.751,
-  "usd_exposure_twd": 16437558,
-  "每升值1%_帳面影響_twd": 164376,
+  "usd_exposure_twd": 16450644,
+  "每升值1%_帳面影響_twd": 164506,
   "門檻": {
    "單日升值_pct": 2.0,
    "五日升值_pct": 4.0,
@@ -11087,31 +11087,31 @@
   }
  },
  "insurance_estimate": {
-  "as_of": "2026-12-28",
-  "nav_basis_date": "2026-12-28",
-  "estimated_incl_truth_twd": 9126601,
+  "as_of": "2026-12-29",
+  "nav_basis_date": "2026-12-29",
+  "estimated_incl_truth_twd": 9143039,
   "truth_twd": 9121635.0,
-  "diff_twd": 4966.0,
-  "diff_pct": 0.05,
-  "coverage_pct": 78.7,
-  "uncovered_truth_twd": 1940770,
+  "diff_twd": 21404.0,
+  "diff_pct": 0.23,
+  "coverage_pct": 95.8,
+  "uncovered_truth_twd": 384070,
   "accounts": {
    "allianz_a": {
-    "estimated_twd": 4198928.0,
+    "estimated_twd": 4894535.0,
     "truth_twd": 4874833.0,
-    "diff_pct": -13.87,
-    "coverage_pct": 85.9
+    "diff_pct": 0.4,
+    "coverage_pct": 100.0
    },
    "allianz_b": {
-    "estimated_twd": 1107117.0,
+    "estimated_twd": 1984989.0,
     "truth_twd": 2365548.0,
-    "diff_pct": -53.2,
-    "coverage_pct": 47.0
+    "diff_pct": -16.09,
+    "coverage_pct": 83.8
    },
    "firstjin": {
-    "estimated_twd": 1879786.0,
+    "estimated_twd": 1879445.0,
     "truth_twd": 1881254.0,
-    "diff_pct": -0.08,
+    "diff_pct": -0.1,
     "coverage_pct": 100.0
    }
   },
