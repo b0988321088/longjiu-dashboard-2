@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-29T01:39:16+08:00",
+ "bundle_generated_at": "2026-12-29T08:27:08+08:00",
  "bundle_date": "2026-12-29",
  "summary": {
   "domains_total": 8,
@@ -18,25 +18,25 @@
    "label": "宏觀燈號",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-28",
-   "lag_days": 1,
-   "generated_at": "2026-12-28",
+   "source_as_of": "2026-12-29",
+   "lag_days": 0,
+   "generated_at": "2026-12-29",
    "source_files": [
-    "macro_regime_2026-12-28.json"
+    "macro_regime_2026-12-29.json"
    ],
    "payload": {
     "燈號": "🔴 紅燈",
     "主觸發": {
-     "US30Y": 5.436,
-     "VIX": 17.059999,
+     "US30Y": 5.438,
+     "VIX": 15.43,
      "說明": "巴菲特/CPI 待外部數據源（None 不觸發、不阻斷）"
     },
     "輔助因子": {
      "USD/TWD": 33.04747,
-     "XAU黃金": 3599.199951,
-     "黃金20日%": -1.816796,
-     "WTI原油": 81.050003,
-     "10Y/2Y": "5.02/4.32"
+     "XAU黃金": 3607.0,
+     "黃金20日%": -1.604017,
+     "WTI原油": 80.120003,
+     "10Y/2Y": "5.04/4.31"
     },
     "輔助因子_已停用": [
      "科技穿透曝險"
@@ -44,15 +44,15 @@
     "情境評分TOP3": [
      {
       "名稱": "確定收益輪動",
-      "分數": 53.6
+      "分數": 55.0
      },
      {
       "名稱": "美元信用壓力",
-      "分數": 47.6
+      "分數": 48.6
      },
      {
       "名稱": "科技重新定價",
-      "分數": 6.0
+      "分數": 25.2
      }
     ],
     "硬性約束": [
@@ -97,7 +97,7 @@
       "說明": "引擎已鎖偏移上限"
      }
     ],
-    "風險敘述": "美債：US30Y 5.44%（10Y 5.02% 上行）— 長天期殖利率持續走高，反映美債供給壓力、美元信用受市場質疑，連動債券價格壓力。 黃金 20日 -1.8%（現價 3599）— 區間。 WTI 20日 -1.6%（現價 81.1）— 地緣/供給衝擊觀察。"
+    "風險敘述": "美債：US30Y 5.44%（10Y 5.04% 上行）— 長天期殖利率持續走高，反映美債供給壓力、美元信用受市場質疑，連動債券價格壓力。 黃金 20日 -1.6%（現價 3607）— 區間。 WTI 20日 -2.8%（現價 80.1）— 地緣/供給衝擊觀察。"
    },
    "payload_origin": "source"
   },
@@ -105,8 +105,8 @@
    "label": "回撤歸因",
    "max_lag_days": 5,
    "status": "ok",
-   "source_as_of": "2026-12-28",
-   "lag_days": 1,
+   "source_as_of": "2026-12-29",
+   "lag_days": 0,
    "generated_at": null,
    "source_files": [
     "drawdown_2026-12.json"
@@ -115,8 +115,8 @@
     "month": "2026-12",
     "period": {
      "start": "2026-11-30",
-     "end": "2026-12-28",
-     "days": 21
+     "end": "2026-12-29",
+     "days": 22
     },
     "assets": {
      "start": 25739419.0,
@@ -176,41 +176,41 @@
    "label": "TWR 一致性",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-28",
-   "lag_days": 1,
-   "generated_at": "2026-12-28",
+   "source_as_of": "2026-12-29",
+   "lag_days": 0,
+   "generated_at": "2026-12-29",
    "source_files": [
-    "twr_consistency_2026-12-28.json"
+    "twr_consistency_2026-12-29.json"
    ],
    "payload": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "mode": "advisory",
     "result": "PASS",
     "exit_code": 0,
     "canonical": {
      "ym": "2026-12",
-     "asof": "2026-12-28",
-     "twr_pct": -0.195095,
+     "asof": "2026-12-29",
+     "twr_pct": -0.189598,
      "twr_reliable": true,
-     "days": 28,
-     "snap_date": "2026-12-28"
+     "days": 29,
+     "snap_date": "2026-12-29"
     },
     "diff_pp": 0.0,
     "checks": [
      {
       "id": "A_SOURCE",
       "status": "PASS",
-      "detail": "2026-12 TWR -0.20%（asof 2026-12-28、28 個估值日）"
+      "detail": "2026-12 TWR -0.19%（asof 2026-12-29、29 個估值日）"
      },
      {
       "id": "B_PERF_PAGE",
       "status": "PASS",
-      "detail": "-0.1951%（asof 2026-12-28）"
+      "detail": "-0.1896%（asof 2026-12-29）"
      },
      {
       "id": "C_DAILY_PAGE",
       "status": "PASS",
-      "detail": "-0.20%"
+      "detail": "-0.19%"
      }
     ]
    },
@@ -222,29 +222,32 @@
    "status": "expired",
    "source_as_of": "2026-12-22",
    "lag_days": 7,
-   "generated_at": "2026-12-28",
+   "generated_at": "2026-12-29",
    "source_files": [
-    "dis_status_2026-12-28.json"
+    "dis_status_2026-12-29.json"
    ],
    "payload": {
-    "report_base_date": "2026-12-28",
+    "report_base_date": "2026-12-29",
     "status": "BLOCKED",
     "layers": {
-     "L1_market": "PASS",
+     "L1_market": "DEGRADED",
      "L2_financial": "BLOCKED",
      "L3_narrative": "PASS"
     },
     "market_conclusion_allowed": false,
     "reasons": [
+     "市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）",
+     "台股：估值日落後（2026-12-28）→ 標示最後有效日期",
      "基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-23', '鉅亨（一般申購＋自由Pay）': '2026-12-22', '安聯保單內基金（App）': '2026-12-25', '證券': '2026-12-23', '第一金（FJ33 摩根多重收益）': '2026-12-22'}）→ 標示最後有效日期",
-     "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期"
+     "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期",
+     "現金：估值日落後（2026-12-28）→ 標示最後有效日期"
     ],
     "items": [
      {
       "key": "tw_securities",
       "label": "台股",
       "value": "2026-12-28",
-      "status": "PASS",
+      "status": "DEGRADED",
       "tier": "core"
      },
      {
@@ -282,7 +285,7 @@
       "key": "cash",
       "label": "現金",
       "value": "2026-12-28",
-      "status": "PASS",
+      "status": "DEGRADED",
       "tier": "core"
      }
     ]
@@ -559,14 +562,14 @@
    "label": "穿透",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2026-12-28",
-   "lag_days": 1,
+   "source_as_of": "2026-12-29",
+   "lag_days": 0,
    "generated_at": null,
    "source_files": [
     "snapshot.json"
    ],
    "payload": {
-    "updated_at": "2026-12-28",
+    "updated_at": "2026-12-29",
     "targets": {
      "台股市值型": 12,
      "美股市值型": 35,
