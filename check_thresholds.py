@@ -589,6 +589,31 @@ def main() -> int:
                                 f"（請跑 python truth_day_finalize.py）")
         except Exception as _e:
             errs.append(f"Coast FI freshness 檢查執行失敗：{_e}")
+        # ②h 留停驗收表 freshness（2026-12-30 新增）
+        #     症狀：真值日改了現金（如 12/29 還本＋只繳息），但沒跑 sabbatical_checklist_update
+        #           → snapshot.sabbatical_checklist.記錄[當月]／驗收標準_2027_02 停在舊現金水位
+        #           （現金 1,348,821／跑道 1,260 天），同一張 retirement_plan 頁面卻由
+        #           passive_caliber 活算出新數字（1,163,564／1,087 天）→ 同頁三個互斥值，
+        #           07:00 CIO 審查判 REJECT 擋產線。
+        #     判準：用「值」——記錄最新月份的現金水位／FI 跑道天數 vs 活算（compute_kpis）必須一致。
+        try:
+            _scb = snap.get("sabbatical_checklist") or {}
+            _recb = _scb.get("記錄") or {}
+            if isinstance(_recb, dict) and _recb:
+                _mkb = max(_recb.keys())
+                _rkb = _recb.get(_mkb) or {}
+                import sabbatical_checklist_update as _sbu
+                _liveb = _sbu.compute_kpis(snap)
+                _db = []
+                if _rkb.get("現金水位") is not None and abs(float(_rkb["現金水位"]) - float(_liveb["現金水位"])) > 0.5:
+                    _db.append(f"現金水位 記錄 {float(_rkb['現金水位']):,.0f} ≠ 活算 {float(_liveb['現金水位']):,.0f}")
+                if _rkb.get("FI 跑道天數") is not None and abs(float(_rkb["FI 跑道天數"]) - float(_liveb["FI 跑道天數"])) > 1:
+                    _db.append(f"FI 跑道 記錄 {float(_rkb['FI 跑道天數']):,.0f} 天 ≠ 活算 {float(_liveb['FI 跑道天數']):,.0f} 天")
+                if _db:
+                    errs.append(f"留停驗收表未重算（{_mkb}）：" + "；".join(_db)
+                                + f"（請跑 python sabbatical_checklist_update.py {_mkb} 後重產 build_retirement_plan.py）")
+        except Exception as _e:
+            errs.append(f"留停驗收表 freshness 檢查執行失敗：{_e}")
         # ── 國泰房貸利率一致性（2026-10-01）：權威鍵 vs 實繳月付 vs 舊副本 ────────────────
         _mcr = float(snap.get("mortgage_cathay_rate") or 0)
         _mcp = float(snap.get("mortgage_cathay") or 0)
