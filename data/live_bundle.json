@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2026-12-30T11:03:36+08:00",
+ "bundle_generated_at": "2026-12-30T14:53:31+08:00",
  "bundle_date": "2026-12-30",
  "summary": {
   "domains_total": 8,
@@ -120,11 +120,11 @@
     },
     "assets": {
      "start": 25739419.0,
-     "end": 25750766.0,
-     "chg": 11347.0,
-     "pct": 0.044084,
+     "end": 25762186.0,
+     "chg": 22767.0,
+     "pct": 0.088452,
      "net_worth_start": -5173325.0,
-     "net_worth_end": -5094812.0,
+     "net_worth_end": -5083392.0,
      "liab_end": 30845578.0
     },
     "peak": {
@@ -147,10 +147,10 @@
      {
       "label": "證券（台股／美股 ETF、個股）",
       "start": 2564480.0,
-      "end": 2444660.0,
-      "chg": -119820.0,
-      "pct": -4.672292,
-      "share": 97.232817
+      "end": 2456080.0,
+      "chg": -108400.0,
+      "pct": -4.226978,
+      "share": 96.950183
      },
      {
       "label": "平台基金（國泰直購＋鉅亨）",
@@ -165,7 +165,7 @@
       "end": 8979545.0,
       "chg": -3410.0,
       "pct": -0.037961,
-      "share": 2.767183
+      "share": 3.049817
      }
     ],
     "attrib_closure_gap": 0.0
@@ -190,7 +190,7 @@
     "canonical": {
      "ym": "2026-12",
      "asof": "2026-12-30",
-     "twr_pct": 0.111391,
+     "twr_pct": 0.159648,
      "twr_reliable": true,
      "days": 30,
      "snap_date": "2026-12-30"
@@ -200,17 +200,17 @@
      {
       "id": "A_SOURCE",
       "status": "PASS",
-      "detail": "2026-12 TWR +0.11%（asof 2026-12-30、30 個估值日）"
+      "detail": "2026-12 TWR +0.16%（asof 2026-12-30、30 個估值日）"
      },
      {
       "id": "B_PERF_PAGE",
       "status": "PASS",
-      "detail": "+0.1114%（asof 2026-12-30）"
+      "detail": "+0.1596%（asof 2026-12-30）"
      },
      {
       "id": "C_DAILY_PAGE",
       "status": "PASS",
-      "detail": "+0.11%"
+      "detail": "+0.16%"
      }
     ]
    },
@@ -237,7 +237,6 @@
     "market_conclusion_allowed": false,
     "reasons": [
      "市場資料落後 1 個交易日 → DEGRADED（僅可使用，不得宣稱當日）",
-     "台股：估值日落後（2026-12-29）→ 標示最後有效日期",
      "基金：估值日落後（{'國泰直購（富達/聯博/B11）': '2026-12-29', '鉅亨（一般申購＋自由Pay）': '2026-12-29', '安聯保單內基金（App）': '2026-12-30', '證券': '2026-12-23', '第一金（FJ33 摩根多重收益）': '2026-12-22', '第一金（FJXX 摩根多重收益）': '2026-12-30'}）→ 標示最後有效日期",
      "第一金保單：估值日落後（2026-12-22）→ 標示最後有效日期",
      "現金：估值日落後（2026-12-29）→ 標示最後有效日期"
@@ -246,8 +245,8 @@
      {
       "key": "tw_securities",
       "label": "台股",
-      "value": "2026-12-29",
-      "status": "DEGRADED",
+      "value": "2026-12-30",
+      "status": "PASS",
       "tier": "core"
      },
      {
@@ -535,26 +534,26 @@
    "label": "驗證器心跳",
    "max_lag_days": 1,
    "status": "ok",
-   "source_as_of": "2026-12-29",
-   "lag_days": 1,
-   "generated_at": "2026-12-29",
+   "source_as_of": "2026-12-30",
+   "lag_days": 0,
+   "generated_at": "2026-12-30",
    "source_files": [
     "data/verifier_heartbeat.json"
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-29T22:42:24.347972+08:00",
-    "last_success_at": "2026-12-29T22:42:24.347972+08:00",
+    "last_run_at": "2026-12-30T11:03:39.801614+08:00",
+    "last_success_at": "2026-12-30T11:03:39.801614+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 450,
+    "duration_ms": 910,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-29T21:36:04.959764+08:00",
+    "snapshot_mtime": "2026-12-30T10:54:04.765153+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
-    "inputs_changed_since_prev_run": false,
+    "inputs_changed_since_prev_run": true,
     "summary_found": true
    },
    "payload_origin": "source"
@@ -588,29 +587,29 @@
     },
     "actual_pct": {
      "台股市值型成長": 12.1,
-     "美股市值型成長": 37.3,
+     "美股市值型成長": 37.2,
      "防守型配息": 17.1,
-     "債券": 25.6,
+     "債券": 25.5,
      "現金/安全網": 8.0,
      "黃金": 0.0,
      "美股市值型成長_科技": 13.9,
      "美股市值型成長_非科技": 23.4
     },
     "actual_twd": {
-     "台股市值型成長": 3115493,
-     "美股市值型成長": 9595203,
-     "防守型配息": 4399250,
-     "債券": 6581405,
+     "台股市值型成長": 3122433,
+     "美股市值型成長": 9595003,
+     "防守型配息": 4403730,
+     "債券": 6581605,
      "現金/安全網": 2059416,
      "黃金": 0,
-     "美股市值型成長_科技": 3570160,
-     "美股市值型成長_非科技": 6025043
+     "美股市值型成長_科技": 3570096,
+     "美股市值型成長_非科技": 6024907
     },
     "gaps": {
      "台股市值型成長": 0.1,
-     "美股市值型成長": 2.3,
+     "美股市值型成長": 2.2,
      "防守型配息": 5.1,
-     "債券及安全現金": -6.4,
+     "債券及安全現金": -6.5,
      "黃金": -1.0,
      "科技曝險": -1.1
     },
@@ -621,7 +620,7 @@
     "restricted_cash": 900000,
     "cash_in_transit": -1,
     "pending_receivables": 0,
-    "total_assets": 25750766
+    "total_assets": 25762186
    },
    "payload_origin": "source"
   }

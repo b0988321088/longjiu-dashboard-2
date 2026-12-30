@@ -1,9 +1,9 @@
 {
  "schema_version": "1.0",
  "path": "data\\.live_bundle.candidate.json",
- "sha256": "f52d78fc49a96fb586efec3ec177e97f07b1b25248455de2d69f9979d480febe",
- "bytes": 19150,
- "written_at": "2026-12-30T11:03:36+08:00",
+ "sha256": "979257b49400a308dbcecd5fc1bcc6faf557ff8b43c20950e7777d41f6b0bb8c",
+ "bytes": 19068,
+ "written_at": "2026-12-30T14:53:31+08:00",
  "summary": {
   "domains_total": 8,
   "ok": 6,

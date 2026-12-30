@@ -1691,10 +1691,10 @@
   },
   "2026-12-30": {
     "date": "2026-12-30",
-    "total_assets": 25750766.0,
+    "total_assets": 25762186.0,
     "total_liabilities": 30845578.0,
-    "net_worth": -5094812.0,
-    "securities_market": 2444660.0,
+    "net_worth": -5083392.0,
+    "securities_market": 2456080.0,
     "insurance_current": 8979545.0,
     "insurance_total": 8979545.0,
     "fund_market": 12267145.0,
@@ -1721,8 +1721,8 @@
     "cathay_refinance": 0.0,
     "restricted_cash": 900000.0,
     "bonds": 0.0,
-    "unrealized_pnl": -75526,
+    "unrealized_pnl": -64106,
     "realized_pnl": 23460,
-    "net_worth_incl_re": 28922251.0
+    "net_worth_incl_re": 28933671.0
   }
 }
