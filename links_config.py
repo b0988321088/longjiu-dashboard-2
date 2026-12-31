@@ -248,6 +248,18 @@ def today_deliverable_links(base=".", date_str: str | None = None) -> set:
         # （外站排除、.. 穿越拒絕、%XX 解碼、路徑正規化）與 set 去重保證。
         out |= html_links(rep)
     out.discard("")
+    # 2026-12-31 修（T-1 鏡像孤兒 → 隔日整站拒推）：緊急應變兩家族成對產出
+    #   （gen_emergency_taiex_auto.py 一次寫 emergency_report_D.html ＋ emergency_taiex_report_D.html），
+    #   但只有 rail 被 index.html 的 __EMERGENCY__ glob 連到；台股鏡像只出現在「當日日報」的備援連結。
+    #   若當日日報在應變頁寫出之前就渲染完（12/30 實例：日報連的是 12-29 兩頁），
+    #   22:38 收尾的 today_deliverable_links 完全看不到 D 日鏡像 → 不進 commit →
+    #   隔日 07:00 allowlist 由新日報連結展開出孤兒條目 → pre-push「allowlist 有條目未入庫」整站拒推
+    #   （12/31 07:00 實踩）。兩檔同批產出、內容同頁面 → 母檔在交付集合內就把同日鏡像一併納入（磁碟存在才加）。
+    for _rel in list(out):
+        if _rel.startswith("emergency_report_"):
+            _sib = "emergency_taiex_report_" + _rel[len("emergency_report_"):]
+            if (b / _sib).is_file():
+                out.add(_sib)
     # 2026-12-24 修（22:45 收工檢查 ② 連結檢查固定要求當日 4 檔：daily_report_v2／index／
     # asset_diff／penetration_report）。penetration_report_<T>.html 目前沒有任何頁面連結它 →
     # 不在上面集合 → 22:38 收尾漏收 → 檔案只在工作區、Pages 404（12-24 實際發生）。
