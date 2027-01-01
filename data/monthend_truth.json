@@ -8,6 +8,7 @@
     "2026-08-31": {"cash": 753388.0, "securities": 2874590.0, "insurance": 9718338.0, "funds": 12780120.0, "total": 26126436.0, "source": "monthly_report_2026-08.html"},
     "2026-09-30": {"cash": 3752961.0, "securities": 2993630.0, "insurance": 9424456.0, "funds": 12654144.0, "total": 28825191.0, "source": "monthly_report_2026-09.html"},
     "2026-10-31": {"cash": 2020447.0, "securities": 2742580.0, "insurance": 9403595.0, "funds": 12746364.0, "total": 26912986.0, "source": "monthly_report_2026-10.html", "note": "11 月月報期初與本篇三類完全相同（2,742,580／9,403,595／12,746,364），現金差 28,000 屬月初入帳時點"},
-    "2026-11-30": {"cash": 2043337.0, "securities": 2564480.0, "insurance": 8982955.0, "funds": 12148647.0, "total": 25739419.0, "source": "monthly_report_2026-11.html", "note": "與 db 2026-11-30 逐位元一致（交叉驗證通過）"}
+    "2026-11-30": {"cash": 2043337.0, "securities": 2564480.0, "insurance": 8982955.0, "funds": 12148647.0, "total": 25739419.0, "source": "monthly_report_2026-11.html", "note": "與 db 2026-11-30 逐位元一致（交叉驗證通過）"},
+    "2026-12-31": {"cash": 2059416.0, "securities": 2456080.0, "insurance": 8979545.0, "funds": 12267145.0, "total": 25762186.0, "source": "monthly_report_2026-12.html", "note": "使用者 2027-01-01 指示：12 月底真值取 12-31 當日狀態（與 snapshot 2026-12-31／2027-01-01 四桶一致）；月報期末欄交叉核對通過"}
   }
 }
