@@ -1055,6 +1055,27 @@ elif ok and _cio_ok and _date_ok:
                 if _AL_F not in _push_files:
                     _push_files.append(_AL_F)
                 print(f"  📄 allowlist 有變更 → 納入本輪發布（{_AL_F}）")
+            # 2027-01-01 修（allowlist 孤兒 → pre-push 整站拒推；12/31、1/1 連續兩天同類實踩）：
+            #   allowlist 是「CI 會部署什麼」的硬契約（pre-push v5 逐條驗 HEAD 是否入庫，
+            #   缺一條即整站不上線）。本次重產後若名單內出現「磁碟有、HEAD 未入庫」的檔
+            #   （例：月初的 drawdown_review_<月>.html／performance_attribution_<月>.html、
+            #    前一日緊急應變鏡像），07:00 這班就必被閘門擋下。
+            #   → 孤兒一律納入本輪 commit scope（存在才收；仍受 dirty_gate 的 scope 管控）。
+            try:
+                _al_entries = [ln.strip() for ln in (BASE / _AL_F).read_text(encoding="utf-8").splitlines()
+                               if ln.strip() and not ln.lstrip().startswith("#")]
+                _ls_tracked = set(subprocess.run(
+                    ["git", "-c", "core.quotepath=false", "ls-files"], cwd=str(BASE),
+                    capture_output=True, text=True, encoding="utf-8", errors="replace"
+                ).stdout.splitlines())
+                _orphans = [e for e in _al_entries
+                            if e not in _ls_tracked and (BASE / e).exists() and e not in _push_files]
+                if _orphans:
+                    _push_files.extend(_orphans)
+                    print(f"  🩹 allowlist 孤兒（磁碟有／未入庫）→ 納入本輪發布 {len(_orphans)} 檔："
+                          f"{', '.join(_orphans)}")
+            except Exception as _e_orph:
+                print(f"  ⚠️ allowlist 孤兒掃描略過（不阻擋本輪，閘門仍會攔）：{_e_orph}")
         _unsnap = [f for f in _cands if f not in _BEFORE and f not in _after]
         if _unsnap:
             print(f"  ⚠️ 候選檔無法快照（副檔名不在 _SNAP_EXT 或過大）→ 已排除，請確認非本輪產物: {', '.join(sorted(_unsnap))}")
