@@ -34,6 +34,38 @@ TV_SYMBOL = "TAIFEX:TXF1!"
 TV_COLS = ["close", "change", "change_abs", "high", "low", "open", "volume", "update_mode"]
 # 備援② 期交所 OpenAPI 日報（官方、T+1 發布，只能取到上一場）
 OAPI = "https://openapi.taifex.com.tw/v1/DailyMarketReportFut"
+# 2027-01-01 修：mis.taifex.com.tw 與 www.taifex.com.tw 整站 403（Cloudflare），
+#   不是 header／UA 問題（補 Origin/Referer 仍 403）→ 每晚都掛「⚠️ MIS 失敗」的雜訊。
+#   改為熔斷：MIS 出現 403 後冷卻 12h 內直接走備援、不再嘗試也不印警告（來源行照實標示）。
+MIS_STATE = BASE / "data" / "tx_mis_state.json"
+MIS_BLOCK_HOURS = 12
+
+
+def _mis_blocked() -> bool:
+    try:
+        st = json.loads(MIS_STATE.read_text(encoding="utf-8"))
+        return float(st.get("blocked_until") or 0) > dt.datetime.now().timestamp()
+    except Exception:
+        return False
+
+
+def _mark_mis_blocked(err: str) -> None:
+    try:
+        MIS_STATE.parent.mkdir(parents=True, exist_ok=True)
+        MIS_STATE.write_text(
+            json.dumps(
+                {
+                    "blocked_until": dt.datetime.now().timestamp() + MIS_BLOCK_HOURS * 3600,
+                    "updated_at": dt.datetime.now().isoformat(timespec="seconds"),
+                    "reason": str(err)[:120],
+                },
+                ensure_ascii=False,
+                indent=1,
+            ),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
 
 MONTH_LETTER = {c: i + 1 for i, c in enumerate("ABCDEFGHIJKL")}  # A=1 … L=12
 _SYM_RE = re.compile(r"^TXF([A-L])(\d)-([FM])$")
@@ -145,25 +177,38 @@ def _oapi_quote(session):
 
 
 def _fetch(session_type):
-    """MIS 為主；403／失敗時依序退 TradingView（夜盤）、OpenAPI（官方上一場）。回傳 (quote, err)。"""
-    try:
-        q = _near([_parse(x) for x in _quote_list(session_type)])
-        if q:
-            q["src"] = "期交所 MIS"
-            q["approx"] = False
-            return q, ""
-        err = "期交所 MIS 無符合契約"
-    except Exception as e:
-        err = f"{type(e).__name__}: {str(e)[:60]}"
+    """MIS 為主；403／失敗時依序退 TradingView（夜盤）、OpenAPI（官方上一場）。回傳 (quote, err)。
+
+    熔斷（2027-01-01）：MIS 曾回 403（Cloudflare 整站）→ 冷卻期內直接跳過 MIS，err 回空字串，
+    避免每晚推播都掛「⚠️ MIS 失敗」；來源仍由 📡 報價來源 行標示。
+    """
+    err = ""
+    cooling = _mis_blocked()
+    if cooling:
+        err = "期交所 MIS 冷卻中（先前 403）"
+    else:
+        try:
+            q = _near([_parse(x) for x in _quote_list(session_type)])
+            if q:
+                q["src"] = "期交所 MIS"
+                q["approx"] = False
+                return q, ""
+            err = "期交所 MIS 無符合契約"
+        except Exception as e:
+            err = f"{type(e).__name__}: {str(e)[:60]}"
+            if "403" in str(e):
+                _mark_mis_blocked(err)
     # 備援①（僅夜盤：TradingView 連續近月＝夜盤盤後走勢）
     if session_type == 1:
         try:
-            return _tv_quote(), f"MIS 失敗（{err}）→ 改用 TradingView"
+            return _tv_quote(), ("" if cooling else f"MIS 失敗（{err}）→ 改用 TradingView")
         except Exception as e2:
             err = f"{err}；TradingView 也失敗（{str(e2)[:40]}）"
     # 備援② OpenAPI（官方、上一場）
     try:
-        return _oapi_quote("盤後" if session_type == 1 else "一般"), f"MIS 失敗（{err[:60]}）→ 改用期交所 OpenAPI（前一場）"
+        return _oapi_quote("盤後" if session_type == 1 else "一般"), (
+            "" if cooling else f"MIS 失敗（{err[:60]}）→ 改用期交所 OpenAPI（前一場）"
+        )
     except Exception as e3:
         return None, f"{err}；OpenAPI 也失敗（{str(e3)[:40]}）"
 

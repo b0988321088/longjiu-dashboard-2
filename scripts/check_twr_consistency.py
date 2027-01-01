@@ -139,7 +139,14 @@ def main() -> int:
         p0_reason = f"核心真值無法計算（{type(e).__name__}: {e}）"
         add("A_SOURCE", "P0", p0_reason)
 
-    if not p0_reason:
+    # 2027-01-01 修：月初估值日 <2 → TWR 數學上未形成（performance_core 明示「有效估值點不足 2 點」），
+    #   原本三項檢查全判 FAIL → 每月 1 號必然 WARN（雜訊，非真分歧）。改判 SKIP、result=NA。
+    _early = (not p0_reason) and canon.get("twr_pct") is None and (canon.get("days") or 0) < 2
+    if _early:
+        _d = canon.get("days")
+        for cid in ("A_SOURCE", "B_PERF_PAGE", "C_DAILY_PAGE"):
+            add(cid, "SKIP", f"月初估值日 {_d} 天（<2）→ TWR 尚未形成，不判定（非故障）")
+    elif not p0_reason:
         # A. 來源重算（日報卡走 monthly_risk_watch）
         try:
             import monthly_risk_watch as mrw
@@ -214,7 +221,14 @@ def main() -> int:
                 add("C_DAILY_PAGE", "PASS", f"{val:+.2f}%")
 
     fails = [c for c in checks if c["status"] == "FAIL"]
-    result = "P0" if p0_reason else ("WARN" if fails else "PASS")
+    if p0_reason:
+        result = "P0"
+    elif fails:
+        result = "WARN"
+    elif _early:
+        result = "NA"
+    else:
+        result = "PASS"
     rc = P0_RC if p0_reason else (0 if (not fails or args.advisory) else 1)
 
     diff_pp = None

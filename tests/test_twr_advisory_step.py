@@ -53,45 +53,54 @@ def _run_checker(*args: str) -> subprocess.CompletedProcess:
 def main() -> int:
     mod = _load_checker()
 
-    print("\n[1] PASS：真實產物三處同值 → 顧問式 rc=0")
-    r = _run_checker("--advisory", "--no-record")
-    check(r.returncode == 0, "顧問式 rc=0", f"rc={r.returncode} out={r.stdout[-300:]}")
-    check("PASS" in r.stdout, "輸出標示 PASS", r.stdout[-200:])
-
-    print("\n[2] WARN：注入過期績效頁（TWR 差 0.1pp）")
     canon = mod._canonical()
-    twr = canon.get("twr")
-    check(twr is not None, "canonical TWR 可取得")
-    with tempfile.TemporaryDirectory() as td:
-        tdp = Path(td)
-        stale = tdp / "perf_stale.html"
-        payload = {"months": [{"month": canon["ym"], "asof": canon["asof"],
-                               "twr": {"twr": (twr or 0) + 0.001, "reliable": True}}],
-                   "baseline_month": canon["ym"], "post_months": [], "reference_months": []}
-        stale.write_text('<html><script>const D = ' + json.dumps(payload) + ';</script></html>',
-                         encoding="utf-8")
+    _early = canon.get("twr_pct") is None and (canon.get("days") or 0) < 2
+    if _early:
+        print("\n[1] 月初（估值日<2）→ TWR 未形成：result=NA、rc=0（2027-01-01 修，不再誤報 WARN）")
+        r = _run_checker("--advisory", "--no-record")
+        check(r.returncode == 0, "顧問式 rc=0", f"rc={r.returncode}")
+        check("結果：NA" in r.stdout, "輸出標示 NA", r.stdout[-200:])
+        check(r.stdout.count("⏭") >= 3, "三項檢查皆判 SKIP", r.stdout[-200:])
+        print("\n[2] ⏭ 月初估值日不足 2 天 → WARN 注入（需 canonical TWR）不適用，略過")
+    else:
+        print("\n[1] PASS：真實產物三處同值 → 顧問式 rc=0")
+        r = _run_checker("--advisory", "--no-record")
+        check(r.returncode == 0, "顧問式 rc=0", f"rc={r.returncode} out={r.stdout[-300:]}")
+        check("PASS" in r.stdout, "輸出標示 PASS", r.stdout[-200:])
 
-        rec = tdp / "rec"
-        w = _run_checker("--perf-html", str(stale), "--advisory", "--record-dir", str(rec))
-        check(w.returncode == 0, "顧問式 WARN → rc=0（不阻斷）", f"rc={w.returncode}")
-        check("WARN" in w.stdout, "輸出標示 WARN", w.stdout[-300:])
-        recfile = rec / "twr_consistency_latest.json"
-        check(recfile.exists(), "已產生診斷紀錄 twr_consistency_latest.json")
-        if recfile.exists():
-            d = json.loads(recfile.read_text(encoding="utf-8"))
-            check(d.get("result") == "WARN", "紀錄 result=WARN", str(d.get("result")))
-            check(d.get("canonical", {}).get("twr_pct") is not None, "紀錄保留 canonical")
-            check(d.get("values", {}).get("perf_page", {}).get("twr_pct") is not None,
-                  "紀錄保留績效頁數值")
-            check(d.get("values", {}).get("daily_page", {}).get("ret_pct") is not None,
-                  "紀錄保留日報數值")
-            check(d.get("diff_pp") is not None and abs(d["diff_pp"]) > 0.005,
-                  "紀錄保留差異值 diff_pp", str(d.get("diff_pp")))
-            check(str(d.get("canonical", {}).get("asof"))[:10] == str(canon["asof"])[:10],
-                  "紀錄保留 asof")
+        print("\n[2] WARN：注入過期績效頁（TWR 差 0.1pp）")
+        twr = canon.get("twr")
+        check(twr is not None, "canonical TWR 可取得")
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            stale = tdp / "perf_stale.html"
+            payload = {"months": [{"month": canon["ym"], "asof": canon["asof"],
+                                   "twr": {"twr": (twr or 0) + 0.001, "reliable": True}}],
+                       "baseline_month": canon["ym"], "post_months": [], "reference_months": []}
+            stale.write_text('<html><script>const D = ' + json.dumps(payload) + ';</script></html>',
+                             encoding="utf-8")
 
-        s = _run_checker("--perf-html", str(stale), "--no-record")
-        check(s.returncode == 1, "strict 模式 WARN → rc=1（要硬擋時仍擋得住）", f"rc={s.returncode}")
+            rec = tdp / "rec"
+            w = _run_checker("--perf-html", str(stale), "--advisory", "--record-dir", str(rec))
+            check(w.returncode == 0, "顧問式 WARN → rc=0（不阻斷）", f"rc={w.returncode}")
+            check("WARN" in w.stdout, "輸出標示 WARN", w.stdout[-300:])
+            recfile = rec / "twr_consistency_latest.json"
+            check(recfile.exists(), "已產生診斷紀錄 twr_consistency_latest.json")
+            if recfile.exists():
+                d = json.loads(recfile.read_text(encoding="utf-8"))
+                check(d.get("result") == "WARN", "紀錄 result=WARN", str(d.get("result")))
+                check(d.get("canonical", {}).get("twr_pct") is not None, "紀錄保留 canonical")
+                check(d.get("values", {}).get("perf_page", {}).get("twr_pct") is not None,
+                      "紀錄保留績效頁數值")
+                check(d.get("values", {}).get("daily_page", {}).get("ret_pct") is not None,
+                      "紀錄保留日報數值")
+                check(d.get("diff_pp") is not None and abs(d["diff_pp"]) > 0.005,
+                      "紀錄保留差異值 diff_pp", str(d.get("diff_pp")))
+                check(str(d.get("canonical", {}).get("asof"))[:10] == str(canon["asof"])[:10],
+                      "紀錄保留 asof")
+
+            s = _run_checker("--perf-html", str(stale), "--no-record")
+            check(s.returncode == 1, "strict 模式 WARN → rc=1（要硬擋時仍擋得住）", f"rc={s.returncode}")
 
     print("\n[3] P0：核心真值算不出來 → rc=3（兩種模式一致）")
     orig = mod._canonical
