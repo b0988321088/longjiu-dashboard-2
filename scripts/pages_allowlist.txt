@@ -45,6 +45,7 @@ dynamic_monthly_review_2026-08.html
 dynamic_monthly_review_2026-09.html
 dynamic_monthly_review_2026-10.html
 dynamic_monthly_review_2026-11.html
+dynamic_monthly_review_2026-12.html
 dynamic_weekly_review_2026-09-20.html
 dynamic_weekly_review_2026-10-11.html
 dynamic_weekly_review_2026-11-01.html
@@ -143,6 +144,7 @@ monthly_report_2026-08.html
 monthly_report_2026-09.html
 monthly_report_2026-10.html
 monthly_report_2026-11.html
+monthly_report_2026-12.html
 monthly_tracker.html
 mtd_data.json
 mtd_performance.html
