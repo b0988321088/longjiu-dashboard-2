@@ -329,7 +329,11 @@ def main():
         y, m = prev.year, prev.month
 
     month_start = datetime.date(y, m, 1)
-    month_end = (datetime.date(y, m + 1, 1) - datetime.timedelta(days=1))
+    # 2027-01-01 修（跨年 12 月崩潰）：原本寫 datetime.date(y, m + 1, 1)，
+    #   每年 1 月執行時 prev_month=12 → month=13 → ValueError: month must be in 1..12
+    #   （investment_perf_monthly 與 07:00 閘門 F1 的 A/B 沙盒雙雙 rc=1）。改為跨年進位。
+    month_end = (datetime.date(y + (1 if m == 12 else 0), 1 if m == 12 else m + 1, 1)
+                 - datetime.timedelta(days=1))
     prev_end = month_start - datetime.timedelta(days=1)
     mk = f"{y:04d}-{m:02d}"
 

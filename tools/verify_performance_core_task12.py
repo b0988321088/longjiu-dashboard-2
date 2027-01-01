@@ -45,6 +45,12 @@ PY = sys.executable
 CONTRACT_ONLY = "--contract-only" in sys.argv
 _ARGV = [a for a in sys.argv[1:] if not a.startswith("--")]
 SHA = _ARGV[0] if _ARGV else "HEAD"
+# 2027-01-01 修（封版契約與牆上時鐘脫鉤）：A/B 沙盒原本不帶參數執行 build_investment_performance.py
+#   → 該檔以「今天」回推上月（today−1 天）；每年 1 月 prev_month=12，舊版 month=m+1=13 直接
+#   ValueError（rc=1）→ F1「A/B 舊版可執行／A/B 新版可執行」雙雙 FAIL、整條 07:00 產線被擋。
+#   F1 契約宣告「時間相依＝無」，故 A/B 一律指定固定參考月（closed month，兩版都吃得下），
+#   同時仍能驗出新版的正確性（12 月跨年在 build_investment_performance.main() 已另行修正）。
+AB_YM = "2026-09"
 
 PASS, FAIL = [], []
 
@@ -167,7 +173,7 @@ _run_old = []
 for f in ("mtd_performance.html", "mtd_data.json", "investment_performance.html"):
     _run_old.append(True)
 _r1 = run([PY, "build_mtd_report.py"], SB)
-_r2 = run([PY, "build_investment_performance.py"], SB)
+_r2 = run([PY, "build_investment_performance.py", AB_YM], SB)
 chk("A/B 舊版可執行", _r1.returncode == 0 and _r2.returncode == 0, f"rc={_r1.returncode}/{_r2.returncode}")
 (SB / "_old").mkdir(exist_ok=True)
 for f in GATES:
@@ -180,7 +186,7 @@ for f in CODEFILES:
     shutil.copy2(REPO / f, SB / f)
 _t_new = time.time()
 _r3 = run([PY, "build_mtd_report.py"], SB)
-_r4 = run([PY, "build_investment_performance.py"], SB)
+_r4 = run([PY, "build_investment_performance.py", AB_YM], SB)
 chk("A/B 新版可執行", _r3.returncode == 0 and _r4.returncode == 0, f"rc={_r3.returncode}/{_r4.returncode}")
 
 
