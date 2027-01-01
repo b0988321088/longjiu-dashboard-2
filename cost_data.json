@@ -1,19 +1,9 @@
 {
- "generated_at": "2027-01-01 22:20",
+ "generated_at": "2027-01-02 07:01",
  "days": 14,
  "ledger_rows": 115,
  "backfilled": [],
  "series": [
-  {
-   "date": "2026-12-19",
-   "ds_twd": 3,
-   "gemini_twd": 0,
-   "free_twd": 0,
-   "total_twd": 3,
-   "calls": 92,
-   "cer": 0,
-   "q429": 0
-  },
   {
    "date": "2026-12-20",
    "ds_twd": 5,
@@ -136,41 +126,41 @@
   },
   {
    "date": "2027-01-01",
-   "ds_twd": 9,
+   "ds_twd": 10,
    "gemini_twd": 0,
    "free_twd": 0,
-   "total_twd": 9,
-   "calls": 241,
+   "total_twd": 10,
+   "calls": 278,
    "cer": 0,
    "q429": 0
   }
  ],
  "today": {
-  "total_twd": 9,
+  "total_twd": 10,
   "cer": 0,
   "q429": 0
  },
  "week": {
-  "last7_total": 84,
+  "last7_total": 82,
   "last7_daily_avg": 12,
   "last7_days": 7,
-  "prev7_total": 92,
-  "prev7_daily_avg": 15,
+  "prev7_total": 101,
+  "prev7_daily_avg": 17,
   "prev7_days": 6,
-  "wow_pct": -22,
+  "wow_pct": -30,
   "wow_basis": "daily_avg（日均比較；兩邊天數可能不同）",
-  "median_day": 12,
-  "ds": 84,
+  "median_day": 11,
+  "ds": 82,
   "gemini": 0,
   "free": 0,
   "breakdown": {
    "ds": {
-    "total_twd": 84,
-    "avg_twd": 12.0,
-    "median_twd": 12,
-    "ratio": 1.0,
+    "total_twd": 82,
+    "avg_twd": 11.7,
+    "median_twd": 11,
+    "ratio": 1.06,
     "level": "normal",
-    "top3_share": 0.68,
+    "top3_share": 0.7,
     "days": 7,
     "cer_days": 0
    },
@@ -197,23 +187,23 @@
    "free_calls": 0,
    "days": 7,
    "dates": [
-    "2026-12-25",
     "2026-12-26",
     "2026-12-27",
     "2026-12-28",
     "2026-12-29",
     "2026-12-30",
-    "2026-12-31"
+    "2026-12-31",
+    "2027-01-01"
    ]
   }
  },
  "wallets": {
-  "ds_balance_cny": 148.03,
-  "ds_balance_twd": 700,
+  "ds_balance_cny": 147.8,
+  "ds_balance_twd": 699,
   "ds_source": "API",
-  "ds_daily_twd": 21,
-  "ds_daily_src": "餘額真值（最近 7 個日曆日，6 個樣本）",
-  "ds_days_left": 33.5,
+  "ds_daily_twd": 24,
+  "ds_daily_src": "餘額真值（最近 7 個日曆日，5 個樣本）",
+  "ds_days_left": 28.7,
   "gemini_balance_twd": 600,
   "gemini_daily_twd": 0,
   "gemini_days_left": null,
@@ -298,16 +288,6 @@
   "paid_backup_on_cer_days_upper_twd": 0,
   "series": [
    {
-    "date": "2026-12-25",
-    "cer": 0,
-    "q429": 0,
-    "calls": 325,
-    "gemini_calls": 0,
-    "free_calls": 0,
-    "gemini_twd": 0,
-    "ds_twd": 12
-   },
-   {
     "date": "2026-12-26",
     "cer": 0,
     "q429": 0,
@@ -366,6 +346,16 @@
     "free_calls": 0,
     "gemini_twd": 0,
     "ds_twd": 4
+   },
+   {
+    "date": "2027-01-01",
+    "cer": 0,
+    "q429": 0,
+    "calls": 278,
+    "gemini_calls": 0,
+    "free_calls": 0,
+    "gemini_twd": 0,
+    "ds_twd": 10
    }
   ],
   "note": "CER＝DeepSeek 內容風控擋下的呼叫數。spillover_strict_twd＝只算「CER ≥ 門檻且免費接手率 < 門檻」的日子（推定值，最接近風控逼出來的付費）。paid_backup_on_cer_days_upper_twd＝CER 當日的全部 Gemini 花費（僅為上限，含非 CER 任務，不可當成外溢成本）。streak_capped=true 表示已回溯到帳本最早一天，真實連續天數可能更長。"
@@ -375,14 +365,14 @@
   "baseline_date": "2026-09-22",
   "start_date": "2026-09-23",
   "days": 101,
-  "ds_twd": 3287.0,
+  "ds_twd": 3288.0,
   "gem_twd": 3.0,
   "free_twd": 0.0,
   "free_calls": 560,
-  "calls": 68419,
+  "calls": 68456,
   "cer": 159,
   "pending": false,
-  "total_twd": 3290.0
+  "total_twd": 3291.0
  },
  "page": {
   "top_n": 3,
