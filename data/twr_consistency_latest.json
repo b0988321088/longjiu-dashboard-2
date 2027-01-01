@@ -1,52 +1,52 @@
 {
- "date": "2026-12-31",
- "generated_at": "2026-12-31T22:00:50",
+ "date": "2027-01-01",
+ "generated_at": "2027-01-01T22:01:07",
  "mode": "advisory",
- "result": "PASS",
+ "result": "WARN",
  "exit_code": 0,
  "reason": "",
  "canonical": {
-  "ym": "2026-12",
-  "asof": "2026-12-31",
-  "twr": 0.001629970090149424,
-  "twr_pct": 0.162997,
-  "twr_reliable": true,
-  "days": 31,
-  "snap_date": "2026-12-31"
+  "ym": "2027-01",
+  "asof": "2027-01-01",
+  "twr": null,
+  "twr_pct": null,
+  "twr_reliable": false,
+  "days": 1,
+  "snap_date": "2027-01-01"
  },
  "values": {
   "source": {
-   "ret_pct": 0.16,
-   "ym": "2026-12",
-   "asof": "2026-12-31",
-   "quality": "ok"
+   "ret_pct": 0.0,
+   "ym": "2027-01",
+   "asof": "2027-01-01",
+   "quality": "degraded"
   },
   "perf_page": {
    "file": "performance_monthly.html",
-   "twr_pct": 0.162997,
-   "asof": "2026-12-31"
+   "twr_pct": null,
+   "asof": "2027-01-01"
   },
   "daily_page": {
-   "file": "daily_report_v2_2026-12-31.html",
-   "ret_pct": 0.16
+   "file": "daily_report_v2_2027-01-01.html",
+   "ret_pct": 0.0
   }
  },
- "diff_pp": 0.0,
+ "diff_pp": null,
  "checks": [
   {
    "id": "A_SOURCE",
-   "status": "PASS",
-   "detail": "2026-12 TWR +0.16%（asof 2026-12-31、31 個估值日）"
+   "status": "FAIL",
+   "detail": "TWR 不可比（assess=0.0／canonical=None）"
   },
   {
    "id": "B_PERF_PAGE",
-   "status": "PASS",
-   "detail": "+0.1630%（asof 2026-12-31）"
+   "status": "FAIL",
+   "detail": "performance_monthly.html 2027-01 無 TWR"
   },
   {
    "id": "C_DAILY_PAGE",
-   "status": "PASS",
-   "detail": "+0.16%"
+   "status": "FAIL",
+   "detail": "canonical TWR 不可用"
   }
  ]
 }

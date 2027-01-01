@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T02:17:01",
+ "updated": "2027-01-01T09:01:04",
  "gates": {
   "現金關": "PASS",
   "利差關": "UNKNOWN",
@@ -7,7 +7,7 @@
  },
  "events": [],
  "coverage_pct": 274.2,
- "ltv_pct": 50.87,
+ "ltv_pct": 50.86,
  "stress_ltv_pct": 72.7,
  "maint_pct": 196.6,
  "stress_maint_pct": 137.6

@@ -1,11 +1,11 @@
 {
  "month": "2026-12",
- "rows_in_month": 116,
- "expense_actual": 17400.0,
- "expense_recurring": 17400.0,
+ "rows_in_month": 193,
+ "expense_actual": 61266.0,
+ "expense_recurring": 61266.0,
  "expense_non_recurring": 0,
- "income_in_mb": 6102.0,
- "excluded_count": 50,
+ "income_in_mb": 9684.7,
+ "excluded_count": 83,
  "unknown": {
   "count": 0,
   "amount": 0,
@@ -104,6 +104,15 @@
     "amount": -33.0,
     "bucket": "spend",
     "reason": "MB 分類：購物"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
    },
    {
     "date": "2026-12",
@@ -261,6 +270,15 @@
    {
     "date": "2026-12",
     "account": "Unicard－正卡",
+    "cat": "現金消費",
+    "desc": "玉山wallet-盛昌行 - 8188",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：現金消費"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
     "cat": "飲食",
     "desc": "連加*gomaji - 8188",
     "amount": -1792.0,
@@ -278,30 +296,12 @@
    },
    {
     "date": "2026-12",
-    "account": "Richart卡(原@GoGo悠遊御璽)",
-    "cat": "飲食",
-    "desc": "全家-ts*台新paytaipei - 8604",
-    "amount": -110.0,
-    "bucket": "spend",
-    "reason": "MB 分類：飲食"
-   },
-   {
-    "date": "2026-12",
     "account": "信用卡",
     "cat": "購物",
     "desc": "google*ez pz byte her mountain viewus - 7602",
     "amount": -33.0,
     "bucket": "spend",
     "reason": "MB 分類：購物"
-   },
-   {
-    "date": "2026-12",
-    "account": "Unicard－正卡",
-    "cat": "現金消費",
-    "desc": "玉山wallet-盛昌行 - 8188",
-    "amount": -110.0,
-    "bucket": "spend",
-    "reason": "MB 分類：現金消費"
    },
    {
     "date": "2026-12",
@@ -314,48 +314,21 @@
    },
    {
     "date": "2026-12",
-    "account": "CUBE御璽卡Visa",
-    "cat": "飲食",
-    "desc": "全支付-水巷茶弄沙鹿大 - 2106",
-    "amount": -59.0,
-    "bucket": "spend",
-    "reason": "MB 分類：飲食"
-   },
-   {
-    "date": "2026-12",
     "account": "Richart卡(原@GoGo悠遊御璽)",
     "cat": "飲食",
-    "desc": "ts*統一超商taipei - 8604",
+    "desc": "全家-ts*台新paytaipei - 8604",
     "amount": -110.0,
     "bucket": "spend",
     "reason": "MB 分類：飲食"
    },
    {
     "date": "2026-12",
-    "account": "信用卡",
-    "cat": "購物",
-    "desc": "google*ez pz byte her mountain viewus - 7602",
-    "amount": -33.0,
+    "account": "CUBE御璽卡Visa",
+    "cat": "飲食",
+    "desc": "全支付-水巷茶弄沙鹿大 - 2106",
+    "amount": -59.0,
     "bucket": "spend",
-    "reason": "MB 分類：購物"
-   },
-   {
-    "date": "2026-12",
-    "account": "信用卡",
-    "cat": "購物",
-    "desc": "google*ez pz byte her mountain viewus - 7602",
-    "amount": -33.0,
-    "bucket": "spend",
-    "reason": "MB 分類：購物"
-   },
-   {
-    "date": "2026-12",
-    "account": "信用卡",
-    "cat": "購物",
-    "desc": "google*ez pz byte her mountain viewus - 7602",
-    "amount": -33.0,
-    "bucket": "spend",
-    "reason": "MB 分類：購物"
+    "reason": "MB 分類：飲食"
    },
    {
     "date": "2026-12",
@@ -379,8 +352,8 @@
     "date": "2026-12",
     "account": "Richart卡(原@GoGo悠遊御璽)",
     "cat": "飲食",
-    "desc": "全家-ts*台新paytaipei - 8604",
-    "amount": -49.0,
+    "desc": "ts*統一超商taipei - 8604",
+    "amount": -110.0,
     "bucket": "spend",
     "reason": "MB 分類：飲食"
    },
@@ -389,7 +362,7 @@
     "account": "Richart卡(原@GoGo悠遊御璽)",
     "cat": "飲食",
     "desc": "全家-ts*台新paytaipei - 8604",
-    "amount": -110.0,
+    "amount": -49.0,
     "bucket": "spend",
     "reason": "MB 分類：飲食"
    },
@@ -416,6 +389,33 @@
     "account": "信用卡",
     "cat": "購物",
     "desc": "google*ez pz byte her mountain viewus - 7602",
+    "amount": -33.0,
+    "bucket": "spend",
+    "reason": "MB 分類：購物"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "購物",
+    "desc": "google*ez pz byte her mountain viewus - 7602",
+    "amount": -33.0,
+    "bucket": "spend",
+    "reason": "MB 分類：購物"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "購物",
+    "desc": "google*ez pz byte her mountain viewus - 7602",
+    "amount": -33.0,
+    "bucket": "spend",
+    "reason": "MB 分類：購物"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "購物",
+    "desc": "google*ez pz byte her mountain viewus - 7602",
     "amount": -66.0,
     "bucket": "spend",
     "reason": "MB 分類：購物"
@@ -428,6 +428,15 @@
     "amount": -33.0,
     "bucket": "spend",
     "reason": "MB 分類：購物"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
    },
    {
     "date": "2026-12",
@@ -485,15 +494,6 @@
    },
    {
     "date": "2026-12",
-    "account": "信用卡",
-    "cat": "購物",
-    "desc": "google*ez pz byte her mountain viewus - 7602",
-    "amount": -33.0,
-    "bucket": "spend",
-    "reason": "MB 分類：購物"
-   },
-   {
-    "date": "2026-12",
     "account": "CUBE御璽卡Visa",
     "cat": "飲食",
     "desc": "全支付-全聯 - 2106",
@@ -523,7 +523,7 @@
     "date": "2026-12",
     "account": "信用卡",
     "cat": "購物",
-    "desc": "程式設計/google*ez pz byte her - 7602",
+    "desc": "google*ez pz byte her mountain viewus - 7602",
     "amount": -33.0,
     "bucket": "spend",
     "reason": "MB 分類：購物"
@@ -532,7 +532,16 @@
     "date": "2026-12",
     "account": "信用卡",
     "cat": "購物",
-    "desc": "程式設計/google*ez pz byte her - 7602",
+    "desc": "google*ez pz byte her mountain viewus - 7602",
+    "amount": -33.0,
+    "bucket": "spend",
+    "reason": "MB 分類：購物"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "購物",
+    "desc": "google*ez pz byte her mountain viewus - 7602",
     "amount": -33.0,
     "bucket": "spend",
     "reason": "MB 分類：購物"
@@ -581,6 +590,294 @@
     "amount": -48.0,
     "bucket": "spend",
     "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "現金消費",
+    "desc": "玉山wallet-盛昌行 - 8188",
+    "amount": -220.0,
+    "bucket": "spend",
+    "reason": "MB 分類：現金消費"
+   },
+   {
+    "date": "2026-12",
+    "account": "CUBE御璽卡Visa",
+    "cat": "尚未分類",
+    "desc": "weixin*hangzhou: a p - 2106",
+    "amount": -991.0,
+    "bucket": "spend",
+    "reason": "未分類小額消費（MB：尚未分類）"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "現金消費",
+    "desc": "玉山wallet-盛昌行 - 8188",
+    "amount": -35.0,
+    "bucket": "spend",
+    "reason": "MB 分類：現金消費"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "現金消費",
+    "desc": "玉山wallet-盛昌行 - 8188",
+    "amount": -220.0,
+    "bucket": "spend",
+    "reason": "MB 分類：現金消費"
+   },
+   {
+    "date": "2026-12",
+    "account": "CUBE御璽卡Visa",
+    "cat": "飲食",
+    "desc": "全支付-全聯 - 2106",
+    "amount": -225.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "CUBE御璽卡Visa",
+    "cat": "飲食",
+    "desc": "全支付-水巷茶弄沙鹿大 - 2106",
+    "amount": -25.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "CUBE御璽卡Visa",
+    "cat": "飲食",
+    "desc": "全支付-迷客夏(臺中大 - 2106",
+    "amount": -35.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "ts*統一超商taipei - 8604",
+    "amount": -440.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "ts*萊爾富taipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "CUBE御璽卡Visa",
+    "cat": "飲食",
+    "desc": "全支付-清心福全(沙鹿 - 2106",
+    "amount": -50.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*龍角台中逢甲店 - 8188",
+    "amount": -40.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*逢甲油吉條 - 8188",
+    "amount": -60.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*高北牛乳大王 逢 - 8188",
+    "amount": -70.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -220.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*喫茶小舖_頭份大 - 8188",
+    "amount": -90.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -220.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "ts*萊爾富taipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*中油條碼_全家2 - 8188",
+    "amount": -238.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*先喝道沙鹿車站店 - 8188",
+    "amount": -35.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "CUBE御璽卡Visa",
+    "cat": "尚未分類",
+    "desc": "電子化繳費稅童綜合 - 2106",
+    "amount": -390.0,
+    "bucket": "spend",
+    "reason": "未分類小額消費（MB：尚未分類）"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "ts*統一超商taipei - 8604",
+    "amount": -130.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "ts*萊爾富taipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "飲食",
+    "desc": "連加*婞祤飲料店(輕之 - 8188",
+    "amount": -35.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -185.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Unicard－正卡",
+    "cat": "尚未分類",
+    "desc": "酷澎-振航貿易工作室 - 8188",
+    "amount": -465.0,
+    "bucket": "spend",
+    "reason": "未分類小額消費（MB：尚未分類）"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家便利商店-沙鹿車頭店taichu - 8604",
+    "amount": -110.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "Richart卡(原@GoGo悠遊御璽)",
+    "cat": "飲食",
+    "desc": "全家-ts*台新paytaipei - 8604",
+    "amount": -17.0,
+    "bucket": "spend",
+    "reason": "MB 分類：飲食"
+   },
+   {
+    "date": "2026-12",
+    "account": "房屋貸款",
+    "cat": "貸款繳納",
+    "desc": "利息 - 房屋貸款",
+    "amount": -25644.0,
+    "bucket": "spend",
+    "reason": "貸款利息（房屋貸款）"
+   },
+   {
+    "date": "2026-12",
+    "account": "其他貸款",
+    "cat": "貸款繳納",
+    "desc": "利息 - 其他貸款",
+    "amount": -12851.0,
+    "bucket": "spend",
+    "reason": "貸款利息（其他貸款）"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "購物",
+    "desc": "程式設計/google google*one 05m - 7602",
+    "amount": -165.0,
+    "bucket": "spend",
+    "reason": "MB 分類：購物"
    }
   ],
   "income": [
@@ -604,12 +901,111 @@
    },
    {
     "date": "2026-12",
+    "account": "信用卡",
+    "cat": "優惠回饋",
+    "desc": "10 月sport卡基本回饋 2 點 - 7602",
+    "amount": 0.0,
+    "bucket": "income",
+    "reason": "收入：回饋"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "優惠回饋",
+    "desc": "大戶消費回饋入帳戶_任務 33 元 - 9505",
+    "amount": 0.0,
+    "bucket": "income",
+    "reason": "收入：回饋"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "優惠回饋",
+    "desc": "大戶消費回饋入帳戶_國內 13 元 - 9505",
+    "amount": 0.0,
+    "bucket": "income",
+    "reason": "收入：回饋"
+   },
+   {
+    "date": "2026-12",
+    "account": "信用卡",
+    "cat": "優惠回饋",
+    "desc": "大戶消費回饋入帳戶_通路 30 元 - 9505",
+    "amount": 0.0,
+    "bucket": "income",
+    "reason": "收入：回饋"
+   },
+   {
+    "date": "2026-12",
     "account": "Unicard－正卡",
     "cat": "優惠回饋",
     "desc": "e point折抵消費 - 8188",
     "amount": 26.0,
     "bucket": "income",
     "reason": "收入：回饋"
+   },
+   {
+    "date": "2026-12",
+    "account": "活期儲蓄存款",
+    "cat": "利息所得",
+    "desc": "存款息",
+    "amount": 2013.0,
+    "bucket": "income",
+    "reason": "收入：利息"
+   },
+   {
+    "date": "2026-12",
+    "account": "營業部DAWHO活期儲蓄存款",
+    "cat": "利息所得",
+    "desc": "利息存入 - 19901800993496-20261218",
+    "amount": 405.0,
+    "bucket": "income",
+    "reason": "收入：利息"
+   },
+   {
+    "date": "2026-12",
+    "account": "",
+    "cat": "利息所得",
+    "desc": "付息 - 存入",
+    "amount": 3.7,
+    "bucket": "income",
+    "reason": "收入：利息"
+   },
+   {
+    "date": "2026-12",
+    "account": "民權活儲存款-證券",
+    "cat": "利息所得",
+    "desc": "存款息",
+    "amount": 1.0,
+    "bucket": "income",
+    "reason": "收入：利息"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "利息所得",
+    "desc": "存款息",
+    "amount": 830.0,
+    "bucket": "income",
+    "reason": "收入：利息"
+   },
+   {
+    "date": "2026-12",
+    "account": "數位活儲",
+    "cat": "利息所得",
+    "desc": "利息 - 總行",
+    "amount": 153.0,
+    "bucket": "income",
+    "reason": "收入：利息"
+   },
+   {
+    "date": "2026-12",
+    "account": "臺幣綜存",
+    "cat": "利息所得",
+    "desc": "利息 - b121***155",
+    "amount": 177.0,
+    "bucket": "income",
+    "reason": "收入：利息"
    }
   ],
   "exclude": [
@@ -903,6 +1299,15 @@
    },
    {
     "date": "2026-12",
+    "account": "信用卡",
+    "cat": "繳信用卡費",
+    "desc": "自動扣繳 - 356969******0948",
+    "amount": 10068.0,
+    "bucket": "exclude",
+    "reason": "規則：信用卡繳款"
+   },
+   {
+    "date": "2026-12",
     "account": "證券活期儲蓄存款",
     "cat": "投資買賣",
     "desc": "交割股款 - 8882 810 stag",
@@ -1062,15 +1467,303 @@
     "amount": -25000.0,
     "bucket": "exclude",
     "reason": "規則：帳戶互轉"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "帳戶互轉",
+    "desc": "授權轉出 - 8882 810 stag (013)0000006506230771梁*賓",
+    "amount": -202112.0,
+    "bucket": "exclude",
+    "reason": "規則：帳戶互轉"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "投資買賣",
+    "desc": "交割股款",
+    "amount": 202112.0,
+    "bucket": "exclude",
+    "reason": "規則：投資買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "民權活儲存款-證券",
+    "cat": "投資買賣",
+    "desc": "轉帳支取 - 劃撥轉帳凱基台灣top50",
+    "amount": -25476.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "投資買賣",
+    "desc": "交割股款 - 8882 810 stag",
+    "amount": -167966.0,
+    "bucket": "exclude",
+    "reason": "規則：投資買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "尚未分類",
+    "desc": "授權轉入 - (013)0000006***230771梁*賓",
+    "amount": 167966.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "飲食",
+    "desc": "轉帳支取 - 轉入0028881000070735 吃飯",
+    "amount": -955.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "股利",
+    "desc": "轉帳存入 - 配息台灣優息b配台",
+    "amount": 189.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "股利",
+    "desc": "轉帳存入 - 配息國泰台灣高股息基金b",
+    "amount": 70.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "帳戶互轉",
+    "desc": "授權轉出 - 8882 810 stag (013)0000006506230771梁*賓",
+    "amount": -6110.0,
+    "bucket": "exclude",
+    "reason": "規則：帳戶互轉"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "投資買賣",
+    "desc": "交割股款",
+    "amount": 6110.0,
+    "bucket": "exclude",
+    "reason": "規則：投資買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "股利",
+    "desc": "轉帳存入 - 配息摩根投資基金 - 多重收益基金 -",
+    "amount": 24.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "尚未分類",
+    "desc": "轉帳存入 - 安聯人壽保險股份有 華銀敦化 0801790609",
+    "amount": 581.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "股利",
+    "desc": "轉帳存入 - 配息安聯收益成長基金-amg7月收總收益",
+    "amount": 30.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "現金消費",
+    "desc": "現金跨行提款 - atm/跨行交易",
+    "amount": -7000.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "尚未分類",
+    "desc": "轉帳存入 - 安聯人壽保險股份有 華銀敦化 0801790741",
+    "amount": 16380.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "尚未分類",
+    "desc": "轉帳存入 - 安聯人壽保險股份有 華銀敦化 0801790772",
+    "amount": 10256.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "尚未分類",
+    "desc": "轉帳存入 - 第一金人壽保險股份 一銀大安 0801790841",
+    "amount": 10005.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "北台中外幣證券交割",
+    "cat": "外幣買賣",
+    "desc": "存款息 - 交易匯率33.121",
+    "amount": 0.0,
+    "bucket": "exclude",
+    "reason": "規則：外幣買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "北台中外幣綜存",
+    "cat": "外幣買賣",
+    "desc": "存款息 - 交易匯率33.121",
+    "amount": 0.0,
+    "bucket": "exclude",
+    "reason": "規則：外幣買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "北台中外幣綜存",
+    "cat": "外幣買賣",
+    "desc": "存款息 - 交易匯率21.429287",
+    "amount": 0.0,
+    "bucket": "exclude",
+    "reason": "規則：外幣買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "敦南Richart數位一般帳戶",
+    "cat": "現金消費",
+    "desc": "現金自行提款 - atm/自行交易",
+    "amount": -2000.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "活期儲蓄存款",
+    "cat": "保險",
+    "desc": "轉帳 - 9136379760 國壽保費",
+    "amount": -23305.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "活期儲蓄存款",
+    "cat": "住家",
+    "desc": "放款繳款 - 009381100704 (013)0000009381100704",
+    "amount": -25644.0,
+    "bucket": "exclude",
+    "reason": "規則：信用卡繳款"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "帳戶互轉",
+    "desc": "授權轉出 - 8882 810 stag (013)0000006506230771梁*賓",
+    "amount": -30849.0,
+    "bucket": "exclude",
+    "reason": "規則：帳戶互轉"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "投資買賣",
+    "desc": "交割股款",
+    "amount": 30849.0,
+    "bucket": "exclude",
+    "reason": "規則：投資買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "臺幣綜存",
+    "cat": "繳信用卡費",
+    "desc": "玉山卡款扣繳 - 梁*賓",
+    "amount": -7908.0,
+    "bucket": "exclude",
+    "reason": "規則：信用卡繳款"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "租金",
+    "desc": "cd轉入 - atm 824-0000111017535835",
+    "amount": 33000.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "文心綜活儲存款-薪轉",
+    "cat": "尚未分類",
+    "desc": "轉帳存入 - 安聯人壽保險股份有 華銀敦化 0801791227",
+    "amount": 9843.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
+   },
+   {
+    "date": "2026-12",
+    "account": "活期儲蓄存款",
+    "cat": "繳信用卡費",
+    "desc": "信用卡款 - 國泰世華卡 信用卡款",
+    "amount": -4534.0,
+    "bucket": "exclude",
+    "reason": "規則：信用卡繳款"
+   },
+   {
+    "date": "2026-12",
+    "account": "活期儲蓄存款",
+    "cat": "住家",
+    "desc": "放款繳款 - 009341036884 (013)0000009341036884",
+    "amount": -12851.0,
+    "bucket": "exclude",
+    "reason": "規則：信用卡繳款"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "投資買賣",
+    "desc": "交割股款 - 8882 810 stag",
+    "amount": -68792.0,
+    "bucket": "exclude",
+    "reason": "規則：投資買賣"
+   },
+   {
+    "date": "2026-12",
+    "account": "證券活期儲蓄存款",
+    "cat": "尚未分類",
+    "desc": "授權轉入 - (013)0000006***230771梁*賓",
+    "amount": 68792.0,
+    "bucket": "exclude",
+    "reason": "規則：轉帳"
    }
   ],
   "non_recurring": [],
   "unknown": []
  },
  "source": {
-  "file": "tmp_mb_extract\\Moneybook_明細_20261211_1.csv",
-  "sha256": "f3ab48d7b7ff8524a9e6a5168bf5ad0dc74e48331934c1f73089ac3d66248318",
+  "file": "moneybook_new\\Moneybook_明細_20261222_1.csv",
+  "sha256": "07c6d0dab75055fd9f2310c767645806e703be914a7ada87375c7581cb3bd129",
   "rows_total": 265,
-  "generated_at": "2026-12-11T14:05:57"
+  "generated_at": "2027-01-01T09:01:01"
  }
 }
