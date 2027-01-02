@@ -448,5 +448,17 @@
   "category": "完成",
   "item": "資產穿透2027-01-01（已產出（五桶市值見 snapshot.penetration.actual_twd））",
   "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
+ },
+ {
+  "date": "2027-01-02",
+  "category": "完成",
+  "item": "日報2027-01-02（已產出（金額見 snapshot／當日日報檔，勿在此複寫數字））",
+  "detail": "已產出（金額見 snapshot／當日日報檔，勿在此複寫數字）"
+ },
+ {
+  "date": "2027-01-02",
+  "category": "完成",
+  "item": "資產穿透2027-01-02（已產出（五桶市值見 snapshot.penetration.actual_twd））",
+  "detail": "已產出（五桶市值見 snapshot.penetration.actual_twd）"
  }
 ]
