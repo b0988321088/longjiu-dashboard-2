@@ -60,7 +60,15 @@ PRICE = {  # model: (in, out, cache_hit, is_deepseek)
     "gemini-3.5-flash-lite": (0.30, 2.50, 0.03, False),
     "gemini-3.1-flash-lite": (0.25, 1.50, 0.025, False),
     "gemini-3.6-flash": (0.75, 3.75, 0.075, False),
+    # ── Gemini 實帳校準（2027-01-02）────────────────────────────────────────
+    # 官網價算出的 Gemini 花費只有實際扣款的 1/4。依據：12/08–12/26 共 1,058 次成功審查呼叫
+    # （in 14.69M／out 0.13M）→ 價格表算 US$4.74（≈NT$150），但同期 NT$599 預付金全用盡
+    # （12/26 起 429 depleted）→ 實際 ≈ 3.99×。成因：回應的 thinking tokens（以 out 價計）與
+    # 重試／快取重送沒進 logs 的 out 欄。校準只乘在 gemini 估算（餘額推定／剩餘天數用），
+    # 讓「還剩幾天」不再高估 4 倍；DeepSeek 不受影響。重新對帳時改這個數字即可。
 }
+
+GEMINI_EST_CALIB = 4.0
 LOG_FILES = ("agent.log", "agent.log.1", "agent.log.2", "agent.log.3")
 
 
@@ -184,6 +192,8 @@ def cost_usd(model: str, tok: collections.Counter) -> float:
     if is_ds and tok.get("peak_calls"):
         share = tok["peak_calls"] / max(1, tok["calls"])
         usd *= (1 + share)  # 尖峰段輸入/輸出都 ×2 → 平均約 (1+share)
+    if model.startswith("gemini"):
+        usd *= GEMINI_EST_CALIB
     return usd
 
 

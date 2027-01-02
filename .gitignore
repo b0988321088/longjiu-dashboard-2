@@ -159,3 +159,13 @@ cio_review_gemini_latest_raw.txt
 
 # 2026-11-27：備份檔不進版控（含 PUSH_HOLD 原文等系統治理留痕，避免公開 repo 曝光）
 backups/
+
+# ── 每日滾動產物（2027-01-02）：只留本機，不進版控 ──
+# 這些是「日期戳」的每日快照（前端無引用、只有 *_latest.json 會進版控）；
+# 之前長期以 untracked 堆在工作區（22:38 收尾 scope 不含），造成每次盤點都被當 dirty。
+data/dis_status_20*.json
+data/fund_nav_20*.json
+data/twr_consistency_20*.json
+data/drawdown_20*.json
+daily_intel_report_*.json
+monthly_strategy_review_*.json
