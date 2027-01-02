@@ -1,12 +1,12 @@
 {
  "schema_version": "1.0",
  "producer": "tools/live_bundle.py",
- "bundle_generated_at": "2027-01-01T22:38:14+08:00",
- "bundle_date": "2027-01-01",
+ "bundle_generated_at": "2027-01-02T22:38:57+08:00",
+ "bundle_date": "2027-01-02",
  "summary": {
   "domains_total": 8,
-  "ok": 7,
-  "stale": 0,
+  "ok": 6,
+  "stale": 1,
   "expired": 1,
   "missing_or_error": 0,
   "last_good_used": 0,
@@ -18,11 +18,11 @@
    "label": "宏觀燈號",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2027-01-01",
+   "source_as_of": "2027-01-02",
    "lag_days": 0,
-   "generated_at": "2027-01-01",
+   "generated_at": "2027-01-02",
    "source_files": [
-    "macro_regime_2027-01-01.json"
+    "macro_regime_2027-01-02.json"
    ],
    "payload": {
     "燈號": "🔴 紅燈",
@@ -106,7 +106,7 @@
    "max_lag_days": 5,
    "status": "ok",
    "source_as_of": "2027-01-01",
-   "lag_days": 0,
+   "lag_days": 1,
    "generated_at": null,
    "source_files": [
     "drawdown_2027-01.json"
@@ -174,39 +174,41 @@
    "label": "TWR 一致性",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2027-01-01",
+   "source_as_of": "2027-01-02",
    "lag_days": 0,
-   "generated_at": "2027-01-01",
+   "generated_at": "2027-01-02",
    "source_files": [
-    "twr_consistency_2027-01-01.json"
+    "twr_consistency_2027-01-02.json"
    ],
    "payload": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "mode": "advisory",
-    "result": "WARN",
+    "result": "PASS",
     "exit_code": 0,
     "canonical": {
      "ym": "2027-01",
-     "asof": "2027-01-01",
-     "twr_reliable": false,
-     "days": 1,
-     "snap_date": "2027-01-01"
+     "asof": "2027-01-02",
+     "twr_pct": 0.0,
+     "twr_reliable": true,
+     "days": 2,
+     "snap_date": "2027-01-02"
     },
+    "diff_pp": 0.0,
     "checks": [
      {
       "id": "A_SOURCE",
-      "status": "FAIL",
-      "detail": "TWR 不可比（assess=0.0／canonical=None）"
+      "status": "PASS",
+      "detail": "2027-01 TWR +0.00%（asof 2027-01-02、2 個估值日）"
      },
      {
       "id": "B_PERF_PAGE",
-      "status": "FAIL",
-      "detail": "performance_monthly.html 2027-01 無 TWR"
+      "status": "PASS",
+      "detail": "+0.0000%（asof 2027-01-02）"
      },
      {
       "id": "C_DAILY_PAGE",
-      "status": "FAIL",
-      "detail": "canonical TWR 不可用"
+      "status": "PASS",
+      "detail": "+0.00%"
      }
     ]
    },
@@ -217,13 +219,13 @@
    "max_lag_days": 2,
    "status": "expired",
    "source_as_of": "2026-12-22",
-   "lag_days": 10,
-   "generated_at": "2027-01-01",
+   "lag_days": 11,
+   "generated_at": "2027-01-02",
    "source_files": [
-    "dis_status_2027-01-01.json"
+    "dis_status_2027-01-02.json"
    ],
    "payload": {
-    "report_base_date": "2027-01-01",
+    "report_base_date": "2027-01-02",
     "status": "BLOCKED",
     "layers": {
      "L1_market": "PASS",
@@ -292,69 +294,69 @@
    "label": "資金流向雷達",
    "max_lag_days": 3,
    "status": "ok",
-   "source_as_of": "2026-12-30",
-   "lag_days": 2,
+   "source_as_of": "2027-01-02",
+   "lag_days": 0,
    "generated_at": null,
    "source_files": [
     "radar_state.json"
    ],
    "payload": {
-    "last_run": "2026-12-30T16:15:46.748416",
+    "last_run": "2027-01-02T08:31:02.127683",
     "signals": {
      "台股": {
       "color": "🔴",
-      "note": "外資單日賣超 164.4億 大撤離 — 凍結台股加碼"
+      "note": "外資單日賣超 214.7億 大撤離 — 凍結台股加碼"
      },
      "黃金": {
-      "color": "🟢",
-      "note": "淨多單 169,813 週增 0.7% — 順勢"
+      "color": "🟡",
+      "note": "淨多單 166,059 週減 -2.2% — 觀望"
      },
      "原油": {
-      "color": "🟢",
-      "note": "淨多單 -7,278 週增 41.5% — 順勢"
+      "color": "🔴",
+      "note": "淨多單 -11,059 週減 -52.0% — 聰明錢撤離"
      },
      "美債10年": {
-      "color": "🟡",
-      "note": "10Y 5.06%（近1月 +2.9%）上行，觀望｜政策否決：30Y 5.460% ≥ 行動線 5.30%（長端未鬆）｜2Y 4.85%（近1月 +3.41%）"
+      "color": "🔴",
+      "note": "10Y 5.20%（近1月 +5.6%）急升，承壓｜政策否決：30Y 5.581% ≥ 行動線 5.30%（長端未鬆）｜2Y 4.83%（近1月 -0.21%）"
      },
      "Fed流動性": {
       "color": "🟡",
-      "note": "4 週：擴表 +0.39%／RRP 吸收 +200%／TGA -0% → 中性"
+      "note": "4 週：資產負債表 +0.19%／RRP 吸收 +2443%／TGA 放水 -7% → 中性"
      },
      "台幣": {
       "color": "⚪",
-      "note": "USD/TWD 33.06 週變化 +0.01%"
+      "note": "USD/TWD 33.07 週變化 +0.25%"
      }
     },
     "外資連日": [
-     1706151188,
      22444260643,
-     -16440980663
+     -16440980663,
+     -21471246986
     ],
-    "外資連日_日期": "2026-12-30",
+    "外資連日_日期": "2026-12-31",
     "cot": {
      "黃金": {
-      "net": 169813,
-      "date": "2026-12-21"
+      "net": 166059,
+      "date": "2026-12-28"
      },
      "原油": {
-      "net": -7278,
-      "date": "2026-12-21"
+      "net": -11059,
+      "date": "2026-12-28"
      }
     },
     "sector_flow_摘要": {
-     "台股總結": "三大法人淨買賣（股數）：科技 +52百萬股，食品 +20百萬股，能源 +14百萬股，塑化 +12百萬股，鋼鐵 +3百萬股，航運 +1百萬股，生技醫療 -1百萬股，百貨 -1百萬股，原物料避險 -6百萬股，市值型 -15百萬股，高股息防禦 -21百萬股，債券 -23百萬股，其他 -195百萬股",
-     "美股總結": "RS最強 科技(XLK)（+2.3pp vs SPY）｜最弱 原物料(XLB)",
-     "SPY基準": 0.5
+     "台股總結": "三大法人淨買賣（股數）：航運 +41百萬股，生技醫療 +2百萬股，汽車 +1百萬股，百貨 -4百萬股，原物料避險 -4百萬股，金融 -4百萬股，食品 -8百萬股，台積電 -12百萬股，市值型 -12百萬股，科技 -13百萬股，債券 -15百萬股，營建 -16百萬股，塑化 -30百萬股，高股息防禦 -35百萬股，其他 -621百萬股",
+     "美股總結": "RS最強 不動產(XLRE)（+2.4pp vs SPY）｜最弱 原物料(XLB)",
+     "SPY基準": -2.1
     },
     "weekly_plan": {
-     "日期": "2026-12-30",
-     "snapshot_as_of": "2026-12-30",
+     "日期": "2027-01-02",
+     "snapshot_as_of": "2027-01-02",
      "rows": [
       {
        "動作": "⚪",
        "類別": "台股",
-       "內容": "桶位（12.1%，可接受範圍 9–15%）→ 範圍內不動作（US30Y 5.46% 僅凍結長債新增，不否決台股）"
+       "內容": "桶位（12.1%，可接受範圍 9–15%）→ 範圍內不動作（US30Y 5.581% 僅凍結長債新增，不否決台股）"
       },
       {
        "動作": "⏸️",
@@ -409,39 +411,32 @@
       {
        "動作": "📊",
        "類別": "產業輪動",
-       "內容": "本週無「低配＋資金流入」標的 → 乾粉保留｜避開「醫療保健」"
+       "內容": "本週無「低配＋資金流入」標的 → 乾粉保留｜避開「資訊科技、金融、能源」"
       }
      ]
     },
-    "fed_date": "2026-12-30",
-    "政策備註_as_of": "2026-12-28"
+    "fed_date": "2027-01-02",
+    "政策備註_as_of": "2026-12-30"
    },
    "payload_origin": "source"
   },
   "valuation": {
    "label": "基金估值",
    "max_lag_days": 2,
-   "status": "ok",
+   "status": "stale",
    "source_as_of": "2026-12-30",
-   "lag_days": 2,
-   "generated_at": "2027-01-01",
+   "lag_days": 3,
+   "generated_at": "2027-01-02",
    "source_files": [
-    "fund_nav_2027-01-01.json"
+    "fund_nav_2027-01-02.json"
    ],
    "payload": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "fx_usd_twd": 33.046,
     "fx_date": "2026-12-29",
     "fx_note": "每日自動更新（snapshot.fx_rates／tools/fx_daily_update.py；Yahoo TWD=X 收盤）",
     "nav_oldest": "2026-12-30",
     "navs": {
-     "tlz64": {
-      "name": "安聯收益成長AM(美元)",
-      "nav": 7.8967,
-      "nav_date": "2026-12-31",
-      "ok": false,
-      "ref_nav": 7.9765
-     },
      "pima1": {
       "name": "PIMCO收益增長M(月收息強化)",
       "nav": 12.2,
@@ -463,20 +458,6 @@
       "ok": false,
       "ref_nav": 25.85
      },
-     "jfzn3": {
-      "name": "摩根多重收益A股(美元對沖穩月配)",
-      "nav": 70.5,
-      "nav_date": "2026-12-30",
-      "ok": true,
-      "ref_nav": 70.82
-     },
-     "acyt162": {
-      "name": "元大高股息龍頭B配息",
-      "nav": 20.33,
-      "nav_date": "2026-12-31",
-      "ok": false,
-      "ref_nav": 20.82
-     },
      "mmg55": {
       "name": "M&G入息A(美元避險月配)F",
       "nav": 75.0242,
@@ -490,6 +471,27 @@
       "nav_date": "2026-12-30",
       "ok": true,
       "ref_nav": 10.056
+     },
+     "tlz64": {
+      "name": "安聯收益成長AM(美元)",
+      "nav": 7.8967,
+      "nav_date": "2026-12-31",
+      "ok": false,
+      "ref_nav": 7.9765
+     },
+     "jfzn3": {
+      "name": "摩根多重收益A股(美元對沖穩月配)",
+      "nav": 70.5,
+      "nav_date": "2026-12-30",
+      "ok": true,
+      "ref_nav": 70.82
+     },
+     "acyt162": {
+      "name": "元大高股息龍頭B配息",
+      "nav": 20.33,
+      "nav_date": "2026-12-31",
+      "ok": false,
+      "ref_nav": 20.82
      }
     },
     "accounts": {
@@ -531,24 +533,24 @@
    "label": "驗證器心跳",
    "max_lag_days": 1,
    "status": "ok",
-   "source_as_of": "2026-12-31",
+   "source_as_of": "2027-01-01",
    "lag_days": 1,
-   "generated_at": "2026-12-31",
+   "generated_at": "2027-01-01",
    "source_files": [
     "data/verifier_heartbeat.json"
    ],
    "payload": {
     "verifier": "tools/verify_ficriteria.py",
-    "last_run_at": "2026-12-31T22:43:00.896828+08:00",
-    "last_success_at": "2026-12-31T22:43:00.896828+08:00",
+    "last_run_at": "2027-01-01T22:42:17.332919+08:00",
+    "last_success_at": "2027-01-01T22:42:17.332919+08:00",
     "last_failure_at": "2026-12-11T14:46:42.685539+08:00",
-    "duration_ms": 1031,
+    "duration_ms": 1664,
     "exit_code": 0,
     "pass_count": 57,
     "fail_count": 0,
     "execution_status": "PASS",
     "consecutive_failure_count": 0,
-    "snapshot_mtime": "2026-12-31T21:36:16.726047+08:00",
+    "snapshot_mtime": "2027-01-01T21:34:45.731076+08:00",
     "verifier_mtime": "2026-12-04T15:02:48.642256+08:00",
     "inputs_changed_since_prev_run": false,
     "summary_found": true
@@ -559,14 +561,14 @@
    "label": "穿透",
    "max_lag_days": 2,
    "status": "ok",
-   "source_as_of": "2027-01-01",
+   "source_as_of": "2027-01-02",
    "lag_days": 0,
    "generated_at": null,
    "source_files": [
     "snapshot.json"
    ],
    "payload": {
-    "updated_at": "2027-01-01",
+    "updated_at": "2027-01-02",
     "targets": {
      "台股市值型": 12,
      "美股市值型": 35,
@@ -627,7 +629,13 @@
    "level": "alert",
    "domain": "dis",
    "code": "EXPIRED",
-   "message": "來源日 2026-12-22，落後 10 天"
+   "message": "來源日 2026-12-22，落後 11 天"
+  },
+  {
+   "level": "warn",
+   "domain": "valuation",
+   "code": "STALE",
+   "message": "來源日 2026-12-30，落後 3 天"
   },
   {
    "level": "warn",

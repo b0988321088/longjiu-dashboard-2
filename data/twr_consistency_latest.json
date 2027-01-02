@@ -1,36 +1,52 @@
 {
- "date": "2027-01-01",
- "generated_at": "2027-01-01T23:19:18",
+ "date": "2027-01-02",
+ "generated_at": "2027-01-02T22:00:56",
  "mode": "advisory",
- "result": "NA",
+ "result": "PASS",
  "exit_code": 0,
  "reason": "",
  "canonical": {
   "ym": "2027-01",
-  "asof": "2027-01-01",
-  "twr": null,
-  "twr_pct": null,
-  "twr_reliable": false,
-  "days": 1,
-  "snap_date": "2027-01-01"
+  "asof": "2027-01-02",
+  "twr": 0.0,
+  "twr_pct": 0.0,
+  "twr_reliable": true,
+  "days": 2,
+  "snap_date": "2027-01-02"
  },
- "values": {},
- "diff_pp": null,
+ "values": {
+  "source": {
+   "ret_pct": 0.0,
+   "ym": "2027-01",
+   "asof": "2027-01-02",
+   "quality": "ok"
+  },
+  "perf_page": {
+   "file": "performance_monthly.html",
+   "twr_pct": 0.0,
+   "asof": "2027-01-02"
+  },
+  "daily_page": {
+   "file": "daily_report_v2_2027-01-02.html",
+   "ret_pct": 0.0
+  }
+ },
+ "diff_pp": 0.0,
  "checks": [
   {
    "id": "A_SOURCE",
-   "status": "SKIP",
-   "detail": "月初估值日 1 天（<2）→ TWR 尚未形成，不判定（非故障）"
+   "status": "PASS",
+   "detail": "2027-01 TWR +0.00%（asof 2027-01-02、2 個估值日）"
   },
   {
    "id": "B_PERF_PAGE",
-   "status": "SKIP",
-   "detail": "月初估值日 1 天（<2）→ TWR 尚未形成，不判定（非故障）"
+   "status": "PASS",
+   "detail": "+0.0000%（asof 2027-01-02）"
   },
   {
    "id": "C_DAILY_PAGE",
-   "status": "SKIP",
-   "detail": "月初估值日 1 天（<2）→ TWR 尚未形成，不判定（非故障）"
+   "status": "PASS",
+   "detail": "+0.00%"
   }
  ]
 }
