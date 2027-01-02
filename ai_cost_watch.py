@@ -76,6 +76,32 @@ THRESHOLDS = {
 #  · DS 餘額為 API 真值，但日耗是「餘額差」口徑；儲值當日差額為負，已由 A8 排除。
 PROBE_CRITICAL = {"depleted", "unauthorized", "no_key"}   # 確定失效，要立刻處理
 PROBE_WARN = {"rate_limit", "error", "skipped"}            # 可能只是暫時性，不當阻斷
+GEMINI_ENV = "LONGJIU_REVIEW_GEMINI"                        # 與 review_chain 同一個開關
+
+
+def gemini_review_enabled() -> bool:
+    """Gemini 是否在審查鏈啟用中（讀 Hermes .env，repo 外，不外洩）。
+
+    2027-01-02 使用者裁決：不再儲值、Gemini 關閉（審修改走 DeepSeek／Pollinations）。
+    已停用時 A7「depleted」不該再天天 ⛔（錢包空是已知狀態，不是需要立刻處理的事故），
+    只在重新啟用（LONGJIU_REVIEW_GEMINI=1/only/primary）卻又沒餘額時才升級為 ⛔。
+    """
+    try:
+        fn = getattr(dta, "review_chain_gemini_enabled", None)
+        if fn is not None:
+            return bool(fn())
+    except Exception:                                        # noqa: BLE001
+        pass
+    try:
+        envp = Path.home() / "AppData" / "Local" / "hermes" / ".env"
+        for line in envp.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = line.strip()
+            if s.startswith(GEMINI_ENV + "="):
+                v = s.split("=", 1)[1].strip().strip('"').strip("'").lower()
+                return v in {"1", "only", "primary"}
+    except Exception:                                        # noqa: BLE001
+        pass
+    return False
 
 
 def _load_dta():
@@ -147,9 +173,36 @@ def ds_balance_history() -> dict[str, float]:
     return hist
 
 
-def daily_totals(days: list[str]) -> dict[str, dict]:
-    """從 agent.log* 算每日三桶費用（NT$）＋呼叫數。免費層（`:free` 與 `-free` 尾綴）一律 0。"""
+def merged_usage(days: set[str]) -> dict[str, dict]:
+    """agent.log（Hermes 端）＋ pipeline_llm_usage.jsonl（產線直呼）合併的每日用量。
+
+    2027-01-02 修：兩處原本都只讀 agent.log → 推進的 Gemini 餘額/剩餘天數會高估
+    （推定還剩 NT$X，實際早已用盡）。合併後才是真正「錢包裡發生過的花費」。
+    """
     per_range = dta.scan_agent_log_range(set(days))
+    try:
+        pipe = dta.scan_pipeline_usage_range(set(days))
+    except Exception:                     # noqa: BLE001 — 缺函式時退回舊行為，不讓整份帳掛掉
+        pipe = {}
+    for date, models in (pipe or {}).items():
+        tgt_day = per_range.setdefault(date, {})
+        for model, cnt in (models or {}).items():
+            c = tgt_day.get(model)
+            c = collections.Counter(c) if c else collections.Counter()
+            c.update(cnt)
+            tgt_day[model] = c
+    return per_range
+
+
+def daily_totals(days: list[str]) -> dict[str, dict]:
+    """從 agent.log* ＋ logs/pipeline_llm_usage.jsonl 算每日三桶費用（NT$）＋呼叫數。
+
+    2027-01-02 修（帳本漏算審查費）：原本只讀 agent.log（Hermes 對話端），
+    CIO 真審查走 review_chain 直呼模型、不經 Hermes → 12 月 1,058 次 Gemini 審查、
+    14.7M 輸入 tokens 完全沒入帳（帳面 Gemini NT$0，實際 12/26 預付金燒光）。
+    兩邊記載的呼叫不重疊（一邊是 Hermes、一邊是產線腳本），相加不重複計。
+    """
+    per_range = merged_usage(set(days))
     out: dict[str, dict] = {}
     for date, models in per_range.items():
         ds = gem = free = 0.0
@@ -436,7 +489,7 @@ def build(days_n: int, probe: bool) -> dict:
     g_used = g_daily = g_bal = g_days = None
     g_state, g_detail = ("skipped", "未探測") if not probe else dta.gemini_probe()
     try:
-        per_all = dta.scan_agent_log_range(set(led))
+        per_all = merged_usage(set(led))
         if g_top_date:
             g_used = to_twd(dta.gemini_used_since(g_top_date, _g_hhmm, per_all))
             g_bal = max(0, round(g_top_amt - g_used))
@@ -504,7 +557,8 @@ def build(days_n: int, probe: bool) -> dict:
             alerts.append({"code": "A6", "level": "critical", "msg": f"DeepSeek 剩餘 {ds_days} 天 < {THRESHOLDS['days_critical']} 天，需立即儲值"})
         elif ds_days < THRESHOLDS["days_warn"]:
             alerts.append({"code": "A6", "level": "warn", "msg": f"DeepSeek 剩餘 {ds_days} 天 < {THRESHOLDS['days_warn']} 天"})
-    if g_days is not None:
+    _g_on = gemini_review_enabled()
+    if g_days is not None and _g_on:
         if g_days < THRESHOLDS["days_critical"]:
             alerts.append({"code": "A7", "level": "critical", "msg": f"Gemini 推定剩餘 {g_days} 天 < {THRESHOLDS['days_critical']} 天"})
         elif g_days < THRESHOLDS["days_warn"]:
@@ -512,7 +566,9 @@ def build(days_n: int, probe: bool) -> dict:
     if probe:
         # 探測失敗要分級（審查 blocking #4）：depleted / unauthorized / no_key 是「確定失效」，
         # rate_limit / error 可能只是暫時性 → 一律列 critical 會天天誤報。
-        if g_state in PROBE_CRITICAL:
+        # 2027-01-02：Gemini 審查鏈已停用（使用者裁決不儲值）→ depleted 屬已知狀態，不再報異常；
+        #   重新啟用後仍會照舊升級為 ⛔（fail-loud 沒被拿掉）。
+        if g_state in PROBE_CRITICAL and _g_on:
             alerts.append({"code": "A7", "level": "critical", "msg": f"Gemini 確定失效：{g_state}（{g_detail}）"})
         elif g_state in PROBE_WARN:
             alerts.append({"code": "A7", "level": "warn", "msg": f"Gemini 探測未通過（可能為暫時性）：{g_state}（{g_detail}）"})
@@ -640,7 +696,8 @@ def render(d: dict) -> str:
     L.append(f"　　日耗來源：{wal.get('ds_daily_src', '')}{'' if '餘額真值' in (wal.get('ds_daily_src') or '') else ' ⚠️推定，續航僅供趨勢參考'}｜餘額來源：{wal['ds_source']}")
     g_left = f"{wal['gemini_days_left']} 天" if wal["gemini_days_left"] is not None else "—"
     mark_g = "⛔" if (wal["gemini_days_left"] or 99) < THRESHOLDS["days_critical"] else ("⚠️" if (wal["gemini_days_left"] or 99) < THRESHOLDS["days_warn"] else "✅")
-    L.append(f"　Gemini　　NT${wal['gemini_balance_twd'] or 0}（推定）｜日耗 NT${wal['gemini_daily_twd'] or 0}｜剩 {g_left} {mark_g}｜探測 {wal['gemini_probe']}")
+    L.append(f"　Gemini　　NT${wal['gemini_balance_twd'] or 0}（推定）｜日耗 NT${wal['gemini_daily_twd'] or 0}｜剩 {g_left} {mark_g}｜探測 {wal['gemini_probe']}"
+             + ("" if gemini_review_enabled() else "｜審查鏈已停用（不儲值）"))
     L.append("")
     L.append("◆ DS 內容風控（CER）")
     c = d["cer"]

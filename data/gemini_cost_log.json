@@ -1,6 +1,6 @@
 {
  "2026-07": 953,
- "updated": "2026-09-18",
+ "updated": "2027-01-02",
  "source": "Google AI Studio 帳單",
  "note": "7月 Gemini 實際 = NT$953（介面顯示 USD 為誤，實為新台幣）",
  "2026-08": {
@@ -60,6 +60,13 @@
   "manual_payment_twd": 600.0,
   "remaining_available_twd": 726.0,
   "statement_note": "對帳：12/1–7 帳單 113.61 + 12/8 約 7.39 = 121.00（含稅 6）→ 與我方估算 116.4 差 +2.5%。12/8 那 7.39 元推為當日上午仍走 gemini-3.1-pro-preview 的審查（15:20 才固定 2.5-flash）。剩下 726.00 與 Payments 頁 599.00 不一致，待下次截圖確認（可能含回沖或另一錢包口徑）。",
-  "honest_note": "2026-12-09 補：對帳成功（估算 vs 真值差 2.5%），但「可用額度 726」與「Credit balance 599」兩頁數字仍需一次交叉確認。"
+  "honest_note": "2026-12-09 補：對帳成功（估算 vs 真值差 2.5%），但「可用額度 726」與「Credit balance 599」兩頁數字仍需一次交叉確認。",
+  "depleted_at": "2026-12-26",
+  "depleted_note": "12/08 儲值後由 CIO-Gemini 真審查用盡：12/08–12/26 成功 1,058 次、輸入 14.7M tokens（12/26 11:53 最後一次成功，之後全數 402/429 prepayment depleted）"
+ },
+ "review_chain_disabled_2027_01_02": {
+  "decision": "使用者裁決：不再儲值 → LONGJIU_REVIEW_GEMINI 由 primary 改為 0（關閉）",
+  "effect": "review_chain 不再叫用 Gemini；真 CIO 審查走 CIO-Pollinations(openai) → CIO-DeepSeek(deepseek-chat)",
+  "why": "Gemini 預付金已用盡；維持 primary 只會每次審查先撞 402 再降級（12/26 起 511 次空打）"
  }
 }

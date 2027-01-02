@@ -107,13 +107,15 @@ def scan_agent_log(today: str) -> dict[str, collections.Counter]:
     return scan_agent_log_range({today}).get(today, {})
 
 
-def scan_pipeline_usage(today: str) -> dict:
-    """管線端（程式呼叫、非對話）用量：讀 llm_analysis 落地的 jsonl。
+def scan_pipeline_usage_range(days: set[str]) -> dict[str, dict[str, collections.Counter]]:
+    """掃 logs/pipeline_llm_usage.jsonl（程式呼叫，非對話），回傳 {日期: {模型: Counter}}。
 
-    回傳 {model: Counter(calls/in/cached/out/fail)}，另含 "_meta": {HH:MM: 次數} 供判斷跑了幾輪。
-    背景（2026-09-21）：agent.log 只記 Hermes 端 → 帳面 NT$5 與實帳 NT$36 對不起來。
+    2027-01-02 修：原 scan_pipeline_usage() 只支援「今天」→ 帳本/週報算不到管線審查費。
+    實例：12 月 CIO 審查走 review_chain 直呼 Gemini（不經 Hermes agent.log），
+    1,058 次成功、14.7M 輸入 tokens 完全沒入帳，帳面 Gemini NT$0 卻在 12/26 燒完 NT$600 預付金。
     """
-    per: dict = collections.defaultdict(collections.Counter)
+    per: dict[str, dict[str, collections.Counter]] = collections.defaultdict(
+        lambda: collections.defaultdict(collections.Counter))
     if not PIPELINE_USAGE.exists():
         return {}
     try:
@@ -124,19 +126,47 @@ def scan_pipeline_usage(today: str) -> dict:
                 except Exception:
                     continue
                 ts = str(rec.get("ts") or "")
-                if ts[:10] != today:
+                if ts[:10] not in days:
                     continue
-                c = per[rec.get("model") or "unknown"]
+                c = per[ts[:10]][rec.get("model") or "unknown"]
                 c["calls"] += 1
                 c["in"] += int(rec.get("in") or 0)
                 c["cached"] += int(rec.get("cached") or 0)
                 c["out"] += int(rec.get("out") or 0)
                 if not rec.get("ok", True):
                     c["fail"] += 1
-                per["_meta"][ts[11:16]] += 1
     except Exception:
         return {}
-    return dict(per)
+    return {d: dict(models) for d, models in per.items()}
+
+
+def scan_pipeline_usage(today: str) -> dict:
+    """管線端（程式呼叫、非對話）用量：讀 llm_analysis 落地的 jsonl。
+
+    回傳 {model: Counter(calls/in/cached/out/fail)}，另含 "_meta": {HH:MM: 次數} 供判斷跑了幾輪。
+    背景（2026-09-21）：agent.log 只記 Hermes 端 → 帳面 NT$X 與實帳 NT$XX 對不起來。
+    """
+    per = scan_pipeline_usage_range({today})
+    models = {m: collections.Counter(c) for m, c in (per.get(today) or {}).items()}
+    meta: collections.Counter = collections.Counter()
+    if PIPELINE_USAGE.exists():
+        try:
+            with PIPELINE_USAGE.open(encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    ts = str(rec.get("ts") or "")
+                    if ts[:10] == today:
+                        meta[ts[11:16]] += 1
+        except Exception:
+            pass
+    if not models:
+        return {}
+    out: dict = dict(models)
+    out["_meta"] = meta
+    return out
 
 
 def cost_usd(model: str, tok: collections.Counter) -> float:
@@ -252,6 +282,16 @@ def job_names() -> dict:
         return {str(j.get("id")): j.get("name") for j in js if isinstance(j, dict)}
     except Exception:
         return {}
+
+
+def review_chain_gemini_enabled() -> bool:
+    """Gemini 是否在真 CIO 審查鏈啟用（LONGJIU_REVIEW_GEMINI=1/only/primary）。
+
+    2027-01-02 使用者裁決「不儲值」→ 設 0（關閉）。停用後 Gemini 餘額為 0 是已知狀態，
+    不是「需要你儲值」的事；這支讓成本帳與 ai_cost_watch 用同一個判準說話。
+    """
+    v = str(env_value("LONGJIU_REVIEW_GEMINI") or "").strip().lower()
+    return v in {"1", "only", "primary"}
 
 
 def env_value(name: str) -> str:
@@ -494,7 +534,10 @@ def main() -> None:
     gm_state, gm_note = gemini_probe()
     up_date, up_amt, up_hhmm = gemini_topup()
     if gm_state == "depleted":
-        lines.append("　· Gemini ⛔ 預付金已用盡（探測 429）→ 需儲值")
+        if review_chain_gemini_enabled():
+            lines.append("　· Gemini ⛔ 預付金已用盡（探測 429）→ 需儲值")
+        else:
+            lines.append("　· Gemini ⏸ 預付金已用盡，但審查鏈已停用（LONGJIU_REVIEW_GEMINI=0）→ 不需儲值")
     elif up_amt > 0:
         used = gemini_used_since(up_date, up_hhmm, per_range)
         left = up_amt - used * USD_TWD
